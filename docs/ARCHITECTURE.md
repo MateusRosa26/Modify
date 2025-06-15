@@ -24,7 +24,7 @@ graph TB
     end
     
     subgraph "Backend Services"
-        API[Django REST API]
+        API[Node.js REST API]
         WS[WebSocket Server]
         DB[(PostgreSQL)]
         REDIS[(Redis Cache)]
@@ -132,7 +132,7 @@ Payment → Order Created → Real-time Updates via WebSocket
 
 ### 3. Chat em Tempo Real
 ```
-Client Message → WebSocket → Django Channels → 
+Client Message → WebSocket → Socket.IO →
 Database → Broadcast to Participants
 ```
 

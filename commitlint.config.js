@@ -24,7 +24,7 @@ module.exports = {
       [
         'web',           // App web (Next.js)
         'mobile',        // App mobile (React Native)
-        'backend',       // API Django
+        'backend',       // API Node.js
         'ui',            // Componentes UI compartilhados
         'utils',         // Utilities compartilhadas
         'auth',          // Autenticação

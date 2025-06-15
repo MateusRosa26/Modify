@@ -1,197 +1,285 @@
 # 🚀 Plano de Implementação - Sprint 0: Foundation
 
-## 📂 Estrutura Final do Projeto
+## 🎯 Visão Geral
+
+O **Modify** é uma plataforma que conecta designers de moda a clientes, focando em personalização, sustentabilidade (upcycling) e experiência premium. Este documento detalha a implementação técnica completa.
+
+## 🛠️ Stack Tecnológica
+
+### Frontend
+- **Web**: Next.js 14 + TypeScript + Tailwind CSS
+- **Mobile**: React Native + Expo Router + NativeWind
+- **Shared**: Turborepo monorepo + shared packages
+
+### Backend
+- **API**: Node.js + Express.js + TypeScript
+- **Database**: PostgreSQL + Sequelize ORM
+- **Real-time**: Socket.IO
+- **Auth**: JWT + bcrypt
+- **File Upload**: Multer + Sharp
+- **Validation**: express-validator
+
+### DevOps
+- **Containerization**: Docker + Docker Compose
+- **CI/CD**: GitHub Actions
+- **Monitoring**: Health checks + logging
+- **Security**: Helmet + CORS + Rate limiting
+
+## 📁 Estrutura do Projeto
 
 ```
 modify/
 ├── apps/
-│   ├── web/                      # Next.js App
-│   │   ├── src/
-│   │   │   ├── app/             # App Router (Next.js 14)
-│   │   │   │   ├── (auth)/      # Auth route group
-│   │   │   │   │   ├── login/
-│   │   │   │   │   └── register/
-│   │   │   │   ├── (dashboard)/ # Protected routes
-│   │   │   │   │   ├── dashboard/
-│   │   │   │   │   ├── profile/
-│   │   │   │   │   └── products/
-│   │   │   │   ├── layout.tsx   # Root layout
-│   │   │   │   ├── page.tsx     # Homepage
-│   │   │   │   └── globals.css  # Tailwind imports
-│   │   │   ├── components/      # Web-specific components
-│   │   │   ├── hooks/           # Custom hooks
-│   │   │   ├── lib/             # Web utilities
-│   │   │   └── types/           # Web-specific types
-│   │   ├── package.json
-│   │   ├── tailwind.config.js
-│   │   ├── next.config.js
-│   │   └── tsconfig.json
-│   │
-│   └── mobile/                   # React Native App
-│       ├── src/
-│       │   ├── app/             # Expo Router
-│       │   │   ├── (auth)/      # Auth stack
-│       │   │   ├── (tabs)/      # Main tab navigation
-│       │   │   ├── _layout.tsx  # Root layout
-│       │   │   └── index.tsx    # Entry point
-│       │   ├── components/      # Mobile-specific components
-│       │   ├── hooks/           # Custom hooks
-│       │   ├── lib/             # Mobile utilities
-│       │   └── types/           # Mobile-specific types
-│       ├── package.json
-│       ├── app.json
-│       ├── babel.config.js
-│       └── tsconfig.json
-│
+│   ├── mobile/                  # React Native com Expo
+│   └── web/                     # Next.js
+├── backendNode/                 # Node.js + Express.js
+│   ├── src/
+│   │   ├── controllers/         # Controladores da API
+│   │   ├── models/              # Modelos Sequelize
+│   │   ├── routes/              # Rotas da API
+│   │   ├── middlewares/         # Middlewares
+│   │   ├── config/              # Configurações
+│   │   ├── database/            # Migrações e seeds
+│   │   └── server.js            # Servidor principal
+│   ├── uploads/                 # Arquivos enviados
+│   └── package.json
 ├── packages/
-│   ├── ui/                      # Shared UI Components
-│   │   ├── src/
-│   │   │   ├── components/      # Cross-platform components
-│   │   │   │   ├── button/
-│   │   │   │   │   ├── button.tsx
-│   │   │   │   │   ├── button.stories.tsx
-│   │   │   │   │   ├── button.test.tsx
-│   │   │   │   │   └── index.ts
-│   │   │   │   ├── input/
-│   │   │   │   ├── card/
-│   │   │   │   ├── avatar/
-│   │   │   │   └── index.ts
-│   │   │   ├── icons/           # SVG icon components
-│   │   │   ├── themes/          # Design tokens
-│   │   │   └── index.ts         # Main export
-│   │   ├── package.json
-│   │   ├── tailwind.config.js
-│   │   └── tsconfig.json
-│   │
-│   ├── utils/                   # Shared Utilities
-│   │   ├── src/
-│   │   │   ├── api/             # API client & types
-│   │   │   │   ├── client.ts    # Axios instance
-│   │   │   │   ├── types.ts     # API response types
-│   │   │   │   ├── auth.ts      # Auth API calls
-│   │   │   │   ├── users.ts     # User API calls
-│   │   │   │   ├── products.ts  # Product API calls
-│   │   │   │   └── index.ts
-│   │   │   ├── hooks/           # Shared React hooks
-│   │   │   │   ├── use-auth.ts
-│   │   │   │   ├── use-api.ts
-│   │   │   │   └── index.ts
-│   │   │   ├── validation/      # Zod schemas
-│   │   │   │   ├── auth.ts
-│   │   │   │   ├── user.ts
-│   │   │   │   ├── product.ts
-│   │   │   │   └── index.ts
-│   │   │   ├── utils/           # Helper functions
-│   │   │   │   ├── cn.ts        # Class name utility
-│   │   │   │   ├── format.ts    # Formatters
-│   │   │   │   ├── constants.ts # App constants
-│   │   │   │   └── index.ts
-│   │   │   └── index.ts
-│   │   ├── package.json
-│   │   └── tsconfig.json
-│   │
-│   └── config/                  # Shared configurations
-│       ├── eslint/
-│       ├── tailwind/
-│       ├── typescript/
-│       └── package.json
-│
-├── backend/                     # Django API
-│   ├── modify_api/             # Django project
-│   │   ├── __init__.py
-│   │   ├── settings/           # Split settings
-│   │   │   ├── __init__.py
-│   │   │   ├── base.py         # Base settings
-│   │   │   ├── development.py  # Dev settings
-│   │   │   ├── production.py   # Prod settings
-│   │   │   └── testing.py      # Test settings
-│   │   ├── urls.py
-│   │   ├── wsgi.py
-│   │   └── asgi.py             # For Django Channels
-│   │
-│   ├── apps/                   # Django apps
-│   │   ├── accounts/           # User management
-│   │   │   ├── models/
-│   │   │   │   ├── __init__.py
-│   │   │   │   ├── user.py     # Custom User model
-│   │   │   │   └── profile.py  # User profiles
-│   │   │   ├── serializers/
-│   │   │   ├── views/
-│   │   │   ├── admin.py
-│   │   │   ├── apps.py
-│   │   │   └── urls.py
-│   │   │
-│   │   ├── products/           # Product management
-│   │   │   ├── models/
-│   │   │   │   ├── __init__.py
-│   │   │   │   ├── product.py
-│   │   │   │   ├── category.py
-│   │   │   │   └── image.py
-│   │   │   ├── serializers/
-│   │   │   ├── views/
-│   │   │   ├── admin.py
-│   │   │   └── urls.py
-│   │   │
-│   │   ├── orders/             # Order management
-│   │   │   ├── models/
-│   │   │   │   ├── __init__.py
-│   │   │   │   ├── order.py
-│   │   │   │   └── payment.py
-│   │   │   ├── serializers/
-│   │   │   ├── views/
-│   │   │   └── urls.py
-│   │   │
-│   │   └── chat/               # Chat system
-│   │       ├── models/
-│   │       ├── consumers.py    # WebSocket consumers
-│   │       ├── routing.py      # WebSocket routing
-│   │       └── serializers/
-│   │
-│   ├── requirements/           # Requirements files
-│   │   ├── base.txt           # Base requirements
-│   │   ├── development.txt    # Dev requirements
-│   │   ├── production.txt     # Prod requirements
-│   │   └── testing.txt        # Test requirements
-│   │
-│   ├── tests/                 # Test suites
-│   │   ├── test_accounts/
-│   │   ├── test_products/
-│   │   ├── test_orders/
-│   │   └── fixtures/
-│   │
-│   ├── scripts/               # Management scripts
-│   │   ├── setup_db.py
-│   │   └── seed_data.py
-│   │
-│   ├── manage.py
-│   ├── requirements.txt       # Main requirements
-│   ├── Dockerfile
-│   ├── docker-compose.yml
-│   └── pytest.ini
-│
-├── .github/                   # CI/CD
-│   └── workflows/
-│       ├── backend-tests.yml
-│       ├── frontend-tests.yml
-│       ├── deploy-staging.yml
-│       └── deploy-production.yml
-│
-├── docs/                      # Documentation
-│   ├── api/                   # API documentation
-│   ├── development/           # Dev guides
-│   └── deployment/            # Deploy guides
-│
-├── scripts/                   # Project scripts
-│   ├── setup.sh              # Initial setup
-│   ├── dev.sh                # Development start
-│   └── deploy.sh             # Deployment
-│
-├── .env.example              # Environment template
-├── .gitignore
-├── package.json              # Root package.json
-├── turbo.json
-└── README.md
+│   ├── ui/                      # Componentes visuais reutilizáveis
+│   └── utils/                   # Funções auxiliares
+├── docs/                        # Documentação do projeto
+├── .github/                     # GitHub Actions para CI/CD
+└── turbo.json                   # Configuração do Turborepo
 ```
+
+## 🗄️ Arquitetura de Dados
+
+### Modelos Principais
+
+#### 1. **User** (Usuários)
+```javascript
+{
+  id: UUID,
+  email: String (unique),
+  password: String (hashed),
+  userType: ENUM('CLIENT', 'DESIGNER', 'ADMIN'),
+  firstName: String,
+  lastName: String,
+  phone: String,
+  isVerified: Boolean,
+  isActive: Boolean,
+  preferences: JSON,
+  notificationSettings: JSON,
+  createdAt: DateTime,
+  updatedAt: DateTime
+}
+```
+
+#### 2. **DesignerProfile** (Perfil do Designer)
+```javascript
+{
+  id: UUID,
+  userId: UUID (FK),
+  businessName: String,
+  bio: Text,
+  specialties: Array<String>,
+  experience: Integer,
+  portfolioImages: Array<String>,
+  socialLinks: JSON,
+  isVerified: Boolean,
+  rating: Decimal,
+  totalOrders: Integer,
+  responseTime: Integer,
+  createdAt: DateTime,
+  updatedAt: DateTime
+}
+```
+
+#### 3. **Product** (Produtos)
+```javascript
+{
+  id: UUID,
+  designerId: UUID (FK),
+  title: String,
+  description: Text,
+  categoryId: UUID (FK),
+  basePrice: Decimal,
+  customizable: Boolean,
+  isUpcycling: Boolean,
+  isVintage: Boolean,
+  status: ENUM('DRAFT', 'ACTIVE', 'INACTIVE'),
+  images: Array<String>,
+  tags: Array<String>,
+  seoSlug: String,
+  viewCount: Integer,
+  favoriteCount: Integer,
+  createdAt: DateTime,
+  updatedAt: DateTime
+}
+```
+
+#### 4. **Order** (Pedidos)
+```javascript
+{
+  id: UUID,
+  clientId: UUID (FK),
+  designerId: UUID (FK),
+  status: ENUM('PENDING', 'CONFIRMED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'),
+  totalAmount: Decimal,
+  paymentStatus: ENUM('PENDING', 'PAID', 'REFUNDED'),
+  deliveryAddress: JSON,
+  estimatedDelivery: Date,
+  notes: Text,
+  createdAt: DateTime,
+  updatedAt: DateTime
+}
+```
+
+### Relacionamentos
+- User 1:1 DesignerProfile (se designer)
+- User 1:N Address
+- User 1:N Order (como cliente)
+- DesignerProfile 1:N Product
+- DesignerProfile 1:N Order (como designer)
+- Product N:M Material
+- Order 1:N OrderItem
+- User N:M Product (wishlist)
+
+## 🔄 Fluxos Principais
+
+### 1. Autenticação
+```
+1. Cliente/Designer se registra
+2. Validação de email
+3. Login com JWT
+4. Middleware de autenticação em rotas protegidas
+```
+
+### 2. Pedido Personalizado
+```
+1. Cliente navega produtos
+2. Seleciona produto customizável
+3. Inicia chat com designer
+4. Negociação de detalhes
+5. Confirmação e pagamento
+6. Acompanhamento em tempo real
+```
+
+### 3. Chat em Tempo Real
+```
+1. Cliente/Designer inicia conversa
+2. Socket.IO estabelece conexão
+3. Mensagens em tempo real
+4. Notificações push
+5. Histórico persistido
+```
+
+## 🚀 Implementação por Fases
+
+### **Fase 1: Foundation (✅ Concluída)**
+- ✅ Setup do monorepo
+- ✅ Configuração do backend Node.js
+- ✅ Modelos de dados principais
+- ✅ Sistema de autenticação JWT
+- ✅ APIs básicas (CRUD)
+
+### **Fase 2: Core Features (🔄 Em Progresso)**
+- ✅ Sistema de produtos
+- ✅ Carrinho de compras
+- ✅ Sistema de pedidos
+- ✅ Chat em tempo real (Socket.IO)
+- ⏳ Upload de arquivos
+- ⏳ Sistema de notificações
+
+### **Fase 3: Advanced Features (📋 Planejada)**
+- 📋 Sistema de pagamentos
+- 📋 Avaliações e reviews
+- 📋 Analytics e métricas
+- 📋 Sistema de disputas
+- 📋 Integração com logística
+
+### **Fase 4: Polish & Deploy (📋 Planejada)**
+- 📋 Testes automatizados
+- 📋 Performance optimization
+- 📋 SEO e acessibilidade
+- 📋 Deploy em produção
+- 📋 Monitoramento
+
+## 🔐 Segurança
+
+### Autenticação & Autorização
+- JWT tokens com refresh
+- Middleware de autenticação
+- Role-based access control
+- Rate limiting por IP
+- Validação de entrada
+
+### Proteção de Dados
+- Senhas hasheadas (bcrypt)
+- Validação de uploads
+- Sanitização de dados
+- CORS configurado
+- Headers de segurança (Helmet)
+
+## 📊 Performance
+
+### Backend
+- Connection pooling (Sequelize)
+- Query optimization
+- Caching estratégico
+- Compression middleware
+- Health checks
+
+### Frontend
+- Code splitting
+- Image optimization
+- Lazy loading
+- Bundle optimization
+- CDN para assets
+
+## 🧪 Testes
+
+### Backend
+- Unit tests (Jest)
+- Integration tests
+- API endpoint tests
+- Database tests
+
+### Frontend
+- Component tests (Jest + Testing Library)
+- E2E tests (Playwright)
+- Visual regression tests
+
+## 📈 Monitoramento
+
+### Métricas
+- API response times
+- Error rates
+- User engagement
+- Business metrics
+
+### Logging
+- Structured logging
+- Error tracking
+- Performance monitoring
+- User activity logs
+
+## 🚀 Deploy
+
+### Staging
+- Docker containers
+- CI/CD pipeline
+- Automated testing
+- Database migrations
+
+### Production
+- Load balancing
+- Auto-scaling
+- Backup strategy
+- Monitoring & alerts
+
+---
+
+**Status Atual**: Backend Node.js 85% implementado, pronto para desenvolvimento frontend e integração completa.
 
 ## 🗓️ Cronograma de Implementação
 

@@ -5,10 +5,10 @@ Aplicativo para conectar designers de moda a clientes, com foco em personalizaç
 ## 🛠️ Stack Tecnológica
 
 - **Frontend**: React Native (Expo) + Next.js + TypeScript
-- **Backend**: Django + Django REST Framework + PostgreSQL
+- **Backend**: Node.js + Express.js + PostgreSQL + Sequelize ORM
 - **Monorepo**: Turborepo
 - **Styling**: Tailwind CSS
-- **Realtime**: Django Channels (WebSocket)
+- **Realtime**: Socket.IO (WebSocket)
 
 ## 📁 Estrutura do Projeto
 
@@ -17,7 +17,7 @@ modify/
 ├── apps/
 │   ├── mobile/          # React Native com Expo
 │   └── web/             # Next.js
-├── backend/             # Django + DRF
+├── backendNode/         # Node.js + Express.js
 ├── packages/
 │   ├── ui/              # Componentes visuais reutilizáveis
 │   └── utils/           # Funções auxiliares
@@ -30,7 +30,6 @@ modify/
 
 ### Pré-requisitos
 - Node.js 18+
-- Python 3.11+
 - PostgreSQL 14+
 - Docker (opcional)
 
@@ -49,17 +48,18 @@ npm install
 
 3. **Configure o backend**
 ```bash
-cd backend
-python -m venv venv
-source venv/bin/activate  # Windows: venv\Scripts\activate
-pip install -r requirements.txt
-python manage.py migrate
+cd backendNode
+npm install
+cp .env.example .env
+# Edite o arquivo .env com suas configurações
+npm run migrate
+npm run seed
 ```
 
 4. **Inicie os serviços**
 ```bash
 # Terminal 1 - Backend
-cd backend && python manage.py runserver
+cd backendNode && npm run dev
 
 # Terminal 2 - Frontend
 npm run dev

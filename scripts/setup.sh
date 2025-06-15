@@ -1,235 +1,173 @@
 #!/bin/bash
 
-# =============================================================================
-# MODIFY - Setup Script
-# =============================================================================
-# Initial setup for the entire monorepo
+# Modify Setup Script - Node.js Backend
+# Configura o ambiente de desenvolvimento completo
 
-set -e  # Exit on any error
+set -e
 
-echo "🚀 Starting Modify setup..."
+echo "🚀 Configurando ambiente Modify..."
 
-# =============================================================================
-# COLORS FOR OUTPUT
-# =============================================================================
+# Cores para output
 RED='\033[0;31m'
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
 BLUE='\033[0;34m'
 NC='\033[0m' # No Color
 
-# =============================================================================
-# HELPER FUNCTIONS
-# =============================================================================
-print_step() {
-    echo -e "${BLUE}==>${NC} $1"
-}
-
-print_success() {
-    echo -e "${GREEN}✓${NC} $1"
+# Função para imprimir com cores
+print_status() {
+    echo -e "${GREEN}✅ $1${NC}"
 }
 
 print_warning() {
-    echo -e "${YELLOW}⚠${NC} $1"
+    echo -e "${YELLOW}⚠️  $1${NC}"
 }
 
 print_error() {
-    echo -e "${RED}✗${NC} $1"
+    echo -e "${RED}❌ $1${NC}"
 }
 
-# =============================================================================
-# CHECK PREREQUISITES
-# =============================================================================
-print_step "Checking prerequisites..."
+print_info() {
+    echo -e "${BLUE}ℹ️  $1${NC}"
+}
 
-# Check Node.js
+# Verificar se Node.js está instalado
 if ! command -v node &> /dev/null; then
-    print_error "Node.js is not installed. Please install Node.js 18+"
+    print_error "Node.js não encontrado. Instale Node.js 18+ primeiro."
     exit 1
 fi
 
-NODE_VERSION=$(node --version | cut -d 'v' -f 2 | cut -d '.' -f 1)
+# Verificar versão do Node.js
+NODE_VERSION=$(node -v | cut -d'v' -f2 | cut -d'.' -f1)
 if [ "$NODE_VERSION" -lt 18 ]; then
-    print_error "Node.js version must be 18 or higher. Current: $(node --version)"
+    print_error "Node.js versão 18+ é necessária. Versão atual: $(node -v)"
     exit 1
 fi
 
-print_success "Node.js $(node --version) found"
+print_status "Node.js $(node -v) encontrado"
 
-# Check Python
-if ! command -v python3 &> /dev/null; then
-    print_error "Python 3 is not installed. Please install Python 3.11+"
-    exit 1
-fi
-
-PYTHON_VERSION=$(python3 --version | cut -d ' ' -f 2 | cut -d '.' -f 1,2)
-print_success "Python $(python3 --version) found"
-
-# Check PostgreSQL
+# Verificar se PostgreSQL está instalado
 if ! command -v psql &> /dev/null; then
-    print_warning "PostgreSQL not found. You may need to install it."
-fi
-
-# Check Docker
-if ! command -v docker &> /dev/null; then
-    print_warning "Docker not found. Some features may not work."
+    print_warning "PostgreSQL não encontrado. Instale PostgreSQL 12+ para usar o backend."
+    print_info "Continuando sem configuração de banco..."
+    SKIP_DB=true
 else
-    print_success "Docker found"
+    print_status "PostgreSQL encontrado"
+    SKIP_DB=false
 fi
 
-# =============================================================================
-# SETUP ENVIRONMENT
-# =============================================================================
-print_step "Setting up environment variables..."
+# Instalar dependências do projeto principal
+print_info "Instalando dependências do projeto principal..."
+npm install
+print_status "Dependências do projeto principal instaladas"
 
+# Configurar backend Node.js
+print_info "Configurando backend Node.js..."
+cd backendNode
+
+# Instalar dependências do backend
+npm install
+print_status "Dependências do backend instaladas"
+
+# Configurar variáveis de ambiente
 if [ ! -f .env ]; then
-    if [ -f .env.example ]; then
-        cp .env.example .env
-        print_success "Created .env from .env.example"
-        print_warning "Please edit .env with your actual values"
-    else
-        print_warning ".env.example not found. Creating basic .env"
-        cat > .env << EOF
+    print_info "Criando arquivo .env..."
+    
+    # Gerar JWT secret
+    JWT_SECRET=$(openssl rand -base64 32)
+    
+    cat > .env << EOF
+# Configuração do Servidor
 NODE_ENV=development
-DATABASE_URL=postgresql://modify_user:password@localhost:5432/modify_db
-DJANGO_SECRET_KEY=$(openssl rand -base64 32)
-JWT_SECRET_KEY=$(openssl rand -base64 32)
+PORT=3333
+
+# Configuração do Banco de Dados PostgreSQL
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=modify_db
+DB_USER=postgres
+DB_PASS=password
+
+# JWT Secret
+JWT_SECRET=${JWT_SECRET}
+JWT_EXPIRES_IN=7d
+
+# URLs do Frontend
+FRONTEND_URL=http://localhost:3000
+
+# Upload de Arquivos
+UPLOAD_PATH=uploads/
+MAX_FILE_SIZE=10485760
+
+# Email (opcional)
+EMAIL_HOST=smtp.gmail.com
+EMAIL_PORT=587
+EMAIL_USER=your-email@gmail.com
+EMAIL_PASS=your-app-password
+
+# Redis (opcional)
+REDIS_URL=redis://localhost:6379
+
+# Logs
+LOG_LEVEL=info
 EOF
+    
+    print_status "Arquivo .env criado"
+else
+    print_info "Arquivo .env já existe"
+fi
+
+# Configurar banco de dados (se PostgreSQL estiver disponível)
+if [ "$SKIP_DB" = false ]; then
+    print_info "Configurando banco de dados..."
+    
+    # Criar banco de dados
+    createdb modify_db 2>/dev/null || print_warning "Banco modify_db já existe ou erro ao criar"
+    
+    # Executar migrações
+    if npm run migrate 2>/dev/null; then
+        print_status "Migrações executadas com sucesso"
+        
+        # Executar seeds
+        if npm run seed 2>/dev/null; then
+            print_status "Seeds executados com sucesso"
+        else
+            print_warning "Erro ao executar seeds (opcional)"
+        fi
+    else
+        print_warning "Erro ao executar migrações. Configure o banco manualmente."
     fi
 else
-    print_success ".env already exists"
-fi
-
-# =============================================================================
-# INSTALL DEPENDENCIES
-# =============================================================================
-print_step "Installing dependencies..."
-
-# Root dependencies
-print_step "Installing root dependencies..."
-npm install
-print_success "Root dependencies installed"
-
-# =============================================================================
-# SETUP BACKEND
-# =============================================================================
-print_step "Setting up backend..."
-
-cd backend
-
-# Create virtual environment
-if [ ! -d "venv" ]; then
-    print_step "Creating Python virtual environment..."
-    python3 -m venv venv
-    print_success "Virtual environment created"
-fi
-
-# Activate virtual environment
-source venv/bin/activate
-
-# Install Python dependencies
-if [ -f "requirements.txt" ]; then
-    print_step "Installing Python dependencies..."
-    pip install -r requirements.txt
-    print_success "Python dependencies installed"
-else
-    print_warning "requirements.txt not found in backend/"
+    print_warning "Configuração de banco pulada. Configure PostgreSQL e execute:"
+    print_info "cd backendNode && npm run migrate && npm run seed"
 fi
 
 cd ..
 
-# =============================================================================
-# SETUP DATABASE
-# =============================================================================
-print_step "Setting up database..."
+# Criar diretórios necessários
+print_info "Criando diretórios necessários..."
+mkdir -p backendNode/uploads
+mkdir -p backendNode/logs
+print_status "Diretórios criados"
 
-# Check if PostgreSQL is running
-if command -v pg_isready &> /dev/null; then
-    if pg_isready -q; then
-        print_success "PostgreSQL is running"
-        
-        # Create database if it doesn't exist
-        if ! psql -lqt | cut -d \| -f 1 | grep -qw modify_db; then
-            print_step "Creating database..."
-            createdb modify_db
-            print_success "Database created"
-        else
-            print_success "Database already exists"
-        fi
-    else
-        print_warning "PostgreSQL is not running. Start it manually or use Docker"
-    fi
-else
-    print_warning "PostgreSQL tools not found. Using Docker instead..."
-    
-    # Start PostgreSQL with Docker
-    if command -v docker &> /dev/null; then
-        print_step "Starting PostgreSQL with Docker..."
-        docker run -d \
-            --name modify-postgres \
-            -e POSTGRES_DB=modify_db \
-            -e POSTGRES_USER=modify_user \
-            -e POSTGRES_PASSWORD=password \
-            -p 5432:5432 \
-            postgres:14
-        print_success "PostgreSQL started with Docker"
-    fi
+# Configurar Git hooks (se git estiver disponível)
+if command -v git &> /dev/null && [ -d .git ]; then
+    print_info "Configurando Git hooks..."
+    npx husky install 2>/dev/null || print_warning "Erro ao configurar husky"
+    print_status "Git hooks configurados"
 fi
 
-# =============================================================================
-# RUN MIGRATIONS
-# =============================================================================
-if [ -f "backend/manage.py" ]; then
-    print_step "Running database migrations..."
-    cd backend
-    source venv/bin/activate
-    python manage.py migrate
-    print_success "Migrations completed"
-    cd ..
+echo ""
+print_status "🎉 Configuração concluída!"
+echo ""
+print_info "Para iniciar o desenvolvimento:"
+echo "1. npm run dev (inicia frontend + packages)"
+echo "2. npm run dev:backend (inicia apenas backend)"
+echo "3. Acesse http://localhost:3000 (web) ou http://localhost:3333/health (API)"
+echo ""
+
+if [ "$SKIP_DB" = true ]; then
+    print_warning "⚠️  Lembre-se de configurar PostgreSQL para usar o backend completo"
 fi
 
-# =============================================================================
-# SETUP FRONTEND PACKAGES
-# =============================================================================
-print_step "Setting up frontend packages..."
-
-# Build shared packages
-print_step "Building shared packages..."
-npm run build --workspace=packages/config --if-present
-npm run build --workspace=packages/utils --if-present
-npm run build --workspace=packages/ui --if-present
-print_success "Shared packages built"
-
-# =============================================================================
-# FINAL SETUP
-# =============================================================================
-print_step "Final setup steps..."
-
-# Create necessary directories
-mkdir -p backend/media
-mkdir -p backend/static
-mkdir -p logs
-
-print_success "Directory structure created"
-
-# =============================================================================
-# COMPLETION MESSAGE
-# =============================================================================
-echo ""
-echo "🎉 Setup completed successfully!"
-echo ""
-echo "Next steps:"
-echo "1. Edit .env with your actual values"
-echo "2. Run 'npm run dev' to start development"
-echo "3. Visit http://localhost:3000 for web app"
-echo "4. Visit http://localhost:8000/admin for Django admin"
-echo ""
-echo "Available commands:"
-echo "  npm run dev          # Start all services"
-echo "  npm run dev:web      # Start only web app"
-echo "  npm run dev:mobile   # Start only mobile app"
-echo "  npm run dev:backend  # Start only backend"
-echo "  npm run test         # Run all tests"
-echo "  npm run lint         # Run linting"
-echo ""
-print_success "Happy coding! 🚀" 
+print_info "📚 Documentação completa: README.md" 
