@@ -14,6 +14,7 @@ const budgetRoutes = require("./budget-routes");
 const saleRoutes = require("./sale-routes");
 
 // Rotas principais do Modify
+router.use("/auth", userRoutes); // Rotas de autenticação (register, login)
 router.use("/users", userRoutes);
 router.use("/products", productRoutes);
 router.use("/orders", orderRoutes);
@@ -31,6 +32,7 @@ router.get("/", (req, res) => {
     message: "Modify API - Fashion Marketplace Platform",
     version: "2.0.0",
     endpoints: {
+      auth: "/api/auth",
       users: "/api/users",
       products: "/api/products",
       orders: "/api/orders",

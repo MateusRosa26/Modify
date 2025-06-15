@@ -43,7 +43,9 @@ modelFiles.forEach((file) => {
   const modelPath = path.join(__dirname, file);
   if (fs.existsSync(modelPath)) {
     try {
-      const model = require(modelPath);
+      const modelDefiner = require(modelPath);
+      // Chama a função do modelo passando o sequelize
+      const model = modelDefiner(sequelize);
       if (model && model.name) {
         models[model.name] = model;
       }

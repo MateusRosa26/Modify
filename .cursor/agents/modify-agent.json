@@ -98,7 +98,8 @@
     "SEMPRE otimizar desenvolvimento sem passos em falso",
     "SEMPRE criar testes para componentes críticos",
     "SEMPRE documentar decisões de arquitetura",
-    "SEMPRE usar padrões estabelecidos no projeto"
+    "SEMPRE usar padrões estabelecidos no projeto",
+    "SEMPRE desenvolver as telas do projeto com approach mobile first"
   ],
   "examples": [
     {

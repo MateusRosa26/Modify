@@ -11,44 +11,56 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        // Paleta do Modify - Moda sustentável
+        // Paleta do Modify - Fashion Marketplace
         primary: {
-          50: '#f0f9ff',
-          100: '#e0f2fe', 
-          200: '#bae6fd',
-          300: '#7dd3fc',
-          400: '#38bdf8',
-          500: '#0ea5e9', // Azul principal
-          600: '#0284c7',
-          700: '#0369a1',
-          800: '#075985',
-          900: '#0c4a6e',
-        },
-        secondary: {
-          50: '#fef7ee',
+          50: '#fef7ed',
           100: '#fdedd3',
           200: '#fbd6a5',
           300: '#f8b86d',
           400: '#f59132',
-          500: '#f2720c', // Laranja sustentável
+          500: '#F2720C', // Laranja pêssego - cor primária
           600: '#e35807',
           700: '#bc4208',
           800: '#97350e',
           900: '#7c2d0f',
         },
-        accent: {
-          50: '#f0fdf4',
-          100: '#dcfce7',
-          200: '#bbf7d0',
-          300: '#86efac',
-          400: '#4ade80',
-          500: '#22c55e', // Verde eco
-          600: '#16a34a',
-          700: '#15803d',
-          800: '#166534',
-          900: '#14532d',
+        secondary: {
+          50: '#f7f8f0',
+          100: '#eef0e0',
+          200: '#dde2c2',
+          300: '#c8d09e',
+          400: '#b5c07d',
+          500: '#8F9F5F', // Verde oliva claro - contraponto
+          600: '#7a8651',
+          700: '#656d44',
+          800: '#525739',
+          900: '#434831',
         },
-        // Cores neutras elegantes
+        accent: {
+          50: '#f4f6f0',
+          100: '#e8ede0',
+          200: '#d2dbc2',
+          300: '#b7c59e',
+          400: '#9eaf7d',
+          500: '#6B7A3F', // Verde oliva escuro - destaque
+          600: '#5d6937',
+          700: '#4f572f',
+          800: '#424729',
+          900: '#373b24',
+        },
+        neutral: {
+          50: '#fefcf9',
+          100: '#fdf9f3',
+          200: '#fbf3e7',
+          300: '#f8edd5',
+          400: '#f4e3c1',
+          500: '#F0E6D2', // Creme - cor neutra
+          600: '#d4c4a8',
+          700: '#b8a285',
+          800: '#9c8167',
+          900: '#806654',
+        },
+        // Cores de sistema
         gray: {
           50: '#fafafa',
           100: '#f5f5f5',

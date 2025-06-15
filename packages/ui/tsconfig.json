@@ -14,7 +14,13 @@
     "jsx": "react-jsx"
   },
   "include": [
-    "src/**/*"
+    "src/**/*.ts",
+    "src/**/*.tsx"
+  ],
+  "files": [
+    "src/index.ts",
+    "src/button.tsx",
+    "src/input.tsx"
   ],
   "exclude": [
     "node_modules",

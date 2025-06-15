@@ -12,19 +12,24 @@
     "dev": "turbo dev",
     "dev:web": "turbo dev --filter=web",
     "dev:mobile": "turbo dev --filter=mobile",
-    "dev:backend": "cd backendNode && npm run dev",
+    "dev:backend": "cd backendNode && npm start",
+    "dev:all": "concurrently \"npm run dev:backend\" \"npm run dev:web\" \"npm run dev:mobile\"",
     "lint": "turbo lint",
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
     "type-check": "turbo type-check",
     "clean": "turbo clean",
+    "clean:web": "turbo clean --filter=web",
+    "clean:mobile": "turbo clean --filter=mobile",
     "test": "turbo test",
     "test:watch": "turbo test:watch",
     "test:coverage": "turbo test:coverage",
+    "test:integration": "node scripts/test-integration.js",
     "db:migrate": "cd backendNode && npm run migrate",
     "db:seed": "cd backendNode && npm run seed",
     "db:reset": "cd backendNode && npm run db:drop && npm run db:create && npm run migrate && npm run seed",
     "start:backend": "cd backendNode && npm start",
-    "setup": "npm install && cd backendNode && npm install"
+    "setup": "npm install && cd backendNode && npm install",
+    "start:prod": "cd backendNode && npm run start:prod"
   },
   "devDependencies": {
     "@changesets/cli": "^2.27.1",
@@ -33,6 +38,8 @@
     "@types/node": "^20.10.4",
     "@typescript-eslint/eslint-plugin": "^6.14.0",
     "@typescript-eslint/parser": "^6.14.0",
+    "concurrently": "^9.1.2",
+    "cross-env": "^7.0.3",
     "eslint": "^8.55.0",
     "eslint-config-next": "^14.0.4",
     "eslint-config-prettier": "^9.1.0",
@@ -41,10 +48,9 @@
     "husky": "^8.0.3",
     "lint-staged": "^15.2.0",
     "prettier": "^3.1.1",
+    "rimraf": "^5.0.5",
     "turbo": "^1.11.2",
-    "typescript": "^5.3.3",
-    "cross-env": "^7.0.3",
-    "rimraf": "^5.0.5"
+    "typescript": "^5.3.3"
   },
   "engines": {
     "node": ">=18",
@@ -60,4 +66,4 @@
       "prettier --write"
     ]
   }
-} 
+}
