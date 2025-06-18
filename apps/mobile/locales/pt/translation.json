@@ -1,0 +1,43 @@
+{
+  "welcome": {
+    "title": "Bem-vindo ao Modify!",
+    "subtitle": "O e-commerce favorito para amantes de moda.",
+    "button": "Começar"
+  },
+  "intro1": {
+    "title": "Descubra algo novo",
+    "subtitle": "Novidades especiais só para você.",
+    "button": "Comprar agora"
+  },
+  "intro2": {
+    "title": "Atualize seu visual",
+    "subtitle": "Marcas e materiais favoritos só para você.",
+    "button": "Comprar agora"
+  },
+  "intro3": {
+    "title": "Explore seu estilo verdadeiro",
+    "subtitle": "Relaxe e deixe que trazemos os estilos que você ama.",
+    "button": "Comprar agora"
+  },
+  "signup": {
+    "title": "Crie sua conta",
+    "name": "Nome",
+    "email": "E-mail",
+    "password": "Senha",
+    "confirmPassword": "Confirmar senha",
+    "button": "Cadastrar",
+    "social": "Ou cadastre-se com",
+    "alreadyAccount": "Já tem uma conta?",
+    "login": "Entrar"
+  },
+  "login": {
+    "title": "Entre na sua conta",
+    "email": "E-mail",
+    "password": "Senha",
+    "forgot": "Esqueci a senha",
+    "button": "Entrar",
+    "social": "Ou entre com",
+    "noAccount": "Não tem uma conta?",
+    "signup": "Cadastrar"
+  }
+}

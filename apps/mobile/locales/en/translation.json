@@ -1,0 +1,43 @@
+{
+  "welcome": {
+    "title": "Welcome to Modify!",
+    "subtitle": "The favorite e-commerce for fashion lovers.",
+    "button": "Get Started"
+  },
+  "intro1": {
+    "title": "Discover something new",
+    "subtitle": "Special new arrivals just for you.",
+    "button": "Shopping now"
+  },
+  "intro2": {
+    "title": "Update trendy outfit",
+    "subtitle": "Favorite brands and materials just for you.",
+    "button": "Shopping now"
+  },
+  "intro3": {
+    "title": "Explore your true style",
+    "subtitle": "Relax and let us bring the styles you love.",
+    "button": "Shopping now"
+  },
+  "signup": {
+    "title": "Create your account",
+    "name": "Name",
+    "email": "Email address",
+    "password": "Password",
+    "confirmPassword": "Confirm password",
+    "button": "Sign Up",
+    "social": "Or sign up with",
+    "alreadyAccount": "Already have an account?",
+    "login": "Log In"
+  },
+  "login": {
+    "title": "Log into your account",
+    "email": "Email address",
+    "password": "Password",
+    "forgot": "Forgot password?",
+    "button": "Log In",
+    "social": "Or log in with",
+    "noAccount": "Don't have an account?",
+    "signup": "Sign Up"
+  }
+}

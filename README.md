@@ -17,7 +17,7 @@ modify/
 ├── apps/
 │   ├── mobile/          # React Native com Expo
 │   └── web/             # Next.js
-├── backendNode/         # Node.js + Express.js
+├── backend/         # Node.js + Express.js
 ├── packages/
 │   ├── ui/              # Componentes visuais reutilizáveis
 │   └── utils/           # Funções auxiliares
@@ -29,6 +29,7 @@ modify/
 ## 🚀 Quick Start
 
 ### Pré-requisitos
+
 - Node.js 18+
 - PostgreSQL 14+
 - Docker (opcional)
@@ -36,19 +37,22 @@ modify/
 ### Instalação
 
 1. **Clone o repositório**
+
 ```bash
 git clone <repo-url>
 cd modify
 ```
 
 2. **Instale dependências**
+
 ```bash
 npm install
 ```
 
 3. **Configure o backend**
+
 ```bash
-cd backendNode
+cd backend
 npm install
 cp .env.example .env
 # Edite o arquivo .env com suas configurações
@@ -57,9 +61,10 @@ npm run seed
 ```
 
 4. **Inicie os serviços**
+
 ```bash
 # Terminal 1 - Backend
-cd backendNode && npm run dev
+cd backend && npm run dev
 
 # Terminal 2 - Frontend
 npm run dev
@@ -72,7 +77,9 @@ npm run dev
 **🎯 Objetivo:** Base sólida para desenvolvimento paralelo web/mobile
 
 **Backend (5-6 dias):**
+
 - [ ] **Day 1-2: Database Models**
+
   - User (Abstract + extensões)
   - DesignerProfile (portfolio, ratings)
   - Product (pricing, status, categories)
@@ -81,6 +88,7 @@ npm run dev
   - Category (hierárquica)
 
 - [ ] **Day 3-4: Authentication System**
+
   - JWT tokens (access + refresh)
   - Permissions (Designer/Client/Owner)
   - Password reset + email verification
@@ -95,7 +103,9 @@ npm run dev
   - Error handling + API versioning
 
 **Frontend Foundation (2-3 dias):**
+
 - [ ] **API Integration**
+
   - React Query setup + cache
   - Axios client + interceptors
   - Auth token management
@@ -110,6 +120,7 @@ npm run dev
   - Error handling utilities
 
 **DevOps (1 dia):**
+
 - [ ] **CI/CD Pipeline**
   - GitHub Actions (lint, test, build)
   - Staging deployment
@@ -118,6 +129,7 @@ npm run dev
   - Monitoring setup (Sentry)
 
 **✅ Critérios de Aceite:**
+
 - 100% backend tests passing
 - APIs documented (Swagger)
 - Frontend can authenticate
@@ -130,7 +142,9 @@ npm run dev
 **🎯 Objetivo:** Implementar design system + auth completo
 
 **Design System (2 dias):**
+
 - [ ] **Base Components**
+
   - Button (variants: primary, secondary, danger + sizes)
   - Input (text, email, password + validation states)
   - Card (product, profile + hover effects)
@@ -144,7 +158,9 @@ npm run dev
   - Grid system + breakpoints
 
 **Authentication UI (2-3 dias):**
+
 - [ ] **Auth Flows**
+
   - Login (email/password + validation)
   - Register (Client vs Designer selection)
   - Password reset (email flow)
@@ -159,13 +175,15 @@ npm run dev
   - Route protection
 
 **Navigation (1 dia):**
+
 - [ ] **Route Architecture**
   - Public routes (/login, /register, /about)
   - Protected routes (/dashboard, /profile)
-  - Role-specific routes (/designer/*, /client/*)
+  - Role-specific routes (/designer/_, /client/_)
   - Deep linking (mobile)
 
 **✅ Critérios de Aceite:**
+
 - Design system 100% consistent
 - Auth flow zero bugs
 - Responsive on all devices
@@ -178,7 +196,9 @@ npm run dev
 **🎯 Objetivo:** Onboarding completo + gestão de perfis
 
 **Designer Profile (4-5 dias):**
+
 - [ ] **Profile Creation (Multi-step)**
+
   - Basic info (name, bio, location)
   - Specialties (searchable tags)
   - Portfolio upload (drag&drop, multiple)
@@ -193,6 +213,7 @@ npm run dev
   - Recent products preview
 
 **Client Profile (2-3 dias):**
+
 - [ ] **Profile Management**
   - Basic info + preferences
   - Style preferences (tags)
@@ -201,6 +222,7 @@ npm run dev
   - Order history preview
 
 **Onboarding (2 dias):**
+
 - [ ] **Progressive Onboarding**
   - Welcome sequence
   - Role selection wizard
@@ -209,6 +231,7 @@ npm run dev
   - Skip/complete later options
 
 **✅ Critérios de Aceite:**
+
 - Profile completion rate > 80%
 - Image upload success rate > 95%
 - Mobile onboarding smooth
@@ -221,7 +244,9 @@ npm run dev
 **🎯 Objetivo:** CRUD completo + display otimizado
 
 **Product Management (4-5 dias):**
+
 - [ ] **Designer Dashboard**
+
   - Product list (published/draft/archived)
   - Quick stats (views, likes, orders)
   - Bulk actions (edit, delete, duplicate)
@@ -235,7 +260,9 @@ npm run dev
   - Upcycling toggle + story
 
 **Product Display (3-4 dias):**
+
 - [ ] **Product Cards**
+
   - Grid/list view toggle
   - Lazy loading + virtualization
   - Quick actions (save, share)
@@ -250,6 +277,7 @@ npm run dev
   - Contact designer flow
 
 **Categories (1 dia):**
+
 - [ ] **Taxonomy System**
   - Clothing categories
   - Style tags
@@ -258,6 +286,7 @@ npm run dev
   - Size standards
 
 **✅ Critérios de Aceite:**
+
 - Product creation < 5 minutes
 - Image optimization automatic
 - Search indexing working
@@ -270,7 +299,9 @@ npm run dev
 **🎯 Objetivo:** Busca robusta + recomendações
 
 **Search Engine (3-4 dias):**
+
 - [ ] **Backend Search**
+
   - PostgreSQL full-text search
   - Fuzzy matching + typo tolerance
   - Search analytics + tracking
@@ -284,6 +315,7 @@ npm run dev
   - Availability status
 
 **Discovery (2-3 dias):**
+
 - [ ] **Recommendation Engine**
   - Similar products (ML-based)
   - Popular products (trending)
@@ -292,6 +324,7 @@ npm run dev
   - Seasonal suggestions
 
 **Search UI (1 dia):**
+
 - [ ] **Search Interface**
   - Auto-complete suggestions
   - Search history
@@ -300,6 +333,7 @@ npm run dev
   - Infinite scroll results
 
 **✅ Critérios de Aceite:**
+
 - Search response < 500ms
 - Filters work in combination
 - Zero empty result bugs
@@ -312,7 +346,9 @@ npm run dev
 **🎯 Objetivo:** Chat tempo real + workflow pedidos
 
 **Real-time Chat (5-6 dias):**
+
 - [ ] **WebSocket Infrastructure**
+
   - Django Channels setup
   - Chat rooms (1:1 client-designer)
   - Message types (text, image, file)
@@ -327,7 +363,9 @@ npm run dev
   - Message status (sent/delivered/read)
 
 **Order System (4-5 dias):**
+
 - [ ] **Order Workflow**
+
   - Custom product request
   - Designer quote submission
   - Client approval/rejection
@@ -342,6 +380,7 @@ npm run dev
   - Payment status updates
 
 **Notifications (1 dia):**
+
 - [ ] **Multi-channel Notifications**
   - Push notifications (mobile)
   - Email notifications
@@ -350,6 +389,7 @@ npm run dev
   - Real-time updates
 
 **✅ Critérios de Aceite:**
+
 - Chat latency < 100ms
 - Payment success rate > 98%
 - Message delivery guaranteed
@@ -362,7 +402,9 @@ npm run dev
 **🎯 Objetivo:** Entrega + sistema avaliações
 
 **Logistics (4-5 dias):**
+
 - [ ] **Shipping Integration**
+
   - Correios API + transportadoras
   - Shipping cost calculation
   - Address validation
@@ -376,6 +418,7 @@ npm run dev
   - Delivery issues reporting
 
 **Review System (3-4 dias):**
+
 - [ ] **Rating & Feedback**
   - Order rating (1-5 stars)
   - Written reviews + photos
@@ -384,6 +427,7 @@ npm run dev
   - Aggregate rating calculation
 
 **✅ Critérios de Aceite:**
+
 - Shipping cost accuracy 100%
 - Tracking updates real-time
 - Review submission smooth
@@ -396,6 +440,7 @@ npm run dev
 **🎯 Objetivo:** Features sustentáveis + produção
 
 **Sustainability (3-4 dias):**
+
 - [ ] **Environmental Impact**
   - Carbon footprint calculator
   - Material reuse scoring
@@ -404,7 +449,9 @@ npm run dev
   - Eco-friendly designer rewards
 
 **Production Readiness (4-5 dias):**
+
 - [ ] **Performance Optimization**
+
   - Bundle size analysis
   - Image optimization (WebP, lazy loading)
   - Caching strategies
@@ -419,6 +466,7 @@ npm run dev
   - Mobile device testing
 
 **Launch (1 dia):**
+
 - [ ] **Deployment**
   - Production environment setup
   - Domain + SSL configuration
@@ -427,6 +475,7 @@ npm run dev
   - Backup strategies
 
 **✅ Critérios de Aceite:**
+
 - Performance score > 90
 - Zero security vulnerabilities
 - Accessibility AA compliant
@@ -436,16 +485,16 @@ npm run dev
 
 ## 📈 KPIs & Métricas de Sucesso
 
-| Sprint | Métrica Principal | Target |
-|--------|------------------|--------|
-| 0 | Tests passing | 100% |
-| 1 | Auth success rate | 99% |
-| 2 | Profile completion | >80% |
-| 3 | Product upload success | >95% |
-| 4 | Search response time | <500ms |
-| 5 | Chat message delivery | 100% |
-| 6 | Shipping accuracy | 100% |
-| 7 | Performance score | >90 |
+| Sprint | Métrica Principal      | Target |
+| ------ | ---------------------- | ------ |
+| 0      | Tests passing          | 100%   |
+| 1      | Auth success rate      | 99%    |
+| 2      | Profile completion     | >80%   |
+| 3      | Product upload success | >95%   |
+| 4      | Search response time   | <500ms |
+| 5      | Chat message delivery  | 100%   |
+| 6      | Shipping accuracy      | 100%   |
+| 7      | Performance score      | >90    |
 
 > **🔄 Metodologia:** Scrum com sprints 1-2 semanas, reviews semanais, retrospectivas e ajustes contínuos baseados em feedback real.
 
@@ -455,4 +504,4 @@ Este projeto segue metodologia Scrum com sprints de 1-2 semanas.
 
 ## 📄 Licença
 
-MIT License 
+MIT License

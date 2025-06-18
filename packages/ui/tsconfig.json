@@ -1,1 +1,23 @@
-﻿{"compilerOptions":{"target":"ES2022","lib":["ES2022","DOM","DOM.Iterable"],"module":"ESNext","moduleResolution":"node","esModuleInterop":true,"allowSyntheticDefaultImports":true,"declaration":true,"declarationMap":true,"outDir":"./dist","rootDir":"./src","composite":true,"skipLibCheck":true,"jsx":"react-jsx","strict":true,"noEmit":false,"forceConsistentCasingInFileNames":true,"isolatedModules":true,"baseUrl":".","paths":{"@modify/utils":["../utils/src"],"@modify/utils/*":["../utils/src/*"]}},"include":["src/**/*.ts","src/**/*.tsx"],"exclude":["node_modules","dist","**/*.test.*","**/*.spec.*"]}
+﻿{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "node",
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "declaration": true,
+    "declarationMap": true,
+    "outDir": "./dist",
+    "rootDir": "./src",
+    "composite": true,
+    "skipLibCheck": true,
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmit": false,
+    "forceConsistentCasingInFileNames": true,
+    "isolatedModules": true
+  },
+  "include": ["src/**/*.ts", "src/**/*.tsx"],
+  "exclude": ["node_modules", "dist", "**/*.test.*", "**/*.spec.*"]
+}

@@ -1,81 +1,35 @@
-import { View, Text, ScrollView, SafeAreaView } from 'react-native';
-import { Button } from '@modify/ui';
-import { useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
+import { useRouter } from "expo-router";
+import { useTranslation } from "react-i18next";
+import { ImageBackground, Text, TouchableOpacity, View } from "react-native";
 
-export default function WelcomePage() {
+export default function Welcome() {
   const router = useRouter();
-
+  const { t } = useTranslation();
   return (
-    <SafeAreaView className="flex-1 bg-neutral-50">
-      <StatusBar style="dark" />
-      <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
-        <View className="flex-1 px-6 py-8">
-          {/* Logo/Header */}
-          <View className="items-center mb-12 mt-8">
-            <Text className="text-4xl font-bold text-primary-600 mb-2">Modify</Text>
-            <Text className="text-lg text-gray-600 text-center">
-              Conectando designers e clientes para criações únicas
+    <View className="flex-1 bg-background">
+      <ImageBackground
+        source={require("../assets/images/welcome.png")}
+        className="flex-1 w-full h-full justify-center items-center"
+        resizeMode="cover"
+      >
+        <View className="absolute inset-0 bg-black/50" />
+        <View className="flex-1 justify-center items-center p-[32px]">
+          <Text className="text-[28px] font-bold text-white text-center mb-[16px]">
+            {t("welcome.title")}
+          </Text>
+          <Text className="text-[16px] text-white text-center mb-[32px]">
+            {t("welcome.subtitle")}
+          </Text>
+          <TouchableOpacity
+            className="bg-secondary py-[14px] px-[32px] rounded-[24px]"
+            onPress={() => router.push("/Onboarding")}
+          >
+            <Text className="text-primary font-bold text-[16px]">
+              {t("welcome.button")}
             </Text>
-          </View>
-
-          {/* Hero Illustration Placeholder */}
-          <View className="bg-primary-100 rounded-2xl h-64 mb-12 items-center justify-center">
-            <Text className="text-primary-600 font-medium">Hero Illustration</Text>
-          </View>
-
-          {/* Features */}
-          <View className="space-y-6 mb-12">
-            <View className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
-              <Text className="text-xl font-semibold text-gray-900 mb-2">
-                Designers Únicos
-              </Text>
-              <Text className="text-gray-600">
-                Conecte-se com designers talentosos e crie peças exclusivas para você
-              </Text>
-            </View>
-
-            <View className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
-              <Text className="text-xl font-semibold text-gray-900 mb-2">
-                Sustentável
-              </Text>
-              <Text className="text-gray-600">
-                Promovemos moda consciente através do upcycling e materiais sustentáveis
-              </Text>
-            </View>
-
-            <View className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
-              <Text className="text-xl font-semibold text-gray-900 mb-2">
-                Personalizado
-              </Text>
-              <Text className="text-gray-600">
-                Cada peça é única e feita especialmente para você
-              </Text>
-            </View>
-          </View>
-
-          {/* CTAs */}
-          <View className="space-y-4">
-            <Button
-              variant="primary"
-              size="lg"
-              onPress={() => router.push('/signup')}
-              className="w-full"
-            >
-              Começar Agora
-            </Button>
-
-            <Button
-              variant="outline"
-              size="lg"
-              onPress={() => router.push('/login')}
-              className="w-full border-primary-500 text-primary-600"
-            >
-              Já tenho conta
-            </Button>
-          </View>
+          </TouchableOpacity>
         </View>
-      </ScrollView>
-    </SafeAreaView>
+      </ImageBackground>
+    </View>
   );
-} 
+}

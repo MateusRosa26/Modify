@@ -63,7 +63,7 @@ print_status "Dependências do projeto principal instaladas"
 
 # Configurar backend Node.js
 print_info "Configurando backend Node.js..."
-cd backendNode
+cd backend
 
 # Instalar dependências do backend
 npm install
@@ -139,15 +139,15 @@ if [ "$SKIP_DB" = false ]; then
     fi
 else
     print_warning "Configuração de banco pulada. Configure PostgreSQL e execute:"
-    print_info "cd backendNode && npm run migrate && npm run seed"
+    print_info "cd backend && npm run migrate && npm run seed"
 fi
 
 cd ..
 
 # Criar diretórios necessários
 print_info "Criando diretórios necessários..."
-mkdir -p backendNode/uploads
-mkdir -p backendNode/logs
+mkdir -p backend/uploads
+mkdir -p backend/logs
 print_status "Diretórios criados"
 
 # Configurar Git hooks (se git estiver disponível)

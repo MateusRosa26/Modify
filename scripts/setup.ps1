@@ -66,7 +66,7 @@ Write-Status "Dependências do projeto principal instaladas"
 
 # Configurar backend Node.js
 Write-Info "Configurando backend Node.js..."
-Set-Location backendNode
+Set-Location backend
 
 # Instalar dependências do backend
 npm install
@@ -162,15 +162,15 @@ if (-not $SkipDB -and $postgresInstalled) {
     }
 } else {
     Write-Warning "Configuração de banco pulada. Configure PostgreSQL e execute:"
-    Write-Info "cd backendNode; npm run migrate; npm run seed"
+    Write-Info "cd backend; npm run migrate; npm run seed"
 }
 
 Set-Location ..
 
 # Criar diretórios necessários
 Write-Info "Criando diretórios necessários..."
-New-Item -ItemType Directory -Force -Path "backendNode/uploads" | Out-Null
-New-Item -ItemType Directory -Force -Path "backendNode/logs" | Out-Null
+New-Item -ItemType Directory -Force -Path "backend/uploads" | Out-Null
+New-Item -ItemType Directory -Force -Path "backend/logs" | Out-Null
 Write-Status "Diretórios criados"
 
 # Configurar Git hooks (se git estiver disponível)
