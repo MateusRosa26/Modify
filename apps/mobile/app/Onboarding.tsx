@@ -44,11 +44,11 @@ export default function Onboarding() {
 
   return (
     <View className="flex-1 bg-background relative">
-      <View className="items-center mt-[60px] mb-[8px]">
-        <Text className="text-[22px] font-bold text-primary text-center mb-[8px]">
+      <View className="items-center mt-[10vh] mb-[8px]">
+        <Text className="text-[22px] font-extrabold  text-center mb-[8px]">
           {t(slide.titleKey)}
         </Text>
-        <Text className="text-[15px] text-primary-light text-center mb-0">
+        <Text className="text-[15px]  text-center mb-0">
           {t(slide.subtitleKey)}
         </Text>
       </View>
@@ -62,7 +62,7 @@ export default function Onboarding() {
         </View>
       </View>
       <View
-        className="absolute left-0 right-0 bottom-0 bg-primary z-0"
+        className="absolute left-0 right-0 bottom-0 bg-[#464447] z-0"
         style={{ height: BOTTOM_HEIGHT }}
       />
       <View
@@ -74,16 +74,16 @@ export default function Onboarding() {
             <View
               key={i}
               className={`w-[10px] h-[10px] rounded-[5px] mx-[4px] ${
-                i === current ? "bg-secondary" : "bg-secondary/50"
+                i === current ? "bg-white" : "border border-white rounded-[5px]"
               }`}
             />
           ))}
         </View>
         <TouchableOpacity
-          className="border-2 border-secondary bg-transparent py-[14px] px-[40px] rounded-[24px] mt-[24px]"
+          className="border-2 border-white bg-transparent py-[14px] px-[40px] rounded-[24px] mt-[24px]"
           onPress={handleNext}
         >
-          <Text className="text-secondary font-bold text-[16px]">
+          <Text className="text-white font-bold text-[16px]">
             {t(slide.buttonKey)}
           </Text>
         </TouchableOpacity>
