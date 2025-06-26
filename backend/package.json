@@ -13,7 +13,15 @@
     "seed": "sequelize-cli db:seed:all",
     "seed:undo": "sequelize-cli db:seed:undo:all",
     "db:create": "sequelize-cli db:create",
-    "db:drop": "sequelize-cli db:drop"
+    "db:drop": "sequelize-cli db:drop",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
+    "test:unit": "jest tests/unit",
+    "test:integration": "jest tests/integration",
+    "test:services": "jest tests/unit/services",
+    "test:controllers": "jest tests/unit/controllers",
+    "test:models": "jest tests/unit/models"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
