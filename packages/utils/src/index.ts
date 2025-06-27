@@ -9,4 +9,9 @@ export type { ClassValue } from 'clsx';
 
 export * from './api-client';
 export * from './hooks/use-auth';
-export * from './hooks/use-backend-status'; 
+export * from './hooks/use-backend-status';
+export * from './hooks/use-seller';
+export * from './hooks/use-seller-products';
+export * from './hooks/use-seller-portfolio';
+export * from './hooks/use-seller-reviews';
+export * from './hooks/use-sellers'; 
