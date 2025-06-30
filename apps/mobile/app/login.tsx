@@ -33,7 +33,7 @@ export default function Login() {
         secureTextEntry
       />
       <View className="w-full max-w-[340px] items-end mb-[1vh]">
-        <TouchableOpacity onPress={() => {}}>
+        <TouchableOpacity onPress={() => router.push("/forgot-password")}>
           <Text className="font-bold text-[3.5vw]">{t("login.forgot")}</Text>
         </TouchableOpacity>
       </View>
