@@ -8,6 +8,7 @@ const models = {};
 // Adiciona sequelize e Sequelize ao objeto models
 models.sequelize = sequelize;
 models.Sequelize = Sequelize;
+models.Op = Sequelize.Op;
 
 // Lista de todos os modelos
 const modelFiles = [

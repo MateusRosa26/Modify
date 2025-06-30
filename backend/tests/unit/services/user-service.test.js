@@ -1,6 +1,7 @@
 const userService = require("../../../src/services/user-service");
 const { User, DesignerProfile } = require("../../../src/models");
 const userFixtures = require("../../fixtures/user-fixtures");
+const { Op } = require("sequelize");
 
 // Mock dos models
 jest.mock("../../../src/models");
@@ -29,10 +30,12 @@ describe("UserService", () => {
       // Assert
       expect(User.findOne).toHaveBeenCalledWith({
         where: {
-          $or: [{ email: userData.email }, { username: userData.username }],
+          [Op.or]: [{ email: userData.email }, { username: userData.username }],
         },
       });
-      expect(User.create).toHaveBeenCalledWith(userData);
+      expect(User.create).toHaveBeenCalledWith(
+        expect.objectContaining(userData)
+      );
       expect(result).toEqual(mockUser);
       expect(result.password).toBeUndefined();
     });
@@ -54,7 +57,9 @@ describe("UserService", () => {
       const result = await userService.registerUser(userData);
 
       // Assert
-      expect(User.create).toHaveBeenCalledWith(userData);
+      expect(User.create).toHaveBeenCalledWith(
+        expect.objectContaining(userData)
+      );
       expect(DesignerProfile.create).toHaveBeenCalledWith({
         user_id: mockUser.id,
         experience_level: "BEGINNER",

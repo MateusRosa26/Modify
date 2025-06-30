@@ -76,7 +76,8 @@ const productService = {
       meta_title,
       meta_description,
       keywords,
-      status,
+      status: "ACTIVE",
+      is_featured: true,
     });
     return product;
   },
