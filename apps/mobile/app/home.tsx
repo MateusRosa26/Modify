@@ -1,7 +1,10 @@
 import { Ionicons } from "@expo/vector-icons";
 import { ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { useRouter } from "expo-router";
 
 export default function Home() {
+  const router = useRouter();
+
   return (
     <ScrollView
       className="flex-1 bg-background"
@@ -189,12 +192,15 @@ export default function Home() {
           <Ionicons name="home" size={26} color="#7A8450" />
           <Text className="text-[11px] text-primary mt-[2px]">Home</Text>
         </View>
-        <View className="items-center flex-1">
+        <TouchableOpacity
+          className="items-center flex-1"
+          onPress={() => router.push("/sellers")}
+        >
           <Ionicons name="search" size={26} color="#A3B18A" />
           <Text className="text-[11px] text-primary-light mt-[2px]">
             Search
           </Text>
-        </View>
+        </TouchableOpacity>
         <View className="items-center flex-1">
           <Ionicons name="cart-outline" size={26} color="#A3B18A" />
           <Text className="text-[11px] text-primary-light mt-[2px]">Cart</Text>
