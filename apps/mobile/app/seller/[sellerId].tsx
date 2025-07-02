@@ -11,6 +11,7 @@ import { ProductCard } from '../../components/ProductCard';
 import { PortfolioCard } from '../../components/PortfolioCard';
 import { CommentsCarousel } from '../../components/CommentsCarousel';
 import { ProductModal } from '../../components/ProductModal';
+import { PortfolioModal } from '../../components/PortfolioModal';
 import { Product } from '../../mock/types/seller';
 
 const screenWidth = Dimensions.get('window').width;
@@ -31,6 +32,8 @@ export default function SellerScreen() {
 
   const [selectedProduct, setSelectedProduct] = React.useState<Product | null>(null);
   const [modalVisible, setModalVisible] = React.useState(false);
+  const [selectedPortfolioImage, setSelectedPortfolioImage] = React.useState<string | undefined>();
+  const [portfolioModalVisible, setPortfolioModalVisible] = React.useState(false);
 
   if (loadingSeller) {
     return (
@@ -96,7 +99,10 @@ export default function SellerScreen() {
             <PortfolioCard
               item={item}
               width={itemWidth}
-              onPress={() => router.push({ pathname: `/seller/${sellerId}/portfolio`, params: { imageId: item.id } })}
+              onPress={() => {
+                setSelectedPortfolioImage(item.image);
+                setPortfolioModalVisible(true);
+              }}
             />
           )}
         />
@@ -114,6 +120,17 @@ export default function SellerScreen() {
         product={selectedProduct}
         reviews={reviews.filter((r) => r.productId === selectedProduct?.id)}
         onClose={() => setModalVisible(false)}
+      />
+
+      {/* Portfolio Modal */}
+      <PortfolioModal
+        visible={portfolioModalVisible}
+        imageUri={selectedPortfolioImage}
+        onClose={() => setPortfolioModalVisible(false)}
+        onSeeAll={() => {
+          setPortfolioModalVisible(false);
+          router.push(`/seller/${sellerId}/portfolio`);
+        }}
       />
     </ScrollView>
   );
