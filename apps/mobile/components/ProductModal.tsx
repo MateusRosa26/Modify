@@ -14,6 +14,8 @@ interface Props {
 export const ProductModal: React.FC<Props> = ({ visible, product, reviews, onClose, onBuy }) => {
   if (!product) return null;
 
+  const [selectedSize, setSelectedSize] = React.useState<string | null>(null);
+
   return (
     <Modal visible={visible} animationType="slide" transparent>
       <View className="flex-1 bg-black/40 justify-end">
@@ -47,11 +49,24 @@ export const ProductModal: React.FC<Props> = ({ visible, product, reviews, onClo
             <Text className="text-2xl font-bold text-primary mb-2">R$ {product.price.toFixed(2)}</Text>
             {/* Description Placeholder */}
             <Text className="text-gray-700 mb-4">Descrição detalhada do produto ainda não disponível.</Text>
-            {/* Color Options Placeholder */}
-            <View className="mb-4">
-              <Text className="font-medium mb-1">Cores disponíveis</Text>
-              <Text className="text-gray-500">Em breve</Text>
-            </View>
+
+            {/* Tamanhos */}
+            {product.sizes?.length && (
+              <View className="mb-4">
+                <Text className="font-medium mb-2">Tamanhos</Text>
+                <View className="flex-row flex-wrap">
+                  {product.sizes.map((size) => (
+                    <TouchableOpacity
+                      key={size}
+                      onPress={() => setSelectedSize(size)}
+                      className={`px-3 py-2 rounded-lg mr-2 mb-2 ${selectedSize === size ? 'bg-primary' : 'bg-gray-200'}`}
+                    >
+                      <Text className={`${selectedSize === size ? 'text-white' : 'text-gray-800'} font-medium`}>{size}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </View>
+            )}
             {/* Reviews */}
             {reviews.length > 0 && (
               <View className="mb-4">
@@ -78,10 +93,11 @@ export const ProductModal: React.FC<Props> = ({ visible, product, reviews, onClo
               <Text className="font-medium text-gray-800">Voltar</Text>
             </TouchableOpacity>
             <TouchableOpacity
-              className="flex-1 bg-primary py-3 rounded-lg items-center"
+              disabled={!selectedSize}
+              className={`flex-1 py-3 rounded-lg items-center ${selectedSize ? 'bg-primary' : 'bg-gray-300'}`}
               onPress={() => product && onBuy?.(product)}
             >
-              <Text className="font-medium text-white">Comprar</Text>
+              <Text className={`font-medium ${selectedSize ? 'text-white' : 'text-gray-500'}`}>Comprar</Text>
             </TouchableOpacity>
           </View>
         </View>
