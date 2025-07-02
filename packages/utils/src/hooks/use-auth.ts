@@ -1,16 +1,21 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { apiClient, type LoginCredentials, type RegisterData, type User } from '../api-client';
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  apiClient,
+  type LoginCredentials,
+  type RegisterData,
+  type User,
+} from "../api-client";
 
 export function useAuth() {
   const queryClient = useQueryClient();
 
   // Query para verificar se usuário está logado
   const { data: user, isLoading: isLoadingUser } = useQuery({
-    queryKey: ['auth', 'user'],
+    queryKey: ["auth", "user"],
     queryFn: async () => {
       const token = apiClient.getToken();
       if (!token) return null;
-      
+
       try {
         const response = await apiClient.getProfile();
         return response.data || null;
@@ -27,11 +32,11 @@ export function useAuth() {
     mutationFn: (credentials: LoginCredentials) => apiClient.login(credentials),
     onSuccess: (response) => {
       if (response.data?.user) {
-        queryClient.setQueryData(['auth', 'user'], response.data.user);
+        queryClient.setQueryData(["auth", "user"], response.data.user);
       }
     },
     onError: (error) => {
-      console.error('Login failed:', error);
+      console.error("Login failed:", error);
     },
   });
 
@@ -40,18 +45,35 @@ export function useAuth() {
     mutationFn: (userData: RegisterData) => apiClient.register(userData),
     onSuccess: (response) => {
       if (response.data?.user) {
-        queryClient.setQueryData(['auth', 'user'], response.data.user);
+        queryClient.setQueryData(["auth", "user"], response.data.user);
       }
     },
     onError: (error) => {
-      console.error('Registration failed:', error);
+      console.error("Registration failed:", error);
     },
+  });
+
+  // Mutation para solicitar recuperação de senha
+  const forgotPasswordMutation = useMutation({
+    mutationFn: (email: string) => apiClient.forgotPassword(email),
+  });
+
+  // Mutation para verificar código de recuperação
+  const verifyResetCodeMutation = useMutation({
+    mutationFn: (data: { email: string; code: string }) =>
+      apiClient.verifyResetCode(data.email, data.code),
+  });
+
+  // Mutation para redefinir senha
+  const resetPasswordMutation = useMutation({
+    mutationFn: (data: { email: string; code: string; new_password: string }) =>
+      apiClient.resetPassword(data.email, data.code, data.new_password),
   });
 
   // Função para logout
   const logout = () => {
     apiClient.logout();
-    queryClient.setQueryData(['auth', 'user'], null);
+    queryClient.setQueryData(["auth", "user"], null);
     queryClient.clear();
   };
 
@@ -66,5 +88,14 @@ export function useAuth() {
     isRegisterLoading: registerMutation.isPending,
     loginError: loginMutation.error,
     registerError: registerMutation.error,
+    forgotPassword: forgotPasswordMutation.mutateAsync,
+    verifyResetCode: verifyResetCodeMutation.mutateAsync,
+    resetPassword: resetPasswordMutation.mutateAsync,
+    isForgotPasswordLoading: forgotPasswordMutation.isPending,
+    isVerifyResetCodeLoading: verifyResetCodeMutation.isPending,
+    isResetPasswordLoading: resetPasswordMutation.isPending,
+    forgotPasswordError: forgotPasswordMutation.error,
+    verifyResetCodeError: verifyResetCodeMutation.error,
+    resetPasswordError: resetPasswordMutation.error,
   };
-} 
+}

@@ -1,12 +1,14 @@
 import React from "react";
 import { View, Text, TouchableOpacity } from "react-native";
 import { useRouter } from "expo-router";
+import { useTranslation } from "react-i18next";
 
 export default function PasswordChangedSuccessScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
 
   const handleGoHome = () => {
-    router.push("/home");
+    router.push("/login");
   };
 
   return (
@@ -54,10 +56,10 @@ export default function PasswordChangedSuccessScreen() {
             textAlign: "center",
           }}
         >
-          Your password has been changed
+          {t("forgotPassword.successTitle")}
         </Text>
         <Text style={{ color: "#555", marginBottom: 32, textAlign: "center" }}>
-          Welcome back! Discover now!
+          {t("forgotPassword.successSubtitle")}
         </Text>
         <TouchableOpacity
           style={{
@@ -70,7 +72,7 @@ export default function PasswordChangedSuccessScreen() {
           onPress={handleGoHome}
         >
           <Text style={{ color: "#fff", fontWeight: "bold", fontSize: 16 }}>
-            Browse home
+            {t("forgotPassword.browseHome")}
           </Text>
         </TouchableOpacity>
       </View>

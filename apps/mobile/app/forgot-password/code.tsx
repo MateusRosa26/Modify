@@ -6,21 +6,34 @@ import {
   TouchableOpacity,
   KeyboardAvoidingView,
   Platform,
+  ActivityIndicator,
 } from "react-native";
-import { useRouter } from "expo-router";
+import { useRouter, useLocalSearchParams } from "expo-router";
+import { useAuth } from "../../hooks/use-auth";
+import { useTranslation } from "react-i18next";
 
 export default function VerificationCodeScreen() {
   const [code, setCode] = useState(["", "", "", ""]);
   const [timer, setTimer] = useState(60);
   const inputs = useRef<(TextInput | null)[]>([]);
   const router = useRouter();
+  const { email } = useLocalSearchParams<{ email: string }>();
+  const { verifyResetCode, isVerifyResetCodeLoading, verifyResetCodeError } =
+    useAuth();
+  const { t } = useTranslation();
 
   React.useEffect(() => {
-    if (timer > 0) {
-      const interval = setInterval(() => setTimer((t) => t - 1), 1000);
-      return () => clearInterval(interval);
-    }
-  }, [timer]);
+    const interval = setInterval(() => {
+      setTimer((t) => {
+        if (t <= 1) {
+          clearInterval(interval);
+          return 0;
+        }
+        return t - 1;
+      });
+    }, 1000);
+    return () => clearInterval(interval);
+  }, []);
 
   const handleChange = (text: string, idx: number) => {
     if (/^\d?$/.test(text)) {
@@ -36,9 +49,19 @@ export default function VerificationCodeScreen() {
     }
   };
 
-  const handleNext = () => {
-    // Aqui você pode validar o código
-    router.push("/forgot-password/new-password");
+  const handleNext = async () => {
+    try {
+      await verifyResetCode({ email, code: code.join("") });
+      router.push({
+        pathname: "/forgot-password/new-password",
+        params: { email, code: code.join("") },
+      });
+    } catch (err) {
+      require("react-native-toast-message").show({
+        type: "error",
+        text1: t("forgotPassword.invalidCode"),
+      });
+    }
   };
 
   return (
@@ -48,10 +71,10 @@ export default function VerificationCodeScreen() {
     >
       <View style={{ flex: 1, padding: 24, justifyContent: "center" }}>
         <Text style={{ fontWeight: "bold", fontSize: 20, marginBottom: 16 }}>
-          Verification code
+          {t("forgotPassword.codeTitle")}
         </Text>
         <Text style={{ color: "#555", marginBottom: 32 }}>
-          Please enter the verification code we sent to your email address
+          {t("forgotPassword.codeInstruction")}
         </Text>
         <View
           style={{
@@ -84,22 +107,35 @@ export default function VerificationCodeScreen() {
             />
           ))}
         </View>
+        {verifyResetCodeError && (
+          <Text style={{ color: "red", marginBottom: 16 }}>
+            {verifyResetCodeError instanceof Error
+              ? verifyResetCodeError.message
+              : t("forgotPassword.invalidCode")}
+          </Text>
+        )}
         <Text style={{ color: "#bbb", marginBottom: 32 }}>
-          Resend in 0:{timer.toString().padStart(2, "0")}
+          {t("forgotPassword.resend", {
+            seconds: timer.toString().padStart(2, "0"),
+          }) || `Reenviar em ${timer}s`}
         </Text>
         <TouchableOpacity
           style={{
-            backgroundColor: "#111",
+            backgroundColor: isVerifyResetCodeLoading ? "#888" : "#111",
             borderRadius: 24,
             paddingVertical: 14,
             alignItems: "center",
           }}
           onPress={handleNext}
-          disabled={code.some((d) => !d)}
+          disabled={code.some((d) => !d) || isVerifyResetCodeLoading}
         >
-          <Text style={{ color: "#fff", fontWeight: "bold", fontSize: 16 }}>
-            Next
-          </Text>
+          {isVerifyResetCodeLoading ? (
+            <ActivityIndicator color="#fff" />
+          ) : (
+            <Text style={{ color: "#fff", fontWeight: "bold", fontSize: 16 }}>
+              {t("forgotPassword.next")}
+            </Text>
+          )}
         </TouchableOpacity>
       </View>
     </KeyboardAvoidingView>

@@ -22,6 +22,7 @@
   "signup": {
     "title": "Crea tu cuenta",
     "name": "Nombre",
+    "surname": "Apellido",
     "email": "Correo electrónico",
     "password": "Contraseña",
     "confirmPassword": "Confirmar contraseña",
@@ -39,5 +40,25 @@
     "social": "O inicia sesión con",
     "noAccount": "¿No tienes una cuenta?",
     "signup": "Registrarse"
+  },
+  "forgotPassword": {
+    "title": "¿Olvidaste tu contraseña?",
+    "instruction": "Ingresa el correo electrónico asociado a tu cuenta y te enviaremos instrucciones para restablecer tu contraseña",
+    "emailPlaceholder": "ingresa tu correo aquí",
+    "next": "Siguiente",
+    "codeTitle": "Código de verificación",
+    "codeInstruction": "Por favor, ingresa el código de verificación que enviamos a tu correo electrónico",
+    "invalidCode": "Código inválido o expirado",
+    "resend": "Reenviar en {{seconds}}s",
+    "newPasswordTitle": "Crear nueva contraseña",
+    "newPasswordInstruction": "Tu nueva contraseña debe ser diferente de las contraseñas usadas anteriormente",
+    "passwordPlaceholder": "Contraseña",
+    "confirmPasswordPlaceholder": "Confirmar contraseña",
+    "confirm": "Confirmar",
+    "successTitle": "Tu contraseña ha sido cambiada",
+    "successSubtitle": "¡Bienvenido de nuevo! ¡Descubre ahora!",
+    "browseHome": "Ir al login",
+    "sendCodeError": "Error al enviar el código",
+    "resetPasswordError": "Error al restablecer la contraseña"
   }
 }

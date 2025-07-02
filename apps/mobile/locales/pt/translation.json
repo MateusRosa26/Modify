@@ -22,6 +22,7 @@
   "signup": {
     "title": "Crie sua conta",
     "name": "Nome",
+    "surname": "Sobrenome",
     "email": "E-mail",
     "password": "Senha",
     "confirmPassword": "Confirmar senha",
@@ -39,5 +40,25 @@
     "social": "Ou entre com",
     "noAccount": "Não tem uma conta?",
     "signup": "Cadastrar"
+  },
+  "forgotPassword": {
+    "title": "Esqueceu a senha?",
+    "instruction": "Digite o e-mail associado à sua conta e enviaremos instruções para redefinir sua senha",
+    "emailPlaceholder": "digite seu e-mail aqui",
+    "next": "Avançar",
+    "codeTitle": "Código de verificação",
+    "codeInstruction": "Digite o código de verificação que enviamos para seu e-mail",
+    "invalidCode": "Código inválido ou expirado",
+    "resend": "Reenviar em {{seconds}}s",
+    "newPasswordTitle": "Criar nova senha",
+    "newPasswordInstruction": "Sua nova senha deve ser diferente das senhas já usadas",
+    "passwordPlaceholder": "Senha",
+    "confirmPasswordPlaceholder": "Confirmar senha",
+    "confirm": "Confirmar",
+    "successTitle": "Sua senha foi alterada",
+    "successSubtitle": "Bem-vindo de volta! Descubra agora!",
+    "browseHome": "Ir para login",
+    "sendCodeError": "Falha ao enviar código",
+    "resetPasswordError": "Falha ao redefinir senha"
   }
 }

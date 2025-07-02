@@ -6,16 +6,31 @@ import {
   TouchableOpacity,
   KeyboardAvoidingView,
   Platform,
+  ActivityIndicator,
 } from "react-native";
 import { useRouter } from "expo-router";
+import { useAuth } from "../../hooks/use-auth";
+import { useTranslation } from "react-i18next";
 
 export default function ForgotPasswordScreen() {
   const [email, setEmail] = useState("");
   const router = useRouter();
+  const { forgotPassword, isForgotPasswordLoading, forgotPasswordError } =
+    useAuth();
+  const { t } = useTranslation();
+  const [success, setSuccess] = useState(false);
 
-  const handleNext = () => {
-    // Aqui você pode adicionar lógica para enviar o email
-    router.push("/forgot-password/code");
+  const handleNext = async () => {
+    try {
+      await forgotPassword(email);
+      setSuccess(true);
+      router.push({ pathname: "/forgot-password/code", params: { email } });
+    } catch (err) {
+      require("react-native-toast-message").show({
+        type: "error",
+        text1: t("forgotPassword.sendCodeError"),
+      });
+    }
   };
 
   return (
@@ -25,11 +40,10 @@ export default function ForgotPasswordScreen() {
     >
       <View style={{ flex: 1, padding: 24, justifyContent: "center" }}>
         <Text style={{ fontWeight: "bold", fontSize: 20, marginBottom: 16 }}>
-          Forgot password?
+          {t("forgotPassword.title")}
         </Text>
         <Text style={{ color: "#555", marginBottom: 32 }}>
-          Enter email associated with your account and we'll send an email with
-          instructions to reset your password
+          {t("forgotPassword.instruction")}
         </Text>
         <View
           style={{
@@ -45,25 +59,37 @@ export default function ForgotPasswordScreen() {
           <Text style={{ color: "#bbb", marginRight: 8 }}>✉️</Text>
           <TextInput
             style={{ flex: 1, height: 48 }}
-            placeholder="enter your email here"
+            placeholder={t("forgotPassword.emailPlaceholder")}
             value={email}
             onChangeText={setEmail}
             keyboardType="email-address"
             autoCapitalize="none"
           />
         </View>
+        {forgotPasswordError && (
+          <Text style={{ color: "red", marginBottom: 16 }}>
+            {forgotPasswordError instanceof Error
+              ? forgotPasswordError.message
+              : t("forgotPassword.sendCodeError")}
+          </Text>
+        )}
         <TouchableOpacity
           style={{
-            backgroundColor: "#111",
+            backgroundColor: isForgotPasswordLoading ? "#888" : "#111",
             borderRadius: 24,
             paddingVertical: 14,
             alignItems: "center",
           }}
           onPress={handleNext}
+          disabled={!email || isForgotPasswordLoading}
         >
-          <Text style={{ color: "#fff", fontWeight: "bold", fontSize: 16 }}>
-            Next
-          </Text>
+          {isForgotPasswordLoading ? (
+            <ActivityIndicator color="#fff" />
+          ) : (
+            <Text style={{ color: "#fff", fontWeight: "bold", fontSize: 16 }}>
+              {t("forgotPassword.next")}
+            </Text>
+          )}
         </TouchableOpacity>
       </View>
     </KeyboardAvoidingView>

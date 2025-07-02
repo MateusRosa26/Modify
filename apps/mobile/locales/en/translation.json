@@ -21,7 +21,8 @@
   },
   "signup": {
     "title": "Create your account",
-    "name": "Name",
+    "name": "First name",
+    "surname": "Last name",
     "email": "Email address",
     "password": "Password",
     "confirmPassword": "Confirm password",
@@ -39,5 +40,25 @@
     "social": "Or log in with",
     "noAccount": "Don't have an account?",
     "signup": "Sign Up"
+  },
+  "forgotPassword": {
+    "title": "Forgot password?",
+    "instruction": "Enter email associated with your account and we'll send an email with instructions to reset your password",
+    "emailPlaceholder": "enter your email here",
+    "next": "Next",
+    "codeTitle": "Verification code",
+    "codeInstruction": "Please enter the verification code we sent to your email address",
+    "invalidCode": "Invalid or expired code",
+    "resend": "Resend in {{seconds}}s",
+    "newPasswordTitle": "Create new password",
+    "newPasswordInstruction": "Your new password must be different from previously used password",
+    "passwordPlaceholder": "Password",
+    "confirmPasswordPlaceholder": "Confirm Password",
+    "confirm": "Confirm",
+    "successTitle": "Your password has been changed",
+    "successSubtitle": "Welcome back! Discover now!",
+    "browseHome": "Go to login",
+    "sendCodeError": "Failed to send code",
+    "resetPasswordError": "Failed to reset password"
   }
 }

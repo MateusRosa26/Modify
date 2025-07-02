@@ -1,3 +1,4 @@
+import React from "react";
 import { Stack } from "expo-router";
 import { I18nextProvider } from "react-i18next";
 import "../global.css";
@@ -26,6 +27,10 @@ export default function RootLayout() {
             options={() => ({ title: i18n.t("login.title") })}
           />
         </Stack>
+        {/* @ts-ignore */}
+        {require("react-native-toast-message").default && (
+          <>{require("react-native-toast-message").default()}</>
+        )}
       </I18nextProvider>
     </QueryClientProvider>
   );
