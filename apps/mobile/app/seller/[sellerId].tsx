@@ -10,6 +10,8 @@ import { HorizontalGrid } from '../../components/HorizontalGrid';
 import { ProductCard } from '../../components/ProductCard';
 import { PortfolioCard } from '../../components/PortfolioCard';
 import { CommentsCarousel } from '../../components/CommentsCarousel';
+import { ProductModal } from '../../components/ProductModal';
+import { Product } from '../../mock/types/seller';
 
 const screenWidth = Dimensions.get('window').width;
 const itemWidth = screenWidth / 4;
@@ -26,6 +28,9 @@ export default function SellerScreen() {
   const products = prodPages?.pages.flat() ?? [];
   const portfolio = portPages?.pages.flat() ?? [];
   const reviews = revPages?.pages.flat() ?? [];
+
+  const [selectedProduct, setSelectedProduct] = React.useState<Product | null>(null);
+  const [modalVisible, setModalVisible] = React.useState(false);
 
   if (loadingSeller) {
     return (
@@ -64,7 +69,10 @@ export default function SellerScreen() {
             <ProductCard
               product={item}
               width={itemWidth}
-              onPress={() => router.push(`/product/${item.id}`)}
+              onPress={() => {
+                setSelectedProduct(item);
+                setModalVisible(true);
+              }}
             />
           )}
         />
@@ -99,6 +107,14 @@ export default function SellerScreen() {
       <View className="mt-14">
         <CommentsCarousel data={reviews} interval={7000} />
       </View>
+
+      {/* Product Modal */}
+      <ProductModal
+        visible={modalVisible}
+        product={selectedProduct}
+        reviews={reviews.filter((r) => r.productId === selectedProduct?.id)}
+        onClose={() => setModalVisible(false)}
+      />
     </ScrollView>
   );
 } 
