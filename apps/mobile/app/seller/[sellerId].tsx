@@ -1,5 +1,5 @@
 import React from 'react';
-import { ScrollView, View, Text, ActivityIndicator, Dimensions } from 'react-native';
+import { ScrollView, View, Text, ActivityIndicator, Dimensions, TouchableOpacity } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSeller } from '../../mock/hooks/useSeller';
 import { useSellerProducts } from '../../mock/hooks/useSellerProducts';
@@ -44,12 +44,15 @@ export default function SellerScreen() {
   }
 
   return (
-    <ScrollView className="flex-1 bg-white">
+    <ScrollView className="flex-1 bg-background">
       <SellerHeader name={seller.name} avatar={seller.avatar} rating={seller.rating} />
 
       {/* Produtos */}
-      <View className="mt-4 mb-2 px-4 flex-row justify-between items-center">
-        <Text className="text-lg font-semibold">Produtos</Text>
+      <View className="mt-6 mb-3 px-4 flex-row justify-between items-center">
+        <Text className="text-lg font-semibold text-primary">Produtos</Text>
+        <TouchableOpacity onPress={() => router.push(`/seller/${sellerId}/products`)}>
+          <Text className="text-sm font-medium text-secondary">Ver mais</Text>
+        </TouchableOpacity>
       </View>
       {loadingProducts ? (
         <ActivityIndicator className="my-4" />
@@ -66,10 +69,14 @@ export default function SellerScreen() {
           )}
         />
       )}
+      <View className="mb-8" />
 
       {/* Portfólio */}
-      <View className="mt-6 mb-2 px-4 flex-row justify-between items-center">
-        <Text className="text-lg font-semibold">Portfólio</Text>
+      <View className="mt-8 mb-3 px-4 flex-row justify-between items-center">
+        <Text className="text-lg font-semibold text-primary">Portfólio</Text>
+        <TouchableOpacity onPress={() => router.push(`/seller/${sellerId}/portfolio`)}>
+          <Text className="text-sm font-medium text-secondary">Ver mais</Text>
+        </TouchableOpacity>
       </View>
       {loadingPort ? (
         <ActivityIndicator className="my-4" />
@@ -86,6 +93,7 @@ export default function SellerScreen() {
           )}
         />
       )}
+      <View className="mb-10" />
 
       {/* Carousel de comentários */}
       <View className="mt-8">
