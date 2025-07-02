@@ -3,20 +3,34 @@ import { View, FlatList, Dimensions, ActivityIndicator, Text, TouchableOpacity }
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ProductCard } from '../../../components/ProductCard';
 import { useSellerProducts } from '../../../mock/hooks/useSellerProducts';
+import { useSellerReviews } from '../../../mock/hooks/useSellerReviews';
 import { Product } from '../../../mock/types/seller';
+import { ProductModal } from '../../../components/ProductModal';
 
 export default function SellerProductsScreen() {
   const { sellerId } = useLocalSearchParams<{ sellerId: string }>();
   const router = useRouter();
 
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } = useSellerProducts(sellerId!);
+  const { data: reviewsData } = useSellerReviews(sellerId!);
+  const reviews = reviewsData?.pages.flat() ?? [];
 
   const products = data?.pages.flat() ?? [];
   const numColumns = 2;
   const width = Dimensions.get('window').width / numColumns - 24;
 
+  const [selectedProduct, setSelectedProduct] = React.useState<Product | null>(null);
+  const [modalVisible, setModalVisible] = React.useState(false);
+
   const renderItem = ({ item }: { item: Product }) => (
-    <ProductCard product={item} width={width} onPress={() => { /* product modal on this page could be added later */ }} />
+    <ProductCard
+      product={item}
+      width={width}
+      onPress={() => {
+        setSelectedProduct(item);
+        setModalVisible(true);
+      }}
+    />
   );
 
   return (
@@ -39,6 +53,13 @@ export default function SellerProductsScreen() {
           showsVerticalScrollIndicator={false}
         />
       )}
+
+      <ProductModal
+        visible={modalVisible}
+        product={selectedProduct}
+        reviews={reviews.filter((r) => r.productId === selectedProduct?.id)}
+        onClose={() => setModalVisible(false)}
+      />
     </View>
   );
 } 

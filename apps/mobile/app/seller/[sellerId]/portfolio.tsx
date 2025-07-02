@@ -3,6 +3,7 @@ import { View, FlatList, Dimensions, ActivityIndicator, Image, TouchableOpacity,
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSellerPortfolio } from '../../../mock/hooks/useSellerPortfolio';
 import { PortfolioItem } from '../../../mock/types/seller';
+import { PortfolioModal } from '../../../components/PortfolioModal';
 
 export default function SellerPortfolioScreen() {
   const { sellerId } = useLocalSearchParams<{ sellerId: string }>();
@@ -14,8 +15,18 @@ export default function SellerPortfolioScreen() {
   const numColumns = 3;
   const width = Dimensions.get('window').width / numColumns - 24;
 
+  const [selectedImage, setSelectedImage] = React.useState<string | undefined>();
+  const [modalVisible, setModalVisible] = React.useState(false);
+
   const renderItem = ({ item }: { item: PortfolioItem }) => (
-    <Image source={{ uri: item.image }} style={{ width, height: width }} className="rounded-lg mb-3" />
+    <TouchableOpacity
+      onPress={() => {
+        setSelectedImage(item.image);
+        setModalVisible(true);
+      }}
+    >
+      <Image source={{ uri: item.image }} style={{ width, height: width }} className="rounded-lg mb-3" />
+    </TouchableOpacity>
   );
 
   return (
@@ -38,6 +49,12 @@ export default function SellerPortfolioScreen() {
           showsVerticalScrollIndicator={false}
         />
       )}
+      <PortfolioModal
+        visible={modalVisible}
+        imageUri={selectedImage}
+        onClose={() => setModalVisible(false)}
+        onSeeAll={() => {}}
+      />
     </View>
   );
 } 
