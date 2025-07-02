@@ -1,8 +1,8 @@
 import React from 'react';
 import { View, FlatList, Dimensions, ActivityIndicator, Image, TouchableOpacity, Text } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useSellerPortfolio } from '../../mock/hooks/useSellerPortfolio';
-import { PortfolioItem } from '../../mock/types/seller';
+import { useSellerPortfolio } from '../../../mock/hooks/useSellerPortfolio';
+import { PortfolioItem } from '../../../mock/types/seller';
 
 export default function SellerPortfolioScreen() {
   const { sellerId } = useLocalSearchParams<{ sellerId: string }>();

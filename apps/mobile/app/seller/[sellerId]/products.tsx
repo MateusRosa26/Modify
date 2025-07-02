@@ -1,9 +1,9 @@
 import React from 'react';
 import { View, FlatList, Dimensions, ActivityIndicator, Text, TouchableOpacity } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ProductCard } from '../../components/ProductCard';
-import { useSellerProducts } from '../../mock/hooks/useSellerProducts';
-import { Product } from '../../mock/types/seller';
+import { ProductCard } from '../../../components/ProductCard';
+import { useSellerProducts } from '../../../mock/hooks/useSellerProducts';
+import { Product } from '../../../mock/types/seller';
 
 export default function SellerProductsScreen() {
   const { sellerId } = useLocalSearchParams<{ sellerId: string }>();
