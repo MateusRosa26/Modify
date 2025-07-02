@@ -53,7 +53,6 @@ export default function SellerPortfolioScreen() {
         visible={modalVisible}
         imageUri={selectedImage}
         onClose={() => setModalVisible(false)}
-        onSeeAll={() => {}}
       />
     </View>
   );

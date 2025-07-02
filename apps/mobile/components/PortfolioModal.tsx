@@ -6,7 +6,7 @@ interface Props {
   visible: boolean;
   imageUri?: string;
   onClose: () => void;
-  onSeeAll: () => void;
+  onSeeAll?: () => void;
 }
 
 export const PortfolioModal: React.FC<Props> = ({ visible, imageUri, onClose, onSeeAll }) => {
@@ -23,12 +23,17 @@ export const PortfolioModal: React.FC<Props> = ({ visible, imageUri, onClose, on
           <Image source={{ uri: imageUri }} className="w-full aspect-video rounded-lg" resizeMode="contain" />
           {/* Actions */}
           <View className="flex-row mt-4 px-2">
-            <TouchableOpacity onPress={onClose} className="flex-1 bg-gray-200 py-3 rounded-lg mr-2 items-center">
+            <TouchableOpacity
+              onPress={onClose}
+              className={`py-3 rounded-lg items-center bg-gray-200 ${onSeeAll ? 'flex-1 mr-2' : 'flex-[1]'}`}
+            >
               <Text className="font-medium text-gray-800">Voltar</Text>
             </TouchableOpacity>
-            <TouchableOpacity onPress={onSeeAll} className="flex-1 bg-primary py-3 rounded-lg items-center">
-              <Text className="font-medium text-white">Ver Portfólio</Text>
-            </TouchableOpacity>
+            {onSeeAll && (
+              <TouchableOpacity onPress={onSeeAll} className="flex-1 bg-primary py-3 rounded-lg items-center">
+                <Text className="font-medium text-white">Ver Portfólio</Text>
+              </TouchableOpacity>
+            )}
           </View>
         </View>
       </View>
