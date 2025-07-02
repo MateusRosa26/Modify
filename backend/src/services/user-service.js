@@ -6,8 +6,11 @@ const {
   Address,
   BodyMeasurements,
   SocialProfile,
+  PasswordReset,
 } = require("../models");
 const { Op } = require("sequelize");
+const sgMail = require("@sendgrid/mail");
+sgMail.setApiKey(process.env.SENDGRID_API_KEY);
 
 const userService = {
   async registerUser(data) {
@@ -298,6 +301,61 @@ const userService = {
   async deactivateAccount(userId) {
     await User.update({ is_active: false }, { where: { id: userId } });
     return { message: "Account deactivated successfully" };
+  },
+
+  async requestPasswordReset(email) {
+    const user = await User.findOne({ where: { email } });
+    if (!user) throw new Error("User not found");
+    // Gera código de 4 dígitos
+    const code = Math.floor(1000 + Math.random() * 9000).toString();
+    const expiresAt = new Date(Date.now() + 15 * 60 * 1000); // 15 minutos
+    await PasswordReset.create({
+      email,
+      code,
+      expires_at: expiresAt,
+      used: false,
+    });
+    // Envio real de email com SendGrid
+    await sgMail.send({
+      to: email,
+      from: process.env.EMAIL_FROM,
+      subject: "Código de recuperação de senha",
+      text: `Seu código de recuperação é: ${code}`,
+      html: `<p>Seu código de recuperação é: <b>${code}</b></p>`,
+    });
+    return { message: "Password reset code sent" };
+  },
+
+  async verifyPasswordResetCode(email, code) {
+    const reset = await PasswordReset.findOne({
+      where: {
+        email,
+        code,
+        used: false,
+        expires_at: { [Op.gt]: new Date() },
+      },
+      order: [["createdAt", "DESC"]],
+    });
+    if (!reset) throw new Error("Invalid or expired code");
+    return { message: "Code is valid" };
+  },
+
+  async resetPassword(email, code, newPassword) {
+    const reset = await PasswordReset.findOne({
+      where: {
+        email,
+        code,
+        used: false,
+        expires_at: { [Op.gt]: new Date() },
+      },
+      order: [["createdAt", "DESC"]],
+    });
+    if (!reset) throw new Error("Invalid or expired code");
+    const user = await User.findOne({ where: { email } });
+    if (!user) throw new Error("User not found");
+    await user.update({ password: newPassword });
+    await reset.update({ used: true });
+    return { message: "Password has been reset" };
   },
 };
 

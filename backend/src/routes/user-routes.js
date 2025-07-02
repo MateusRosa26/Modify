@@ -9,9 +9,9 @@ const router = Router();
 const handleValidationErrors = (req, res, next) => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
-    return res.status(400).json({ 
-      error: "Validation failed", 
-      details: errors.array() 
+    return res.status(400).json({
+      error: "Validation failed",
+      details: errors.array(),
     });
   }
   next();
@@ -19,29 +19,68 @@ const handleValidationErrors = (req, res, next) => {
 
 // Validações
 const registerValidation = [
-  body('username').isLength({ min: 3 }).withMessage('Username must be at least 3 characters'),
-  body('email').isEmail().withMessage('Must be a valid email'),
-  body('password').isLength({ min: 6 }).withMessage('Password must be at least 6 characters'),
-  body('first_name').notEmpty().withMessage('First name is required'),
-  body('last_name').notEmpty().withMessage('Last name is required'),
-  body('user_type').optional().isIn(['CLIENT', 'DESIGNER']).withMessage('Invalid user type')
+  body("username")
+    .isLength({ min: 3 })
+    .withMessage("Username must be at least 3 characters"),
+  body("email").isEmail().withMessage("Must be a valid email"),
+  body("password")
+    .isLength({ min: 6 })
+    .withMessage("Password must be at least 6 characters"),
+  body("first_name").notEmpty().withMessage("First name is required"),
+  body("last_name").notEmpty().withMessage("Last name is required"),
+  body("user_type")
+    .optional()
+    .isIn(["CLIENT", "DESIGNER"])
+    .withMessage("Invalid user type"),
 ];
 
 const loginValidation = [
-  body('email').isEmail().withMessage('Must be a valid email'),
-  body('password').notEmpty().withMessage('Password is required')
+  body("email").isEmail().withMessage("Must be a valid email"),
+  body("password").notEmpty().withMessage("Password is required"),
 ];
 
 const addressValidation = [
-  body('street_address').notEmpty().withMessage('Street address is required'),
-  body('city').notEmpty().withMessage('City is required'),
-  body('state').notEmpty().withMessage('State is required'),
-  body('postal_code').notEmpty().withMessage('Postal code is required')
+  body("street_address").notEmpty().withMessage("Street address is required"),
+  body("city").notEmpty().withMessage("City is required"),
+  body("state").notEmpty().withMessage("State is required"),
+  body("postal_code").notEmpty().withMessage("Postal code is required"),
 ];
 
 // Rotas públicas
-router.post("/register", registerValidation, handleValidationErrors, userController.register);
-router.post("/login", loginValidation, handleValidationErrors, userController.login);
+router.post(
+  "/register",
+  registerValidation,
+  handleValidationErrors,
+  userController.register
+);
+router.post(
+  "/login",
+  loginValidation,
+  handleValidationErrors,
+  userController.login
+);
+router.post(
+  "/forgot-password",
+  [body("email").isEmail().withMessage("Must be a valid email")],
+  handleValidationErrors,
+  userController.requestPasswordReset
+);
+router.post(
+  "/verify-reset-code",
+  [body("email").isEmail(), body("code").notEmpty()],
+  handleValidationErrors,
+  userController.verifyPasswordResetCode
+);
+router.post(
+  "/reset-password",
+  [
+    body("email").isEmail(),
+    body("code").notEmpty(),
+    body("new_password").isLength({ min: 6 }),
+  ],
+  handleValidationErrors,
+  userController.resetPassword
+);
 
 // Rotas protegidas (requer autenticação)
 router.use(auth);
@@ -49,13 +88,27 @@ router.use(auth);
 // Perfil do usuário
 router.get("/profile", userController.getProfile);
 router.put("/profile", userController.updateProfile);
-router.put("/change-password", [
-  body('current_password').notEmpty().withMessage('Current password is required'),
-  body('new_password').isLength({ min: 6 }).withMessage('New password must be at least 6 characters')
-], handleValidationErrors, userController.changePassword);
+router.put(
+  "/change-password",
+  [
+    body("current_password")
+      .notEmpty()
+      .withMessage("Current password is required"),
+    body("new_password")
+      .isLength({ min: 6 })
+      .withMessage("New password must be at least 6 characters"),
+  ],
+  handleValidationErrors,
+  userController.changePassword
+);
 
 // Endereços
-router.post("/addresses", addressValidation, handleValidationErrors, userController.addAddress);
+router.post(
+  "/addresses",
+  addressValidation,
+  handleValidationErrors,
+  userController.addAddress
+);
 
 // Medidas corporais
 router.post("/body-measurements", userController.addBodyMeasurements);

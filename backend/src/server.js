@@ -19,32 +19,34 @@ const server = http.createServer(app);
 const io = socketIo(server, {
   cors: {
     origin: process.env.FRONTEND_URL || "http://localhost:3000",
-    methods: ["GET", "POST"]
-  }
+    methods: ["GET", "POST"],
+  },
 });
 
 // Rate limiting
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutos
   max: 100, // máximo 100 requests por IP por janela
-  message: "Too many requests from this IP, please try again later."
+  message: "Too many requests from this IP, please try again later.",
 });
 
 // Middlewares de segurança
 app.use(helmet());
 app.use(compression());
-app.use(morgan('combined'));
+app.use(morgan("combined"));
 app.use(limiter);
 
 // CORS
-app.use(cors({
-  origin: process.env.FRONTEND_URL || "http://localhost:3000",
-  credentials: true
-}));
+app.use(
+  cors({
+    origin: "*",
+    credentials: true,
+  })
+);
 
 // Body parsing
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+app.use(express.json({ limit: "10mb" }));
+app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 
 // Disponibilizar io para as rotas
 app.use((req, res, next) => {
@@ -57,10 +59,10 @@ app.use("/api", routes);
 
 // Health check
 app.get("/health", (req, res) => {
-  res.json({ 
-    status: "OK", 
+  res.json({
+    status: "OK",
     timestamp: new Date().toISOString(),
-    environment: process.env.NODE_ENV || 'development'
+    environment: process.env.NODE_ENV || "development",
   });
 });
 
@@ -73,51 +75,51 @@ app.use("*", (req, res) => {
 app.use(errorHandler);
 
 // Socket.IO para chat em tempo real
-io.on('connection', (socket) => {
-  console.log('User connected:', socket.id);
+io.on("connection", (socket) => {
+  console.log("User connected:", socket.id);
 
   // Entrar em sala de chat
-  socket.on('join_chat', (chatId) => {
+  socket.on("join_chat", (chatId) => {
     socket.join(`chat_${chatId}`);
     console.log(`User ${socket.id} joined chat ${chatId}`);
   });
 
   // Sair de sala de chat
-  socket.on('leave_chat', (chatId) => {
+  socket.on("leave_chat", (chatId) => {
     socket.leave(`chat_${chatId}`);
     console.log(`User ${socket.id} left chat ${chatId}`);
   });
 
   // Enviar mensagem
-  socket.on('send_message', (data) => {
+  socket.on("send_message", (data) => {
     const { chatId, message } = data;
     // Broadcast para todos na sala exceto o remetente
-    socket.to(`chat_${chatId}`).emit('new_message', message);
+    socket.to(`chat_${chatId}`).emit("new_message", message);
   });
 
   // Notificação de digitação
-  socket.on('typing', (data) => {
+  socket.on("typing", (data) => {
     const { chatId, userId } = data;
-    socket.to(`chat_${chatId}`).emit('user_typing', { userId });
+    socket.to(`chat_${chatId}`).emit("user_typing", { userId });
   });
 
-  socket.on('stop_typing', (data) => {
+  socket.on("stop_typing", (data) => {
     const { chatId, userId } = data;
-    socket.to(`chat_${chatId}`).emit('user_stop_typing', { userId });
+    socket.to(`chat_${chatId}`).emit("user_stop_typing", { userId });
   });
 
   // Notificações em tempo real
-  socket.on('join_notifications', (userId) => {
+  socket.on("join_notifications", (userId) => {
     socket.join(`notifications_${userId}`);
   });
 
   // Atualizações de pedido em tempo real
-  socket.on('join_order_updates', (orderId) => {
+  socket.on("join_order_updates", (orderId) => {
     socket.join(`order_${orderId}`);
   });
 
-  socket.on('disconnect', () => {
-    console.log('User disconnected:', socket.id);
+  socket.on("disconnect", () => {
+    console.log("User disconnected:", socket.id);
   });
 });
 
@@ -131,7 +133,7 @@ async function startServer() {
     console.log("✅ Database connection established successfully.");
 
     // Sincronizar modelos (apenas em desenvolvimento)
-    if (process.env.NODE_ENV === 'development') {
+    if (process.env.NODE_ENV === "development") {
       await sequelize.sync({ alter: true });
       console.log("✅ Database models synchronized.");
     }
@@ -139,7 +141,7 @@ async function startServer() {
     // Iniciar servidor
     server.listen(PORT, () => {
       console.log(`🚀 Server running on port ${PORT}`);
-      console.log(`📱 Environment: ${process.env.NODE_ENV || 'development'}`);
+      console.log(`📱 Environment: ${process.env.NODE_ENV || "development"}`);
       console.log(`🌐 API URL: http://localhost:${PORT}/api`);
       console.log(`💬 Socket.IO enabled for real-time features`);
     });
@@ -150,17 +152,17 @@ async function startServer() {
 }
 
 // Graceful shutdown
-process.on('SIGTERM', async () => {
-  console.log('SIGTERM received, shutting down gracefully');
+process.on("SIGTERM", async () => {
+  console.log("SIGTERM received, shutting down gracefully");
   server.close(() => {
-    console.log('Process terminated');
+    console.log("Process terminated");
   });
 });
 
-process.on('SIGINT', async () => {
-  console.log('SIGINT received, shutting down gracefully');
+process.on("SIGINT", async () => {
+  console.log("SIGINT received, shutting down gracefully");
   server.close(() => {
-    console.log('Process terminated');
+    console.log("Process terminated");
   });
 });
 

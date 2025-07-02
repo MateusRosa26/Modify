@@ -42,6 +42,7 @@ const modelFiles = [
   "BudgetItem.js",
   "Sale.js",
   "SaleItem.js",
+  "PasswordReset.js",
 ];
 
 // Carrega todos os modelos

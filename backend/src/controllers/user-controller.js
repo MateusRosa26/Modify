@@ -119,6 +119,42 @@ const userController = {
       return res.status(400).json({ error: "Failed to deactivate account" });
     }
   },
+
+  async requestPasswordReset(req, res) {
+    try {
+      const { email } = req.body;
+      const result = await userService.requestPasswordReset(email);
+      return res.json(result);
+    } catch (err) {
+      return res
+        .status(400)
+        .json({ error: err.message || "Failed to request password reset" });
+    }
+  },
+
+  async verifyPasswordResetCode(req, res) {
+    try {
+      const { email, code } = req.body;
+      const result = await userService.verifyPasswordResetCode(email, code);
+      return res.json(result);
+    } catch (err) {
+      return res
+        .status(400)
+        .json({ error: err.message || "Invalid or expired code" });
+    }
+  },
+
+  async resetPassword(req, res) {
+    try {
+      const { email, code, new_password } = req.body;
+      const result = await userService.resetPassword(email, code, new_password);
+      return res.json(result);
+    } catch (err) {
+      return res
+        .status(400)
+        .json({ error: err.message || "Failed to reset password" });
+    }
+  },
 };
 
 module.exports = userController;
