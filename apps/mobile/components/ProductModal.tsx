@@ -1,5 +1,5 @@
 import React from 'react';
-import { Modal, View, Text, Image, TouchableOpacity, ScrollView } from 'react-native';
+import { Modal, View, Text, Image, TouchableOpacity, ScrollView, FlatList } from 'react-native';
 import { FontAwesome } from '@expo/vector-icons';
 import { Product, Review } from '../mock/types/seller';
 
@@ -26,8 +26,23 @@ export const ProductModal: React.FC<Props> = ({ visible, product, reviews, onClo
                 <FontAwesome name="close" size={22} color="#374151" />
               </TouchableOpacity>
             </View>
-            {/* Images */}
-            <Image source={{ uri: product.image }} className="w-full aspect-square rounded-lg mb-3" />
+            {/* Images Carousel */}
+            {product.images?.length ? (
+              <FlatList
+                data={product.images}
+                horizontal
+                pagingEnabled
+                showsHorizontalScrollIndicator={false}
+                keyExtractor={(uri, idx) => `${uri}-${idx}`}
+                renderItem={({ item }) => (
+                  <Image source={{ uri: item }} className="w-[300px] h-[300px] mr-4 rounded-lg" />
+                )}
+                contentContainerStyle={{ paddingVertical: 4 }}
+                className="mb-3"
+              />
+            ) : (
+              <Image source={{ uri: product.image }} className="w-full aspect-square rounded-lg mb-3" />
+            )}
             {/* Price */}
             <Text className="text-2xl font-bold text-primary mb-2">R$ {product.price.toFixed(2)}</Text>
             {/* Description Placeholder */}

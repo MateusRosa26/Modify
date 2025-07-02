@@ -10,6 +10,7 @@ export interface Product {
   sellerId: string;
   name: string;
   image: string;
+  images?: string[];
   price: number;
 }
 

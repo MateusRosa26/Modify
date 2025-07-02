@@ -6,6 +6,10 @@ export const productsBySeller: Record<string, Product[]> = {
     sellerId: 's1',
     name: `Peça ${i + 1}`,
     image: `https://picsum.photos/seed/s1p${i + 1}/400`,
+    images: [
+      `https://picsum.photos/seed/s1p${i + 1}/400`,
+      `https://picsum.photos/seed/s1p${i + 1}-2/400`,
+    ],
     price: 99.9 + i * 10,
   })),
   s2: Array.from({ length: 8 }).map((_, i) => ({
@@ -13,6 +17,10 @@ export const productsBySeller: Record<string, Product[]> = {
     sellerId: 's2',
     name: `Modelo ${i + 1}`,
     image: `https://picsum.photos/seed/s2p${i + 1}/400`,
+    images: [
+      `https://picsum.photos/seed/s2p${i + 1}/400`,
+      `https://picsum.photos/seed/s2p${i + 1}-2/400`,
+    ],
     price: 149.9 + i * 5,
   })),
   s3: Array.from({ length: 10 }).map((_, i) => ({
@@ -20,6 +28,10 @@ export const productsBySeller: Record<string, Product[]> = {
     sellerId: 's3',
     name: `Design ${i + 1}`,
     image: `https://picsum.photos/seed/s3p${i + 1}/400`,
+    images: [
+      `https://picsum.photos/seed/s3p${i + 1}/400`,
+      `https://picsum.photos/seed/s3p${i + 1}-2/400`,
+    ],
     price: 199.9 + i * 8,
   })),
 }; 
