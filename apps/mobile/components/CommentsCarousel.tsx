@@ -34,7 +34,7 @@ export const CommentsCarousel: React.FC<Props> = ({ data, interval = 7000 }) => 
       renderItem={({ item }) => (
         <View style={{ width }} className="items-center justify-center px-4">
           <View
-            style={{ width: width * 0.5, elevation: 4 }}
+            style={{ width: width * 0.85, elevation: 4 }}
             className="bg-white rounded-xl shadow-lg p-4"
           >
             {/* Header */}
@@ -51,7 +51,7 @@ export const CommentsCarousel: React.FC<Props> = ({ data, interval = 7000 }) => 
             <View className="flex-row items-start">
               <Image
                 source={{ uri: item.image }}
-                className="w-20 h-20 rounded-lg mr-3"
+                className="w-16 h-16 rounded-lg mr-3"
               />
               <Text className="flex-1 text-gray-700" numberOfLines={4}>
                 {item.comment}
