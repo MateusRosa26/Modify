@@ -48,7 +48,7 @@ export const CommentsCarousel: React.FC<Props> = ({ data, interval = 7000 }) => 
               </View>
             </View>
             {/* Body */}
-            <View className="flex-row items-center">
+            <View className="flex-row items-start">
               <Image
                 source={{ uri: item.image }}
                 className="w-16 h-16 rounded-lg mr-3"
