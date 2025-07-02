@@ -96,7 +96,7 @@ export default function SellerScreen() {
       <View className="mb-10" />
 
       {/* Carousel de comentários */}
-      <View className="mt-8">
+      <View className="mt-14">
         <CommentsCarousel data={reviews} interval={7000} />
       </View>
     </ScrollView>

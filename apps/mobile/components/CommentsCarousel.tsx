@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { FlatList, View, Text, Image, Dimensions } from 'react-native';
 import { Review } from '../mock/types/seller';
+import { FontAwesome } from '@expo/vector-icons';
 
 interface Props {
   data: Review[];
@@ -31,14 +32,32 @@ export const CommentsCarousel: React.FC<Props> = ({ data, interval = 7000 }) => 
       data={data}
       keyExtractor={(r) => r.id}
       renderItem={({ item }) => (
-        <View style={{ width, padding: 16 }} className="items-center justify-center">
-          <Image source={{ uri: item.image }} className="w-24 h-24 rounded-lg mb-3" />
-          <Text className="text-base font-medium text-gray-900 mb-1" numberOfLines={1}>
-            {item.author}
-          </Text>
-          <Text className="text-center text-gray-700" numberOfLines={3}>
-            {item.comment}
-          </Text>
+        <View style={{ width }} className="items-center justify-center px-4">
+          <View
+            style={{ width: width * 0.5, elevation: 4 }}
+            className="bg-white rounded-xl shadow-lg p-4"
+          >
+            {/* Header */}
+            <View className="flex-row justify-between items-center mb-2">
+              <Text className="font-semibold text-gray-900 mr-4" numberOfLines={1}>
+                {item.author}
+              </Text>
+              <View className="flex-row items-center">
+                <FontAwesome name="star" size={14} color="#FACC15" />
+                <Text className="ml-1 text-gray-800 text-sm">{item.rating.toFixed(1)}</Text>
+              </View>
+            </View>
+            {/* Body */}
+            <View className="flex-row items-start">
+              <Image
+                source={{ uri: item.image }}
+                className="w-20 h-20 rounded-lg mr-3"
+              />
+              <Text className="flex-1 text-gray-700" numberOfLines={4}>
+                {item.comment}
+              </Text>
+            </View>
+          </View>
         </View>
       )}
       showsHorizontalScrollIndicator={false}
