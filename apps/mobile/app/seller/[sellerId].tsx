@@ -119,6 +119,7 @@ export default function SellerScreen() {
         visible={modalVisible}
         product={selectedProduct}
         reviews={reviews.filter((r) => r.productId === selectedProduct?.id)}
+        recommendedProducts={products.filter((p) => p.id !== selectedProduct?.id).slice(0, 5)}
         onClose={() => setModalVisible(false)}
       />
 

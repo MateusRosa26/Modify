@@ -3,16 +3,18 @@ import { Modal, View, Text, Image, TouchableOpacity, ScrollView, FlatList } from
 import { FontAwesome } from '@expo/vector-icons';
 import { Product, Review } from '../mock/types/seller';
 import { Dimensions } from 'react-native';
+import { ProductCard } from './ProductCard';
 
 interface Props {
   visible: boolean;
   product: Product | null;
   reviews: Review[];
+  recommendedProducts?: Product[];
   onClose: () => void;
   onBuy?: (product: Product) => void;
 }
 
-export const ProductModal: React.FC<Props> = ({ visible, product, reviews, onClose, onBuy }) => {
+export const ProductModal: React.FC<Props> = ({ visible, product, reviews, recommendedProducts = [], onClose, onBuy }) => {
   if (!product) return null;
 
   const [selectedSize, setSelectedSize] = React.useState<string | null>(null);
@@ -147,6 +149,21 @@ export const ProductModal: React.FC<Props> = ({ visible, product, reviews, onClo
                     ))}
                   </>
                 )}
+              </View>
+            )}
+            {/* Recommended */}
+            {recommendedProducts.length > 0 && (
+              <View className="mb-4">
+                <Text className="font-medium mb-2">Produtos recomendados</Text>
+                <FlatList
+                  horizontal
+                  data={recommendedProducts}
+                  keyExtractor={(p) => p.id}
+                  renderItem={({ item }) => (
+                    <ProductCard product={item} width={120} onPress={() => {}} />
+                  )}
+                  showsHorizontalScrollIndicator={false}
+                />
               </View>
             )}
           </ScrollView>
