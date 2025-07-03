@@ -12,6 +12,7 @@ export const productsBySeller: Record<string, Product[]> = {
     ],
     sizes: ['P', 'M', 'G', 'GG'],
     price: 99.9 + i * 10,
+    colors: ['#e5e5e5', '#000000', '#c30d23'],
   })),
   s2: Array.from({ length: 8 }).map((_, i) => ({
     id: `s2-p${i + 1}`,
@@ -24,6 +25,7 @@ export const productsBySeller: Record<string, Product[]> = {
     ],
     sizes: ['P', 'M', 'G', 'GG'],
     price: 149.9 + i * 5,
+    colors: ['#e5e5e5', '#000000', '#c30d23'],
   })),
   s3: Array.from({ length: 10 }).map((_, i) => ({
     id: `s3-p${i + 1}`,
@@ -36,5 +38,6 @@ export const productsBySeller: Record<string, Product[]> = {
     ],
     sizes: ['P', 'M', 'G', 'GG'],
     price: 199.9 + i * 8,
+    colors: ['#e5e5e5', '#000000', '#c30d23'],
   })),
 }; 

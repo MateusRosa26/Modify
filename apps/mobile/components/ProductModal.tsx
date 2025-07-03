@@ -15,6 +15,11 @@ export const ProductModal: React.FC<Props> = ({ visible, product, reviews, onClo
   if (!product) return null;
 
   const [selectedSize, setSelectedSize] = React.useState<string | null>(null);
+  const [selectedColor, setSelectedColor] = React.useState<string | null>(null);
+  const [showDescription, setShowDescription] = React.useState(false);
+  const [showReviews, setShowReviews] = React.useState(false);
+
+  const ratingAvg = reviews.length ? reviews.reduce((s, r) => s + r.rating, 0) / reviews.length : 0;
 
   return (
     <Modal visible={visible} animationType="slide" transparent>
@@ -45,10 +50,46 @@ export const ProductModal: React.FC<Props> = ({ visible, product, reviews, onClo
             ) : (
               <Image source={{ uri: product.image }} className="w-full aspect-square rounded-lg mb-3" />
             )}
-            {/* Price */}
-            <Text className="text-2xl font-bold text-primary mb-2">R$ {product.price.toFixed(2)}</Text>
-            {/* Description Placeholder */}
-            <Text className="text-gray-700 mb-4">Descrição detalhada do produto ainda não disponível.</Text>
+            {/* Rating & Price */}
+            <View className="flex-row items-center justify-between mb-2">
+              {/* Stars */}
+              <View>
+                <View className="flex-row items-center">
+                  <Text className="font-semibold mr-1">{ratingAvg.toFixed(1)}</Text>
+                  {Array.from({ length: 5 }).map((_, idx) => (
+                    <FontAwesome
+                      key={idx}
+                      name="star"
+                      size={14}
+                      color={idx < Math.round(ratingAvg) ? '#FACC15' : '#D1D5DB'}
+                    />
+                  ))}
+                </View>
+                <Text className="text-xs text-gray-500">{reviews.length} avaliações</Text>
+              </View>
+              <Text className="text-2xl font-bold text-primary">R$ {product.price.toFixed(2)}</Text>
+            </View>
+            {/* Colors */}
+            {product.colors?.length && (
+              <View className="mb-4">
+                <Text className="font-medium mb-2">Cores</Text>
+                <View className="flex-row">
+                  {product.colors.map((c) => (
+                    <TouchableOpacity key={c} onPress={() => setSelectedColor(c)} className="mr-3">
+                      <View style={{ backgroundColor: c }} className={`w-6 h-6 rounded-full border ${selectedColor === c ? 'border-primary border-2' : 'border-gray-300'}`} />
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </View>
+            )}
+            {/* Description */}
+            <TouchableOpacity onPress={() => setShowDescription(!showDescription)} className="flex-row justify-between items-center mb-2">
+              <Text className="font-medium">Descrição</Text>
+              <FontAwesome name={showDescription ? 'chevron-up' : 'chevron-down'} size={16} color="#374151" />
+            </TouchableOpacity>
+            {showDescription && (
+              <Text className="text-gray-700 mb-4">Descrição detalhada do produto ainda não disponível.</Text>
+            )}
 
             {/* Tamanhos */}
             {product.sizes?.length && (
@@ -70,17 +111,24 @@ export const ProductModal: React.FC<Props> = ({ visible, product, reviews, onClo
             {/* Reviews */}
             {reviews.length > 0 && (
               <View className="mb-4">
-                <Text className="font-medium mb-2">Avaliações</Text>
-                {reviews.slice(0, 3).map((rev) => (
-                  <View key={rev.id} className="mb-3">
-                    <View className="flex-row items-center mb-1">
-                      <FontAwesome name="star" size={14} color="#FACC15" />
-                      <Text className="ml-1 text-sm font-medium">{rev.rating.toFixed(1)}</Text>
-                      <Text className="ml-2 text-sm text-gray-800">{rev.author}</Text>
-                    </View>
-                    <Text className="text-gray-700">{rev.comment}</Text>
-                  </View>
-                ))}
+                <TouchableOpacity onPress={() => setShowReviews(!showReviews)} className="flex-row justify-between items-center mb-2">
+                  <Text className="font-medium">Avaliações</Text>
+                  <FontAwesome name={showReviews ? 'chevron-up' : 'chevron-down'} size={16} color="#374151" />
+                </TouchableOpacity>
+                {showReviews && (
+                  <>
+                    {reviews.slice(0, 3).map((rev) => (
+                      <View key={rev.id} className="mb-3">
+                        <View className="flex-row items-center mb-1">
+                          <FontAwesome name="star" size={14} color="#FACC15" />
+                          <Text className="ml-1 text-sm font-medium">{rev.rating.toFixed(1)}</Text>
+                          <Text className="ml-2 text-sm text-gray-800">{rev.author}</Text>
+                        </View>
+                        <Text className="text-gray-700">{rev.comment}</Text>
+                      </View>
+                    ))}
+                  </>
+                )}
               </View>
             )}
           </ScrollView>
@@ -93,11 +141,11 @@ export const ProductModal: React.FC<Props> = ({ visible, product, reviews, onClo
               <Text className="font-medium text-gray-800">Voltar</Text>
             </TouchableOpacity>
             <TouchableOpacity
-              disabled={!selectedSize}
-              className={`flex-1 py-3 rounded-lg items-center ${selectedSize ? 'bg-primary' : 'bg-gray-300'}`}
+              disabled={!selectedSize || (product.colors?.length ? !selectedColor : false)}
+              className={`flex-1 py-3 rounded-lg items-center ${selectedSize && (product.colors?.length ? selectedColor : true) ? 'bg-primary' : 'bg-gray-300'}`}
               onPress={() => product && onBuy?.(product)}
             >
-              <Text className={`font-medium ${selectedSize ? 'text-white' : 'text-gray-500'}`}>Comprar</Text>
+              <Text className={`font-medium ${selectedSize && (product.colors?.length ? selectedColor : true) ? 'text-white' : 'text-gray-500'}`}>Comprar</Text>
             </TouchableOpacity>
           </View>
         </View>
