@@ -25,10 +25,24 @@ export const ProductModal: React.FC<Props> = ({ visible, product, reviews, recom
 
   const ratingAvg = reviews.length ? reviews.reduce((s, r) => s + r.rating, 0) / reviews.length : 0;
 
+  let startY = 0;
+
   return (
     <Modal visible={visible} animationType="slide" transparent>
       <View className="flex-1 bg-black/40 justify-end">
-        <View className="bg-white rounded-t-2xl p-4 max-h-[90%]">
+        <View
+          className="bg-white rounded-t-2xl p-4 max-h-[90%]"
+          onStartShouldSetResponder={() => true}
+          onResponderGrant={(e) => {
+            startY = e.nativeEvent.pageY;
+          }}
+          onResponderMove={(e) => {
+            const dy = e.nativeEvent.pageY - startY;
+            if (dy > 120) {
+              onClose();
+            }
+          }}
+        >
           <ScrollView>
             {/* Header */}
             <View className="flex-row justify-between items-center mb-3">

@@ -11,10 +11,16 @@ interface Props {
 
 export const PortfolioModal: React.FC<Props> = ({ visible, imageUri, onClose, onSeeAll }) => {
   if (!imageUri) return null;
+  let startY = 0;
   return (
     <Modal visible={visible} animationType="fade" transparent>
       <View className="flex-1 bg-black/60 justify-center items-center px-4">
-        <View className="bg-white rounded-xl p-2 w-full max-h-[90%]">
+        <View
+          className="bg-white rounded-xl p-2 w-full max-h-[90%]"
+          onStartShouldSetResponder={() => true}
+          onResponderGrant={(e) => { startY = e.nativeEvent.pageY; }}
+          onResponderMove={(e) => { if (e.nativeEvent.pageY - startY > 120) onClose(); }}
+        >
           {/* Close button */}
           <TouchableOpacity onPress={onClose} className="self-end p-2">
             <FontAwesome name="close" size={22} color="#374151" />
