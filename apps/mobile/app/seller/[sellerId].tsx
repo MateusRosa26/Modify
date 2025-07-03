@@ -15,7 +15,7 @@ import { PortfolioModal } from '../../components/PortfolioModal';
 import { Product } from '../../mock/types/seller';
 
 const screenWidth = Dimensions.get('window').width;
-const itemWidth = screenWidth / 4;
+const itemWidth = Math.round(screenWidth * 0.55);
 
 export default function SellerScreen() {
   const { sellerId } = useLocalSearchParams<{ sellerId: string }>();

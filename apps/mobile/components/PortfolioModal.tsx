@@ -26,7 +26,7 @@ export const PortfolioModal: React.FC<Props> = ({ visible, imageUri, onClose, on
             <FontAwesome name="close" size={22} color="#374151" />
           </TouchableOpacity>
           {/* Image */}
-          <Image source={{ uri: imageUri }} className="w-full aspect-video rounded-lg" resizeMode="contain" />
+          <Image source={{ uri: imageUri }} className="w-full h-[500px] rounded-lg" resizeMode="contain" />
           {/* Actions */}
           <View className="flex-row mt-4 px-2">
             <TouchableOpacity

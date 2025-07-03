@@ -12,7 +12,7 @@ export default function SellerPortfolioScreen() {
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } = useSellerPortfolio(sellerId!);
 
   const items = data?.pages.flat() ?? [];
-  const numColumns = 3;
+  const numColumns = 2;
   const width = Dimensions.get('window').width / numColumns - 24;
 
   const [selectedImage, setSelectedImage] = React.useState<string | undefined>();
@@ -25,7 +25,7 @@ export default function SellerPortfolioScreen() {
         setModalVisible(true);
       }}
     >
-      <Image source={{ uri: item.image }} style={{ width, height: width }} className="rounded-lg mb-3" />
+      <Image source={{ uri: item.image }} style={{ width, height: width * 1.5 }} className="rounded-lg mb-3" resizeMode="cover" />
     </TouchableOpacity>
   );
 
