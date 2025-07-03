@@ -2,6 +2,7 @@ import React from 'react';
 import { Modal, View, Text, Image, TouchableOpacity, ScrollView, FlatList } from 'react-native';
 import { FontAwesome } from '@expo/vector-icons';
 import { Product, Review } from '../mock/types/seller';
+import { Dimensions } from 'react-native';
 
 interface Props {
   visible: boolean;
@@ -18,6 +19,7 @@ export const ProductModal: React.FC<Props> = ({ visible, product, reviews, onClo
   const [selectedColor, setSelectedColor] = React.useState<string | null>(null);
   const [showDescription, setShowDescription] = React.useState(false);
   const [showReviews, setShowReviews] = React.useState(false);
+  const [imageIndex, setImageIndex] = React.useState(0);
 
   const ratingAvg = reviews.length ? reviews.reduce((s, r) => s + r.rating, 0) / reviews.length : 0;
 
@@ -35,18 +37,34 @@ export const ProductModal: React.FC<Props> = ({ visible, product, reviews, onClo
             </View>
             {/* Images Carousel */}
             {product.images?.length ? (
-              <FlatList
-                data={product.images}
-                horizontal
-                pagingEnabled
-                showsHorizontalScrollIndicator={false}
-                keyExtractor={(uri, idx) => `${uri}-${idx}`}
-                renderItem={({ item }) => (
-                  <Image source={{ uri: item }} className="w-[300px] h-[300px] mr-4 rounded-lg" />
-                )}
-                contentContainerStyle={{ paddingVertical: 4 }}
-                className="mb-3"
-              />
+              <>
+                <FlatList
+                  data={product.images}
+                  horizontal
+                  pagingEnabled
+                  showsHorizontalScrollIndicator={false}
+                  snapToAlignment="center"
+                  decelerationRate="fast"
+                  keyExtractor={(uri, idx) => `${uri}-${idx}`}
+                  onMomentumScrollEnd={({ nativeEvent }) => {
+                    const w = Dimensions.get('window').width - 32; // padding 16 each side
+                    const idx = Math.round(nativeEvent.contentOffset.x / w);
+                    setImageIndex(idx);
+                  }}
+                  renderItem={({ item }) => (
+                    <View style={{ width: Dimensions.get('window').width - 32 }} className="items-center">
+                      <Image source={{ uri: item }} style={{ width: '100%', aspectRatio: 1 }} className="rounded-lg" />
+                    </View>
+                  )}
+                  contentContainerStyle={{ paddingVertical: 4 }}
+                  className="mb-2"
+                />
+                <View className="flex-row justify-center mb-2">
+                  {product.images.map((_, idx) => (
+                    <View key={idx} className={`${idx === imageIndex ? 'bg-primary' : 'bg-gray-300'} w-2 h-2 rounded-full mx-1`} />
+                  ))}
+                </View>
+              </>
             ) : (
               <Image source={{ uri: product.image }} className="w-full aspect-square rounded-lg mb-3" />
             )}
