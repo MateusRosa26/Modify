@@ -13,7 +13,7 @@ export const PortfolioCard: React.FC<Props> = ({ item, onPress, width }) => {
     <TouchableOpacity onPress={onPress} activeOpacity={0.8} style={{ width }} className="mr-4">
       <Image
         source={{ uri: item.image }}
-        style={{ width: '100%', aspectRatio: 2/3 }}
+        style={{ width: '100%', aspectRatio: 3/4 }}
         className="rounded-lg"
         resizeMode="cover"
       />

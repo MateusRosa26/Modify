@@ -25,7 +25,7 @@ export default function SellerPortfolioScreen() {
         setModalVisible(true);
       }}
     >
-      <Image source={{ uri: item.image }} style={{ width, height: width * 1.5 }} className="rounded-lg mb-3" resizeMode="cover" />
+      <Image source={{ uri: item.image }} style={{ width, height: width * 1.33 }} className="rounded-lg mb-3" resizeMode="cover" />
     </TouchableOpacity>
   );
 

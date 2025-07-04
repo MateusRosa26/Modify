@@ -13,7 +13,7 @@ export const ProductCard: React.FC<Props> = ({ product, onPress, width }) => {
   return (
     <TouchableOpacity onPress={onPress} activeOpacity={0.8} style={{ width }} className="mr-3">
       <View className="relative">
-        <Image source={{ uri: product.image }} style={{ width: '100%', aspectRatio: 1 }} className="rounded-lg" />
+        <Image source={{ uri: product.image }} style={{ width: '100%', aspectRatio: 2/3 }} className="rounded-lg" resizeMode="cover" />
         <TouchableOpacity className="absolute top-2 right-2 p-1 bg-black/50 rounded-full">
           <FontAwesome name="heart-o" size={14} color="white" />
         </TouchableOpacity>

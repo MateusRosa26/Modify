@@ -1,14 +1,15 @@
 import React, { useEffect, useRef } from 'react';
-import { FlatList, View, Text, Image, Dimensions } from 'react-native';
+import { FlatList, View, Text, Image, Dimensions, TouchableOpacity } from 'react-native';
 import { Review } from '../mock/types/seller';
 import { FontAwesome } from '@expo/vector-icons';
 
 interface Props {
   data: Review[];
   interval?: number; // ms
+  onPress?: () => void;
 }
 
-export const CommentsCarousel: React.FC<Props> = ({ data, interval = 7000 }) => {
+export const CommentsCarousel: React.FC<Props> = ({ data, interval = 7000, onPress }) => {
   const width = Dimensions.get('window').width;
   const listRef = useRef<FlatList>(null);
   const indexRef = useRef(0);
@@ -32,7 +33,7 @@ export const CommentsCarousel: React.FC<Props> = ({ data, interval = 7000 }) => 
       data={data}
       keyExtractor={(r) => r.id}
       renderItem={({ item }) => (
-        <View style={{ width }} className="items-center justify-center px-4">
+        <TouchableOpacity activeOpacity={0.9} onPress={onPress} style={{ width }} className="items-center justify-center px-4">
           <View
             style={{ width: width * 0.85, elevation: 4 }}
             className="bg-white rounded-xl shadow-lg p-4"
@@ -58,7 +59,7 @@ export const CommentsCarousel: React.FC<Props> = ({ data, interval = 7000 }) => 
               </Text>
             </View>
           </View>
-        </View>
+        </TouchableOpacity>
       )}
       showsHorizontalScrollIndicator={false}
     />

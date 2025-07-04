@@ -3,6 +3,8 @@ export interface Seller {
   name: string;
   avatar: string;
   rating: number;
+  category?: 'personalizacao' | 'exclusivas' | 'designer' | 'loja';
+  tags?: string[];
 }
 
 export interface Product {

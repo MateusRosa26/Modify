@@ -12,10 +12,11 @@ import { PortfolioCard } from '../../components/PortfolioCard';
 import { CommentsCarousel } from '../../components/CommentsCarousel';
 import { ProductModal } from '../../components/ProductModal';
 import { PortfolioModal } from '../../components/PortfolioModal';
-import { Product } from '../../mock/types/seller';
+import { Product, PortfolioItem, Review } from '../../mock/types/seller';
 
 const screenWidth = Dimensions.get('window').width;
-const itemWidth = Math.round(screenWidth * 0.55);
+const productWidth = Math.round(screenWidth * 0.28);
+const portfolioWidth = Math.round(screenWidth * 0.28);
 
 export default function SellerScreen() {
   const { sellerId } = useLocalSearchParams<{ sellerId: string }>();
@@ -26,9 +27,9 @@ export default function SellerScreen() {
   const { data: portPages, isLoading: loadingPort } = useSellerPortfolio(sellerId!);
   const { data: revPages } = useSellerReviews(sellerId!);
 
-  const products = prodPages?.pages.flat() ?? [];
-  const portfolio = portPages?.pages.flat() ?? [];
-  const reviews = revPages?.pages.flat() ?? [];
+  const products = (prodPages?.pages.flat() as Product[]) ?? [];
+  const portfolio = (portPages?.pages.flat() as PortfolioItem[]) ?? [];
+  const reviews = (revPages?.pages.flat() as Review[]) ?? [];
 
   const [selectedProduct, setSelectedProduct] = React.useState<Product | null>(null);
   const [modalVisible, setModalVisible] = React.useState(false);
@@ -71,7 +72,7 @@ export default function SellerScreen() {
           renderItem={({ item }) => (
             <ProductCard
               product={item}
-              width={itemWidth}
+              width={productWidth}
               onPress={() => {
                 setSelectedProduct(item);
                 setModalVisible(true);
@@ -98,7 +99,7 @@ export default function SellerScreen() {
           renderItem={({ item }) => (
             <PortfolioCard
               item={item}
-              width={itemWidth}
+              width={portfolioWidth}
               onPress={() => {
                 setSelectedPortfolioImage(item.image);
                 setPortfolioModalVisible(true);
@@ -111,7 +112,11 @@ export default function SellerScreen() {
 
       {/* Carousel de comentários */}
       <View className="mt-14">
-        <CommentsCarousel data={reviews} interval={7000} />
+        <CommentsCarousel
+          data={reviews}
+          interval={7000}
+          onPress={() => router.push(`/seller/${sellerId}/reviews`)}
+        />
       </View>
 
       {/* Product Modal */}
