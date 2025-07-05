@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Image, Text, TouchableOpacity } from 'react-native';
 import { Product } from '../mock/types/seller';
+import { FontAwesome } from '@expo/vector-icons';
 
 interface Props {
   product: Product;
@@ -11,10 +12,16 @@ interface Props {
 export const ProductCard: React.FC<Props> = ({ product, onPress, width }) => {
   return (
     <TouchableOpacity onPress={onPress} activeOpacity={0.8} style={{ width }} className="mr-3">
-      <Image source={{ uri: product.image }} style={{ width: '100%', aspectRatio: 1 }} className="rounded-lg mb-1" />
-      <Text numberOfLines={1} className="text-sm text-gray-800">
-        R$ {product.price.toFixed(2)}
+      <View className="relative">
+        <Image source={{ uri: product.image }} style={{ width: '100%', aspectRatio: 2/3 }} className="rounded-lg" resizeMode="cover" />
+        <TouchableOpacity className="absolute top-2 right-2 p-1 bg-black/50 rounded-full">
+          <FontAwesome name="heart-o" size={14} color="white" />
+        </TouchableOpacity>
+      </View>
+      <Text numberOfLines={1} className="text-xs text-gray-800 mt-1">
+        {product.name}
       </Text>
+      <Text className="text-sm font-semibold text-gray-900">R$ {product.price.toFixed(2)}</Text>
     </TouchableOpacity>
   );
 }; 

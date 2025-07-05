@@ -3,6 +3,8 @@ export interface Seller {
   name: string;
   avatar: string;
   rating: number;
+  category?: 'personalizacao' | 'exclusivas' | 'designer' | 'loja';
+  tags?: string[];
 }
 
 export interface Product {
@@ -10,6 +12,9 @@ export interface Product {
   sellerId: string;
   name: string;
   image: string;
+  images?: string[];
+  sizes?: string[];
+  colors?: string[];
   price: number;
 }
 
