@@ -25,24 +25,13 @@ export const ProductModal: React.FC<Props> = ({ visible, product, reviews, recom
 
   const ratingAvg = reviews.length ? reviews.reduce((s, r) => s + r.rating, 0) / reviews.length : 0;
 
-  let startY = 0;
+  const screenWidth = Dimensions.get('window').width;
+  const imageWidth = screenWidth - 32;
 
   return (
     <Modal visible={visible} animationType="slide" transparent>
       <View className="flex-1 bg-black/40 justify-end">
-        <View
-          className="bg-white rounded-t-2xl p-4 max-h-[90%]"
-          onStartShouldSetResponder={() => true}
-          onResponderGrant={(e) => {
-            startY = e.nativeEvent.pageY;
-          }}
-          onResponderMove={(e) => {
-            const dy = e.nativeEvent.pageY - startY;
-            if (dy > 120) {
-              onClose();
-            }
-          }}
-        >
+        <View className="bg-white rounded-t-2xl p-4 max-h-[90%]">
           <ScrollView>
             {/* Header */}
             <View className="flex-row justify-between items-center mb-3">
@@ -58,17 +47,19 @@ export const ProductModal: React.FC<Props> = ({ visible, product, reviews, recom
                   data={product.images}
                   horizontal
                   pagingEnabled
-                  showsHorizontalScrollIndicator={false}
-                  snapToAlignment="center"
+                  snapToInterval={imageWidth}
+                  snapToAlignment="start"
                   decelerationRate="fast"
+                  showsHorizontalScrollIndicator={false}
+                  nestedScrollEnabled
                   keyExtractor={(uri, idx) => `${uri}-${idx}`}
+                  getItemLayout={(_, index) => ({ length: imageWidth, offset: imageWidth * index, index })}
                   onMomentumScrollEnd={({ nativeEvent }) => {
-                    const w = Dimensions.get('window').width - 32; // padding 16 each side
-                    const idx = Math.round(nativeEvent.contentOffset.x / w);
+                    const idx = Math.round(nativeEvent.contentOffset.x / imageWidth);
                     setImageIndex(idx);
                   }}
                   renderItem={({ item }) => (
-                    <View style={{ width: Dimensions.get('window').width - 32 }} className="items-center">
+                    <View style={{ width: imageWidth }} className="items-center">
                       <Image source={{ uri: item }} style={{ width: '100%', aspectRatio: 1 }} className="rounded-lg" />
                     </View>
                   )}

@@ -205,12 +205,15 @@ export default function Home() {
           <Ionicons name="cart-outline" size={26} color="#A3B18A" />
           <Text className="text-[11px] text-primary-light mt-[2px]">Cart</Text>
         </View>
-        <View className="items-center flex-1">
+        <TouchableOpacity
+          className="items-center flex-1"
+          onPress={() => router.push("/user")}
+        >
           <Ionicons name="person-outline" size={26} color="#A3B18A" />
           <Text className="text-[11px] text-primary-light mt-[2px]">
             Profile
           </Text>
-        </View>
+        </TouchableOpacity>
       </View>
     </ScrollView>
   );

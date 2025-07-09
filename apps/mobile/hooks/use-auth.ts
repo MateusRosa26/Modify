@@ -20,6 +20,12 @@ export function useAuth() {
     queryKey: ["auth", "user"],
     queryFn: async () => {
       const token = await apiClient.getToken();
+
+      // Se estivermos em modo mock, retorna usuário do cache sem chamar backend
+      if (token === "mock-token") {
+        return queryClient.getQueryData(["auth", "user"]) || null;
+      }
+
       if (!token) return null;
 
       try {

@@ -12,21 +12,7 @@ export default function RootLayout() {
   return (
     <QueryClientProvider client={queryClient}>
       <I18nextProvider i18n={i18n}>
-        <Stack initialRouteName="welcome">
-          <Stack.Screen name="welcome" options={{ headerShown: false }} />
-          <Stack.Screen name="Onboarding" options={{ headerShown: false }} />
-          <Stack.Screen
-            name="signup"
-            options={() => ({
-              title: i18n.t("signup.title"),
-              headerBackVisible: false,
-            })}
-          />
-          <Stack.Screen
-            name="login"
-            options={() => ({ title: i18n.t("login.title") })}
-          />
-        </Stack>
+        <Stack initialRouteName="welcome" />
         {/* @ts-ignore */}
         {require("react-native-toast-message").default && (
           <>{require("react-native-toast-message").default()}</>

@@ -9,6 +9,9 @@ import {
   ActivityIndicator,
 } from "react-native";
 import React, { useState } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useQueryClient } from "@tanstack/react-query";
+import { currentUser as mockClientUser } from "../mock/data/user";
 import { useAuth } from "../hooks/use-auth";
 
 export default function Login() {
@@ -17,6 +20,14 @@ export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const { login, isLoginLoading, loginError } = useAuth();
+  const queryClient = useQueryClient();
+
+  // Usuário mock para vendedor
+  const mockSellerUser = {
+    ...mockClientUser,
+    id: "seller_001",
+    name: "Maria Vendedora",
+  } as typeof mockClientUser;
 
   const handleLogin = async () => {
     try {
@@ -25,6 +36,19 @@ export default function Login() {
     } catch (err) {
       // erro tratado pelo hook
     }
+  };
+
+  const handleMockLogin = async (type: "client" | "designer") => {
+    const user = type === "client" ? mockClientUser : mockSellerUser;
+
+    // Armazena token fake para simular sessão ativa
+    await AsyncStorage.setItem("modify_token", "mock-token");
+
+    // Preenche cache com dados do usuário
+    queryClient.setQueryData(["auth", "user"], user);
+
+    // Redireciona conforme papel
+    router.push(type === "client" ? "/home" : "/user");
   };
 
   return (
@@ -81,6 +105,22 @@ export default function Login() {
           </Text>
         )}
       </TouchableOpacity>
+
+      {/* Botões de acesso rápido usando dados mock */}
+      <View className="w-full max-w-[340px] flex-col gap-y-[1vh] mb-[2vh]">
+        <TouchableOpacity
+          className="bg-primary/90 py-[2vh] px-[8vw] rounded-[6vw] items-center"
+          onPress={() => handleMockLogin("client")}
+        >
+          <Text className="text-white font-bold text-[4vw]">Entrar como Usuário</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          className="bg-primary py-[2vh] px-[8vw] rounded-[6vw] items-center"
+          onPress={() => handleMockLogin("designer")}
+        >
+          <Text className="text-white font-bold text-[4vw]">Entrar como Vendedor</Text>
+        </TouchableOpacity>
+      </View>
       <View className="flex-row justify-center items-center mb-[2vh]">
         <View className="w-[10vw] h-[10vw] rounded-full overflow-hidden bg-white mx-[2vw] items-center justify-center">
           <Image
