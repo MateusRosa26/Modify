@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, Text, Image, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { User } from '../mock/types/user';
+import { ProfileEditModal } from './ProfileEditModal';
 
 interface UserHeaderProps {
   user: User;
@@ -18,9 +19,10 @@ export const UserHeader: React.FC<UserHeaderProps> = ({
   notificationCount = 0,
 }) => {
   const router = useRouter();
+  const [showEditModal, setShowEditModal] = useState(false);
 
   const handleEditProfile = () => {
-    router.push('/profile/edit');
+    setShowEditModal(true);
   };
 
   const handleNotifications = () => {
@@ -93,6 +95,13 @@ export const UserHeader: React.FC<UserHeaderProps> = ({
           <Text className="text-gray-600 text-sm">Pontos</Text>
         </View>
       </View>
+
+      {/* Profile Edit Modal */}
+      <ProfileEditModal
+        visible={showEditModal}
+        onClose={() => setShowEditModal(false)}
+        user={user}
+      />
     </View>
   );
 }; 

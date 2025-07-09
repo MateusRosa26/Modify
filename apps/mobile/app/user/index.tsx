@@ -7,6 +7,7 @@ import { OrderCard } from '../../components/OrderCard';
 import { useUser } from '../../mock/hooks/useUser';
 import { useOrders } from '../../mock/hooks/useOrders';
 import { useUnreadNotifications } from '../../mock/hooks/useNotifications';
+import { useChats } from "../../mock/hooks/useChats";
 
 const navigationItems = [
   {
@@ -34,6 +35,14 @@ const navigationItems = [
     color: '#EF4444',
   },
   {
+    id: 'chats',
+    title: 'Chats',
+    subtitle: 'Converse com vendedores',
+    icon: 'chatbubble-outline',
+    route: '/user/chats',
+    color: '#7A8450',
+  },
+  {
     id: 'profile',
     title: 'Dados Pessoais',
     subtitle: 'Informações e preferências',
@@ -50,9 +59,17 @@ const navigationItems = [
     color: '#F59E0B',
   },
   {
+    id: 'faq',
+    title: 'FAQ',
+    subtitle: 'Perguntas frequentes',
+    icon: 'help-circle-outline',
+    route: '/faq',
+    color: '#10B981',
+  },
+  {
     id: 'legal',
     title: 'Legal',
-    subtitle: 'FAQ, políticas e privacidade',
+    subtitle: 'Políticas e privacidade',
     icon: 'document-text-outline',
     route: '/user/legal',
     color: '#6B7280',
@@ -64,6 +81,7 @@ export default function UserProfile() {
   const { data: user } = useUser();
   const { data: orders } = useOrders();
   const { data: unreadNotifications } = useUnreadNotifications();
+  const { data: chats = [] } = useChats();
 
   if (!user) {
     return (
@@ -74,7 +92,8 @@ export default function UserProfile() {
   }
 
   const recentOrders = orders?.slice(0, 3) || [];
-  const unreadCount = unreadNotifications?.length || 0;
+  const unreadChatCount = chats.filter((c) => c.unreadCount > 0).length;
+  const unreadCount = (unreadNotifications?.length || 0) + unreadChatCount;
 
   const renderNavigationItem = ({ item }: { item: typeof navigationItems[0] }) => (
     <TouchableOpacity
@@ -129,17 +148,17 @@ export default function UserProfile() {
           
           <View className="flex-row gap-3 mb-4">
             <TouchableOpacity
-              onPress={() => router.push('/user/orders')}
+              onPress={() => router.push('/user/chats')}
               className="flex-1 bg-white rounded-xl p-4 shadow-sm border border-gray-100 items-center"
             >
-              <View className="w-12 h-12 bg-green-100 rounded-full items-center justify-center mb-3">
-                <Ionicons name="bag-add-outline" size={24} color="#10B981" />
+              <View className="w-14 h-14 bg-primary/90 rounded-full items-center justify-center mb-3">
+                <Ionicons name="chatbubble-outline" size={28} color="white" />
               </View>
               <Text className="text-primary font-medium text-sm text-center">
-                Recomprar Favoritos
+                Chats
               </Text>
             </TouchableOpacity>
-            
+
             <TouchableOpacity
               onPress={() => router.push('/user/wishlist')}
               className="flex-1 bg-white rounded-xl p-4 shadow-sm border border-gray-100 items-center"
@@ -151,16 +170,16 @@ export default function UserProfile() {
                 Ver Favoritos
               </Text>
             </TouchableOpacity>
-            
+
             <TouchableOpacity
-              onPress={() => router.push('/user/support')}
+              onPress={() => router.push('/faq')}
               className="flex-1 bg-white rounded-xl p-4 shadow-sm border border-gray-100 items-center"
             >
-              <View className="w-12 h-12 bg-blue-100 rounded-full items-center justify-center mb-3">
-                <Ionicons name="chatbubble-outline" size={24} color="#3B82F6" />
+              <View className="w-12 h-12 bg-green-100 rounded-full items-center justify-center mb-3">
+                <Ionicons name="help-circle-outline" size={24} color="#10B981" />
               </View>
               <Text className="text-primary font-medium text-sm text-center">
-                Suporte
+                FAQ
               </Text>
             </TouchableOpacity>
           </View>

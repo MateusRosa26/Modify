@@ -306,10 +306,41 @@ export default function OrderDetail() {
 
         {/* Ações */}
         <View className="space-y-3 pb-10">
+          {/* Status do Pedido - Botão principal */}
+          <TouchableOpacity
+            onPress={() => router.push(`/user/orders/${order.id}/status`)}
+            className="bg-primary py-4 rounded-xl flex-row items-center justify-center"
+          >
+            <Ionicons name="information-circle-outline" size={20} color="white" />
+            <Text className="text-white font-semibold text-base ml-2">Ver Status Completo</Text>
+          </TouchableOpacity>
+
+          {/* Ações secundárias */}
+          <View className="flex-row space-x-3">
+            {order.trackingNumber && (
+              <TouchableOpacity
+                onPress={() => router.push(`/user/orders/${order.id}/tracking`)}
+                className="flex-1 bg-blue-500 py-4 rounded-xl flex-row items-center justify-center"
+              >
+                <Ionicons name="location-outline" size={20} color="white" />
+                <Text className="text-white font-semibold text-base ml-2">Rastrear</Text>
+              </TouchableOpacity>
+            )}
+            
+            <TouchableOpacity
+              onPress={() => router.push(`/user/orders/${order.id}/support`)}
+              className="flex-1 bg-gray-600 py-4 rounded-xl flex-row items-center justify-center"
+            >
+              <Ionicons name="headset-outline" size={20} color="white" />
+              <Text className="text-white font-semibold text-base ml-2">Suporte</Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* Ações condicionais */}
           {order.status === 'delivered' && (
             <TouchableOpacity
               onPress={handleReorder}
-              className="bg-primary py-4 rounded-xl flex-row items-center justify-center"
+              className="bg-green-500 py-4 rounded-xl flex-row items-center justify-center"
             >
               <Ionicons name="refresh-outline" size={20} color="white" />
               <Text className="text-white font-semibold text-base ml-2">Comprar Novamente</Text>
@@ -325,11 +356,6 @@ export default function OrderDetail() {
               <Text className="text-white font-semibold text-base ml-2">Cancelar Pedido</Text>
             </TouchableOpacity>
           )}
-
-          <TouchableOpacity className="border-2 border-primary py-4 rounded-xl flex-row items-center justify-center">
-            <Ionicons name="headset-outline" size={20} color="#7A8450" />
-            <Text className="text-primary font-semibold text-base ml-2">Entrar em Contato</Text>
-          </TouchableOpacity>
         </View>
       </View>
     </ScrollView>
