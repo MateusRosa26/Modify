@@ -48,7 +48,7 @@ export default function Login() {
     queryClient.setQueryData(["auth", "user"], user);
 
     // Redireciona conforme papel
-    router.push(type === "client" ? "/home" : "/user");
+    router.push(type === "client" ? "/home" : "/seller-dashboard");
   };
 
   return (
