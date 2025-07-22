@@ -1,9 +1,15 @@
 import { Ionicons } from "@expo/vector-icons";
 import { ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { useRouter } from "expo-router";
+import { useCart } from "../hooks/use-cart";
+import { useWishlist } from "../hooks/use-wishlist";
 
 export default function Home() {
   const router = useRouter();
+  const { items } = useCart();
+  const { items: wishlistItems } = useWishlist();
+  const cartCount = items.reduce((sum, item) => sum + item.quantity, 0);
+  const wishlistCount = wishlistItems.length;
 
   return (
     <ScrollView
@@ -21,9 +27,68 @@ export default function Home() {
           <Ionicons name="menu" size={28} color="#7A8450" />
         </TouchableOpacity>
         <Text className="text-[22px] font-bold text-primary">Modify</Text>
-        <TouchableOpacity>
-          <Ionicons name="notifications-outline" size={26} color="#7A8450" />
-        </TouchableOpacity>
+        <View style={{ flexDirection: "row", alignItems: "center" }}>
+          <TouchableOpacity style={{ marginRight: 12 }}>
+            <Ionicons name="notifications-outline" size={26} color="#7A8450" />
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={{ marginRight: 12 }}
+            onPress={() => router.push("/wishlist")}
+          >
+            <View>
+              <Ionicons name="heart-outline" size={26} color="#7A8450" />
+              {wishlistCount > 0 && (
+                <View
+                  style={{
+                    position: "absolute",
+                    top: -6,
+                    right: -6,
+                    backgroundColor: "#e63946",
+                    borderRadius: 8,
+                    minWidth: 16,
+                    height: 16,
+                    justifyContent: "center",
+                    alignItems: "center",
+                    paddingHorizontal: 4,
+                  }}
+                >
+                  <Text
+                    style={{ color: "white", fontSize: 10, fontWeight: "bold" }}
+                  >
+                    {wishlistCount}
+                  </Text>
+                </View>
+              )}
+            </View>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={() => router.push("/cart")}>
+            <View>
+              <Ionicons name="cart-outline" size={26} color="#7A8450" />
+              {cartCount > 0 && (
+                <View
+                  style={{
+                    position: "absolute",
+                    top: -6,
+                    right: -6,
+                    backgroundColor: "#e63946",
+                    borderRadius: 8,
+                    minWidth: 16,
+                    height: 16,
+                    justifyContent: "center",
+                    alignItems: "center",
+                    paddingHorizontal: 4,
+                  }}
+                >
+                  <Text
+                    style={{ color: "white", fontSize: 10, fontWeight: "bold" }}
+                  >
+                    {cartCount}
+                  </Text>
+                </View>
+              )}
+            </View>
+          </TouchableOpacity>
+        </View>
       </View>
       {/* Categorias */}
       <View className="flex-row justify-between items-center mb-[18px]">
@@ -201,10 +266,37 @@ export default function Home() {
             Search
           </Text>
         </TouchableOpacity>
-        <View className="items-center flex-1">
-          <Ionicons name="cart-outline" size={26} color="#A3B18A" />
+        <TouchableOpacity
+          className="items-center flex-1"
+          onPress={() => router.push("/cart")}
+        >
+          <View>
+            <Ionicons name="cart-outline" size={26} color="#A3B18A" />
+            {cartCount > 0 && (
+              <View
+                style={{
+                  position: "absolute",
+                  top: -6,
+                  right: -6,
+                  backgroundColor: "#e63946",
+                  borderRadius: 8,
+                  minWidth: 16,
+                  height: 16,
+                  justifyContent: "center",
+                  alignItems: "center",
+                  paddingHorizontal: 4,
+                }}
+              >
+                <Text
+                  style={{ color: "white", fontSize: 10, fontWeight: "bold" }}
+                >
+                  {cartCount}
+                </Text>
+              </View>
+            )}
+          </View>
           <Text className="text-[11px] text-primary-light mt-[2px]">Cart</Text>
-        </View>
+        </TouchableOpacity>
         <View className="items-center flex-1">
           <Ionicons name="person-outline" size={26} color="#A3B18A" />
           <Text className="text-[11px] text-primary-light mt-[2px]">
