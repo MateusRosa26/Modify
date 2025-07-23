@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, FlatList, TouchableOpacity, Image } from "react-native";
 import { useCart } from "../hooks/use-cart";
 import { useRouter } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
 
 export default function CartScreen() {
   const { items, removeItem, clearCart, increaseQuantity, decreaseQuantity } =
@@ -109,7 +110,7 @@ export default function CartScreen() {
                 <TouchableOpacity
                   onPress={() => removeItem(item.id, item.color, item.size)}
                 >
-                  <Text style={{ color: "red" }}>Remover</Text>
+                  <Ionicons name="trash-outline" size={22} color="red" />
                 </TouchableOpacity>
               </View>
             )}

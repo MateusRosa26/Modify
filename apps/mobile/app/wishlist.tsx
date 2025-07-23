@@ -1,6 +1,7 @@
 import React from "react";
 import { View, Text, FlatList, TouchableOpacity, Image } from "react-native";
 import { useWishlist } from "../hooks/use-wishlist";
+import { Ionicons } from "@expo/vector-icons";
 
 export default function WishlistScreen() {
   const { items, removeItem } = useWishlist();
@@ -47,7 +48,7 @@ export default function WishlistScreen() {
                 </Text>
               </View>
               <TouchableOpacity onPress={() => removeItem(item.id)}>
-                <Text style={{ color: "red" }}>Remover</Text>
+                <Ionicons name="trash-outline" size={22} color="red" />
               </TouchableOpacity>
             </View>
           )}
