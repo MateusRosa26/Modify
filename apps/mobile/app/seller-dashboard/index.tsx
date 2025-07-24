@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { useAuth } from '../../../hooks/use-auth';
+import { useAuth } from '../../hooks/use-auth';
 
 const { width } = Dimensions.get('window');
 
