@@ -1,5 +1,5 @@
 import React from 'react';
-import { SafeAreaView, View, Text, TouchableOpacity } from 'react-native';
+import { SafeAreaView, View, Text, TouchableOpacity, ScrollView } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -20,7 +20,7 @@ export default function OrderDetail() {
       { label: 'Em Produção', date: '-', done: false },
       { label: 'Enviado', date: '-', done: false },
     ],
-  };
+  } as const;
 
   return (
     <SafeAreaView className="flex-1 bg-background">
@@ -33,30 +33,48 @@ export default function OrderDetail() {
         <View style={{ width: 32 }} />
       </View>
 
-      {/* Info */}
-      <View className="p-4">
-        <Text className="text-text-secondary mb-1">Cliente</Text>
-        <Text className="font-medium mb-4">{order.customer}</Text>
-
-        <Text className="text-text-secondary mb-1">Produto</Text>
-        <Text className="font-medium mb-4">{order.product}</Text>
-
-        <Text className="text-text-secondary mb-1">Valor</Text>
-        <Text className="font-medium mb-4">{order.value}</Text>
-
-        <Text className="text-text-secondary mb-2">Linha do Tempo</Text>
-        {order.timeline.map((step, idx) => (
-          <View key={idx} className="flex-row items-center mb-3">
-            <Ionicons
-              name={step.done ? 'checkmark-circle' : 'ellipse-outline'}
-              size={18}
-              color={step.done ? '#22c55e' : '#9ca3af'}
-            />
-            <Text className="ml-2 flex-1">{step.label}</Text>
-            <Text className="text-xs text-text-secondary">{step.date}</Text>
+      <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
+        {/* Card Info */}
+        <View className="bg-white m-4 p-4 rounded-xl shadow-sm border border-gray-100">
+          <View className="flex-row items-center justify-between mb-3">
+            <Text className="font-semibold text-text">Cliente</Text>
+            <Text>{order.customer}</Text>
           </View>
-        ))}
-      </View>
+          <View className="flex-row items-center justify-between mb-3">
+            <Text className="font-semibold text-text">Produto</Text>
+            <Text className="max-w-[60%] text-right" numberOfLines={1}>{order.product}</Text>
+          </View>
+          <View className="flex-row items-center justify-between">
+            <Text className="font-semibold text-text">Valor</Text>
+            <Text className="font-medium">{order.value}</Text>
+          </View>
+        </View>
+
+        {/* Timeline */}
+        <View className="m-4 bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+          <Text className="font-semibold text-text mb-4">Linha do Tempo</Text>
+          {order.timeline.map((step, idx) => (
+            <View key={idx} className="flex-row items-start">
+              {/* Vertical line */}
+              <View className="items-center w-6">
+                <Ionicons
+                  name={step.done ? 'checkmark-circle' : 'ellipse-outline'}
+                  size={18}
+                  color={step.done ? '#22c55e' : '#9ca3af'}
+                />
+                {idx < order.timeline.length - 1 && (
+                  <View className="w-px bg-gray-300 flex-1" style={{ marginTop: 2 }} />
+                )}
+              </View>
+              {/* Text */}
+              <View className="flex-1 pb-4">
+                <Text className="text-sm" numberOfLines={2}>{step.label}</Text>
+                <Text className="text-xs text-text-secondary">{step.date}</Text>
+              </View>
+            </View>
+          ))}
+        </View>
+      </ScrollView>
     </SafeAreaView>
   );
 } 
