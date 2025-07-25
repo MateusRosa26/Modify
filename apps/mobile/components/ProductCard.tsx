@@ -34,11 +34,11 @@ export const ProductCard: React.FC<Props> = ({ product, onPress, width }) => {
       style={{ width }}
       className="mr-3"
     >
-      <View className="relative">
+      {/* Image card with shadow */}
+      <View className="relative bg-white rounded-lg shadow-md overflow-hidden">
         <Image
           source={{ uri: product.image }}
           style={{ width: "100%", aspectRatio: 2 / 3 }}
-          className="rounded-lg"
           resizeMode="cover"
         />
         <TouchableOpacity
@@ -52,7 +52,8 @@ export const ProductCard: React.FC<Props> = ({ product, onPress, width }) => {
           />
         </TouchableOpacity>
       </View>
-      <Text numberOfLines={1} className="text-xs text-gray-800 mt-1">
+      {/* Info below image */}
+      <Text numberOfLines={1} className="text-xs text-gray-800 mt-2">
         {product.name}
       </Text>
       <Text className="text-sm font-semibold text-gray-900">

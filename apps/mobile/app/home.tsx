@@ -1,8 +1,12 @@
 import { Ionicons } from "@expo/vector-icons";
-import { ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { Image, ScrollView, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useCart } from "../hooks/use-cart";
 import { useWishlist } from "../hooks/use-wishlist";
+import React from "react";
+import { Product } from "../mock/types/seller";
+import { ProductCard } from "../components/ProductCard";
+import { ProductModal } from "../components/ProductModal";
 
 export default function Home() {
   const router = useRouter();
@@ -10,6 +14,83 @@ export default function Home() {
   const { items: wishlistItems } = useWishlist();
   const cartCount = items.reduce((sum, item) => sum + item.quantity, 0);
   const wishlistCount = wishlistItems.length;
+
+  // Products Em Alta
+  const productsEmAlta: Product[] = [
+    {
+      id: "p1",
+      sellerId: "s1",
+      name: "Cropped Alfaiataria",
+      price: 119.99,
+      image:
+        "https://images.unsplash.com/photo-1581314991504-0c783fb95f03?auto=format&fit=crop&w=400&q=60",
+      images: [
+        "https://images.unsplash.com/photo-1581314991504-0c783fb95f03?auto=format&fit=crop&w=800&q=60",
+      ],
+      sizes: ["PP", "P", "M", "G"],
+      colors: ["#000000", "#ffffff", "#c53030"],
+    },
+    {
+      id: "p2",
+      sellerId: "s1",
+      name: "Calça Color",
+      price: 245.0,
+      image:
+        "https://images.unsplash.com/photo-1526948128573-703ee1aeb6fa?auto=format&fit=crop&w=400&q=60",
+      images: [
+        "https://images.unsplash.com/photo-1526948128573-703ee1aeb6fa?auto=format&fit=crop&w=800&q=60",
+      ],
+      sizes: ["36", "38", "40", "42"],
+      colors: ["#1d4ed8", "#f59e0b", "#10b981"],
+    },
+    {
+      id: "p3",
+      sellerId: "s1",
+      name: "Blazer Jeans",
+      price: 159.9,
+      image:
+        "https://images.unsplash.com/photo-1618354692347-f7d9da29c84f?auto=format&fit=crop&w=400&q=60",
+      images: [
+        "https://images.unsplash.com/photo-1618354692347-f7d9da29c84f?auto=format&fit=crop&w=800&q=60",
+      ],
+      sizes: ["P", "M", "G"],
+      colors: ["#3b82f6", "#6b7280", "#000000"],
+    },
+  ];
+
+  const productsRecomendados: Product[] = [
+    {
+      id: "p4",
+      sellerId: "s1",
+      name: "White Hoodie",
+      price: 129.0,
+      image:
+        "https://images.unsplash.com/photo-1585386959984-a415522c2163?auto=format&fit=crop&w=400&q=60",
+      images: [
+        "https://images.unsplash.com/photo-1585386959984-a415522c2163?auto=format&fit=crop&w=800&q=60",
+      ],
+      sizes: ["P", "M", "G"],
+      colors: ["#ffffff", "#000000"],
+    },
+    {
+      id: "p5",
+      sellerId: "s1",
+      name: "Cotton T-shirt",
+      price: 89.0,
+      image:
+        "https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=400&q=60",
+      images: [
+        "https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=800&q=60",
+      ],
+      sizes: ["P", "M", "G"],
+      colors: ["#fbbf24", "#1d4ed8"],
+    },
+  ];
+
+  const [selectedProduct, setSelectedProduct] = React.useState<Product | null>(
+    null
+  );
+  const [modalVisible, setModalVisible] = React.useState(false);
 
   return (
     <ScrollView
@@ -90,13 +171,26 @@ export default function Home() {
           </TouchableOpacity>
         </View>
       </View>
+
+      {/* Search bar */}
+      <View className="flex-row items-center bg-white border border-primary-light rounded-full px-4 py-2 mb-[18px]">
+        <Ionicons name="search" size={20} color="#A3B18A" />
+        <TextInput
+          placeholder="Pesquisar"
+          placeholderTextColor="#9CA3AF"
+          className="flex-1 ml-2 text-base text-primary"
+        />
+        <TouchableOpacity>
+          <Ionicons name="options-outline" size={22} color="#7A8450" />
+        </TouchableOpacity>
+      </View>
       {/* Categorias */}
       <View className="flex-row justify-between items-center mb-[18px]">
         {[
-          { label: "Women" },
-          { label: "Men" },
-          { label: "Accessories" },
-          { label: "Beauty" },
+          { label: "Feminino" },
+          { label: "Masculino" },
+          { label: "Customizar" },
+          { label: "Sob Medida" },
         ].map((cat, idx) => (
           <View key={cat.label} className="items-center">
             <View
@@ -115,26 +209,73 @@ export default function Home() {
       </View>
       {/* Banner Promocional */}
       <View className="w-full h-[140px] rounded-[18px] overflow-hidden flex-row items-center mb-[22px] bg-white">
-        {/* Imagem placeholder */}
-        <View className="flex-1 h-full justify-center items-center">
-          <View className="w-[110px] h-[130px] bg-primary-light rounded-[14px]" />
-        </View>
+        <Image
+          source={{ uri: "https://images.unsplash.com/photo-1521334884684-d80222895322?auto=format&fit=crop&w=800&q=60" }}
+          resizeMode="cover"
+          className="flex-1 h-full"
+        />
         {/* Texto sobreposto */}
-        <View className="flex-1 pr-[18px]">
-          <Text className="text-[18px] font-bold text-primary mb-[2px]">
+        <View className="absolute left-0 top-0 bottom-0 right-0 bg-black/20" />
+        <View className="absolute left-4 bottom-4">
+          <Text className="text-[18px] font-bold text-white mb-[2px]">
             Autumn Collection
           </Text>
-          <Text className="text-[15px] text-gray-500 mb-[6px]">2021</Text>
-          <Text className="text-[13px] text-primary-light">
-            Descubra as novidades da estação!
-          </Text>
+          <Text className="text-[15px] text-white mb-[6px]">2024</Text>
         </View>
       </View>
-      {/* Top Collection */}
+      {/* Em Alta */}
+      <View className="mb-[18px]">
+        <View className="flex-row justify-between items-center mb-[10px] px-[2px]">
+          <Text className="text-[17px] font-bold text-primary">Em Alta</Text>
+          <TouchableOpacity>
+            <Text className="text-[13px] font-medium text-primary-light">
+              Show all
+            </Text>
+          </TouchableOpacity>
+        </View>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+          {productsEmAlta.map((prod) => (
+            <ProductCard
+              key={prod.id}
+              product={prod}
+              width={120}
+              onPress={() => {
+                setSelectedProduct(prod);
+                setModalVisible(true);
+              }}
+            />
+          ))}
+        </ScrollView>
+      </View>
+
+      {/* Recomendados */}
+      <View className="mb-[18px]">
+        <View className="flex-row justify-between items-center mb-[10px] px-[2px]">
+          <Text className="text-[17px] font-bold text-primary">Recomendados</Text>
+          <TouchableOpacity>
+            <Text className="text-[13px] font-medium text-primary-light">Show all</Text>
+          </TouchableOpacity>
+        </View>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+          {productsRecomendados.map((prod) => (
+            <ProductCard
+              key={prod.id}
+              product={prod}
+              width={120}
+              onPress={() => {
+                setSelectedProduct(prod);
+                setModalVisible(true);
+              }}
+            />
+          ))}
+        </ScrollView>
+      </View>
+
+      {/* Melhores Designers */}
       <View className="mb-[18px]">
         <View className="flex-row justify-between items-center mb-[10px] px-[2px]">
           <Text className="text-[17px] font-bold text-primary">
-            Top Collection
+            Melhores Designers
           </Text>
           <TouchableOpacity>
             <Text className="text-[13px] font-medium text-primary-light">
@@ -143,7 +284,12 @@ export default function Home() {
           </TouchableOpacity>
         </View>
         <View className="mb-[12px] w-full">
-          <View className="w-full h-[90px] bg-primary-light rounded-[14px] flex-row items-center mb-[10px] overflow-hidden">
+          <View className="w-full h-[100px] bg-white rounded-[14px] flex-row items-center overflow-hidden shadow-md">
+            <Image
+              source={{ uri: "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?auto=format&fit=crop&w=400&q=60" }}
+              resizeMode="cover"
+              className="w-[100px] h-full"
+            />
             <View className="flex-1 pl-[18px] justify-center">
               <Text className="text-[13px] text-primary-light mb-[2px]">
                 Sale up to 40%
@@ -152,90 +298,49 @@ export default function Home() {
                 FOR SLIM & BEAUTY
               </Text>
             </View>
-            <View className="w-[70px] h-[80px] bg-primary rounded-[12px] mr-[18px]" />
           </View>
-          <View className="w-full h-[90px] bg-white rounded-[14px] flex-row items-center overflow-hidden">
+        </View>
+      </View>
+
+      {/* Melhores Lojas */}
+      <View className="mb-[18px]">
+        <View className="flex-row justify-between items-center mb-[10px] px-[2px]">
+          <Text className="text-[17px] font-bold text-primary">
+            Melhores Lojas
+          </Text>
+          <TouchableOpacity>
+            <Text className="text-[13px] font-medium text-primary-light">
+              Show all
+            </Text>
+          </TouchableOpacity>
+        </View>
+        <View className="mb-[12px] w-full">
+          <View className="w-full h-[100px] bg-white rounded-[14px] flex-row items-center overflow-hidden shadow-md">
+            <Image
+              source={{ uri: "https://images.unsplash.com/photo-1520975957406-1d5030023964?auto=format&fit=crop&w=400&q=60" }}
+              resizeMode="cover"
+              className="w-[100px] h-full"
+            />
             <View className="flex-1 pl-[18px] justify-center">
               <Text className="text-[13px] text-primary-light mb-[2px]">
-                Summer Collection 2021
+                Summer Collection 2024
               </Text>
               <Text className="text-[16px] font-bold text-primary">
                 Most sexy & fabulous design
               </Text>
             </View>
-            <View className="w-[70px] h-[80px] bg-primary-light rounded-[12px] mr-[18px]" />
           </View>
         </View>
       </View>
-      {/* Feature Products */}
-      <View className="mb-[18px]">
-        <View className="flex-row justify-between items-center mb-[10px] px-[2px]">
-          <Text className="text-[17px] font-bold text-primary">
-            Feature Products
-          </Text>
-          <TouchableOpacity>
-            <Text className="text-[13px] font-medium text-primary-light">
-              Show all
-            </Text>
-          </TouchableOpacity>
-        </View>
-        <View className="flex-row">
-          {[
-            { name: "Turtleneck Sweater", price: "$ 39.99" },
-            { name: "Long Sleeve Dress", price: "$ 45.00" },
-            { name: "Sportwear", price: "$ 80.00" },
-          ].map((prod, idx) => (
-            <View
-              key={prod.name}
-              className="w-[120px] mr-[14px] bg-white rounded-[14px] p-[8px] shadow-sm"
-            >
-              <View className="w-full h-[100px] bg-primary-light rounded-[10px] mb-[8px]" />
-              <Text className="text-[13px] font-medium text-primary mb-[2px]">
-                {prod.name}
-              </Text>
-              <Text className="text-[13px] font-bold text-primary">
-                {prod.price}
-              </Text>
-            </View>
-          ))}
-        </View>
-      </View>
-      {/* Recommended */}
-      <View className="mb-[18px]">
-        <View className="flex-row justify-between items-center mb-[10px] px-[2px]">
-          <Text className="text-[17px] font-bold text-primary">
-            Recommended
-          </Text>
-          <TouchableOpacity>
-            <Text className="text-[13px] font-medium text-primary-light">
-              Show all
-            </Text>
-          </TouchableOpacity>
-        </View>
-        <View className="flex-row">
-          {[
-            { name: "White fashion hoodie", price: "$ 29.00" },
-            { name: "Cotton T-shirt", price: "$ 30.00" },
-          ].map((prod, idx) => (
-            <View
-              key={prod.name}
-              className="w-[120px] mr-[14px] bg-white rounded-[14px] p-[8px] shadow-sm"
-            >
-              <View className="w-full h-[100px] bg-primary-light rounded-[10px] mb-[8px]" />
-              <Text className="text-[13px] font-medium text-primary mb-[2px]">
-                {prod.name}
-              </Text>
-              <Text className="text-[13px] font-bold text-primary">
-                {prod.price}
-              </Text>
-            </View>
-          ))}
-        </View>
-      </View>
+      {/* Removed old Feature Products section as replaced by Em Alta */}
       {/* Cards menores (T-Shirts, Dresses) */}
       <View className="flex-row w-full gap-x-[12px] mb-[24px]">
         <View className="flex-1 bg-white rounded-[14px] p-[10px] items-center">
-          <View className="w-[60px] h-[60px] bg-primary-light rounded-[10px] mb-[8px]" />
+          <Image
+            source={{ uri: "https://images.unsplash.com/photo-1556909190-ef3b7b8c9e38?auto=format&fit=crop&w=300&q=60" }}
+            resizeMode="cover"
+            className="w-[60px] h-[60px] rounded-[10px] mb-[8px]"
+          />
           <Text className="text-[13px] font-medium text-primary mb-[2px]">
             T-Shirts
           </Text>
@@ -244,7 +349,11 @@ export default function Home() {
           </Text>
         </View>
         <View className="flex-1 bg-white rounded-[14px] p-[10px] items-center">
-          <View className="w-[60px] h-[60px] bg-primary-light rounded-[10px] mb-[8px]" />
+          <Image
+            source={{ uri: "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?auto=format&fit=crop&w=300&q=60" }}
+            resizeMode="cover"
+            className="w-[60px] h-[60px] rounded-[10px] mb-[8px]"
+          />
           <Text className="text-[13px] font-medium text-primary mb-[2px]">
             Dresses
           </Text>
@@ -307,6 +416,14 @@ export default function Home() {
           </Text>
         </TouchableOpacity>
       </View>
+      {/* Product Modal */}
+      <ProductModal
+        visible={modalVisible}
+        product={selectedProduct}
+        reviews={[]}
+        recommendedProducts={[...productsEmAlta, ...productsRecomendados].filter((p) => p.id !== selectedProduct?.id)}
+        onClose={() => setModalVisible(false)}
+      />
     </ScrollView>
   );
 }
