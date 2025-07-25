@@ -98,7 +98,7 @@ export default function Home() {
       contentContainerStyle={{
         paddingHorizontal: 18,
         paddingTop: 48,
-        paddingBottom: 32,
+        paddingBottom: 120,
       }}
       showsVerticalScrollIndicator={false}
     >
@@ -333,33 +333,8 @@ export default function Home() {
         </View>
       </View>
       {/* Removed old Feature Products section as replaced by Em Alta */}
-      {/* Cards menores (T-Shirts, Dresses) */}
-      <View className="flex-row w-full gap-x-[12px] mb-[24px]">
-        <View className="flex-1 bg-white rounded-[14px] p-[10px] items-center">
-          <Image
-            source={{ uri: "https://images.unsplash.com/photo-1556909190-ef3b7b8c9e38?auto=format&fit=crop&w=300&q=60" }}
-            resizeMode="cover"
-            className="w-[60px] h-[60px] rounded-[10px] mb-[8px]"
-          />
-          <Text className="text-[13px] font-medium text-primary mb-[2px]">
-            T-Shirts
-          </Text>
-          <Text className="text-[12px] text-primary-light">
-            The Office Life
-          </Text>
-        </View>
-        <View className="flex-1 bg-white rounded-[14px] p-[10px] items-center">
-          <Image
-            source={{ uri: "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?auto=format&fit=crop&w=300&q=60" }}
-            resizeMode="cover"
-            className="w-[60px] h-[60px] rounded-[10px] mb-[8px]"
-          />
-          <Text className="text-[13px] font-medium text-primary mb-[2px]">
-            Dresses
-          </Text>
-          <Text className="text-[12px] text-primary-light">Elegant Design</Text>
-        </View>
-      </View>
+      {/* Espaço extra para não sobrepor o TabBar */}
+      <View style={{ height: 40 }} />
       {/* Tab Bar fixa */}
       <View className="absolute left-0 right-0 bottom-0 h-[68px] bg-white flex-row items-center justify-around border-t border-primary-light z-50">
         <View className="items-center flex-1">

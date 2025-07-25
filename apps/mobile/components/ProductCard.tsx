@@ -27,6 +27,12 @@ export const ProductCard: React.FC<Props> = ({ product, onPress, width }) => {
     }
   };
 
+  // Define fallback clothing image when product.image is missing or not a valid http url
+  const imageUri =
+    product.image && product.image.startsWith("http")
+      ? product.image
+      : "https://images.unsplash.com/photo-1521335629791-ce4aec67dd47?auto=format&fit=crop&w=400&q=60";
+
   return (
     <TouchableOpacity
       onPress={onPress}
@@ -37,7 +43,7 @@ export const ProductCard: React.FC<Props> = ({ product, onPress, width }) => {
       {/* Image card with shadow */}
       <View className="relative bg-white rounded-lg shadow-md overflow-hidden">
         <Image
-          source={{ uri: product.image }}
+          source={{ uri: imageUri }}
           style={{ width: "100%", aspectRatio: 2 / 3 }}
           resizeMode="cover"
         />
