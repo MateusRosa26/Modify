@@ -7,6 +7,7 @@ import React from "react";
 import { Product } from "../mock/types/seller";
 import { ProductCard } from "../components/ProductCard";
 import { ProductModal } from "../components/ProductModal";
+import { FontAwesome5, MaterialCommunityIcons } from "@expo/vector-icons";
 
 export default function Home() {
   const router = useRouter();
@@ -91,6 +92,13 @@ export default function Home() {
     null
   );
   const [modalVisible, setModalVisible] = React.useState(false);
+  const [selectedCategory, setSelectedCategory] = React.useState<string>("Feminino");
+  const categories = [
+    { label: "Feminino", icon: "venus", lib: "fa" },
+    { label: "Masculino", icon: "mars", lib: "fa" },
+    { label: "Customizar", icon: "pencil-alt", lib: "fa" },
+    { label: "Sob Medida", icon: "tape-measure", lib: "mci" },
+  ];
 
   return (
     <ScrollView
@@ -186,26 +194,39 @@ export default function Home() {
       </View>
       {/* Categorias */}
       <View className="flex-row justify-between items-center mb-[18px]">
-        {[
-          { label: "Feminino" },
-          { label: "Masculino" },
-          { label: "Customizar" },
-          { label: "Sob Medida" },
-        ].map((cat, idx) => (
-          <View key={cat.label} className="items-center">
-            <View
-              className={`w-[54px] h-[54px] rounded-full ${idx === 0 ? "bg-primary" : "bg-white"} justify-center items-center border border-primary-light mb-[6px]`}
+        {categories.map((cat) => {
+          const active = selectedCategory === cat.label;
+          return (
+            <TouchableOpacity
+              key={cat.label}
+              className="items-center"
+              onPress={() => setSelectedCategory(cat.label)}
+              activeOpacity={0.8}
             >
-              {/* Placeholder para imagem/ícone */}
-              <View className="w-[28px] h-[28px] rounded-full bg-primary-light" />
-            </View>
-            <Text
-              className={`text-xs font-medium ${idx === 0 ? "text-black" : "text-gray-500"}`}
-            >
-              {cat.label}
-            </Text>
-          </View>
-        ))}
+              <View
+                className={`w-[54px] h-[54px] rounded-full justify-center items-center mb-[6px] ${active ? "bg-primary" : "bg-white border border-primary-light"}`}
+              >
+                {cat.lib === "mci" ? (
+                  <MaterialCommunityIcons
+                    name={cat.icon as any}
+                    size={24}
+                    style={{ transform: [{ rotate: "90deg" }] }}
+                    color={active ? "#fff" : "#A3B18A"}
+                  />
+                ) : (
+                  <FontAwesome5
+                    name={cat.icon as any}
+                    size={24}
+                    color={active ? "#fff" : "#A3B18A"}
+                  />
+                )}
+              </View>
+              <Text className={`text-xs font-medium ${active ? "text-black" : "text-gray-500"}`}>
+                {cat.label}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
       </View>
       {/* Banner Promocional */}
       <View className="w-full h-[140px] rounded-[18px] overflow-hidden flex-row items-center mb-[22px] bg-white">
