@@ -150,7 +150,7 @@ export const OrderStatusTimeline: React.FC<OrderStatusTimelineProps> = ({
 
   return (
     <View className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
-      <Text className="text-lg font-bold text-primary mb-6">Status do Pedido</Text>
+      <Text className="text-lg font-bold text-black mb-6">Status do Pedido</Text>
       
       {steps.map((step, index) => (
         <View key={step.id} className="flex-row items-start mb-6 last:mb-0">

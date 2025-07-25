@@ -90,7 +90,7 @@ export const WishlistCard: React.FC<WishlistCardProps> = ({
           className="w-20 h-20 rounded-lg mr-4"
         />
         <View className="flex-1">
-          <Text className="text-primary font-semibold text-base mb-1" numberOfLines={2}>
+          <Text className="text-black font-semibold text-base mb-1" numberOfLines={2}>
             {item.productName}
           </Text>
           <TouchableOpacity onPress={handleViewSeller}>
@@ -98,7 +98,7 @@ export const WishlistCard: React.FC<WishlistCardProps> = ({
               por {item.sellerName}
             </Text>
           </TouchableOpacity>
-          <Text className="text-xl font-bold text-primary mb-2">
+          <Text className="text-xl font-bold text-black mb-2">
             R$ {item.price.toFixed(2)}
           </Text>
           

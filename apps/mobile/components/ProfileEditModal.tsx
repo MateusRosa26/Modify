@@ -154,7 +154,7 @@ export const ProfileEditModal: React.FC<ProfileEditModalProps> = ({
           <ScrollView showsVerticalScrollIndicator={false}>
             {/* Header */}
             <View className="flex-row items-center justify-between mb-6">
-              <Text className="text-xl font-bold text-primary">Editar Perfil</Text>
+              <Text className="text-xl font-bold text-black">Editar Perfil</Text>
               <TouchableOpacity onPress={onClose}>
                 <Ionicons name="close" size={24} color="#7A8450" />
               </TouchableOpacity>

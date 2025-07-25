@@ -79,7 +79,7 @@ const OrderItem = ({ order }: { order: any }) => {
     <View className="bg-white rounded-lg p-4 mb-3 shadow-sm border border-gray-100">
       <View className="flex-row items-center justify-between mb-2">
         <Text className="font-semibold text-text">{order.customer}</Text>
-        <Text className="font-bold text-primary">{order.value}</Text>
+        <Text className="font-bold text-black">{order.value}</Text>
       </View>
       <Text className="text-sm text-text-secondary mb-2">{order.product}</Text>
       <View className="flex-row items-center justify-between">
@@ -87,7 +87,7 @@ const OrderItem = ({ order }: { order: any }) => {
           <Text className="text-xs font-medium">{getStatusText(order.status)}</Text>
         </View>
         <TouchableOpacity>
-          <Text className="text-primary text-sm font-medium">Ver detalhes</Text>
+          <Text className="text-black text-sm font-medium">Ver detalhes</Text>
         </TouchableOpacity>
       </View>
     </View>

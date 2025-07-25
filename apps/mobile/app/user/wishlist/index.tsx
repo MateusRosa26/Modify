@@ -116,7 +116,7 @@ export default function WishlistPage() {
           color={isSelected ? 'white' : '#7A8450'} 
         />
         <Text className={`ml-2 font-medium ${
-          isSelected ? 'text-white' : 'text-primary'
+          isSelected ? 'text-white' : 'text-black'
         }`}>
           {item.label}
         </Text>
@@ -174,7 +174,7 @@ export default function WishlistPage() {
             >
               <Ionicons name="arrow-back" size={24} color="#7A8450" />
             </TouchableOpacity>
-            <Text className="text-2xl font-bold text-primary">Lista de Desejos</Text>
+            <Text className="text-2xl font-bold text-black">Lista de Desejos</Text>
           </View>
           <View className="flex-row items-center">
             <TouchableOpacity 

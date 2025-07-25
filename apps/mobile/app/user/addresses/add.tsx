@@ -57,7 +57,7 @@ export default function AddAddressPage() {
         <TouchableOpacity onPress={() => router.back()} className="mr-3">
           <Ionicons name="arrow-back" size={24} color="#7A8450" />
         </TouchableOpacity>
-        <Text className="text-2xl font-bold text-primary">Novo Endereço</Text>
+        <Text className="text-2xl font-bold text-black">Novo Endereço</Text>
       </View>
 
       {[

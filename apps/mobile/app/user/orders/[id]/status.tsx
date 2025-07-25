@@ -23,7 +23,7 @@ export default function OrderStatus() {
         <View className="w-20 h-20 bg-gray-100 rounded-full items-center justify-center mb-4">
           <Ionicons name="alert-circle-outline" size={32} color="#6B7280" />
         </View>
-        <Text className="text-lg font-semibold text-primary mb-2">Pedido não encontrado</Text>
+        <Text className="text-lg font-semibold text-black mb-2">Pedido não encontrado</Text>
         <Text className="text-gray-600 text-center mb-6">
           Não foi possível carregar as informações do pedido
         </Text>
@@ -133,7 +133,7 @@ export default function OrderStatus() {
             >
               <Ionicons name="arrow-back" size={24} color="#7A8450" />
             </TouchableOpacity>
-            <Text className="text-xl font-bold text-primary">
+            <Text className="text-xl font-bold text-black">
               Status do Pedido
             </Text>
           </View>

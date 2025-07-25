@@ -67,7 +67,7 @@ export default function SellerReviewsScreen() {
         <TouchableOpacity onPress={() => router.back()} className="py-2 pr-4">
           <Text className="text-secondary">Voltar</Text>
         </TouchableOpacity>
-        <Text className="text-lg font-semibold text-primary">Avaliações</Text>
+        <Text className="text-lg font-semibold text-black">Avaliações</Text>
         <View style={{ width: 60 }} />
       </View>
 

@@ -107,7 +107,7 @@ const OrderItem = ({ order }: { order: any }) => {
             <Text className="text-sm text-text-secondary">{order.date}</Text>
           </View>
         </View>
-        <Text className="font-bold text-primary">{order.value}</Text>
+        <Text className="font-bold text-black">{order.value}</Text>
       </View>
 
       <Text className="text-sm text-text-secondary mb-3" numberOfLines={1}>
@@ -122,7 +122,7 @@ const OrderItem = ({ order }: { order: any }) => {
         
         <View className="flex-row items-center">
           <TouchableOpacity className="bg-primary/10 px-3 py-1 rounded-lg mr-2">
-            <Text className="text-primary text-xs font-medium">Chat</Text>
+            <Text className="text-black text-xs font-medium">Chat</Text>
           </TouchableOpacity>
           <Ionicons name="chevron-forward" size={16} color="#6B7280" />
         </View>

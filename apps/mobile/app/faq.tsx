@@ -174,7 +174,7 @@ export default function FAQPage() {
             <TouchableOpacity onPress={() => router.back()} className="mr-3">
               <Ionicons name="arrow-back" size={24} color="#7A8450" />
             </TouchableOpacity>
-            <Text className="text-2xl font-bold text-primary">FAQ</Text>
+            <Text className="text-2xl font-bold text-black">FAQ</Text>
           </View>
           
           <Text className="text-gray-600 text-base mb-4">
@@ -219,7 +219,7 @@ export default function FAQPage() {
                     color={selectedCategory === category.id ? 'white' : '#7A8450'}
                   />
                   <Text className={`ml-2 text-sm font-medium ${
-                    selectedCategory === category.id ? 'text-white' : 'text-primary'
+                    selectedCategory === category.id ? 'text-white' : 'text-black'
                   }`}>
                     {category.name} ({category.count})
                   </Text>

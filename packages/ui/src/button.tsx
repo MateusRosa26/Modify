@@ -15,14 +15,14 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   primary: {
-    backgroundColor: "#F2720C",
+    backgroundColor: "#FFA368", // Peach Orange
   },
   secondary: {
-    backgroundColor: "#8F9F5F",
+    backgroundColor: "#7A8450", // Olive secondary
   },
   outline: {
     borderWidth: 2,
-    borderColor: "#F2720C",
+    borderColor: "#FFA368",
   },
   ghost: {},
   sm: {
@@ -48,7 +48,7 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
   },
   textOutline: {
-    color: "#F2720C",
+    color: "#FFA368",
   },
 });
 

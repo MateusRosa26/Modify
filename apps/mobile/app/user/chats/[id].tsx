@@ -67,7 +67,7 @@ export default function ChatThread() {
             isMe ? "bg-primary" : "bg-gray-100"
           }`}
         >
-          <Text className={`${isMe ? "text-white" : "text-primary"}`}>{item.text}</Text>
+          <Text className={`${isMe ? "text-white" : "text-black"}`}>{item.text}</Text>
         </View>
         <Text className="text-[10px] text-gray-400 mt-1 self-end">
           {new Date(item.timestamp).toLocaleTimeString("pt-BR", {
@@ -92,7 +92,7 @@ export default function ChatThread() {
         <TouchableOpacity onPress={() => router.back()} className="mr-3">
           <Ionicons name="arrow-back" size={24} color="#7A8450" />
         </TouchableOpacity>
-        <Text className="text-lg font-bold text-primary flex-1" numberOfLines={1}>
+        <Text className="text-lg font-bold text-black flex-1" numberOfLines={1}>
           {thread.sellerName}
         </Text>
       </View>

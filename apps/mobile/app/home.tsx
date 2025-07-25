@@ -26,7 +26,7 @@ export default function Home() {
         <TouchableOpacity>
           <Ionicons name="menu" size={28} color="#7A8450" />
         </TouchableOpacity>
-        <Text className="text-[22px] font-bold text-primary">Modify</Text>
+        <Text className="text-[22px] font-bold text-black">Modify</Text>
         <View style={{ flexDirection: "row", alignItems: "center" }}>
           <TouchableOpacity style={{ marginRight: 12 }}>
             <Ionicons name="notifications-outline" size={26} color="#7A8450" />
@@ -106,7 +106,7 @@ export default function Home() {
               <View className="w-[28px] h-[28px] rounded-full bg-primary-light" />
             </View>
             <Text
-              className={`text-xs font-medium ${idx === 0 ? "text-primary" : "text-primary-light"}`}
+              className={`text-xs font-medium ${idx === 0 ? "text-black" : "text-gray-500"}`}
             >
               {cat.label}
             </Text>
@@ -124,7 +124,7 @@ export default function Home() {
           <Text className="text-[18px] font-bold text-primary mb-[2px]">
             Autumn Collection
           </Text>
-          <Text className="text-[15px] text-primary-light mb-[6px]">2021</Text>
+          <Text className="text-[15px] text-gray-500 mb-[6px]">2021</Text>
           <Text className="text-[13px] text-primary-light">
             Descubra as novidades da estação!
           </Text>
@@ -296,7 +296,7 @@ export default function Home() {
             )}
           </View>
           <Text className="text-[11px] text-primary-light mt-[2px]">Cart</Text>
-        </View>
+        </TouchableOpacity>
         <TouchableOpacity
           className="items-center flex-1"
           onPress={() => router.push("/user")}

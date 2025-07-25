@@ -92,7 +92,7 @@ export default function NotificationsPage() {
           color={isSelected ? 'white' : '#7A8450'} 
         />
         <Text className={`ml-2 font-medium ${
-          isSelected ? 'text-white' : 'text-primary'
+          isSelected ? 'text-white' : 'text-black'
         }`}>
           {item.label}
         </Text>
@@ -160,7 +160,7 @@ export default function NotificationsPage() {
             >
               <Ionicons name="arrow-back" size={24} color="#7A8450" />
             </TouchableOpacity>
-            <Text className="text-2xl font-bold text-primary">Notificações</Text>
+            <Text className="text-2xl font-bold text-black">Notificações</Text>
             {unreadCount > 0 && (
               <View className="ml-3 bg-red-500 rounded-full w-6 h-6 items-center justify-center">
                 <Text className="text-white text-xs font-bold">

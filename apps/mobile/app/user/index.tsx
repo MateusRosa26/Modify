@@ -107,7 +107,7 @@ export default function UserProfile() {
         <Ionicons name={item.icon as any} size={24} color={item.color} />
       </View>
       <View className="flex-1">
-        <Text className="text-primary font-semibold text-base">{item.title}</Text>
+        <Text className="text-black font-semibold text-base">{item.title}</Text>
         <Text className="text-gray-600 text-sm">{item.subtitle}</Text>
       </View>
       <Ionicons name="chevron-forward-outline" size={20} color="#A3B18A" />
@@ -130,9 +130,9 @@ export default function UserProfile() {
         {recentOrders.length > 0 && (
           <View className="mb-6">
             <View className="flex-row items-center justify-between mb-4">
-              <Text className="text-xl font-bold text-primary">Pedidos Recentes</Text>
+              <Text className="text-xl font-bold text-black">Pedidos Recentes</Text>
               <TouchableOpacity onPress={() => router.push('/user/orders')}>
-                <Text className="text-primary-light font-medium">Ver Todos</Text>
+                <Text className="text-gray-500 font-medium">Ver Todos</Text>
               </TouchableOpacity>
             </View>
             

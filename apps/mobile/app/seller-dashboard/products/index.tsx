@@ -73,7 +73,7 @@ const ProductItem = ({ product }: { product: any }) => {
             <Text className="font-semibold text-text flex-1 mr-2" numberOfLines={2}>
               {product.name}
             </Text>
-            <Text className="font-bold text-primary">{product.price}</Text>
+            <Text className="font-bold text-black">{product.price}</Text>
           </View>
 
           <View className="flex-row items-center justify-between mb-2">
@@ -90,7 +90,7 @@ const ProductItem = ({ product }: { product: any }) => {
 
           <View className="flex-row items-center justify-between">
             <TouchableOpacity className="bg-primary/10 px-3 py-1 rounded-lg">
-              <Text className="text-primary text-xs font-medium">Editar</Text>
+              <Text className="text-black text-xs font-medium">Editar</Text>
             </TouchableOpacity>
             <TouchableOpacity>
               <Ionicons name="ellipsis-horizontal" size={20} color="#6B7280" />

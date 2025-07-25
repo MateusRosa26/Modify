@@ -86,7 +86,7 @@ export const NotificationCard: React.FC<NotificationCardProps> = ({
         <View className="flex-1">
           <View className="flex-row items-center justify-between mb-1">
             <Text className={`text-base font-semibold ${
-              !notification.read ? 'text-primary' : 'text-gray-700'
+              !notification.read ? 'text-black' : 'text-gray-700'
             }`} numberOfLines={1}>
               {notification.title}
             </Text>
@@ -118,7 +118,7 @@ export const NotificationCard: React.FC<NotificationCardProps> = ({
         <View className="mt-3 pt-3 border-t border-gray-100">
           <View className="flex-row items-center">
             <Ionicons name="arrow-forward-outline" size={16} color="#7A8450" />
-            <Text className="text-primary text-sm font-medium ml-2">
+            <Text className="text-black text-sm font-medium ml-2">
               {notification.type === 'order_update' ? 'Ver Pedido' :
                notification.type === 'shipping_update' ? 'Rastrear Envio' :
                notification.type === 'promotion' ? 'Ver Oferta' :

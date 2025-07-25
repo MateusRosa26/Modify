@@ -33,7 +33,7 @@ export const UserHeader: React.FC<UserHeaderProps> = ({
     <View className="bg-white px-5 py-6 border-b border-gray-100">
       {/* Header com notificações */}
       <View className="flex-row items-center justify-between mb-6">
-        <Text className="text-2xl font-bold text-primary">Meu Perfil</Text>
+        <Text className="text-2xl font-bold text-black">Meu Perfil</Text>
         {showNotifications && (
           <TouchableOpacity 
             onPress={handleNotifications}
@@ -66,7 +66,7 @@ export const UserHeader: React.FC<UserHeaderProps> = ({
           )}
         </View>
         
-        <Text className="text-xl font-bold text-primary mt-4">{user.name}</Text>
+        <Text className="text-xl font-bold text-black mt-4">{user.name}</Text>
         <Text className="text-gray-600 text-base">{user.email}</Text>
         
         {showEditButton && (

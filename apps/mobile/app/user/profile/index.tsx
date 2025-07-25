@@ -89,14 +89,14 @@ export default function EditProfile() {
           <TouchableOpacity onPress={() => router.back()} className="mr-3">
             <Ionicons name="arrow-back" size={24} color="#7A8450" />
           </TouchableOpacity>
-          <Text className="text-2xl font-bold text-primary">Dados Pessoais</Text>
+          <Text className="text-2xl font-bold text-black">Dados Pessoais</Text>
         </View>
 
         {/* PERSONAL INFO CARD */}
         <View className="bg-white rounded-3xl p-6 shadow-lg/5 border border-gray-100 mb-6">
           <View className="flex-row items-center mb-4">
             <Ionicons name="person-outline" size={20} color="#7A8450" className="mr-2" />
-            <Text className="text-base font-semibold text-primary">Informações Pessoais</Text>
+            <Text className="text-base font-semibold text-black">Informações Pessoais</Text>
           </View>
 
           {/* Nome completo */}

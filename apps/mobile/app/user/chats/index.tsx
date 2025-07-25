@@ -20,7 +20,7 @@ export default function ChatList() {
       />
       <View className="flex-1">
         <View className="flex-row items-center justify-between mb-1">
-          <Text className="text-primary font-semibold text-base" numberOfLines={1}>
+          <Text className="text-black font-semibold text-base" numberOfLines={1}>
             {item.sellerName}
           </Text>
           <Text className="text-xs text-gray-400">
@@ -51,7 +51,7 @@ export default function ChatList() {
         <TouchableOpacity onPress={() => router.back()} className="mr-3">
           <Ionicons name="arrow-back" size={24} color="#7A8450" />
         </TouchableOpacity>
-        <Text className="text-2xl font-bold text-primary flex-1">Chats</Text>
+        <Text className="text-2xl font-bold text-black flex-1">Chats</Text>
       </View>
 
       {/* Lista de conversas */}

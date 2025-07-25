@@ -94,7 +94,7 @@ export const AddressCard: React.FC<AddressCardProps> = ({
             <Ionicons name={getLabelIcon(address.label) as any} size={16} />
           </View>
           <View>
-            <Text className="text-primary font-semibold text-base">{address.label}</Text>
+            <Text className="text-black font-semibold text-base">{address.label}</Text>
             {address.isDefault && (
               <Text className="text-green-600 text-xs font-medium">Endereço Padrão</Text>
             )}
@@ -119,7 +119,7 @@ export const AddressCard: React.FC<AddressCardProps> = ({
 
       {/* Informações do endereço */}
       <View className="mb-4">
-        <Text className="text-primary font-medium text-base mb-1">
+        <Text className="text-black font-medium text-base mb-1">
           {address.recipientName}
         </Text>
         <Text className="text-gray-600 text-sm leading-5">

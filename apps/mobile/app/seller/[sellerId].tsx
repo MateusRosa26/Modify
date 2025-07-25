@@ -81,7 +81,7 @@ export default function SellerScreen() {
 
       {/* Produtos */}
       <View className="mt-6 mb-3 px-4 flex-row justify-between items-center">
-        <Text className="text-lg font-semibold text-primary">Produtos</Text>
+        <Text className="text-lg font-semibold text-black">Produtos</Text>
         <TouchableOpacity
           onPress={() => router.push(`/seller/${sellerId}/products`)}
         >
@@ -110,7 +110,7 @@ export default function SellerScreen() {
 
       {/* Portfólio */}
       <View className="mt-8 mb-3 px-4 flex-row justify-between items-center">
-        <Text className="text-lg font-semibold text-primary">Portfólio</Text>
+        <Text className="text-lg font-semibold text-black">Portfólio</Text>
         <TouchableOpacity
           onPress={() => router.push(`/seller/${sellerId}/portfolio`)}
         >

@@ -137,7 +137,7 @@ export const ProductModal: React.FC<Props> = ({
                   {reviews.length} avaliações
                 </Text>
               </View>
-              <Text className="text-2xl font-bold text-primary">
+              <Text className="text-2xl font-bold text-black">
                 R$ {product.price.toFixed(2)}
               </Text>
             </View>

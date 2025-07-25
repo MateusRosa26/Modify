@@ -36,7 +36,7 @@ export default function SellerProductsScreen() {
   return (
     <View className="flex-1 bg-background px-4 pt-4">
       <TouchableOpacity onPress={() => router.back()} className="mb-4">
-        <Text className="text-primary font-medium">Voltar</Text>
+        <Text className="text-black font-medium">Voltar</Text>
       </TouchableOpacity>
       {isLoading ? (
         <ActivityIndicator />

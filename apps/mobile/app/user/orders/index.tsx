@@ -49,7 +49,7 @@ export default function OrdersList() {
           color={isSelected ? 'white' : '#7A8450'} 
         />
         <Text className={`ml-2 font-medium ${
-          isSelected ? 'text-white' : 'text-primary'
+          isSelected ? 'text-white' : 'text-black'
         }`}>
           {item.label}
         </Text>
@@ -84,7 +84,7 @@ export default function OrdersList() {
             >
               <Ionicons name="arrow-back" size={24} color="#7A8450" />
             </TouchableOpacity>
-            <Text className="text-2xl font-bold text-primary">Meus Pedidos</Text>
+            <Text className="text-2xl font-bold text-black">Meus Pedidos</Text>
           </View>
           <TouchableOpacity>
             <Ionicons name="search-outline" size={24} color="#7A8450" />

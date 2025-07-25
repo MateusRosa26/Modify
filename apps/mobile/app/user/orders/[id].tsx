@@ -109,7 +109,7 @@ export default function OrderDetail() {
             >
               <Ionicons name="arrow-back" size={24} color="#7A8450" />
             </TouchableOpacity>
-            <Text className="text-xl font-bold text-primary">Pedido #{order.id.slice(-6)}</Text>
+            <Text className="text-xl font-bold text-black">Pedido #{order.id.slice(-6)}</Text>
           </View>
           <TouchableOpacity>
             <Ionicons name="share-outline" size={24} color="#7A8450" />
@@ -140,7 +140,7 @@ export default function OrderDetail() {
           <View className="bg-white rounded-xl p-4 mb-6 shadow-sm border border-gray-100">
             <View className="flex-row items-center justify-between">
               <View>
-                <Text className="text-primary font-semibold text-base mb-1">
+                <Text className="text-black font-semibold text-base mb-1">
                   Código de Rastreamento
                 </Text>
                 <Text className="text-gray-600 font-mono">{order.trackingNumber}</Text>

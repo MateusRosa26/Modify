@@ -86,7 +86,7 @@ export default function OrderSupport() {
             >
               <Ionicons name="arrow-back" size={24} color="#7A8450" />
             </TouchableOpacity>
-            <Text className="text-xl font-bold text-primary">
+            <Text className="text-xl font-bold text-black">
               Suporte ao Pedido
             </Text>
           </View>
@@ -96,7 +96,7 @@ export default function OrderSupport() {
         <View className="bg-gray-50 rounded-xl p-4">
           <View className="flex-row items-center justify-between mb-2">
             <Text className="text-gray-600 text-sm">Pedido</Text>
-            <Text className="text-primary font-bold">
+            <Text className="text-black font-bold">
               #{order.id.slice(-6)}
             </Text>
           </View>

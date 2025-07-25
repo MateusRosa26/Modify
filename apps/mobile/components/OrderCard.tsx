@@ -75,7 +75,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
       <View className="flex-row items-center justify-between mb-3">
         <View className="flex-row items-center">
           <Text className="text-gray-500 text-sm">Pedido </Text>
-          <Text className="text-primary font-semibold">#{order.id.slice(-6)}</Text>
+          <Text className="text-black font-semibold">#{order.id.slice(-6)}</Text>
         </View>
         <View className={`px-3 py-1 rounded-full ${getStatusColor(order.status)}`}>
           <Text className="text-xs font-medium">{getStatusText(order.status)}</Text>
@@ -87,7 +87,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
         <Text className="text-gray-600 text-sm">
           {formatDate(order.orderDate)}
         </Text>
-        <Text className="text-lg font-bold text-primary">
+        <Text className="text-lg font-bold text-black">
           R$ {order.totalAmount.toFixed(2)}
         </Text>
       </View>

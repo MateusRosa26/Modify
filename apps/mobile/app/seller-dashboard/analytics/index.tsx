@@ -117,7 +117,7 @@ const TopProductItem = ({ product, index }: { product: any; index: number }) => 
         <Text className="text-sm text-text-secondary">{product.sales} vendas</Text>
       </View>
     </View>
-    <Text className="font-bold text-primary">{product.revenue}</Text>
+    <Text className="font-bold text-black">{product.revenue}</Text>
   </View>
 );
 
