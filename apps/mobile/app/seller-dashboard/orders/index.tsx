@@ -1,221 +1,128 @@
-import React from 'react';
-import { 
-  View, 
-  Text, 
-  ScrollView, 
-  TouchableOpacity, 
-  SafeAreaView 
+import React, { useState, useCallback, useMemo } from 'react';
+import {
+  SafeAreaView,
+  View,
+  Text,
+  FlatList,
+  TouchableOpacity,
+  RefreshControl,
 } from 'react-native';
-import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
 
-// Mock data de pedidos recebidos
+// Mock orders
 const mockOrders = [
-  {
-    id: '1',
-    customer: 'Maria Silva',
-    product: 'Vestido Upcycling Floral',
-    value: 'R$ 299',
-    status: 'pending',
-    date: '2024-01-15',
-    customerImage: 'https://via.placeholder.com/40x40'
-  },
-  {
-    id: '2',
-    customer: 'Ana Costa',
-    product: 'Blusa Vintage Anos 90',
-    value: 'R$ 189',
-    status: 'confirmed',
-    date: '2024-01-14',
-    customerImage: 'https://via.placeholder.com/40x40'
-  },
-  {
-    id: '3',
-    customer: 'João Santos',
-    product: 'Jaqueta Custom Denim',
-    value: 'R$ 450',
-    status: 'in_progress',
-    date: '2024-01-13',
-    customerImage: 'https://via.placeholder.com/40x40'
-  },
-  {
-    id: '4',
-    customer: 'Carla Oliveira',
-    product: 'Vestido Boho Chic',
-    value: 'R$ 320',
-    status: 'delivered',
-    date: '2024-01-10',
-    customerImage: 'https://via.placeholder.com/40x40'
-  },
+  { id: '1', customer: 'Maria Silva', product: 'Vestido Upcycling', value: 'R$ 299', status: 'pending', date: 'Hoje' },
+  { id: '2', customer: 'Ana Costa', product: 'Blusa Vintage', value: 'R$ 189', status: 'confirmed', date: 'Ontem' },
+  { id: '3', customer: 'João Santos', product: 'Jaqueta Custom', value: 'R$ 450', status: 'in_progress', date: '02/08' },
+  { id: '4', customer: 'Luiza Dias', product: 'Calça Wide Upcycle', value: 'R$ 320', status: 'completed', date: '30/07' },
 ];
 
-const OrderItem = ({ order }: { order: any }) => {
-  const router = useRouter();
-
-  const getStatusConfig = (status: string) => {
-    switch (status) {
-      case 'pending': 
-        return { 
-          color: 'bg-amber-100 text-amber-800', 
-          text: 'Pendente',
-          icon: 'time-outline'
-        };
-      case 'confirmed': 
-        return { 
-          color: 'bg-green-100 text-green-800', 
-          text: 'Confirmado',
-          icon: 'checkmark-circle-outline'
-        };
-      case 'in_progress': 
-        return { 
-          color: 'bg-blue-100 text-blue-800', 
-          text: 'Em Produção',
-          icon: 'construct-outline'
-        };
-      case 'delivered': 
-        return { 
-          color: 'bg-emerald-100 text-emerald-800', 
-          text: 'Entregue',
-          icon: 'checkmark-done-outline'
-        };
-      default: 
-        return { 
-          color: 'bg-gray-100 text-gray-800', 
-          text: 'Status',
-          icon: 'help-outline'
-        };
-    }
-  };
-
-  const statusConfig = getStatusConfig(order.status);
-
-  return (
-    <TouchableOpacity 
-      className="bg-white rounded-xl p-4 mb-3 shadow-sm border border-gray-100"
-      onPress={() => router.push(`/seller-dashboard/orders/${order.id}`)}
-      activeOpacity={0.7}
-    >
-      <View className="flex-row items-center justify-between mb-3">
-        <View className="flex-row items-center flex-1">
-          <View className="w-10 h-10 bg-gray-200 rounded-full mr-3 items-center justify-center">
-            <Text className="text-sm font-semibold text-gray-600">
-              {order.customer.split(' ').map(name => name[0]).join('')}
-            </Text>
-          </View>
-          <View className="flex-1">
-            <Text className="font-semibold text-text">{order.customer}</Text>
-            <Text className="text-sm text-text-secondary">{order.date}</Text>
-          </View>
-        </View>
-        <Text className="font-bold text-black">{order.value}</Text>
-      </View>
-
-      <Text className="text-sm text-text-secondary mb-3" numberOfLines={1}>
-        {order.product}
-      </Text>
-
-      <View className="flex-row items-center justify-between">
-        <View className={`px-3 py-1 rounded-full ${statusConfig.color} flex-row items-center`}>
-          <Ionicons name={statusConfig.icon as any} size={14} color="currentColor" />
-          <Text className="text-xs font-medium ml-1">{statusConfig.text}</Text>
-        </View>
-        
-        <View className="flex-row items-center">
-          <TouchableOpacity className="bg-primary/10 px-3 py-1 rounded-lg mr-2">
-            <Text className="text-black text-xs font-medium">Chat</Text>
-          </TouchableOpacity>
-          <Ionicons name="chevron-forward" size={16} color="#6B7280" />
-        </View>
-      </View>
-    </TouchableOpacity>
-  );
-};
+const STATUS_FILTERS = [
+  { key: 'all', label: 'Todos' },
+  { key: 'pending', label: 'Pendentes' },
+  { key: 'confirmed', label: 'Confirmados' },
+  { key: 'in_progress', label: 'Em produção' },
+  { key: 'completed', label: 'Concluídos' },
+];
 
 export default function SellerOrders() {
   const router = useRouter();
-  
-  const ordersByStatus = {
-    pending: mockOrders.filter(order => order.status === 'pending').length,
-    confirmed: mockOrders.filter(order => order.status === 'confirmed').length,
-    in_progress: mockOrders.filter(order => order.status === 'in_progress').length,
-    delivered: mockOrders.filter(order => order.status === 'delivered').length,
+  const [orders, setOrders] = useState(mockOrders);
+  const [refreshing, setRefreshing] = useState(false);
+  const [filter, setFilter] = useState('all');
+
+  const onRefresh = useCallback(() => {
+    setRefreshing(true);
+    // Simula re-fetch
+    setTimeout(() => {
+      setOrders([...mockOrders]);
+      setRefreshing(false);
+    }, 1000);
+  }, []);
+
+  const filteredOrders = useMemo(() => {
+    if (filter === 'all') return orders;
+    return orders.filter((o) => o.status === filter);
+  }, [orders, filter]);
+
+  const renderOrder = ({ item }: { item: any }) => {
+    const statusColor = {
+      pending: 'bg-amber-100 text-amber-800',
+      confirmed: 'bg-green-100 text-green-800',
+      in_progress: 'bg-blue-100 text-blue-800',
+      completed: 'bg-gray-100 text-gray-800',
+    }[item.status] as string;
+
+    const statusText = {
+      pending: 'Pendente',
+      confirmed: 'Confirmado',
+      in_progress: 'Produção',
+      completed: 'Concluído',
+    }[item.status];
+
+    return (
+      <TouchableOpacity
+        activeOpacity={0.8}
+        onPress={() => router.push({ pathname: `/seller-dashboard/orders/${item.id}` })}
+        className="bg-white rounded-lg p-4 mb-3 shadow-sm border border-gray-100"
+      >
+        <View className="flex-row items-center justify-between mb-2">
+          <Text className="font-semibold text-text">#{item.id}</Text>
+          <Text className="text-text-secondary text-xs">{item.date}</Text>
+        </View>
+        <Text className="text-sm text-text-secondary mb-1">{item.customer}</Text>
+        <Text className="text-sm text-text-secondary mb-2" numberOfLines={1}>{item.product}</Text>
+        <View className="flex-row items-center justify-between">
+          <View className={`px-2 py-1 rounded-full ${statusColor}`}>
+            <Text className="text-xs font-medium">{statusText}</Text>
+          </View>
+          <Text className="font-bold text-black">{item.value}</Text>
+        </View>
+      </TouchableOpacity>
+    );
   };
+
+  const renderEmpty = () => (
+    <View className="items-center justify-center mt-20">
+      <Ionicons name="receipt-outline" size={48} color="#9CA3AF" />
+      <Text className="mt-4 text-text-secondary">Nenhum pedido encontrado.</Text>
+    </View>
+  );
 
   return (
     <SafeAreaView className="flex-1 bg-background">
-      {/* Header */}
-      <View className="px-4 pt-4 pb-6 bg-white border-b border-gray-100">
-        <Text className="text-2xl font-bold text-text mb-1">Pedidos Recebidos</Text>
-        <Text className="text-text-secondary">{mockOrders.length} pedidos no total</Text>
+      {/* Header simples */}
+      <View className="px-4 pt-4 pb-2 flex-row items-center justify-between bg-white border-b border-gray-100">
+        <TouchableOpacity onPress={() => router.back()} className="p-2 rounded-full bg-gray-100">
+          <Ionicons name="arrow-back" size={20} color="#000" />
+        </TouchableOpacity>
+        <Text className="text-lg font-semibold text-text">Pedidos</Text>
+        <View style={{ width: 32 }} />
       </View>
 
-      {/* Stats Cards */}
-      <View className="px-4 py-4">
-        <View className="flex-row gap-2 mb-4">
-          <View className="flex-1 bg-white rounded-xl p-3 shadow-sm border border-gray-100">
-            <Text className="text-2xl font-bold text-amber-600 mb-1">{ordersByStatus.pending}</Text>
-            <Text className="text-xs text-text-secondary">Pendentes</Text>
-          </View>
-          <View className="flex-1 bg-white rounded-xl p-3 shadow-sm border border-gray-100">
-            <Text className="text-2xl font-bold text-green-600 mb-1">{ordersByStatus.confirmed}</Text>
-            <Text className="text-xs text-text-secondary">Confirmados</Text>
-          </View>
-          <View className="flex-1 bg-white rounded-xl p-3 shadow-sm border border-gray-100">
-            <Text className="text-2xl font-bold text-blue-600 mb-1">{ordersByStatus.in_progress}</Text>
-            <Text className="text-xs text-text-secondary">Em Produção</Text>
-          </View>
-          <View className="flex-1 bg-white rounded-xl p-3 shadow-sm border border-gray-100">
-            <Text className="text-2xl font-bold text-emerald-600 mb-1">{ordersByStatus.delivered}</Text>
-            <Text className="text-xs text-text-secondary">Entregues</Text>
-          </View>
-        </View>
-      </View>
-
-      {/* Filter Bar */}
-      <View className="px-4 pb-4">
-        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-          <View className="flex-row gap-2">
-            <TouchableOpacity className="bg-primary rounded-full px-4 py-2">
-              <Text className="text-white text-sm font-medium">Todos</Text>
-            </TouchableOpacity>
-            <TouchableOpacity className="bg-gray-100 rounded-full px-4 py-2">
-              <Text className="text-gray-700 text-sm font-medium">Pendentes</Text>
-            </TouchableOpacity>
-            <TouchableOpacity className="bg-gray-100 rounded-full px-4 py-2">
-              <Text className="text-gray-700 text-sm font-medium">Confirmados</Text>
-            </TouchableOpacity>
-            <TouchableOpacity className="bg-gray-100 rounded-full px-4 py-2">
-              <Text className="text-gray-700 text-sm font-medium">Em Produção</Text>
-            </TouchableOpacity>
-          </View>
-        </ScrollView>
-      </View>
-
-      {/* Orders List */}
-      <ScrollView className="flex-1 px-4" showsVerticalScrollIndicator={false}>
-        {mockOrders.map((order) => (
-          <OrderItem key={order.id} order={order} />
+      {/* Filtros */}
+      <View className="px-4 py-3 bg-white border-b border-gray-100 flex-row gap-2">
+        {STATUS_FILTERS.map((f) => (
+          <TouchableOpacity
+            key={f.key}
+            onPress={() => setFilter(f.key)}
+            className={`px-3 py-1 rounded-full ${filter === f.key ? 'bg-primary' : 'bg-gray-100'}`}
+          >
+            <Text className={`${filter === f.key ? 'text-white' : 'text-text'} text-xs font-medium`}>{f.label}</Text>
+          </TouchableOpacity>
         ))}
+      </View>
 
-        {/* Empty State */}
-        {mockOrders.length === 0 && (
-          <View className="flex-1 items-center justify-center py-12">
-            <View className="w-24 h-24 bg-gray-100 rounded-full items-center justify-center mb-4">
-              <Ionicons name="receipt-outline" size={32} color="#9CA3AF" />
-            </View>
-            <Text className="text-xl font-semibold text-text mb-2">Nenhum pedido ainda</Text>
-            <Text className="text-text-secondary text-center mb-6 px-8">
-              Seus pedidos aparecerão aqui quando os clientes comprarem seus produtos
-            </Text>
-            <TouchableOpacity 
-              className="bg-primary rounded-xl px-6 py-3"
-              onPress={() => router.push('/seller-dashboard/products')}
-            >
-              <Text className="text-white font-medium">Ver Meus Produtos</Text>
-            </TouchableOpacity>
-          </View>
-        )}
-      </ScrollView>
+      {/* Lista */}
+      <FlatList
+        data={filteredOrders}
+        keyExtractor={(item) => item.id}
+        contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
+        renderItem={renderOrder}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+        ListEmptyComponent={renderEmpty}
+      />
     </SafeAreaView>
   );
 } 

@@ -112,20 +112,36 @@ export default function SellerDashboard() {
       case 'chat':
         router.push('/seller-dashboard/chat');
         break;
+      case 'settings':
+        router.push('/seller-dashboard/settings');
+        break;
     }
   };
 
   return (
     <SafeAreaView className="flex-1 bg-background">
       <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
-        {/* Header */}
-        <View className="px-4 pt-4 pb-6">
-          <Text className="text-2xl font-bold text-text mb-1">
-            Olá, {user?.firstName || 'Vendedor'}! 👋
-          </Text>
-          <Text className="text-text-secondary">
-            Gerencie seu negócio e acompanhe suas vendas
-          </Text>
+        {/* Header com saudação e ícone de Configurações */}
+        <View className="px-4 pt-4 pb-6 flex-row items-start justify-between">
+          {/* Saudação */}
+          <View className="flex-1">
+            <Text className="text-2xl font-bold text-text mb-1">
+              Olá, {user?.firstName || 'Vendedor'}! 👋
+            </Text>
+            <Text className="text-text-secondary">
+              Gerencie seu negócio e acompanhe suas vendas
+            </Text>
+          </View>
+
+          {/* Botão Home */}
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel="Home"
+            onPress={() => router.push({ pathname: '/home' })}
+            className="p-2 rounded-full bg-gray-100 ml-2"
+          >
+            <Ionicons name="home" size={20} color="#000" />
+          </TouchableOpacity>
         </View>
 
         {/* Quick Actions */}
@@ -146,6 +162,15 @@ export default function SellerDashboard() {
             >
               <Ionicons name="receipt-outline" size={24} color="white" />
               <Text className="text-white font-medium mt-1">Ver Pedidos</Text>
+            </TouchableOpacity>
+
+            {/* Ação rápida para Configurações */}
+            <TouchableOpacity 
+              className="bg-gray-700 rounded-xl p-4 flex-1 items-center"
+              onPress={() => handleQuickAction('settings')}
+            >
+              <Ionicons name="settings-outline" size={24} color="white" />
+              <Text className="text-white font-medium mt-1">Configurações</Text>
             </TouchableOpacity>
           </View>
         </View>
