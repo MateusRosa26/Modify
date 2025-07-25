@@ -397,7 +397,10 @@ export default function Home() {
         product={selectedProduct}
         reviews={[]}
         recommendedProducts={[...productsEmAlta, ...productsRecomendados].filter((p) => p.id !== selectedProduct?.id)}
-        onClose={() => setModalVisible(false)}
+        onClose={() => {
+          setModalVisible(false);
+          setSelectedProduct(null);
+        }}
       />
     </ScrollView>
   );

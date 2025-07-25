@@ -59,7 +59,10 @@ export default function SellerProductsScreen() {
         product={selectedProduct}
         reviews={reviews.filter((r) => r.productId === selectedProduct?.id)}
         recommendedProducts={products.filter((p) => p.id !== selectedProduct?.id).slice(0,5)}
-        onClose={() => setModalVisible(false)}
+        onClose={() => {
+          setModalVisible(false);
+          setSelectedProduct(null);
+        }}
       />
     </View>
   );

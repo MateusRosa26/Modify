@@ -15,9 +15,7 @@ import { FontAwesome } from "@expo/vector-icons";
 import { Product, Review } from "../mock/types/seller";
 import { Dimensions } from "react-native";
 import { ProductCard } from "./ProductCard";
-import {
-  PanResponder,
-} from "react-native";
+import { PanResponder } from "react-native";
 
 interface Props {
   visible: boolean;
@@ -39,7 +37,7 @@ export const ProductModal: React.FC<Props> = ({
   onClose,
   onBuy,
 }) => {
-  if (!product) return null;
+  if (!visible || !product) return null;
 
   const [selectedSize, setSelectedSize] = React.useState<string | null>(null);
   const [selectedColor, setSelectedColor] = React.useState<string | null>(null);
@@ -76,8 +74,7 @@ export const ProductModal: React.FC<Props> = ({
       duration: 220,
       useNativeDriver: true,
     }).start(() => {
-      panY.setValue(0); // prepare for next open
-      onClose();
+      onClose(); // parent will unmount modal; panY reset on next open
     });
   };
 
@@ -104,7 +101,7 @@ export const ProductModal: React.FC<Props> = ({
 
   React.useEffect(() => {
     if (visible) {
-      panY.setValue(0);
+      panY.setValue(0); // reset for new open
     }
   }, [visible]);
 
@@ -114,13 +111,10 @@ export const ProductModal: React.FC<Props> = ({
   return (
     <Modal visible={visible} animationType="none" transparent>
       <Animated.View
-        style={{ opacity: overlayOpacity }}
-        className="flex-1 bg-black/40 justify-end"
+        style={[{ opacity: overlayOpacity, flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' }]}
       >
         <Animated.View
-          style={{ transform: [{ translateY: panY }] }}
-          className="bg-white rounded-t-2xl pb-4 px-4 max-h-[90%]"
-        >
+          style={[{ transform: [{ translateY: panY }], backgroundColor: 'white', borderTopLeftRadius: 16, borderTopRightRadius: 16, paddingBottom: 16, paddingHorizontal: 16, maxHeight: '90%' }]}>
           {/* Drag indicator with panHandlers */}
           <View
             {...panResponder.panHandlers}
