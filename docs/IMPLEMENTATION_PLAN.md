@@ -863,3 +863,39 @@ npm run type-check      # TypeScript check
 
 **📅 Timeline Total: 10 dias**
 **👥 Pode ser paralelizado: Backend (Dias 1-6) + Frontend (Dias 6-10)** 
+
+# Implementation Plan for Seller Page and Dashboard
+
+## Sprint 1: Structure, Dashboard, and Products
+- **Structure and Navigation**
+  - Implement consistent navigation with a tabbed layout.
+
+- **Dashboard**
+  - Use mock data for metrics and recent orders until backend integration is available.
+  - Add interactive charts for better insights using mock data.
+
+- **Product List**
+  - Implement pull-to-refresh and standardized loading/empty states using mock data.
+
+## Sprint 2: Forms, Size Guide, and Portfolio
+- **Forms and Validations**
+  - Prioritize form validations and user feedback mechanisms.
+
+- **Size Guide**
+  - Develop a customizable size guide with integration into reviews.
+
+- **Portfolio**
+  - Ensure public visibility and add badges for customization using mock data.
+
+## Sprint 3: Reviews, Orders, Settings, and Chat
+- **Reviews**
+  - Enhance with advanced filtering and sorting options using mock data.
+
+- **Orders and Settings**
+  - Implement detailed order management features and comprehensive settings options using mock data.
+
+- **Chat Integration**
+  - Ensure seamless integration with product sales and include message alerts using mock data.
+
+## Post-Reconstruction (V2.0)
+- Plan for future enhancements like data export, scheduling, and analytics integration. 
