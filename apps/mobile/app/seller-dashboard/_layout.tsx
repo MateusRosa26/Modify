@@ -7,8 +7,8 @@ export default function SellerDashboardLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: '#E6A57E', // primary color
-        tabBarInactiveTintColor: '#6B7280', // text-secondary
+        tabBarActiveTintColor: '#E6A57E',
+        tabBarInactiveTintColor: '#6B7280',
         tabBarStyle: {
           backgroundColor: '#FFFFFF',
           borderTopWidth: 1,
@@ -24,6 +24,15 @@ export default function SellerDashboardLayout() {
         },
       }}
     >
+      {/* Ocultar rotas que NÃO devem aparecer como aba */}
+      <Tabs.Screen name="settings"        options={{ href: null }} />
+      <Tabs.Screen name="settings/index" options={{ href: null }} />
+      <Tabs.Screen name="analytics"      options={{ href: null }} />
+      <Tabs.Screen name="chat"           options={{ href: null }} />
+      <Tabs.Screen name="reviews"        options={{ href: null }} />
+      <Tabs.Screen name="orders/[id]"    options={{ href: null }} />
+
+      {/* Abas visíveis (rotas corretas geradas pelo arquivo index.tsx dentro das pastas) */}
       <Tabs.Screen
         name="index"
         options={{
@@ -33,9 +42,9 @@ export default function SellerDashboardLayout() {
           ),
         }}
       />
-      
+
       <Tabs.Screen
-        name="products"
+        name="products/index"
         options={{
           title: 'Produtos',
           tabBarIcon: ({ color, size }) => (
@@ -45,47 +54,12 @@ export default function SellerDashboardLayout() {
       />
 
       <Tabs.Screen
-        name="orders"
+        name="orders/index"
         options={{
           title: 'Pedidos',
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="receipt-outline" size={size} color={color} />
           ),
-        }}
-      />
-
-      <Tabs.Screen
-        name="analytics"
-        options={{
-          title: 'Analytics',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="analytics-outline" size={size} color={color} />
-          ),
-        }}
-      />
-
-      <Tabs.Screen
-        name="settings"
-        options={{
-          title: 'Configurações',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="settings-outline" size={size} color={color} />
-          ),
-        }}
-      />
-
-      {/* Hide other folders from tabs */}
-      <Tabs.Screen
-        name="chat"
-        options={{
-          href: null, // This hides the tab but keeps the route accessible
-        }}
-      />
-      
-      <Tabs.Screen
-        name="portifolio"
-        options={{
-          href: null, // This hides the tab but keeps the route accessible
         }}
       />
     </Tabs>

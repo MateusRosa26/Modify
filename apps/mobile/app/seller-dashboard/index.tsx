@@ -112,9 +112,6 @@ export default function SellerDashboard() {
       case 'chat':
         router.push('/seller-dashboard/chat');
         break;
-      case 'settings':
-        router.push('/seller-dashboard/settings');
-        break;
     }
   };
 
@@ -162,15 +159,6 @@ export default function SellerDashboard() {
             >
               <Ionicons name="receipt-outline" size={24} color="white" />
               <Text className="text-white font-medium mt-1">Ver Pedidos</Text>
-            </TouchableOpacity>
-
-            {/* Ação rápida para Configurações */}
-            <TouchableOpacity 
-              className="bg-gray-700 rounded-xl p-4 flex-1 items-center"
-              onPress={() => handleQuickAction('settings')}
-            >
-              <Ionicons name="settings-outline" size={24} color="white" />
-              <Text className="text-white font-medium mt-1">Configurações</Text>
             </TouchableOpacity>
           </View>
         </View>

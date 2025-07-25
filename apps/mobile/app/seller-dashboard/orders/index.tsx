@@ -10,8 +10,18 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 
-// Mock orders
-const mockOrders = [
+type OrderStatus = 'pending' | 'confirmed' | 'in_progress' | 'completed';
+
+interface Order {
+  id: string;
+  customer: string;
+  product: string;
+  value: string;
+  status: OrderStatus;
+  date: string;
+}
+
+const mockOrders: Order[] = [
   { id: '1', customer: 'Maria Silva', product: 'Vestido Upcycling', value: 'R$ 299', status: 'pending', date: 'Hoje' },
   { id: '2', customer: 'Ana Costa', product: 'Blusa Vintage', value: 'R$ 189', status: 'confirmed', date: 'Ontem' },
   { id: '3', customer: 'João Santos', product: 'Jaqueta Custom', value: 'R$ 450', status: 'in_progress', date: '02/08' },
@@ -28,7 +38,7 @@ const STATUS_FILTERS = [
 
 export default function SellerOrders() {
   const router = useRouter();
-  const [orders, setOrders] = useState(mockOrders);
+  const [orders, setOrders] = useState<Order[]>(mockOrders);
   const [refreshing, setRefreshing] = useState(false);
   const [filter, setFilter] = useState('all');
 
@@ -46,25 +56,27 @@ export default function SellerOrders() {
     return orders.filter((o) => o.status === filter);
   }, [orders, filter]);
 
-  const renderOrder = ({ item }: { item: any }) => {
-    const statusColor = {
+  const renderOrder = ({ item }: { item: Order }) => {
+    const statusColor: Record<OrderStatus, string> = {
       pending: 'bg-amber-100 text-amber-800',
       confirmed: 'bg-green-100 text-green-800',
       in_progress: 'bg-blue-100 text-blue-800',
       completed: 'bg-gray-100 text-gray-800',
-    }[item.status] as string;
+    };
 
-    const statusText = {
+    const statusText: Record<OrderStatus, string> = {
       pending: 'Pendente',
       confirmed: 'Confirmado',
       in_progress: 'Produção',
       completed: 'Concluído',
-    }[item.status];
+    };
 
     return (
       <TouchableOpacity
         activeOpacity={0.8}
-        onPress={() => router.push({ pathname: `/seller-dashboard/orders/${item.id}` })}
+        onPress={() =>
+          router.push({ pathname: '/seller-dashboard/orders/[id]', params: { id: item.id } })
+        }
         className="bg-white rounded-lg p-4 mb-3 shadow-sm border border-gray-100"
       >
         <View className="flex-row items-center justify-between mb-2">
@@ -74,8 +86,8 @@ export default function SellerOrders() {
         <Text className="text-sm text-text-secondary mb-1">{item.customer}</Text>
         <Text className="text-sm text-text-secondary mb-2" numberOfLines={1}>{item.product}</Text>
         <View className="flex-row items-center justify-between">
-          <View className={`px-2 py-1 rounded-full ${statusColor}`}>
-            <Text className="text-xs font-medium">{statusText}</Text>
+          <View className={`px-2 py-1 rounded-full ${statusColor[item.status]}`}>
+            <Text className="text-xs font-medium">{statusText[item.status]}</Text>
           </View>
           <Text className="font-bold text-black">{item.value}</Text>
         </View>
