@@ -20,6 +20,8 @@ const mockStats = {
   averageTicket: 'R$ 98',
   activeProducts: 24,
   pendingOrders: 8,
+  visits: 342,
+  conversion: '5,2%',
   monthlyGrowth: '+12%',
   rating: 4.8,
   responseTime: '2h',
@@ -106,9 +108,6 @@ export default function SellerDashboard() {
       case 'view-orders':
         router.push('/seller-dashboard/orders');
         break;
-      case 'analytics':
-        router.push('/seller-dashboard/analytics');
-        break;
       case 'chat':
         router.push('/seller-dashboard/chat');
         break;
@@ -174,13 +173,12 @@ export default function SellerDashboard() {
               value={mockStats.totalSales}
               subtitle={`${mockStats.monthlyGrowth} vs mês anterior`}
               icon="trending-up-outline"
-              onPress={() => handleQuickAction('analytics')}
             />
             <StatCard
-              title="Pedidos"
-              value={mockStats.totalOrders.toString()}
-              subtitle="Total de pedidos"
-              icon="receipt-outline"
+              title="Pendentes"
+              value={mockStats.pendingOrders.toString()}
+              subtitle="Pedidos a enviar"
+              icon="time-outline"
               onPress={() => handleQuickAction('view-orders')}
             />
           </View>
@@ -194,28 +192,33 @@ export default function SellerDashboard() {
               icon="calculator-outline"
             />
             <StatCard
-              title="Produtos Ativos"
-              value={mockStats.activeProducts.toString()}
-              subtitle="No catálogo"
-              icon="cube-outline"
+              title="Visitas"
+              value={mockStats.visits.toString()}
+              subtitle="Últimos 7 dias"
+              icon="eye-outline"
             />
           </View>
 
           {/* Row 3 */}
           <View className="flex-row">
             <StatCard
-              title="Avaliação"
-              value={mockStats.rating.toString()}
-              subtitle="⭐⭐⭐⭐⭐"
-              icon="star-outline"
+              title="Conversão"
+              value={mockStats.conversion}
+              subtitle="Vendas/Visitas"
+              icon="swap-vertical-outline"
             />
             <StatCard
-              title="Resposta"
-              value={mockStats.responseTime}
-              subtitle="Tempo médio"
-              icon="time-outline"
+              title="Produtos Ativos"
+              value={mockStats.activeProducts.toString()}
+              subtitle="No catálogo"
+              icon="cube-outline"
             />
           </View>
+        </View>
+
+        {/* Gráfico Semanal */}
+        <View className="px-4 mb-8">
+          <ChartWeekly />
         </View>
 
         {/* Recent Orders */}
@@ -257,3 +260,27 @@ export default function SellerDashboard() {
     </SafeAreaView>
   );
 } 
+
+// Componente gráfico semanal simples
+const ChartWeekly = () => {
+  const data = [1200, 900, 1500, 700, 2000, 1800, 950];
+  const labels = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+  const max = Math.max(...data);
+
+  return (
+    <View className="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+      <Text className="font-semibold text-text mb-4">Vendas da Semana (R$)</Text>
+      <View className="flex-row items-end justify-between h-48">
+        {data.map((v, idx) => (
+          <View key={idx} className="items-center flex-1 mx-1">
+            <View
+              style={{ height: (v / max) * 160 }}
+              className="w-full bg-primary rounded-t-md"
+            />
+            <Text className="text-xs mt-1 text-text-secondary">{labels[idx]}</Text>
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}; 

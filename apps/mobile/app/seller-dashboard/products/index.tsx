@@ -1,16 +1,30 @@
-import React from 'react';
-import { 
-  View, 
-  Text, 
-  ScrollView, 
-  TouchableOpacity, 
-  SafeAreaView 
+import React, { useState, useCallback, useMemo } from 'react';
+import {
+  View,
+  Text,
+  FlatList,
+  TouchableOpacity,
+  SafeAreaView,
+  RefreshControl,
+  ScrollView,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
 // Mock data de produtos do vendedor
-const mockProducts = [
+type ProductStatus = 'active' | 'draft' | 'sold';
+
+interface Product {
+  id: string;
+  name: string;
+  price: string;
+  status: ProductStatus;
+  views: number;
+  favorites: number;
+  image: string;
+}
+
+const mockProducts: Product[] = [
   {
     id: '1',
     name: 'Vestido Upcycling Floral',
@@ -40,7 +54,7 @@ const mockProducts = [
   },
 ];
 
-const ProductItem = ({ product }: { product: any }) => {
+const ProductItem = ({ product }: { product: Product }) => {
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'active': return 'bg-green-100 text-green-800';
@@ -104,6 +118,22 @@ const ProductItem = ({ product }: { product: any }) => {
 
 export default function SellerProducts() {
   const router = useRouter();
+  const [products, setProducts] = useState<Product[]>(mockProducts);
+  const [filter, setFilter] = useState<'all' | ProductStatus>('all');
+  const [refreshing, setRefreshing] = useState(false);
+
+  const filtered = useMemo(() => {
+    if (filter === 'all') return products;
+    return products.filter((p) => p.status === filter);
+  }, [filter, products]);
+
+  const onRefresh = useCallback(() => {
+    setRefreshing(true);
+    setTimeout(() => {
+      setProducts([...mockProducts]);
+      setRefreshing(false);
+    }, 800);
+  }, []);
 
   return (
     <SafeAreaView className="flex-1 bg-background">
@@ -116,7 +146,7 @@ export default function SellerProducts() {
           </View>
           <TouchableOpacity 
             className="bg-primary rounded-xl p-3"
-            onPress={() => router.push('/seller-dashboard/products/add')}
+            onPress={() => router.push('/seller-dashboard/products/add' as any)}
           >
             <Ionicons name="add" size={24} color="white" />
           </TouchableOpacity>
@@ -143,14 +173,14 @@ export default function SellerProducts() {
         </ScrollView>
       </View>
 
-      {/* Products List */}
-      <ScrollView className="flex-1 px-4 py-4" showsVerticalScrollIndicator={false}>
-        {mockProducts.map((product) => (
-          <ProductItem key={product.id} product={product} />
-        ))}
-
-        {/* Empty State for when no products */}
-        {mockProducts.length === 0 && (
+      {/* Lista */}
+      <FlatList
+        data={filtered}
+        keyExtractor={(item) => item.id}
+        contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 16, paddingBottom: 32 }}
+        renderItem={({ item }) => <ProductItem product={item} />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+        ListEmptyComponent={
           <View className="flex-1 items-center justify-center py-12">
             <View className="w-24 h-24 bg-gray-100 rounded-full items-center justify-center mb-4">
               <Ionicons name="cube-outline" size={32} color="#9CA3AF" />
@@ -161,21 +191,13 @@ export default function SellerProducts() {
             </Text>
             <TouchableOpacity 
               className="bg-primary rounded-xl px-6 py-3"
-              onPress={() => router.push('/seller-dashboard/products/add')}
+              onPress={() => router.push('/seller-dashboard/products/add' as any)}
             >
               <Text className="text-white font-medium">Adicionar Primeiro Produto</Text>
             </TouchableOpacity>
           </View>
-        )}
-      </ScrollView>
-
-      {/* Floating Action Button */}
-      <TouchableOpacity 
-        className="absolute bottom-6 right-6 w-14 h-14 bg-primary rounded-full items-center justify-center shadow-lg"
-        onPress={() => router.push('/seller-dashboard/products/add')}
-      >
-        <Ionicons name="add" size={28} color="white" />
-      </TouchableOpacity>
+        }
+      />
     </SafeAreaView>
   );
 } 
