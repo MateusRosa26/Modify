@@ -9,7 +9,7 @@ import {
   ActivityIndicator,
 } from "react-native";
 import React, { useState } from "react";
-import { useAuth } from "../hooks/use-auth";
+import { supabase } from "../lib/supabase";
 
 export default function SignUp() {
   const router = useRouter();
@@ -19,21 +19,80 @@ export default function SignUp() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const { register, isRegisterLoading, registerError } = useAuth();
+  const [registerError, setRegisterError] = useState<any>(null);
+  const [isRegisterLoading, setIsRegisterLoading] = useState(false);
 
   const handleRegister = async () => {
+    setRegisterError(null);
+    setIsRegisterLoading(true);
     try {
-      await register({
-        username: email,
+      console.log("Iniciando registro com email:", email);
+
+      const { error, data } = await supabase.auth.signUp({
         email,
         password,
-        first_name: firstName,
-        last_name: lastName,
-        user_type: "CLIENT",
+        options: {
+          data: {
+            username: email,
+            first_name: firstName,
+            last_name: lastName,
+            user_type: "CLIENT",
+          },
+        },
       });
+
+      if (error) {
+        console.log("Erro no signUp:", error);
+        setRegisterError(error);
+        setIsRegisterLoading(false);
+        return;
+      }
+
+      console.log("Usuário criado no Auth:", data.user?.id);
+
+      // Sincronizar perfil na tabela users
+      if (data.user) {
+        const { id } = data.user;
+        console.log("Tentando inserir na tabela users com ID:", id);
+
+        const { error: insertError, data: insertData } = await supabase
+          .from("users")
+          .insert([
+            {
+              id,
+              email,
+              username: email,
+              first_name: firstName,
+              last_name: lastName,
+              user_type: "CLIENT",
+              is_verified: false,
+              is_email_verified: false,
+              is_active: true,
+              created_at: new Date().toISOString(),
+              updated_at: new Date().toISOString(),
+            },
+          ])
+          .select();
+
+        if (insertError) {
+          console.log("Erro ao inserir na tabela users:", insertError);
+          setRegisterError(insertError);
+          setIsRegisterLoading(false);
+          return;
+        }
+
+        console.log(
+          "Usuário inserido com sucesso na tabela users:",
+          insertData
+        );
+      }
+
       router.push("/home");
     } catch (err) {
-      // erro tratado pelo hook
+      console.log("Erro inesperado:", err);
+      setRegisterError(err);
+    } finally {
+      setIsRegisterLoading(false);
     }
   };
 

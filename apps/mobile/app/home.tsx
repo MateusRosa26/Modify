@@ -296,7 +296,7 @@ export default function Home() {
             )}
           </View>
           <Text className="text-[11px] text-primary-light mt-[2px]">Cart</Text>
-        </View>
+        </TouchableOpacity>
         <TouchableOpacity
           className="items-center flex-1"
           onPress={() => router.push("/user")}

@@ -7,29 +7,41 @@ import {
   KeyboardAvoidingView,
   Platform,
   ActivityIndicator,
+  Alert,
 } from "react-native";
 import { useRouter } from "expo-router";
-import { useAuth } from "../../hooks/use-auth";
 import { useTranslation } from "react-i18next";
+import { supabase } from "../../lib/supabase";
 
 export default function ForgotPasswordScreen() {
   const [email, setEmail] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<any>(null);
   const router = useRouter();
-  const { forgotPassword, isForgotPasswordLoading, forgotPasswordError } =
-    useAuth();
   const { t } = useTranslation();
   const [success, setSuccess] = useState(false);
 
   const handleNext = async () => {
+    setError(null);
+    setIsLoading(true);
+
     try {
-      await forgotPassword(email);
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: "modify://forgot-password/code",
+      });
+
+      if (error) {
+        setError(error);
+        setIsLoading(false);
+        return;
+      }
+
       setSuccess(true);
       router.push({ pathname: "/forgot-password/code", params: { email } });
     } catch (err) {
-      require("react-native-toast-message").show({
-        type: "error",
-        text1: t("forgotPassword.sendCodeError"),
-      });
+      setError(err);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -66,30 +78,40 @@ export default function ForgotPasswordScreen() {
             autoCapitalize="none"
           />
         </View>
-        {forgotPasswordError && (
+        {error && (
           <Text style={{ color: "red", marginBottom: 16 }}>
-            {forgotPasswordError instanceof Error
-              ? forgotPasswordError.message
-              : t("forgotPassword.sendCodeError")}
+            {error.message}
           </Text>
         )}
         <TouchableOpacity
           style={{
-            backgroundColor: isForgotPasswordLoading ? "#888" : "#111",
+            backgroundColor: isLoading ? "#888" : "#111",
             borderRadius: 24,
             paddingVertical: 14,
             alignItems: "center",
           }}
           onPress={handleNext}
-          disabled={!email || isForgotPasswordLoading}
+          disabled={!email || isLoading}
         >
-          {isForgotPasswordLoading ? (
+          {isLoading ? (
             <ActivityIndicator color="#fff" />
           ) : (
             <Text style={{ color: "#fff", fontWeight: "bold", fontSize: 16 }}>
               {t("forgotPassword.next")}
             </Text>
           )}
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={{
+            marginTop: 16,
+            alignItems: "center",
+          }}
+          onPress={() => router.push("/login")}
+        >
+          <Text style={{ color: "#666" }}>
+            {t("forgotPassword.backToLogin")}
+          </Text>
         </TouchableOpacity>
       </View>
     </KeyboardAvoidingView>

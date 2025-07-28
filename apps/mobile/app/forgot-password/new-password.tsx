@@ -7,34 +7,71 @@ import {
   KeyboardAvoidingView,
   Platform,
   ActivityIndicator,
+  Alert,
 } from "react-native";
-import { useRouter, useLocalSearchParams } from "expo-router";
-import { useAuth } from "../../hooks/use-auth";
+import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
+import { supabase } from "../../lib/supabase";
 
 export default function NewPasswordScreen() {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const router = useRouter();
-  const { email, code } = useLocalSearchParams<{
-    email: string;
-    code: string;
-  }>();
-  const { resetPassword, isResetPasswordLoading, resetPasswordError } =
-    useAuth();
   const { t } = useTranslation();
 
   const handleConfirm = async () => {
+    setError(null);
+
+    // Validações
+    if (!password || !confirm) {
+      setError("Por favor, preencha todos os campos");
+      return;
+    }
+
+    if (password !== confirm) {
+      setError("As senhas não coincidem");
+      return;
+    }
+
+    if (password.length < 6) {
+      setError("A senha deve ter pelo menos 6 caracteres");
+      return;
+    }
+
     try {
-      await resetPassword({ email, code, new_password: password });
-      router.push("/forgot-password/success");
-    } catch (err) {
-      require("react-native-toast-message").show({
-        type: "error",
-        text1: t("forgotPassword.resetPasswordError"),
+      setIsLoading(true);
+      console.log("🔄 Atualizando senha...");
+
+      // Atualizar a senha do usuário autenticado
+      const { error: updateError } = await supabase.auth.updateUser({
+        password: password,
       });
+
+      if (updateError) {
+        console.log("❌ Erro ao atualizar senha:", updateError);
+        setError("Erro ao atualizar senha. Tente novamente.");
+        setIsLoading(false);
+        return;
+      }
+
+      console.log("✅ Senha atualizada com sucesso");
+
+      // Mostrar sucesso e redirecionar
+      Alert.alert("Sucesso!", "Sua senha foi atualizada com sucesso.", [
+        {
+          text: "OK",
+          onPress: () => router.push("/login"),
+        },
+      ]);
+    } catch (err) {
+      console.log("❌ Erro inesperado:", err);
+      setError("Erro inesperado. Tente novamente.");
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -45,10 +82,11 @@ export default function NewPasswordScreen() {
     >
       <View style={{ flex: 1, padding: 24, justifyContent: "center" }}>
         <Text style={{ fontWeight: "bold", fontSize: 20, marginBottom: 16 }}>
-          {t("forgotPassword.newPasswordTitle")}
+          {t("forgotPassword.newPasswordTitle") || "Nova Senha"}
         </Text>
         <Text style={{ color: "#555", marginBottom: 32 }}>
-          {t("forgotPassword.newPasswordInstruction")}
+          {t("forgotPassword.newPasswordInstruction") ||
+            "Digite sua nova senha"}
         </Text>
         <View style={{ marginBottom: 20 }}>
           <TextInput
@@ -60,7 +98,9 @@ export default function NewPasswordScreen() {
               height: 48,
               marginBottom: 8,
             }}
-            placeholder={t("forgotPassword.passwordPlaceholder")}
+            placeholder={
+              t("forgotPassword.passwordPlaceholder") || "Nova senha"
+            }
             secureTextEntry={!showPassword}
             value={password}
             onChangeText={setPassword}
@@ -82,7 +122,10 @@ export default function NewPasswordScreen() {
               height: 48,
               marginBottom: 8,
             }}
-            placeholder={t("forgotPassword.confirmPasswordPlaceholder")}
+            placeholder={
+              t("forgotPassword.confirmPasswordPlaceholder") ||
+              "Confirmar senha"
+            }
             secureTextEntry={!showConfirm}
             value={confirm}
             onChangeText={setConfirm}
@@ -94,33 +137,26 @@ export default function NewPasswordScreen() {
             <Text style={{ color: "#bbb" }}>{showConfirm ? "🙈" : "👁️"}</Text>
           </TouchableOpacity>
         </View>
-        {resetPasswordError && (
-          <Text style={{ color: "red", marginBottom: 16 }}>
-            {resetPasswordError instanceof Error
-              ? resetPasswordError.message
-              : t("forgotPassword.resetPasswordError")}
+        {error && (
+          <Text style={{ color: "red", marginBottom: 16, textAlign: "center" }}>
+            {error}
           </Text>
         )}
         <TouchableOpacity
           style={{
-            backgroundColor: isResetPasswordLoading ? "#888" : "#111",
+            backgroundColor: isLoading ? "#888" : "#111",
             borderRadius: 24,
             paddingVertical: 14,
             alignItems: "center",
           }}
           onPress={handleConfirm}
-          disabled={
-            !password ||
-            !confirm ||
-            password !== confirm ||
-            isResetPasswordLoading
-          }
+          disabled={!password || !confirm || password !== confirm || isLoading}
         >
-          {isResetPasswordLoading ? (
+          {isLoading ? (
             <ActivityIndicator color="#fff" />
           ) : (
             <Text style={{ color: "#fff", fontWeight: "bold", fontSize: 16 }}>
-              {t("forgotPassword.confirm")}
+              {t("forgotPassword.confirm") || "Confirmar"}
             </Text>
           )}
         </TouchableOpacity>
