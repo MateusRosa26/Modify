@@ -7,6 +7,7 @@ import i18n from "../i18n";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { CartProvider } from "../contexts/CartContext";
 import { WishlistProvider } from "../contexts/WishlistContext";
+import "../lib/supabase";
 
 const queryClient = new QueryClient();
 

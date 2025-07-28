@@ -13,13 +13,15 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useQueryClient } from "@tanstack/react-query";
 import { currentUser as mockClientUser } from "../mock/data/user";
 import { useAuth } from "../hooks/use-auth";
+import { supabase } from "../lib/supabase";
 
 export default function Login() {
   const router = useRouter();
   const { t } = useTranslation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const { login, isLoginLoading, loginError } = useAuth();
+  const [loginError, setLoginError] = useState<any>(null);
+  const [isLoginLoading, setIsLoginLoading] = useState(false);
   const queryClient = useQueryClient();
 
   // Usuário mock para vendedor
@@ -30,11 +32,23 @@ export default function Login() {
   } as typeof mockClientUser;
 
   const handleLogin = async () => {
+    setLoginError(null);
+    setIsLoginLoading(true);
     try {
-      await login({ email, password });
+      const { error, data } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
+      if (error) {
+        setLoginError(error);
+        setIsLoginLoading(false);
+        return;
+      }
       router.push("/home");
     } catch (err) {
-      // erro tratado pelo hook
+      setLoginError(err);
+    } finally {
+      setIsLoginLoading(false);
     }
   };
 
@@ -112,13 +126,17 @@ export default function Login() {
           className="bg-primary/90 py-[2vh] px-[8vw] rounded-[6vw] items-center"
           onPress={() => handleMockLogin("client")}
         >
-          <Text className="text-white font-bold text-[4vw]">Entrar como Usuário</Text>
+          <Text className="text-white font-bold text-[4vw]">
+            Entrar como Usuário
+          </Text>
         </TouchableOpacity>
         <TouchableOpacity
           className="bg-primary py-[2vh] px-[8vw] rounded-[6vw] items-center"
           onPress={() => handleMockLogin("designer")}
         >
-          <Text className="text-white font-bold text-[4vw]">Entrar como Vendedor</Text>
+          <Text className="text-white font-bold text-[4vw]">
+            Entrar como Vendedor
+          </Text>
         </TouchableOpacity>
       </View>
       <View className="flex-row justify-center items-center mb-[2vh]">
