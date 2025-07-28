@@ -16,6 +16,9 @@ export interface Product {
   sizes?: string[];
   colors?: string[];
   price: number;
+  category?: 'feminino' | 'masculino' | 'sob-medida' | 'customizacao' | 'upcycling';
+  productType?: 'vestidos' | 'calcas' | 'camisetas' | 'blusas' | 'casacos' | 'saias' | 'bolsas' | 'sapatos' | 'acessorios' | 'intimos' | 'jaquetas';
+  tags?: string[];
 }
 
 export interface PortfolioItem {

@@ -1,104 +1,50 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Image, ScrollView, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Image, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useCart } from "../hooks/use-cart";
 import { useWishlist } from "../hooks/use-wishlist";
+import { useSearch } from "../hooks/use-search";
 import React from "react";
 import { Product } from "../mock/types/seller";
 import { ProductCard } from "../components/ProductCard";
 import { ProductModal } from "../components/ProductModal";
-import { FontAwesome5, MaterialCommunityIcons } from "@expo/vector-icons";
+import { SearchBar } from "../components/SearchBar";
+import { CategoryType } from "../types/search";
 
 export default function Home() {
   const router = useRouter();
   const { items } = useCart();
   const { items: wishlistItems } = useWishlist();
+  const { allProducts, search, searchByCategory, filters, results, hasSearched } = useSearch();
   const cartCount = items.reduce((sum, item) => sum + item.quantity, 0);
   const wishlistCount = wishlistItems.length;
 
-  // Products Em Alta
-  const productsEmAlta: Product[] = [
-    {
-      id: "p1",
-      sellerId: "s1",
-      name: "Cropped Alfaiataria",
-      price: 119.99,
-      image:
-        "https://images.unsplash.com/photo-1581314991504-0c783fb95f03?auto=format&fit=crop&w=400&q=60",
-      images: [
-        "https://images.unsplash.com/photo-1581314991504-0c783fb95f03?auto=format&fit=crop&w=800&q=60",
-      ],
-      sizes: ["PP", "P", "M", "G"],
-      colors: ["#000000", "#ffffff", "#c53030"],
-    },
-    {
-      id: "p2",
-      sellerId: "s1",
-      name: "Calça Color",
-      price: 245.0,
-      image:
-        "https://images.unsplash.com/photo-1526948128573-703ee1aeb6fa?auto=format&fit=crop&w=400&q=60",
-      images: [
-        "https://images.unsplash.com/photo-1526948128573-703ee1aeb6fa?auto=format&fit=crop&w=800&q=60",
-      ],
-      sizes: ["36", "38", "40", "42"],
-      colors: ["#1d4ed8", "#f59e0b", "#10b981"],
-    },
-    {
-      id: "p3",
-      sellerId: "s1",
-      name: "Blazer Jeans",
-      price: 159.9,
-      image:
-        "https://images.unsplash.com/photo-1618354692347-f7d9da29c84f?auto=format&fit=crop&w=400&q=60",
-      images: [
-        "https://images.unsplash.com/photo-1618354692347-f7d9da29c84f?auto=format&fit=crop&w=800&q=60",
-      ],
-      sizes: ["P", "M", "G"],
-      colors: ["#3b82f6", "#6b7280", "#000000"],
-    },
-  ];
-
-  const productsRecomendados: Product[] = [
-    {
-      id: "p4",
-      sellerId: "s1",
-      name: "White Hoodie",
-      price: 129.0,
-      image:
-        "https://images.unsplash.com/photo-1585386959984-a415522c2163?auto=format&fit=crop&w=400&q=60",
-      images: [
-        "https://images.unsplash.com/photo-1585386959984-a415522c2163?auto=format&fit=crop&w=800&q=60",
-      ],
-      sizes: ["P", "M", "G"],
-      colors: ["#ffffff", "#000000"],
-    },
-    {
-      id: "p5",
-      sellerId: "s1",
-      name: "Cotton T-shirt",
-      price: 89.0,
-      image:
-        "https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=400&q=60",
-      images: [
-        "https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=800&q=60",
-      ],
-      sizes: ["P", "M", "G"],
-      colors: ["#fbbf24", "#1d4ed8"],
-    },
-  ];
-
-  const [selectedProduct, setSelectedProduct] = React.useState<Product | null>(
-    null
-  );
+  // Estados locais
+  const [selectedProduct, setSelectedProduct] = React.useState<Product | null>(null);
   const [modalVisible, setModalVisible] = React.useState(false);
-  const [selectedCategory, setSelectedCategory] = React.useState<string>("Feminino");
-  const categories = [
-    { label: "Feminino", icon: "venus", lib: "fa" },
-    { label: "Masculino", icon: "mars", lib: "fa" },
-    { label: "Customizar", icon: "pencil-alt", lib: "fa" },
-    { label: "Sob Medida", icon: "tape-measure", lib: "mci" },
-  ];
+
+  // Produtos para exibir (resultados da busca ou produtos padrão)
+  const displayProducts = hasSearched ? results : allProducts;
+  
+  // Separar produtos para seções diferentes
+  const productsEmAlta = displayProducts.slice(0, 6);
+  const productsRecomendados = displayProducts.slice(6, 10);
+
+  // Função para lidar com busca por categoria
+  const handleCategorySelect = (category: CategoryType) => {
+    searchByCategory(category);
+    router.push('/search-results');
+  };
+
+  // Função para busca por texto
+  const handleTextSearch = (searchText: string) => {
+    if (searchText.trim()) {
+      search({
+        searchText: searchText.trim()
+      });
+      router.push('/search-results');
+    }
+  };
 
   return (
     <ScrollView
@@ -180,54 +126,12 @@ export default function Home() {
         </View>
       </View>
 
-      {/* Search bar */}
-      <View className="flex-row items-center bg-white border border-primary-light rounded-full px-4 py-2 mb-[18px]">
-        <Ionicons name="search" size={20} color="#A3B18A" />
-        <TextInput
-          placeholder="Pesquisar"
-          placeholderTextColor="#9CA3AF"
-          className="flex-1 ml-2 text-base text-primary"
-        />
-        <TouchableOpacity>
-          <Ionicons name="options-outline" size={22} color="#7A8450" />
-        </TouchableOpacity>
-      </View>
-      {/* Categorias */}
-      <View className="flex-row justify-between items-center mb-[18px]">
-        {categories.map((cat) => {
-          const active = selectedCategory === cat.label;
-          return (
-            <TouchableOpacity
-              key={cat.label}
-              className="items-center"
-              onPress={() => setSelectedCategory(cat.label)}
-              activeOpacity={0.8}
-            >
-              <View
-                className={`w-[54px] h-[54px] rounded-full justify-center items-center mb-[6px] ${active ? "bg-primary" : "bg-white border border-primary-light"}`}
-              >
-                {cat.lib === "mci" ? (
-                  <MaterialCommunityIcons
-                    name={cat.icon as any}
-                    size={24}
-                    style={{ transform: [{ rotate: "90deg" }] }}
-                    color={active ? "#fff" : "#A3B18A"}
-                  />
-                ) : (
-                  <FontAwesome5
-                    name={cat.icon as any}
-                    size={24}
-                    color={active ? "#fff" : "#A3B18A"}
-                  />
-                )}
-              </View>
-              <Text className={`text-xs font-medium ${active ? "text-black" : "text-gray-500"}`}>
-                {cat.label}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
-      </View>
+      {/* SearchBar Component - Modular e Reutilizável */}
+      <SearchBar 
+        onCategorySelect={handleCategorySelect}
+        onSearch={handleTextSearch}
+        className=""
+      />
       {/* Banner Promocional */}
       <View className="w-full h-[140px] rounded-[18px] overflow-hidden flex-row items-center mb-[22px] bg-white">
         <Image

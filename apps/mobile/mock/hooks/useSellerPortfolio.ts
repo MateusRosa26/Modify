@@ -6,7 +6,8 @@ const PAGE = 20;
 export const useSellerPortfolio = (id: string) =>
   useInfiniteQuery<PortfolioItem[]>({
     queryKey: ['sellerPortfolio', id],
-    queryFn: ({ pageParam = 1 }) => sellerService.getPortfolio(id, pageParam, PAGE),
+    queryFn: ({ pageParam = 1 }) => sellerService.getPortfolio(id, pageParam as number, PAGE),
     getNextPageParam: (last, all) => (last.length === PAGE ? all.length + 1 : undefined),
+    initialPageParam: 1,
     enabled: !!id,
   }); 

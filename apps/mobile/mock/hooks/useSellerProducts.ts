@@ -6,7 +6,8 @@ const PAGE = 20;
 export const useSellerProducts = (id: string) =>
   useInfiniteQuery<Product[]>({
     queryKey: ['sellerProducts', id],
-    queryFn: ({ pageParam = 1 }) => sellerService.getProducts(id, pageParam, PAGE),
+    queryFn: ({ pageParam = 1 }) => sellerService.getProducts(id, pageParam as number, PAGE),
     getNextPageParam: (last, all) => (last.length === PAGE ? all.length + 1 : undefined),
+    initialPageParam: 1,
     enabled: !!id,
   }); 
