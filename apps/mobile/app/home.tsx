@@ -4,7 +4,8 @@ import {
   ScrollView, 
   Text, 
   TouchableOpacity, 
-  View 
+  View,
+  Alert
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
@@ -19,7 +20,7 @@ import { CategoryType } from "../types/search";
 
 export default function Home() {
   const router = useRouter();
-  const { items } = useCart();
+  const { items, addItem } = useCart();
   const { items: wishlistItems } = useWishlist();
   const { allProducts, search, searchByCategory, filters, results, hasSearched } = useSearch();
   const cartCount = items.reduce((sum, item) => sum + item.quantity, 0);
@@ -339,6 +340,24 @@ export default function Home() {
         reviews={[]}
         recommendedProducts={[...productsEmAlta, ...productsRecomendados].filter((p) => p.id !== selectedProduct?.id)}
         onClose={() => {
+          setModalVisible(false);
+          setSelectedProduct(null);
+        }}
+        onBuy={(product, options) => {
+          if (!options?.size || (product.colors?.length && !options?.color)) {
+            Alert.alert("Selecione cor e tamanho");
+            return;
+          }
+          addItem({
+            id: product.id,
+            name: product.name,
+            price: product.price,
+            quantity: 1,
+            color: options.color,
+            size: options.size,
+            image: product.image,
+          });
+          Alert.alert("Produto adicionado ao carrinho!");
           setModalVisible(false);
           setSelectedProduct(null);
         }}
