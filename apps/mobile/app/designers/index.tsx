@@ -6,18 +6,26 @@ import {
   Image,
   TouchableOpacity,
   FlatList,
+  Alert,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useDesigners } from '../../mock/hooks/useDesigners';
 import { useDesignerProducts } from '../../mock/hooks/useDesignerProducts';
 import { ProductCard } from '../../components/ProductCard';
+import { ProductModal } from '../../components/ProductModal';
+import { useCart } from '../../hooks/use-cart';
 import { Seller, Product } from '../../mock/types/seller';
 
 // Componente separado para cada designer
 const DesignerCard = ({ designer }: { designer: Seller }) => {
   const router = useRouter();
+  const { addItem } = useCart();
   const { data: topProducts = [] } = useDesignerProducts(designer.id, 5);
+  
+  // Estados para o modal de produto
+  const [selectedProduct, setSelectedProduct] = React.useState<Product | null>(null);
+  const [modalVisible, setModalVisible] = React.useState(false);
 
   return (
     <View className="mb-6 bg-white rounded-xl p-4 shadow-md">
@@ -70,14 +78,44 @@ const DesignerCard = ({ designer }: { designer: Seller }) => {
               product={product}
               width={140}
               onPress={() => {
-                // Aqui você pode abrir um modal de produto ou navegar
-                console.log('Produto selecionado:', product.name);
+                setSelectedProduct(product);
+                setModalVisible(true);
               }}
             />
           )}
           contentContainerStyle={{ paddingRight: 16 }}
         />
       </View>
+      
+      {/* Product Modal */}
+      <ProductModal
+        visible={modalVisible}
+        product={selectedProduct}
+        reviews={[]}
+        recommendedProducts={topProducts.filter((p) => p.id !== selectedProduct?.id)}
+        onClose={() => {
+          setModalVisible(false);
+          setSelectedProduct(null);
+        }}
+        onBuy={(product, options) => {
+          if (!options?.size || (product.colors?.length && !options?.color)) {
+            Alert.alert("Selecione cor e tamanho");
+            return;
+          }
+          addItem({
+            id: product.id,
+            name: product.name,
+            price: product.price,
+            quantity: 1,
+            color: options.color,
+            size: options.size,
+            image: product.image,
+          });
+          Alert.alert("Produto adicionado ao carrinho!");
+          setModalVisible(false);
+          setSelectedProduct(null);
+        }}
+      />
     </View>
   );
 };
