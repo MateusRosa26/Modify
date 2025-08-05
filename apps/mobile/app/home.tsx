@@ -1,10 +1,16 @@
+import React from "react";
+import { 
+  Image, 
+  ScrollView, 
+  Text, 
+  TouchableOpacity, 
+  View 
+} from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { Image, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useCart } from "../hooks/use-cart";
 import { useWishlist } from "../hooks/use-wishlist";
 import { useSearch } from "../hooks/use-search";
-import React from "react";
 import { Product } from "../mock/types/seller";
 import { ProductCard } from "../components/ProductCard";
 import { ProductModal } from "../components/ProductModal";
@@ -47,15 +53,16 @@ export default function Home() {
   };
 
   return (
-    <ScrollView
-      className="flex-1 bg-background"
-      contentContainerStyle={{
-        paddingHorizontal: 18,
-        paddingTop: 48,
-        paddingBottom: 120,
-      }}
-      showsVerticalScrollIndicator={false}
-    >
+    <View className="flex-1 bg-background">
+      <ScrollView
+        className="flex-1"
+        contentContainerStyle={{
+          paddingHorizontal: 18,
+          paddingTop: 48,
+          paddingBottom: 88, // Espaço para a tab bar (68px + 20px de margem)
+        }}
+        showsVerticalScrollIndicator={false}
+      >
       {/* Header */}
       <View className="flex-row items-center justify-between mb-[18px]">
         <TouchableOpacity>
@@ -202,13 +209,17 @@ export default function Home() {
           <Text className="text-[17px] font-bold text-primary">
             Melhores Designers
           </Text>
-          <TouchableOpacity>
+          <TouchableOpacity onPress={() => router.push("/designers")}>
             <Text className="text-[13px] font-medium text-primary-light">
               Show all
             </Text>
           </TouchableOpacity>
         </View>
-        <View className="mb-[12px] w-full">
+        <TouchableOpacity 
+          className="mb-[12px] w-full"
+          onPress={() => router.push("/designers")}
+          activeOpacity={0.8}
+        >
           <View className="w-full h-[100px] bg-white rounded-[14px] flex-row items-center overflow-hidden shadow-md">
             <Image
               source={{ uri: "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?auto=format&fit=crop&w=400&q=60" }}
@@ -217,14 +228,14 @@ export default function Home() {
             />
             <View className="flex-1 pl-[18px] justify-center">
               <Text className="text-[13px] text-primary-light mb-[2px]">
-                Sale up to 40%
+                Descubra designers exclusivos
               </Text>
               <Text className="text-[16px] font-bold text-primary">
-                FOR SLIM & BEAUTY
+                Peças únicas e personalizadas
               </Text>
             </View>
           </View>
-        </View>
+        </TouchableOpacity>
       </View>
 
       {/* Melhores Lojas */}
@@ -233,13 +244,17 @@ export default function Home() {
           <Text className="text-[17px] font-bold text-primary">
             Melhores Lojas
           </Text>
-          <TouchableOpacity>
+          <TouchableOpacity onPress={() => router.push("/stores")}>
             <Text className="text-[13px] font-medium text-primary-light">
               Show all
             </Text>
           </TouchableOpacity>
         </View>
-        <View className="mb-[12px] w-full">
+        <TouchableOpacity 
+          className="mb-[12px] w-full"
+          onPress={() => router.push("/stores")}
+          activeOpacity={0.8}
+        >
           <View className="w-full h-[100px] bg-white rounded-[14px] flex-row items-center overflow-hidden shadow-md">
             <Image
               source={{ uri: "https://images.unsplash.com/photo-1520975957406-1d5030023964?auto=format&fit=crop&w=400&q=60" }}
@@ -248,20 +263,20 @@ export default function Home() {
             />
             <View className="flex-1 pl-[18px] justify-center">
               <Text className="text-[13px] text-primary-light mb-[2px]">
-                Summer Collection 2024
+                Descubra lojas renomadas
               </Text>
               <Text className="text-[16px] font-bold text-primary">
-                Most sexy & fabulous design
+                Marcas e tendências premium
               </Text>
             </View>
           </View>
-        </View>
+        </TouchableOpacity>
       </View>
       {/* Removed old Feature Products section as replaced by Em Alta */}
-      {/* Espaço extra para não sobrepor o TabBar */}
-      <View style={{ height: 40 }} />
-      {/* Tab Bar fixa */}
-      <View className="absolute left-0 right-0 bottom-0 h-[68px] bg-white flex-row items-center justify-around border-t border-primary-light z-50">
+      </ScrollView>
+      
+      {/* Tab Bar fixa - Agora fora do ScrollView */}
+      <View className="absolute left-0 right-0 bottom-0 h-[68px] bg-white flex-row items-center justify-around border-t border-primary-light z-50 shadow-lg">
         <View className="items-center flex-1">
           <Ionicons name="home" size={26} color="#7A8450" />
           <Text className="text-[11px] text-primary mt-[2px]">Home</Text>
@@ -316,6 +331,7 @@ export default function Home() {
           </Text>
         </TouchableOpacity>
       </View>
+
       {/* Product Modal */}
       <ProductModal
         visible={modalVisible}
@@ -327,6 +343,6 @@ export default function Home() {
           setSelectedProduct(null);
         }}
       />
-    </ScrollView>
+    </View>
   );
 }

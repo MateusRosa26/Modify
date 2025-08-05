@@ -1,6 +1,16 @@
 const { getDefaultConfig } = require("expo/metro-config");
 const { withNativeWind } = require('nativewind/metro');
- 
-const config = getDefaultConfig(__dirname)
- 
-module.exports = withNativeWind(config, { input: './global.css' })
+
+const config = getDefaultConfig(__dirname);
+
+// Adiciona extensões de arquivo para melhor resolução
+config.resolver.sourceExts = [
+  ...config.resolver.sourceExts,
+  'jsx',
+  'js', 
+  'ts',
+  'tsx',
+  'json'
+];
+
+module.exports = withNativeWind(config, { input: './global.css' });
