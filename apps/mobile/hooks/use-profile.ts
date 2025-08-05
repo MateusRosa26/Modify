@@ -9,7 +9,7 @@ export interface UserProfile {
   last_name: string;
   phone?: string;
   birth_date?: string;
-  user_type: "CLIENT" | "DESIGNER" | "ADMIN";
+  user_type: "CLIENT" | "SELLER" | "ADMIN";
   is_verified: boolean;
   is_email_verified: boolean;
   is_active: boolean;

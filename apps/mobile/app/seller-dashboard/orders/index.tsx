@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useMemo } from 'react';
+import React, { useState, useCallback, useMemo } from "react";
 import {
   SafeAreaView,
   View,
@@ -6,90 +6,110 @@ import {
   FlatList,
   TouchableOpacity,
   RefreshControl,
-} from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
+} from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
+import { useSellerOrders, SellerOrder } from "../../../hooks/use-seller-orders";
 
-type OrderStatus = 'pending' | 'confirmed' | 'in_progress' | 'completed';
-
-interface Order {
-  id: string;
-  customer: string;
-  product: string;
-  value: string;
-  status: OrderStatus;
-  date: string;
-}
-
-const mockOrders: Order[] = [
-  { id: '1', customer: 'Maria Silva', product: 'Vestido Upcycling', value: 'R$ 299', status: 'pending', date: 'Hoje' },
-  { id: '2', customer: 'Ana Costa', product: 'Blusa Vintage', value: 'R$ 189', status: 'confirmed', date: 'Ontem' },
-  { id: '3', customer: 'João Santos', product: 'Jaqueta Custom', value: 'R$ 450', status: 'in_progress', date: '02/08' },
-  { id: '4', customer: 'Luiza Dias', product: 'Calça Wide Upcycle', value: 'R$ 320', status: 'completed', date: '30/07' },
-];
+type OrderStatus =
+  | "PENDING_PAYMENT"
+  | "PAYMENT_CONFIRMED"
+  | "IN_PRODUCTION"
+  | "READY_TO_SHIP"
+  | "SHIPPED"
+  | "DELIVERED"
+  | "COMPLETED"
+  | "CANCELLED"
+  | "REFUNDED"
+  | "DISPUTED";
 
 const STATUS_FILTERS = [
-  { key: 'all', label: 'Todos' },
-  { key: 'pending', label: 'Pendentes' },
-  { key: 'confirmed', label: 'Confirmados' },
-  { key: 'in_progress', label: 'Em produção' },
-  { key: 'completed', label: 'Concluídos' },
+  { key: "all", label: "Todos" },
+  { key: "PENDING_PAYMENT", label: "Pendentes" },
+  { key: "PAYMENT_CONFIRMED", label: "Confirmados" },
+  { key: "IN_PRODUCTION", label: "Em produção" },
+  { key: "COMPLETED", label: "Concluídos" },
 ];
 
 export default function SellerOrders() {
   const router = useRouter();
-  const [orders, setOrders] = useState<Order[]>(mockOrders);
+  const { orders, isLoading, error, refetch } = useSellerOrders();
   const [refreshing, setRefreshing] = useState(false);
-  const [filter, setFilter] = useState('all');
+  const [filter, setFilter] = useState("all");
 
-  const onRefresh = useCallback(() => {
+  const onRefresh = useCallback(async () => {
     setRefreshing(true);
-    // Simula re-fetch
-    setTimeout(() => {
-      setOrders([...mockOrders]);
-      setRefreshing(false);
-    }, 1000);
-  }, []);
+    await refetch();
+    setRefreshing(false);
+  }, [refetch]);
 
   const filteredOrders = useMemo(() => {
-    if (filter === 'all') return orders;
+    if (!orders) return [];
+    if (filter === "all") return orders;
     return orders.filter((o) => o.status === filter);
   }, [orders, filter]);
 
-  const renderOrder = ({ item }: { item: Order }) => {
+  const renderOrder = ({ item }: { item: SellerOrder }) => {
     const statusColor: Record<OrderStatus, string> = {
-      pending: 'bg-amber-100 text-amber-800',
-      confirmed: 'bg-green-100 text-green-800',
-      in_progress: 'bg-blue-100 text-blue-800',
-      completed: 'bg-gray-100 text-gray-800',
+      PENDING_PAYMENT: "bg-amber-100 text-amber-800",
+      PAYMENT_CONFIRMED: "bg-green-100 text-green-800",
+      IN_PRODUCTION: "bg-blue-100 text-blue-800",
+      READY_TO_SHIP: "bg-purple-100 text-purple-800",
+      SHIPPED: "bg-indigo-100 text-indigo-800",
+      DELIVERED: "bg-gray-100 text-gray-800",
+      COMPLETED: "bg-green-100 text-green-800",
+      CANCELLED: "bg-red-100 text-red-800",
+      REFUNDED: "bg-orange-100 text-orange-800",
+      DISPUTED: "bg-yellow-100 text-yellow-800",
     };
 
     const statusText: Record<OrderStatus, string> = {
-      pending: 'Pendente',
-      confirmed: 'Confirmado',
-      in_progress: 'Produção',
-      completed: 'Concluído',
+      PENDING_PAYMENT: "Pendente",
+      PAYMENT_CONFIRMED: "Confirmado",
+      IN_PRODUCTION: "Produção",
+      READY_TO_SHIP: "Pronto",
+      SHIPPED: "Enviado",
+      DELIVERED: "Entregue",
+      COMPLETED: "Concluído",
+      CANCELLED: "Cancelado",
+      REFUNDED: "Reembolsado",
+      DISPUTED: "Disputado",
     };
 
     return (
       <TouchableOpacity
         activeOpacity={0.8}
         onPress={() =>
-          router.push({ pathname: '/seller-dashboard/orders/[id]', params: { id: item.id } })
+          router.push({
+            pathname: "/seller-dashboard/orders/[id]",
+            params: { id: item.id },
+          })
         }
         className="bg-white rounded-lg p-4 mb-3 shadow-sm border border-gray-100"
       >
         <View className="flex-row items-center justify-between mb-2">
-          <Text className="font-semibold text-text">#{item.id}</Text>
-          <Text className="text-text-secondary text-xs">{item.date}</Text>
+          <Text className="font-semibold text-text">#{item.order_number}</Text>
+          <Text className="text-text-secondary text-xs">
+            {new Date(item.order_date).toLocaleDateString("pt-BR")}
+          </Text>
         </View>
-        <Text className="text-sm text-text-secondary mb-1">{item.customer}</Text>
-        <Text className="text-sm text-text-secondary mb-2" numberOfLines={1}>{item.product}</Text>
+        <Text className="text-sm text-text-secondary mb-1">
+          Cliente #{item.customer_id.slice(0, 8)}
+        </Text>
+        <Text className="text-sm text-text-secondary mb-2" numberOfLines={1}>
+          {item.items?.[0]?.product?.name || "Produto não encontrado"}
+        </Text>
         <View className="flex-row items-center justify-between">
-          <View className={`px-2 py-1 rounded-full ${statusColor[item.status]}`}>
-            <Text className="text-xs font-medium">{statusText[item.status]}</Text>
+          <View
+            className={`px-2 py-1 rounded-full ${statusColor[item.status]}`}
+          >
+            <Text className="text-xs font-medium">
+              {statusText[item.status]}
+            </Text>
           </View>
-          <Text className="font-bold text-black">{item.value}</Text>
+          <Text className="font-bold text-black">
+            R$ {item.total_amount.toFixed(2)}
+          </Text>
         </View>
       </TouchableOpacity>
     );
@@ -98,7 +118,9 @@ export default function SellerOrders() {
   const renderEmpty = () => (
     <View className="items-center justify-center mt-20">
       <Ionicons name="receipt-outline" size={48} color="#9CA3AF" />
-      <Text className="mt-4 text-text-secondary">Nenhum pedido encontrado.</Text>
+      <Text className="mt-4 text-text-secondary">
+        Nenhum pedido encontrado.
+      </Text>
     </View>
   );
 
@@ -106,7 +128,10 @@ export default function SellerOrders() {
     <SafeAreaView className="flex-1 bg-background">
       {/* Header simples */}
       <View className="px-4 pt-4 pb-2 flex-row items-center justify-between bg-white border-b border-gray-100">
-        <TouchableOpacity onPress={() => router.back()} className="p-2 rounded-full bg-gray-100">
+        <TouchableOpacity
+          onPress={() => router.back()}
+          className="p-2 rounded-full bg-gray-100"
+        >
           <Ionicons name="arrow-back" size={20} color="#000" />
         </TouchableOpacity>
         <Text className="text-lg font-semibold text-text">Pedidos</Text>
@@ -119,9 +144,13 @@ export default function SellerOrders() {
           <TouchableOpacity
             key={f.key}
             onPress={() => setFilter(f.key)}
-            className={`px-3 py-1 rounded-full ${filter === f.key ? 'bg-primary' : 'bg-gray-100'}`}
+            className={`px-3 py-1 rounded-full ${filter === f.key ? "bg-primary" : "bg-gray-100"}`}
           >
-            <Text className={`${filter === f.key ? 'text-white' : 'text-text'} text-xs font-medium`}>{f.label}</Text>
+            <Text
+              className={`${filter === f.key ? "text-white" : "text-text"} text-xs font-medium`}
+            >
+              {f.label}
+            </Text>
           </TouchableOpacity>
         ))}
       </View>
@@ -132,9 +161,11 @@ export default function SellerOrders() {
         keyExtractor={(item) => item.id}
         contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
         renderItem={renderOrder}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        }
         ListEmptyComponent={renderEmpty}
       />
     </SafeAreaView>
   );
-} 
+}

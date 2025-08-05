@@ -1,4 +1,4 @@
-import { useRouter } from "expo-router";
+import { useRouter, useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
 import {
   Image,
@@ -8,25 +8,35 @@ import {
   View,
   ActivityIndicator,
 } from "react-native";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { supabase } from "../lib/supabase";
 
 export default function SignUp() {
   const router = useRouter();
   const { t } = useTranslation();
+  const params = useLocalSearchParams();
+
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [userType, setUserType] = useState<"CLIENT" | "SELLER">("CLIENT");
   const [registerError, setRegisterError] = useState<any>(null);
   const [isRegisterLoading, setIsRegisterLoading] = useState(false);
+
+  // Receber o tipo de usuário dos parâmetros da rota
+  useEffect(() => {
+    if (params.userType) {
+      setUserType(params.userType as "CLIENT" | "SELLER");
+    }
+  }, [params.userType]);
 
   const handleRegister = async () => {
     setRegisterError(null);
     setIsRegisterLoading(true);
     try {
-      console.log("Iniciando registro com email:", email);
+      console.log("Iniciando registro com email:", email, "tipo:", userType);
 
       const { error, data } = await supabase.auth.signUp({
         email,
@@ -36,7 +46,7 @@ export default function SignUp() {
             username: email,
             first_name: firstName,
             last_name: lastName,
-            user_type: "CLIENT",
+            user_type: userType,
           },
         },
       });
@@ -64,7 +74,7 @@ export default function SignUp() {
               username: email,
               first_name: firstName,
               last_name: lastName,
-              user_type: "CLIENT",
+              user_type: userType,
               is_verified: false,
               is_email_verified: false,
               is_active: true,
@@ -87,7 +97,12 @@ export default function SignUp() {
         );
       }
 
-      router.push("/home");
+      // Redirecionar baseado no tipo de usuário
+      if (userType === "SELLER") {
+        router.replace("/seller-dashboard");
+      } else {
+        router.replace("/home");
+      }
     } catch (err) {
       console.log("Erro inesperado:", err);
       setRegisterError(err);
@@ -107,11 +122,30 @@ export default function SignUp() {
         />
       </View>
       <Text className="text-[6vw] font-bold mb-[3vh] text-center">
-        {t("signup.title").replace(
-          /(\bempresa\b|\bapp\b|\bplataforma\b)/gi,
-          "Modify"
-        )}
+        {userType === "SELLER"
+          ? "Criar Conta de Vendedor"
+          : t("signup.title").replace(
+              /(\bempresa\b|\bapp\b|\bplataforma\b)/gi,
+              "Modify"
+            )}
       </Text>
+
+      {/* Indicador do tipo de conta selecionado */}
+      <View className="w-full max-w-[340px] mb-[2vh]">
+        <View className="bg-gray-100 rounded-[3vw] p-[2vh] items-center">
+          <Text className="text-[4vw] font-medium text-gray-700">
+            {userType === "CLIENT"
+              ? "👤 Conta de Usuário"
+              : "🏪 Conta de Vendedor"}
+          </Text>
+          <Text className="text-[3vw] text-gray-500 mt-1">
+            {userType === "CLIENT"
+              ? "Para comprar produtos"
+              : "Para vender seus produtos"}
+          </Text>
+        </View>
+      </View>
+
       <TextInput
         className="w-full max-w-[340px] h-[6vh] border-b border-black rounded-[3vw] px-[4vw] mb-[2vh] bg-white/80"
         placeholder={t("signup.name")}
@@ -170,7 +204,9 @@ export default function SignUp() {
           <ActivityIndicator color="#fff" />
         ) : (
           <Text className="text-white font-bold text-[4vw]">
-            {t("signup.button")}
+            {userType === "SELLER"
+              ? "Criar Conta de Vendedor"
+              : t("signup.button")}
           </Text>
         )}
       </TouchableOpacity>

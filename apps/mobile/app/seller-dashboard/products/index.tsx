@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useMemo } from 'react';
+import React, { useState, useCallback, useMemo } from "react";
 import {
   View,
   Text,
@@ -7,69 +7,41 @@ import {
   SafeAreaView,
   RefreshControl,
   ScrollView,
-} from 'react-native';
-import { useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+  Alert,
+} from "react-native";
+import { useRouter } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
+import {
+  useSellerProducts,
+  SellerProduct,
+} from "../../../hooks/use-seller-products";
 
-// Mock data de produtos do vendedor
-type ProductStatus = 'active' | 'draft' | 'sold';
+type ProductStatus = "ACTIVE" | "DRAFT" | "ARCHIVED";
 
-interface Product {
-  id: string;
-  name: string;
-  price: string;
-  status: ProductStatus;
-  views: number;
-  favorites: number;
-  image: string;
-}
-
-const mockProducts: Product[] = [
-  {
-    id: '1',
-    name: 'Vestido Upcycling Floral',
-    price: 'R$ 299',
-    status: 'active',
-    views: 45,
-    favorites: 12,
-    image: 'https://via.placeholder.com/80x80'
-  },
-  {
-    id: '2', 
-    name: 'Blusa Vintage Anos 90',
-    price: 'R$ 189',
-    status: 'active',
-    views: 32,
-    favorites: 8,
-    image: 'https://via.placeholder.com/80x80'
-  },
-  {
-    id: '3',
-    name: 'Jaqueta Custom Denim',
-    price: 'R$ 450',
-    status: 'draft',
-    views: 0,
-    favorites: 0,
-    image: 'https://via.placeholder.com/80x80'
-  },
-];
-
-const ProductItem = ({ product }: { product: Product }) => {
+const ProductItem = ({ product }: { product: SellerProduct }) => {
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'active': return 'bg-green-100 text-green-800';
-      case 'draft': return 'bg-gray-100 text-gray-800';
-      case 'sold': return 'bg-blue-100 text-blue-800';
-      default: return 'bg-gray-100 text-gray-800';
+      case "active":
+        return "bg-green-100 text-green-800";
+      case "draft":
+        return "bg-gray-100 text-gray-800";
+      case "sold":
+        return "bg-blue-100 text-blue-800";
+      default:
+        return "bg-gray-100 text-gray-800";
     }
   };
 
   const getStatusText = (status: string) => {
     switch (status) {
-      case 'active': return 'Ativo';
-      case 'draft': return 'Rascunho';
-      case 'sold': return 'Vendido';
-      default: return 'Status';
+      case "active":
+        return "Ativo";
+      case "draft":
+        return "Rascunho";
+      case "sold":
+        return "Vendido";
+      default:
+        return "Status";
     }
   };
 
@@ -84,21 +56,32 @@ const ProductItem = ({ product }: { product: Product }) => {
         {/* Product Info */}
         <View className="flex-1">
           <View className="flex-row items-start justify-between mb-2">
-            <Text className="font-semibold text-text flex-1 mr-2" numberOfLines={2}>
+            <Text
+              className="font-semibold text-text flex-1 mr-2"
+              numberOfLines={2}
+            >
               {product.name}
             </Text>
             <Text className="font-bold text-black">{product.price}</Text>
           </View>
 
           <View className="flex-row items-center justify-between mb-2">
-            <View className={`px-2 py-1 rounded-full ${getStatusColor(product.status)}`}>
-              <Text className="text-xs font-medium">{getStatusText(product.status)}</Text>
+            <View
+              className={`px-2 py-1 rounded-full ${getStatusColor(product.status)}`}
+            >
+              <Text className="text-xs font-medium">
+                {getStatusText(product.status)}
+              </Text>
             </View>
             <View className="flex-row items-center">
               <Ionicons name="eye-outline" size={14} color="#6B7280" />
-              <Text className="text-xs text-text-secondary ml-1 mr-3">{product.views}</Text>
+              <Text className="text-xs text-text-secondary ml-1 mr-3">
+                {product.views_count}
+              </Text>
               <Ionicons name="heart-outline" size={14} color="#6B7280" />
-              <Text className="text-xs text-text-secondary ml-1">{product.favorites}</Text>
+              <Text className="text-xs text-text-secondary ml-1">
+                {product.favorites_count}
+              </Text>
             </View>
           </View>
 
@@ -118,22 +101,21 @@ const ProductItem = ({ product }: { product: Product }) => {
 
 export default function SellerProducts() {
   const router = useRouter();
-  const [products, setProducts] = useState<Product[]>(mockProducts);
-  const [filter, setFilter] = useState<'all' | ProductStatus>('all');
+  const { products, isLoading, error, refetch } = useSellerProducts();
+  const [filter, setFilter] = useState<"all" | ProductStatus>("all");
   const [refreshing, setRefreshing] = useState(false);
 
   const filtered = useMemo(() => {
-    if (filter === 'all') return products;
+    if (!products) return [];
+    if (filter === "all") return products;
     return products.filter((p) => p.status === filter);
   }, [filter, products]);
 
-  const onRefresh = useCallback(() => {
+  const onRefresh = useCallback(async () => {
     setRefreshing(true);
-    setTimeout(() => {
-      setProducts([...mockProducts]);
-      setRefreshing(false);
-    }, 800);
-  }, []);
+    await refetch();
+    setRefreshing(false);
+  }, [refetch]);
 
   return (
     <SafeAreaView className="flex-1 bg-background">
@@ -142,11 +124,13 @@ export default function SellerProducts() {
         <View className="flex-row items-center justify-between">
           <View>
             <Text className="text-2xl font-bold text-text">Meus Produtos</Text>
-            <Text className="text-text-secondary">{mockProducts.length} produtos no catálogo</Text>
+            <Text className="text-text-secondary">
+              {products?.length || 0} produtos no catálogo
+            </Text>
           </View>
-          <TouchableOpacity 
+          <TouchableOpacity
             className="bg-primary rounded-xl p-3"
-            onPress={() => router.push('/seller-dashboard/products/add' as any)}
+            onPress={() => router.push("/seller-dashboard/products/add" as any)}
           >
             <Ionicons name="add" size={24} color="white" />
           </TouchableOpacity>
@@ -164,10 +148,14 @@ export default function SellerProducts() {
               <Text className="text-gray-700 text-sm font-medium">Ativos</Text>
             </TouchableOpacity>
             <TouchableOpacity className="bg-gray-100 rounded-full px-4 py-2">
-              <Text className="text-gray-700 text-sm font-medium">Rascunhos</Text>
+              <Text className="text-gray-700 text-sm font-medium">
+                Rascunhos
+              </Text>
             </TouchableOpacity>
             <TouchableOpacity className="bg-gray-100 rounded-full px-4 py-2">
-              <Text className="text-gray-700 text-sm font-medium">Vendidos</Text>
+              <Text className="text-gray-700 text-sm font-medium">
+                Vendidos
+              </Text>
             </TouchableOpacity>
           </View>
         </ScrollView>
@@ -177,27 +165,39 @@ export default function SellerProducts() {
       <FlatList
         data={filtered}
         keyExtractor={(item) => item.id}
-        contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 16, paddingBottom: 32 }}
+        contentContainerStyle={{
+          paddingHorizontal: 16,
+          paddingVertical: 16,
+          paddingBottom: 32,
+        }}
         renderItem={({ item }) => <ProductItem product={item} />}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        }
         ListEmptyComponent={
           <View className="flex-1 items-center justify-center py-12">
             <View className="w-24 h-24 bg-gray-100 rounded-full items-center justify-center mb-4">
               <Ionicons name="cube-outline" size={32} color="#9CA3AF" />
             </View>
-            <Text className="text-xl font-semibold text-text mb-2">Nenhum produto ainda</Text>
+            <Text className="text-xl font-semibold text-text mb-2">
+              Nenhum produto ainda
+            </Text>
             <Text className="text-text-secondary text-center mb-6 px-8">
               Adicione seu primeiro produto para começar a vender na plataforma
             </Text>
-            <TouchableOpacity 
+            <TouchableOpacity
               className="bg-primary rounded-xl px-6 py-3"
-              onPress={() => router.push('/seller-dashboard/products/add' as any)}
+              onPress={() =>
+                router.push("/seller-dashboard/products/add" as any)
+              }
             >
-              <Text className="text-white font-medium">Adicionar Primeiro Produto</Text>
+              <Text className="text-white font-medium">
+                Adicionar Primeiro Produto
+              </Text>
             </TouchableOpacity>
           </View>
         }
       />
     </SafeAreaView>
   );
-} 
+}

@@ -44,7 +44,33 @@ export default function Login() {
         setIsLoginLoading(false);
         return;
       }
-      router.push("/home");
+
+      // Verificar o tipo de usuário na tabela users
+      if (data.user) {
+        const { data: userProfile, error: profileError } = await supabase
+          .from("users")
+          .select("user_type")
+          .eq("id", data.user.id)
+          .single();
+
+        if (profileError) {
+          console.log("Erro ao buscar perfil:", profileError);
+          // Se não conseguir buscar o perfil, redireciona para home
+          router.push("/home");
+          return;
+        }
+
+        console.log("Tipo de usuário:", userProfile?.user_type);
+
+        // Redirecionar baseado no tipo de usuário
+        if (userProfile?.user_type === "SELLER") {
+          router.push("/seller-dashboard");
+        } else {
+          router.push("/home");
+        }
+      } else {
+        router.push("/home");
+      }
     } catch (err) {
       setLoginError(err);
     } finally {
@@ -52,7 +78,7 @@ export default function Login() {
     }
   };
 
-  const handleMockLogin = async (type: "client" | "designer") => {
+  const handleMockLogin = async (type: "client" | "seller") => {
     const user = type === "client" ? mockClientUser : mockSellerUser;
 
     // Armazena token fake para simular sessão ativa
@@ -132,7 +158,7 @@ export default function Login() {
         </TouchableOpacity>
         <TouchableOpacity
           className="bg-primary py-[2vh] px-[8vw] rounded-[6vw] items-center"
-          onPress={() => handleMockLogin("designer")}
+          onPress={() => handleMockLogin("seller")}
         >
           <Text className="text-white font-bold text-[4vw]">
             Entrar como Vendedor
@@ -169,7 +195,7 @@ export default function Login() {
             "Modify"
           )}
         </Text>
-        <TouchableOpacity onPress={() => router.push("/signup")}>
+        <TouchableOpacity onPress={() => router.push("/signup-type")}>
           <Text className="font-bold ml-[1.5vw] text-[3.5vw]">
             {t("login.signup")}
           </Text>

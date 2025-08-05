@@ -36,7 +36,7 @@ export default function Onboarding() {
     if (current < slides.length - 1) {
       setCurrent(current + 1);
     } else {
-      router.push("/login");
+      router.push("/signup-type");
     }
   };
 
