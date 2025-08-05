@@ -32,6 +32,23 @@ export function useSearch() {
     return products;
   }, []);
 
+  // Função para obter produtos em alta (ordenados por rating e vendas)
+  const trendingProducts = useMemo(() => {
+    const calculateTrendingScore = (product: Product): number => {
+      const rating = product.rating || 0;
+      const sales = product.sales || 0;
+      const reviewCount = product.reviewCount || 0;
+      
+      // Fórmula: (rating * 2) + (sales * 0.1) + (reviewCount * 0.05)
+      return (rating * 2) + (sales * 0.1) + (reviewCount * 0.05);
+    };
+
+    return [...allProducts]
+      .map(product => ({ ...product, trendingScore: calculateTrendingScore(product) }))
+      .sort((a, b) => b.trendingScore - a.trendingScore)
+      .map(({ trendingScore, ...product }) => product);
+  }, [allProducts]);
+
   // Função de busca
   const search = useCallback((filters: SearchFilters) => {
     setState(prev => ({ ...prev, isSearching: true, filters }));
@@ -139,6 +156,7 @@ export function useSearch() {
     
     // Dados auxiliares
     allProducts,
+    trendingProducts,
     resultsCount: state.results.length,
   };
 } 

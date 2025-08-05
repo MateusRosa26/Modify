@@ -19,6 +19,9 @@ export interface Product {
   sizes?: string[];
   colors?: string[];
   price: number;
+  rating?: number; // Rating do produto (0-5)
+  sales?: number; // Número de vendas do produto
+  reviewCount?: number; // Número de avaliações do produto
   category?: 'feminino' | 'masculino' | 'sob-medida' | 'customizacao' | 'upcycling';
   productType?: 'vestidos' | 'calcas' | 'camisetas' | 'blusas' | 'casacos' | 'saias' | 'bolsas' | 'sapatos' | 'acessorios' | 'intimos' | 'jaquetas';
   tags?: string[];

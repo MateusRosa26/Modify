@@ -22,7 +22,7 @@ export default function Home() {
   const router = useRouter();
   const { items, addItem } = useCart();
   const { items: wishlistItems } = useWishlist();
-  const { allProducts, search, searchByCategory, filters, results, hasSearched } = useSearch();
+  const { allProducts, trendingProducts, search, searchByCategory, filters, results, hasSearched } = useSearch();
   const cartCount = items.reduce((sum, item) => sum + item.quantity, 0);
   const wishlistCount = wishlistItems.length;
 
@@ -34,7 +34,7 @@ export default function Home() {
   const displayProducts = hasSearched ? results : allProducts;
   
   // Separar produtos para seções diferentes
-  const productsEmAlta = displayProducts.slice(0, 6);
+  const productsEmAlta = trendingProducts.slice(0, 6);
   const productsRecomendados = displayProducts.slice(6, 10);
 
   // Função para lidar com busca por categoria
@@ -160,7 +160,7 @@ export default function Home() {
       <View className="mb-[18px]">
         <View className="flex-row justify-between items-center mb-[10px] px-[2px]">
           <Text className="text-[17px] font-bold text-primary">Em Alta</Text>
-          <TouchableOpacity>
+          <TouchableOpacity onPress={() => router.push("/trending")}>
             <Text className="text-[13px] font-medium text-primary-light">
               Show all
             </Text>
