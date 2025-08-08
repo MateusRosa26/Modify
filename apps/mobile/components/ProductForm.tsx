@@ -12,6 +12,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import CategorySelector from './CategorySelector';
+import SizeGuide from './SizeGuide';
 
 interface ProductFormProps {
   onSubmit: (data: any) => void;
@@ -40,6 +41,15 @@ export default function ProductForm({
     care_instructions: initialData.care_instructions || '',
     ...initialData,
   });
+
+  const [customSizes, setCustomSizes] = useState<Array<{
+    name: string;
+    bust: string;
+    waist: string;
+    hips: string;
+    length: string;
+    description: string;
+  }>>([]);
 
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -120,7 +130,34 @@ export default function ProductForm({
     }));
   };
 
-  const commonSizes = ['PP', 'P', 'M', 'G', 'GG', 'XG'];
+  const toggleSize = (size: string) => {
+    if (formData.sizes.includes(size)) {
+      removeSize(size);
+    } else {
+      addSize(size);
+    }
+  };
+
+  const addCustomSize = (customSize: {
+    name: string;
+    bust: string;
+    waist: string;
+    hips: string;
+    length: string;
+    description: string;
+  }) => {
+    if (!customSizes.some(s => s.name === customSize.name)) {
+      setCustomSizes(prev => [...prev, customSize]);
+    }
+  };
+
+  const removeCustomSize = (sizeName: string) => {
+    setCustomSizes(prev => prev.filter(s => s.name !== sizeName));
+    // Also remove from selected sizes if it was selected
+    if (formData.sizes.includes(sizeName)) {
+      removeSize(sizeName);
+    }
+  };
 
   return (
     <ScrollView className="flex-1">
@@ -282,51 +319,13 @@ export default function ProductForm({
       </View>
 
       {/* Tamanhos */}
-      <View className="mb-6">
-        <Text className="text-lg font-semibold text-gray-900 mb-4">
-          Tamanhos Disponíveis
-        </Text>
-
-        {showGuides && (
-          <View className="bg-green-50 p-3 rounded-lg mb-4">
-            <Text className="text-sm text-green-800 font-medium mb-2">
-              📏 Guia de Tamanhos:
-            </Text>
-            <Text className="text-sm text-green-700">
-              PP (34-36) • P (38-40) • M (42-44){'\n'}
-              G (46-48) • GG (50-52) • XG (54-56)
-            </Text>
-          </View>
-        )}
-
-        <View className="flex-row flex-wrap">
-          {commonSizes.map((size) => (
-            <TouchableOpacity
-              key={size}
-              onPress={() => 
-                formData.sizes.includes(size) 
-                  ? removeSize(size) 
-                  : addSize(size)
-              }
-              className={`mr-2 mb-2 px-4 py-2 rounded-full border ${
-                formData.sizes.includes(size)
-                  ? 'bg-green-500 border-green-500'
-                  : 'bg-white border-gray-300'
-              }`}
-            >
-              <Text
-                className={`font-medium ${
-                  formData.sizes.includes(size)
-                    ? 'text-white'
-                    : 'text-gray-700'
-                }`}
-              >
-                {size}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-      </View>
+      <SizeGuide
+        selectedSizes={formData.sizes}
+        onSizeToggle={toggleSize}
+        onCustomSizeAdd={addCustomSize}
+        customSizes={customSizes}
+        onCustomSizeRemove={removeCustomSize}
+      />
 
       {/* Informações Adicionais */}
       <View className="mb-6">
