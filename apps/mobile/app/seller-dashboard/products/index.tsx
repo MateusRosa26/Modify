@@ -9,7 +9,7 @@ import {
   ScrollView,
   Alert,
 } from "react-native";
-import { useRouter } from "expo-router";
+import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import {
   useSellerProducts,
@@ -19,6 +19,7 @@ import {
 type ProductStatus = "ACTIVE" | "DRAFT" | "ARCHIVED";
 
 const ProductItem = ({ product }: { product: SellerProduct }) => {
+  
   const getStatusColor = (status: string) => {
     switch (status) {
       case "active":
@@ -45,8 +46,31 @@ const ProductItem = ({ product }: { product: SellerProduct }) => {
     }
   };
 
+  const handleViewDetails = () => {
+    router.push(`/seller-dashboard/products/${product.id}/`);
+  };
+
+  const handleEdit = () => {
+    router.push(`/seller-dashboard/products/${product.id}/edit`);
+  };
+
+  const handleOptions = () => {
+    Alert.alert(
+      'Opções do Produto',
+      'Escolha uma ação:',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        { text: 'Ver Detalhes', onPress: handleViewDetails },
+        { text: 'Editar', onPress: handleEdit },
+      ]
+    );
+  };
+
   return (
-    <View className="bg-white rounded-xl p-4 mb-3 shadow-sm border border-gray-100">
+    <TouchableOpacity 
+      className="bg-white rounded-xl p-4 mb-3 shadow-sm border border-gray-100"
+      onPress={handleViewDetails}
+    >
       <View className="flex-row">
         {/* Product Image Placeholder */}
         <View className="w-20 h-20 bg-gray-200 rounded-lg mr-4 items-center justify-center">
@@ -86,21 +110,31 @@ const ProductItem = ({ product }: { product: SellerProduct }) => {
           </View>
 
           <View className="flex-row items-center justify-between">
-            <TouchableOpacity className="bg-primary/10 px-3 py-1 rounded-lg">
+            <TouchableOpacity 
+              className="bg-primary/10 px-3 py-1 rounded-lg"
+              onPress={(e) => {
+                e.stopPropagation();
+                handleEdit();
+              }}
+            >
               <Text className="text-black text-xs font-medium">Editar</Text>
             </TouchableOpacity>
-            <TouchableOpacity>
+            <TouchableOpacity
+              onPress={(e) => {
+                e.stopPropagation();
+                handleOptions();
+              }}
+            >
               <Ionicons name="ellipsis-horizontal" size={20} color="#6B7280" />
             </TouchableOpacity>
           </View>
         </View>
       </View>
-    </View>
+    </TouchableOpacity>
   );
 };
 
 export default function SellerProducts() {
-  const router = useRouter();
   const { products, isLoading, error, refetch } = useSellerProducts();
   const [filter, setFilter] = useState<"all" | ProductStatus>("all");
   const [refreshing, setRefreshing] = useState(false);
@@ -130,7 +164,7 @@ export default function SellerProducts() {
           </View>
           <TouchableOpacity
             className="bg-primary rounded-xl p-3"
-            onPress={() => router.push("/seller-dashboard/products/add" as any)}
+            onPress={() => router.push("/seller-dashboard/products/add/")}
           >
             <Ionicons name="add" size={24} color="white" />
           </TouchableOpacity>
@@ -188,7 +222,7 @@ export default function SellerProducts() {
             <TouchableOpacity
               className="bg-primary rounded-xl px-6 py-3"
               onPress={() =>
-                router.push("/seller-dashboard/products/add" as any)
+                router.push("/seller-dashboard/products/add/")
               }
             >
               <Text className="text-white font-medium">

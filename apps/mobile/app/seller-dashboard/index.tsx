@@ -358,23 +358,42 @@ export default function SellerDashboard() {
           <Text className="text-lg font-semibold text-text mb-3">
             Mais Ações
           </Text>
-          <View className="flex-row gap-3">
+          
+          {/* Row 1 */}
+          <View className="flex-row gap-3 mb-3">
             <TouchableOpacity
               className="bg-white border border-primary rounded-xl p-4 flex-1 items-center"
-              onPress={() => handleQuickAction("messages")}
+              onPress={() => router.push("/seller-dashboard/settings")}
             >
-              <Ionicons name="chatbubble-outline" size={24} color="#E6A57E" />
-              <Text className="text-primary font-medium mt-1">Mensagens</Text>
+              <Ionicons name="settings-outline" size={24} color="#E6A57E" />
+              <Text className="text-primary font-medium mt-1">Configurações</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
               className="bg-white border border-secondary rounded-xl p-4 flex-1 items-center"
-              onPress={() => router.push("/seller-dashboard/settings")}
+              onPress={() => router.push("/seller-dashboard/analytics")}
             >
-              <Ionicons name="settings-outline" size={24} color="#7A8450" />
-              <Text className="text-secondary font-medium mt-1">
-                Configurações
-              </Text>
+              <Ionicons name="analytics-outline" size={24} color="#7A8450" />
+              <Text className="text-secondary font-medium mt-1">Analytics</Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* Row 2 */}
+          <View className="flex-row gap-3">
+            <TouchableOpacity
+              className="bg-white border border-gray-300 rounded-xl p-4 flex-1 items-center"
+              onPress={() => router.push("/seller-dashboard/chat")}
+            >
+              <Ionicons name="chatbubble-outline" size={24} color="#6B7280" />
+              <Text className="text-gray-700 font-medium mt-1">Chat</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              className="bg-white border border-gray-300 rounded-xl p-4 flex-1 items-center"
+              onPress={() => router.push("/seller-dashboard/reviews")}
+            >
+              <Ionicons name="star-outline" size={24} color="#6B7280" />
+              <Text className="text-gray-700 font-medium mt-1">Avaliações</Text>
             </TouchableOpacity>
           </View>
         </View>

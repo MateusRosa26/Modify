@@ -1,0 +1,290 @@
+import React, { useState } from 'react';
+import {
+  View,
+  Text,
+  ScrollView,
+  TouchableOpacity,
+  Alert,
+  Image,
+  ActivityIndicator,
+} from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useSellerProducts } from '../../../../hooks/use-seller-products';
+import { Ionicons } from '@expo/vector-icons';
+
+export default function ProductDetailsScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const [isDeleting, setIsDeleting] = useState(false);
+  
+  const { 
+    products, 
+    isLoading, 
+    error,
+    deleteProductMutation 
+  } = useSellerProducts();
+
+  const product = products?.find(p => p.id === id);
+
+  const handleEdit = () => {
+    router.push(`/seller-dashboard/products/${id}/edit`);
+  };
+
+  const handleDelete = () => {
+    Alert.alert(
+      'Excluir Produto',
+      'Tem certeza que deseja excluir este produto? Esta ação não pode ser desfeita.',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Excluir',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              setIsDeleting(true);
+              await deleteProductMutation.mutateAsync(id);
+              Alert.alert(
+                'Sucesso!',
+                'Produto excluído com sucesso!',
+                [
+                  {
+                    text: 'OK',
+                    onPress: () => router.push('/seller-dashboard/products/'),
+                  },
+                ]
+              );
+            } catch (error) {
+              Alert.alert('Erro', 'Erro ao excluir produto. Tente novamente.');
+              console.error('Erro ao excluir produto:', error);
+            } finally {
+              setIsDeleting(false);
+            }
+          },
+        },
+      ]
+    );
+  };
+
+  if (isLoading) {
+    return (
+      <View className="flex-1 bg-white justify-center items-center">
+        <ActivityIndicator size="large" color="#10B981" />
+        <Text className="mt-4 text-gray-600">Carregando produto...</Text>
+      </View>
+    );
+  }
+
+  if (error || !product) {
+    return (
+      <View className="flex-1 bg-white justify-center items-center p-4">
+        <Ionicons name="alert-circle-outline" size={64} color="#EF4444" />
+        <Text className="text-xl font-semibold text-gray-900 mt-4 mb-2">
+          Produto não encontrado
+        </Text>
+        <Text className="text-gray-600 text-center mb-6">
+          O produto que você está procurando não existe ou foi removido.
+        </Text>
+        <TouchableOpacity
+          onPress={() => router.push('/seller-dashboard/products/')}
+          className="bg-green-600 px-6 py-3 rounded-lg"
+        >
+          <Text className="text-white font-semibold">Voltar aos Produtos</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+
+  return (
+    <View className="flex-1 bg-white">
+      {/* Header */}
+      <View className="flex-row items-center justify-between p-4 border-b border-gray-200 bg-white">
+        <TouchableOpacity
+          onPress={() => router.back()}
+          className="flex-row items-center"
+        >
+          <Ionicons name="arrow-back" size={24} color="#374151" />
+          <Text className="ml-2 text-gray-700 font-medium">Voltar</Text>
+        </TouchableOpacity>
+        
+        <Text className="text-lg font-semibold text-gray-900">
+          Detalhes do Produto
+        </Text>
+        
+        <View className="flex-row items-center space-x-2">
+          <TouchableOpacity
+            onPress={handleEdit}
+            className="p-2"
+          >
+            <Ionicons name="create-outline" size={24} color="#10B981" />
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={handleDelete}
+            className="p-2"
+          >
+            <Ionicons name="trash-outline" size={24} color="#EF4444" />
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      {/* Breadcrumb */}
+      <View className="flex-row items-center px-4 py-2 bg-gray-50">
+        <TouchableOpacity onPress={() => router.push('/seller-dashboard/')}>
+          <Text className="text-blue-600">Dashboard</Text>
+        </TouchableOpacity>
+        <Text className="mx-2 text-gray-400">›</Text>
+        <TouchableOpacity onPress={() => router.push('/seller-dashboard/products/')}>
+          <Text className="text-blue-600">Produtos</Text>
+        </TouchableOpacity>
+        <Text className="mx-2 text-gray-400">›</Text>
+        <Text className="text-gray-600">Detalhes</Text>
+      </View>
+
+      {/* Content */}
+      <ScrollView className="flex-1 p-4">
+        {/* Imagens */}
+        {product.images && product.images.length > 0 && (
+          <View className="mb-6">
+            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+              {product.images.map((image, index) => (
+                <Image
+                  key={index}
+                  source={{ uri: image }}
+                  className="w-80 h-80 rounded-lg mr-4"
+                  resizeMode="cover"
+                />
+              ))}
+            </ScrollView>
+          </View>
+        )}
+
+        {/* Informações Básicas */}
+        <View className="mb-6">
+          <Text className="text-2xl font-bold text-gray-900 mb-2">
+            {product.name}
+          </Text>
+          
+          <View className="flex-row items-center mb-4">
+            <Text className="text-3xl font-bold text-green-600">
+              R$ {parseFloat(product.price).toFixed(2).replace('.', ',')}
+            </Text>
+            <View className="ml-4 px-3 py-1 bg-gray-100 rounded-full">
+              <Text className="text-gray-700 font-medium">
+                {product.category}
+              </Text>
+            </View>
+          </View>
+
+          <Text className="text-gray-700 leading-6">
+            {product.description}
+          </Text>
+        </View>
+
+        {/* Tamanhos */}
+        {product.sizes && product.sizes.length > 0 && (
+          <View className="mb-6">
+            <Text className="text-lg font-semibold text-gray-900 mb-3">
+              Tamanhos Disponíveis
+            </Text>
+            <View className="flex-row flex-wrap">
+              {product.sizes.map((size, index) => (
+                <View
+                  key={index}
+                  className="mr-2 mb-2 px-4 py-2 bg-green-100 rounded-full"
+                >
+                  <Text className="text-green-800 font-medium">{size}</Text>
+                </View>
+              ))}
+            </View>
+          </View>
+        )}
+
+        {/* Materiais */}
+        {product.materials && (
+          <View className="mb-6">
+            <Text className="text-lg font-semibold text-gray-900 mb-3">
+              Materiais
+            </Text>
+            <Text className="text-gray-700">{product.materials}</Text>
+          </View>
+        )}
+
+        {/* Instruções de Cuidado */}
+        {product.care_instructions && (
+          <View className="mb-6">
+            <Text className="text-lg font-semibold text-gray-900 mb-3">
+              Instruções de Cuidado
+            </Text>
+            <Text className="text-gray-700">{product.care_instructions}</Text>
+          </View>
+        )}
+
+        {/* Informações do Produto */}
+        <View className="mb-6 bg-gray-50 p-4 rounded-lg">
+          <Text className="text-lg font-semibold text-gray-900 mb-3">
+            Informações do Produto
+          </Text>
+          
+          <View className="space-y-2">
+            <View className="flex-row justify-between">
+              <Text className="text-gray-600">ID do Produto:</Text>
+              <Text className="text-gray-900 font-medium">{product.id}</Text>
+            </View>
+            
+            <View className="flex-row justify-between">
+              <Text className="text-gray-600">Status:</Text>
+              <View className="px-2 py-1 bg-green-100 rounded">
+                <Text className="text-green-800 text-sm font-medium">
+                  Ativo
+                </Text>
+              </View>
+            </View>
+            
+            <View className="flex-row justify-between">
+              <Text className="text-gray-600">Criado em:</Text>
+              <Text className="text-gray-900">
+                {new Date(product.created_at).toLocaleDateString('pt-BR')}
+              </Text>
+            </View>
+            
+            {product.updated_at && (
+              <View className="flex-row justify-between">
+                <Text className="text-gray-600">Atualizado em:</Text>
+                <Text className="text-gray-900">
+                  {new Date(product.updated_at).toLocaleDateString('pt-BR')}
+                </Text>
+              </View>
+            )}
+          </View>
+        </View>
+
+        {/* Ações */}
+        <View className="flex-row space-x-4 mb-6">
+          <TouchableOpacity
+            onPress={handleEdit}
+            className="flex-1 bg-green-600 py-3 rounded-lg items-center"
+          >
+            <Text className="text-white font-semibold">Editar Produto</Text>
+          </TouchableOpacity>
+          
+          <TouchableOpacity
+            onPress={handleDelete}
+            className="flex-1 bg-red-600 py-3 rounded-lg items-center"
+          >
+            <Text className="text-white font-semibold">Excluir</Text>
+          </TouchableOpacity>
+        </View>
+      </ScrollView>
+
+      {/* Loading Overlay */}
+      {isDeleting && (
+        <View className="absolute inset-0 bg-black bg-opacity-50 justify-center items-center">
+          <View className="bg-white p-6 rounded-lg">
+            <ActivityIndicator size="large" color="#EF4444" />
+            <Text className="mt-4 text-gray-700 font-medium">
+              Excluindo produto...
+            </Text>
+          </View>
+        </View>
+      )}
+    </View>
+  );
+}
