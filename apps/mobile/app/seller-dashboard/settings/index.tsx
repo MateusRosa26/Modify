@@ -35,14 +35,18 @@ export default function SellerSettings() {
   const handleSave = () => {
     // Aqui apenas salvamos no estado local (mock)
     Alert.alert('Sucesso', 'Dados salvos localmente (mock).');
-    router.back();
+    router.push('/seller-dashboard/');
+  };
+
+  const handleBack = () => {
+    router.push('/seller-dashboard/');
   };
 
   return (
     <SafeAreaView className="flex-1 bg-background">
       {/* Header simples */}
       <View className="px-4 pt-4 pb-2 flex-row items-center justify-between bg-white border-b border-gray-100">
-        <TouchableOpacity onPress={() => router.back()} className="p-2 rounded-full bg-gray-100">
+        <TouchableOpacity onPress={handleBack} className="p-2 rounded-full bg-gray-100">
           <Ionicons name="arrow-back" size={20} color="#000" />
         </TouchableOpacity>
         <Text className="text-lg font-semibold text-text">Configurações da Loja</Text>

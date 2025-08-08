@@ -64,6 +64,10 @@ export default function ProductDetailsScreen() {
     );
   };
 
+  const handleBack = () => {
+    router.push('/seller-dashboard/products/');
+  };
+
   if (isLoading) {
     return (
       <View className="flex-1 bg-white justify-center items-center">
@@ -98,7 +102,7 @@ export default function ProductDetailsScreen() {
       {/* Header */}
       <View className="flex-row items-center justify-between p-4 border-b border-gray-200 bg-white">
         <TouchableOpacity
-          onPress={() => router.back()}
+          onPress={handleBack}
           className="flex-row items-center"
         >
           <Ionicons name="arrow-back" size={24} color="#374151" />

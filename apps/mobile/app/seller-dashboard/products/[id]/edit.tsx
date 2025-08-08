@@ -81,10 +81,14 @@ export default function EditProductScreen() {
         { 
           text: 'Cancelar', 
           style: 'destructive',
-          onPress: () => router.back()
+          onPress: () => router.push(`/seller-dashboard/products/${id}/`)
         },
       ]
     );
+  };
+
+  const handleBack = () => {
+    router.push(`/seller-dashboard/products/${id}/`);
   };
 
   if (isLoading) {
@@ -130,11 +134,11 @@ export default function EditProductScreen() {
       {/* Header */}
       <View className="flex-row items-center justify-between p-4 border-b border-gray-200 bg-white">
         <TouchableOpacity
-          onPress={handleCancel}
+          onPress={handleBack}
           className="flex-row items-center"
         >
           <Ionicons name="arrow-back" size={24} color="#374151" />
-          <Text className="ml-2 text-gray-700 font-medium">Cancelar</Text>
+          <Text className="ml-2 text-gray-700 font-medium">Voltar</Text>
         </TouchableOpacity>
         
         <Text className="text-lg font-semibold text-gray-900">
