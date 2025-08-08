@@ -86,7 +86,7 @@ export const useSellerDashboard = () => {
         const { data: products, error: productsError } = await supabase
           .from("products")
           .select("id, price, stock, is_active")
-          .eq("designer_id", user.id);
+          .eq("seller_id", user.id);
 
         if (productsError)
           console.log("Aviso: Erro ao buscar produtos:", productsError);

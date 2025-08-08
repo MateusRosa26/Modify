@@ -6,7 +6,7 @@ export interface SellerOrder {
   id: string;
   order_number: string;
   customer_id: string;
-  designer_id: string;
+  seller_id: string;
   status:
     | "PENDING_PAYMENT"
     | "PAYMENT_CONFIRMED"
@@ -96,18 +96,18 @@ export function useSellerOrders() {
       }
 
       // Buscar o designer_profile do usuário
-      const { data: designerProfile, error: designerError } = await supabase
-        .from("designer_profiles")
+      const { data: sellerProfile, error: sellerError } = await supabase
+        .from("seller_profiles")
         .select("id")
         .eq("user_id", user.id)
         .single();
 
-      if (designerError) {
-        console.error("Erro ao buscar designer profile:", designerError);
+      if (sellerError) {
+        console.error("Erro ao buscar designer profile:", sellerError);
         throw new Error("Erro ao buscar perfil do vendedor");
       }
 
-      if (!designerProfile) {
+      if (!sellerProfile) {
         throw new Error("Perfil de vendedor não encontrado");
       }
 
@@ -119,7 +119,7 @@ export function useSellerOrders() {
           id,
           order_number,
           customer_id,
-          designer_id,
+          seller_id,
           status,
           order_type,
           subtotal,
@@ -162,7 +162,7 @@ export function useSellerOrders() {
           )
         `
         )
-        .eq("designer_id", designerProfile.id)
+        .eq("seller_id", sellerProfile.id)
         .order("created_at", { ascending: false });
 
       if (ordersError) {

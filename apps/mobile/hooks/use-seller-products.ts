@@ -20,7 +20,7 @@ export interface SellerProduct {
   // Relacionamentos
   category_id: string;
   brand_id: string;
-  designer_id: string;
+  seller_id: string;
   company_id: string;
 }
 
@@ -51,18 +51,18 @@ export function useSellerProducts() {
       }
 
       // Buscar o designer_profile do usuário
-      const { data: designerProfile, error: designerError } = await supabase
-        .from("designer_profiles")
+      const { data: sellerProfile, error: sellerError } = await supabase
+        .from("seller_profiles")
         .select("id")
         .eq("user_id", user.id)
         .single();
 
-      if (designerError) {
-        console.error("Erro ao buscar designer profile:", designerError);
+      if (sellerError) {
+        console.error("Erro ao buscar designer profile:", sellerError);
         throw new Error("Erro ao buscar perfil do vendedor");
       }
 
-      if (!designerProfile) {
+      if (!sellerProfile) {
         throw new Error("Perfil de vendedor não encontrado");
       }
 
@@ -87,11 +87,11 @@ export function useSellerProducts() {
           updated_at,
           category_id,
           brand_id,
-          designer_id,
+          seller_id,
           company_id
         `
         )
-        .eq("designer_id", designerProfile.id)
+        .eq("seller_id", sellerProfile.id)
         .order("created_at", { ascending: false });
 
       if (productsError) {
@@ -111,13 +111,13 @@ export function useSellerProducts() {
       }
 
       // Buscar o designer_profile do usuário
-      const { data: designerProfile, error: designerError } = await supabase
-        .from("designer_profiles")
+      const { data: sellerProfile, error: sellerError } = await supabase
+        .from("seller_profiles")
         .select("id")
         .eq("user_id", user.id)
         .single();
 
-      if (designerError) {
+      if (sellerError) {
         throw new Error("Erro ao buscar perfil do vendedor");
       }
 
@@ -125,7 +125,7 @@ export function useSellerProducts() {
         .from("products")
         .insert({
           ...productData,
-          designer_id: designerProfile.id,
+          seller_id: sellerProfile.id,
           company_id: user.id, // Usar user.id como company_id
           slug: productData.name.toLowerCase().replace(/\s+/g, "-"),
           status: "DRAFT",
