@@ -26,20 +26,21 @@ export default function EditProductScreen() {
 
   const product = products?.find(p => p.id === id);
 
-  useEffect(() => {
-    if (product) {
-      setInitialData({
-        name: product.name,
-        description: product.description,
-        price: product.price.toString(),
-        category: product.category,
-        images: product.images || [],
-        sizes: product.sizes || [],
-        materials: product.materials || '',
-        care_instructions: product.care_instructions || '',
-      });
-    }
-  }, [product]);
+                useEffect(() => {
+                if (product) {
+                  setInitialData({
+                    name: product.name,
+                    description: product.description,
+                    price: product.price.toString(),
+                    category: product.category,
+                    images: product.images || [],
+                    sizes: product.sizes || [],
+                    colors: product.colors || [],
+                    materials: product.materials || '',
+                    care_instructions: product.care_instructions || '',
+                  });
+                }
+              }, [product]);
 
   const handleSubmit = async (productData: any) => {
     try {

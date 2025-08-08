@@ -89,25 +89,50 @@ const ProductItem = ({ product }: { product: SellerProduct }) => {
             <Text className="font-bold text-black">{product.price}</Text>
           </View>
 
-          <View className="flex-row items-center justify-between mb-2">
-            <View
-              className={`px-2 py-1 rounded-full ${getStatusColor(product.status)}`}
-            >
-              <Text className="text-xs font-medium">
-                {getStatusText(product.status)}
-              </Text>
-            </View>
-            <View className="flex-row items-center">
-              <Ionicons name="eye-outline" size={14} color="#6B7280" />
-              <Text className="text-xs text-text-secondary ml-1 mr-3">
-                {product.views_count}
-              </Text>
-              <Ionicons name="heart-outline" size={14} color="#6B7280" />
-              <Text className="text-xs text-text-secondary ml-1">
-                {product.favorites_count}
-              </Text>
-            </View>
-          </View>
+                                <View className="flex-row items-center justify-between mb-2">
+                        <View
+                          className={`px-2 py-1 rounded-full ${getStatusColor(product.status)}`}
+                        >
+                          <Text className="text-xs font-medium">
+                            {getStatusText(product.status)}
+                          </Text>
+                        </View>
+                        <View className="flex-row items-center">
+                          <Ionicons name="eye-outline" size={14} color="#6B7280" />
+                          <Text className="text-xs text-text-secondary ml-1 mr-3">
+                            {product.views_count}
+                          </Text>
+                          <Ionicons name="heart-outline" size={14} color="#6B7280" />
+                          <Text className="text-xs text-text-secondary ml-1">
+                            {product.favorites_count}
+                          </Text>
+                        </View>
+                      </View>
+
+                      {/* Cores disponíveis */}
+                      {product.colors && product.colors.length > 0 && (
+                        <View className="mb-2">
+                          <Text className="text-xs text-gray-500 mb-1">Cores:</Text>
+                          <View className="flex-row flex-wrap">
+                            {product.colors.slice(0, 3).map((color, index) => (
+                              <View
+                                key={index}
+                                className="mr-1 px-2 py-1 bg-blue-50 rounded-full flex-row items-center"
+                              >
+                                <View className="w-2 h-2 rounded-full mr-1 bg-gray-400" />
+                                <Text className="text-xs text-blue-700">{color}</Text>
+                              </View>
+                            ))}
+                            {product.colors.length > 3 && (
+                              <View className="px-2 py-1 bg-gray-100 rounded-full">
+                                <Text className="text-xs text-gray-600">
+                                  +{product.colors.length - 3}
+                                </Text>
+                              </View>
+                            )}
+                          </View>
+                        </View>
+                      )}
 
           <View className="flex-row items-center justify-between">
             <TouchableOpacity 

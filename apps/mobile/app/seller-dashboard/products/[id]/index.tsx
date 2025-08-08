@@ -178,24 +178,44 @@ export default function ProductDetailsScreen() {
           </Text>
         </View>
 
-        {/* Tamanhos */}
-        {product.sizes && product.sizes.length > 0 && (
-          <View className="mb-6">
-            <Text className="text-lg font-semibold text-gray-900 mb-3">
-              Tamanhos Disponíveis
-            </Text>
-            <View className="flex-row flex-wrap">
-              {product.sizes.map((size, index) => (
-                <View
-                  key={index}
-                  className="mr-2 mb-2 px-4 py-2 bg-green-100 rounded-full"
-                >
-                  <Text className="text-green-800 font-medium">{size}</Text>
-                </View>
-              ))}
-            </View>
-          </View>
-        )}
+                            {/* Tamanhos */}
+                    {product.sizes && product.sizes.length > 0 && (
+                      <View className="mb-6">
+                        <Text className="text-lg font-semibold text-gray-900 mb-3">
+                          Tamanhos Disponíveis
+                        </Text>
+                        <View className="flex-row flex-wrap">
+                          {product.sizes.map((size, index) => (
+                            <View
+                              key={index}
+                              className="mr-2 mb-2 px-4 py-2 bg-green-100 rounded-full"
+                            >
+                              <Text className="text-green-800 font-medium">{size}</Text>
+                            </View>
+                          ))}
+                        </View>
+                      </View>
+                    )}
+
+                    {/* Cores */}
+                    {product.colors && product.colors.length > 0 && (
+                      <View className="mb-6">
+                        <Text className="text-lg font-semibold text-gray-900 mb-3">
+                          Cores Disponíveis
+                        </Text>
+                        <View className="flex-row flex-wrap">
+                          {product.colors.map((color, index) => (
+                            <View
+                              key={index}
+                              className="mr-2 mb-2 px-4 py-2 bg-blue-100 rounded-full flex-row items-center"
+                            >
+                              <View className="w-4 h-4 rounded-full mr-2 bg-gray-300" />
+                              <Text className="text-blue-800 font-medium">{color}</Text>
+                            </View>
+                          ))}
+                        </View>
+                      </View>
+                    )}
 
         {/* Materiais */}
         {product.materials && (

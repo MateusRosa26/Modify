@@ -13,6 +13,7 @@ import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import CategorySelector from './CategorySelector';
 import SizeGuide from './SizeGuide';
+import ColorSelector from './ColorSelector';
 
 interface ProductFormProps {
   onSubmit: (data: any) => void;
@@ -37,6 +38,7 @@ export default function ProductForm({
     subcategory: initialData.subcategory || '',
     images: initialData.images || [],
     sizes: initialData.sizes || [],
+    colors: initialData.colors || [],
     materials: initialData.materials || '',
     care_instructions: initialData.care_instructions || '',
     ...initialData,
@@ -49,6 +51,11 @@ export default function ProductForm({
     hips: string;
     length: string;
     description: string;
+  }>>([]);
+
+  const [customColors, setCustomColors] = useState<Array<{
+    name: string;
+    hex: string;
   }>>([]);
 
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -156,6 +163,38 @@ export default function ProductForm({
     // Also remove from selected sizes if it was selected
     if (formData.sizes.includes(sizeName)) {
       removeSize(sizeName);
+    }
+  };
+
+  // Color management functions
+  const toggleColor = (color: string) => {
+    if (formData.colors.includes(color)) {
+      setFormData(prev => ({
+        ...prev,
+        colors: prev.colors.filter(c => c !== color),
+      }));
+    } else {
+      setFormData(prev => ({
+        ...prev,
+        colors: [...prev.colors, color],
+      }));
+    }
+  };
+
+  const addCustomColor = (customColor: { name: string; hex: string }) => {
+    if (!customColors.some(c => c.name === customColor.name)) {
+      setCustomColors(prev => [...prev, customColor]);
+    }
+  };
+
+  const removeCustomColor = (colorName: string) => {
+    setCustomColors(prev => prev.filter(c => c.name !== colorName));
+    // Also remove from selected colors if it was selected
+    if (formData.colors.includes(colorName)) {
+      setFormData(prev => ({
+        ...prev,
+        colors: prev.colors.filter(c => c !== colorName),
+      }));
     }
   };
 
@@ -325,6 +364,15 @@ export default function ProductForm({
         onCustomSizeAdd={addCustomSize}
         customSizes={customSizes}
         onCustomSizeRemove={removeCustomSize}
+      />
+
+      {/* Cores */}
+      <ColorSelector
+        selectedColors={formData.colors}
+        onColorToggle={toggleColor}
+        onCustomColorAdd={addCustomColor}
+        customColors={customColors}
+        onCustomColorRemove={removeCustomColor}
       />
 
       {/* Informações Adicionais */}
