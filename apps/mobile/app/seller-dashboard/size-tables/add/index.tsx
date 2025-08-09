@@ -113,7 +113,7 @@ export default function AddSizeTableScreen() {
     <View className="flex-1 bg-white">
       {/* Header */}
       <View className="flex-row items-center justify-between p-4 border-b border-gray-200">
-        <TouchableOpacity 
+                <TouchableOpacity
           onPress={() => router.push('/seller-dashboard/size-tables')}
           className="p-2"
         >

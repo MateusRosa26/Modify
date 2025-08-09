@@ -34,12 +34,13 @@ export default function SellerSettings() {
 
   const handleSave = () => {
     // Aqui apenas salvamos no estado local (mock)
-    Alert.alert('Sucesso', 'Dados salvos localmente (mock).');
-    router.push('/seller-dashboard/');
+    Alert.alert('Sucesso', 'Dados salvos com sucesso!', [
+      { text: 'OK', onPress: () => router.back() }
+    ]);
   };
 
   const handleBack = () => {
-    router.push('/seller-dashboard/');
+    router.back();
   };
 
   return (

@@ -202,7 +202,7 @@ export default function EditSizeTableScreen() {
         <View className="flex-row items-center justify-between">
           <View className="flex-row items-center">
             <TouchableOpacity 
-              onPress={() => router.back()}
+              onPress={() => router.push('/seller-dashboard/size-tables')}
               className="mr-4"
             >
               <Ionicons name="arrow-back" size={24} color="#374151" />
