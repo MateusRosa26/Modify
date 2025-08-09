@@ -379,7 +379,15 @@ export default function SellerDashboard() {
           </View>
 
           {/* Row 2 */}
-          <View className="flex-row gap-3">
+          <View className="flex-row gap-3 mb-3">
+            <TouchableOpacity
+              className="bg-white border border-purple-300 rounded-xl p-4 flex-1 items-center"
+              onPress={() => router.push("/seller-dashboard/size-tables")}
+            >
+              <Ionicons name="resize-outline" size={24} color="#7C3AED" />
+              <Text className="text-purple-700 font-medium mt-1">Tabelas</Text>
+            </TouchableOpacity>
+
             <TouchableOpacity
               className="bg-white border border-gray-300 rounded-xl p-4 flex-1 items-center"
               onPress={() => router.push("/seller-dashboard/chat")}
@@ -387,7 +395,10 @@ export default function SellerDashboard() {
               <Ionicons name="chatbubble-outline" size={24} color="#6B7280" />
               <Text className="text-gray-700 font-medium mt-1">Chat</Text>
             </TouchableOpacity>
+          </View>
 
+          {/* Row 3 */}
+          <View className="flex-row gap-3">
             <TouchableOpacity
               className="bg-white border border-gray-300 rounded-xl p-4 flex-1 items-center"
               onPress={() => router.push("/seller-dashboard/reviews")}
@@ -395,6 +406,8 @@ export default function SellerDashboard() {
               <Ionicons name="star-outline" size={24} color="#6B7280" />
               <Text className="text-gray-700 font-medium mt-1">Avaliações</Text>
             </TouchableOpacity>
+
+            <View className="flex-1" />
           </View>
         </View>
       </ScrollView>

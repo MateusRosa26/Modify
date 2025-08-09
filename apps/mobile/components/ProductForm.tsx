@@ -12,7 +12,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import CategorySelector from './CategorySelector';
-import SizeGuide from './SizeGuide';
+import SizeTableSelector from './SizeTableSelector';
 import ColorSelector from './ColorSelector';
 
 interface ProductFormProps {
@@ -41,17 +41,10 @@ export default function ProductForm({
     colors: initialData.colors || [],
     materials: initialData.materials || '',
     care_instructions: initialData.care_instructions || '',
+    size_table_id: initialData.size_table_id || '',
+    size_table_name: initialData.size_table_name || '',
     ...initialData,
   });
-
-  const [customSizes, setCustomSizes] = useState<Array<{
-    name: string;
-    bust: string;
-    waist: string;
-    hips: string;
-    length: string;
-    description: string;
-  }>>([]);
 
   const [customColors, setCustomColors] = useState<Array<{
     name: string;
@@ -81,6 +74,14 @@ export default function ProductForm({
 
     if (formData.images.length === 0) {
       newErrors.images = 'Pelo menos uma foto é obrigatória';
+    }
+
+    if (!formData.size_table_id) {
+      newErrors.size_table_id = 'Selecione uma tabela de tamanhos';
+    }
+
+    if (formData.sizes.length === 0) {
+      newErrors.sizes = 'Selecione pelo menos um tamanho';
     }
 
     setErrors(newErrors);
@@ -121,48 +122,32 @@ export default function ProductForm({
     }));
   };
 
-  const addSize = (size: string) => {
-    if (!formData.sizes.includes(size)) {
+  const handleTableSelect = (table: any) => {
+    setFormData(prev => ({
+      ...prev,
+      size_table_id: table.id,
+      size_table_name: table.name,
+      sizes: [], // Reset selected sizes when changing table
+    }));
+    if (errors.size_table_id) {
+      setErrors(prev => ({ ...prev, size_table_id: '' }));
+    }
+  };
+
+  const toggleSize = (size: string) => {
+    if (formData.sizes.includes(size)) {
+      setFormData(prev => ({
+        ...prev,
+        sizes: prev.sizes.filter(s => s !== size),
+      }));
+    } else {
       setFormData(prev => ({
         ...prev,
         sizes: [...prev.sizes, size],
       }));
     }
-  };
-
-  const removeSize = (size: string) => {
-    setFormData(prev => ({
-      ...prev,
-      sizes: prev.sizes.filter(s => s !== size),
-    }));
-  };
-
-  const toggleSize = (size: string) => {
-    if (formData.sizes.includes(size)) {
-      removeSize(size);
-    } else {
-      addSize(size);
-    }
-  };
-
-  const addCustomSize = (customSize: {
-    name: string;
-    bust: string;
-    waist: string;
-    hips: string;
-    length: string;
-    description: string;
-  }) => {
-    if (!customSizes.some(s => s.name === customSize.name)) {
-      setCustomSizes(prev => [...prev, customSize]);
-    }
-  };
-
-  const removeCustomSize = (sizeName: string) => {
-    setCustomSizes(prev => prev.filter(s => s.name !== sizeName));
-    // Also remove from selected sizes if it was selected
-    if (formData.sizes.includes(sizeName)) {
-      removeSize(sizeName);
+    if (errors.sizes) {
+      setErrors(prev => ({ ...prev, sizes: '' }));
     }
   };
 
@@ -360,13 +345,13 @@ export default function ProductForm({
         )}
       </View>
 
-      {/* Tamanhos */}
-      <SizeGuide
+      {/* Tabela de Tamanhos */}
+      <SizeTableSelector
+        selectedTableId={formData.size_table_id}
         selectedSizes={formData.sizes}
+        onTableSelect={handleTableSelect}
         onSizeToggle={toggleSize}
-        onCustomSizeAdd={addCustomSize}
-        customSizes={customSizes}
-        onCustomSizeRemove={removeCustomSize}
+        error={errors.size_table_id || errors.sizes}
       />
 
       {/* Cores */}

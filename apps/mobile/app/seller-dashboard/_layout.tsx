@@ -34,6 +34,11 @@ export default function SellerDashboardLayout() {
       <Tabs.Screen name="products/add"   options={{ href: null }} />
       <Tabs.Screen name="products/[id]"  options={{ href: null }} />
       <Tabs.Screen name="products/[id]/edit" options={{ href: null }} />
+      <Tabs.Screen name="size-tables"    options={{ href: null }} />
+      <Tabs.Screen name="size-tables/index" options={{ href: null }} />
+      <Tabs.Screen name="size-tables/add" options={{ href: null }} />
+      <Tabs.Screen name="size-tables/[id]" options={{ href: null }} />
+      <Tabs.Screen name="size-tables/[id]/edit" options={{ href: null }} />
 
       {/* Abas visíveis (rotas corretas geradas pelo arquivo index.tsx dentro das pastas) */}
       <Tabs.Screen
