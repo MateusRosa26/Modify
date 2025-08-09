@@ -74,7 +74,23 @@ export default function SignUp() {
               username: email,
               first_name: firstName,
               last_name: lastName,
-              user_type: userType,
+              user_type: userType, // 'CLIENT' | 'SELLER'
+              // Placeholders/Defaults para evitar nulls
+              phone: "",
+              birth_date: null,
+              is_verified: false,
+              is_phone_verified: false,
+              is_email_verified: false,
+              is_active: true,
+              is_premium: false,
+              premium_expires_at: null,
+              last_active: new Date().toISOString(),
+              preferred_language: "pt-br",
+              preferred_currency: "BRL",
+              timezone: "America/Sao_Paulo",
+              email_notifications: true,
+              sms_notifications: false,
+              marketing_emails: true,
               is_verified: false,
               is_email_verified: false,
               is_active: true,
@@ -95,6 +111,41 @@ export default function SignUp() {
           "Usuário inserido com sucesso na tabela users:",
           insertData
         );
+
+        // Se for SELLER, criar perfil do vendedor (designer_profiles)
+        if (userType === "SELLER") {
+          const { error: sellerErr } = await supabase
+            .from("designer_profiles")
+            .insert([
+              {
+                user_id: id,
+                brand_name: `${firstName} ${lastName}`.trim() || email,
+                bio: "",
+                specializations: [],
+                experience_level: "BEGINNER",
+                years_of_experience: 0,
+                profile_image: null,
+                portfolio_images: [],
+                website_url: null,
+                instagram_handle: null,
+                min_price_range: null,
+                max_price_range: null,
+                accepts_custom_orders: true,
+                accepts_upcycling: false,
+                lead_time_days: 14,
+                total_orders: 0,
+                completed_orders: 0,
+                average_rating: 0,
+                total_reviews: 0,
+                is_verified: false,
+                is_active: true,
+                is_accepting_orders: true,
+              },
+            ]);
+          if (sellerErr) {
+            console.log("Erro ao criar designer_profiles:", sellerErr);
+          }
+        }
       }
 
       // Redirecionar baseado no tipo de usuário
