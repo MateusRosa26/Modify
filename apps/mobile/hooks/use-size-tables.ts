@@ -228,6 +228,7 @@ export function useSizeTables() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['custom-size-tables'] });
       queryClient.invalidateQueries({ queryKey: ['default-size-table'] });
+      queryClient.invalidateQueries({ queryKey: ['size-table'] });
     },
   });
 
@@ -257,6 +258,7 @@ export function useSizeTables() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['custom-size-tables'] });
       queryClient.invalidateQueries({ queryKey: ['default-size-table'] });
+      queryClient.invalidateQueries({ queryKey: ['size-table'] });
     },
   });
 
@@ -278,6 +280,7 @@ export function useSizeTables() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['custom-size-tables'] });
       queryClient.invalidateQueries({ queryKey: ['default-size-table'] });
+      queryClient.invalidateQueries({ queryKey: ['size-table'] });
     },
   });
 
@@ -301,6 +304,7 @@ export function useSizeTables() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['custom-size-tables'] });
       queryClient.invalidateQueries({ queryKey: ['default-size-table'] });
+      queryClient.invalidateQueries({ queryKey: ['size-table'] });
     },
   });
 
@@ -345,11 +349,31 @@ export function useSizeTable(tableId: string | undefined) {
         return null;
       }
 
+      // Primeiro verificar se é uma tabela padrão
+      const standardTable = STANDARD_TABLES.find(table => table.id === tableId);
+      if (standardTable) {
+        return standardTable;
+      }
+
+      // Buscar o seller_profile do usuário
+      const { data: sellerProfile, error: sellerError } = await supabase
+        .from('seller_profiles')
+        .select('id')
+        .eq('user_id', user.id)
+        .single();
+
+      if (sellerError) {
+        console.error('Erro ao buscar perfil do vendedor:', sellerError);
+        return null;
+      }
+
+      // Buscar tabela personalizada
       const { data, error } = await supabase
         .from('size_tables')
         .select('*')
         .eq('id', tableId)
-        .single();
+        .eq('seller_id', sellerProfile.id)
+        .maybeSingle();
 
       if (error) {
         console.error('Erro ao buscar tabela de tamanhos:', error);

@@ -296,7 +296,7 @@ export default function AddSizeTableScreen() {
               <Text className="text-xs text-gray-600 mb-2">Descrição</Text>
               <TextInput
                 className="border border-gray-300 rounded-lg px-3 py-2 text-gray-900"
-                placeholder="Ex: Ajuste regular, confortável"
+                placeholder="Ex: Ajuste regular, confortável (opcional)"
                 value={newSize.description}
                 onChangeText={(text) => setNewSize(prev => ({ ...prev, description: text }))}
                 multiline

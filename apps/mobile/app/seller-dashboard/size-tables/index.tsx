@@ -268,14 +268,16 @@ export default function SizeTablesScreen() {
                       <Ionicons name="eye" size={18} color="#3B82F6" />
                     </TouchableOpacity>
                     
-                    <TouchableOpacity
-                      onPress={() =>
-                        router.push(`/seller-dashboard/size-tables/${table.id}/edit`)
-                      }
-                      className="bg-yellow-50 p-2 rounded-lg"
-                    >
-                      <Ionicons name="pencil" size={18} color="#F59E0B" />
-                    </TouchableOpacity>
+                    {table.type === 'custom' && (
+                      <TouchableOpacity
+                        onPress={() =>
+                          router.push(`/seller-dashboard/size-tables/${table.id}/edit`)
+                        }
+                        className="bg-yellow-50 p-2 rounded-lg"
+                      >
+                        <Ionicons name="pencil" size={18} color="#F59E0B" />
+                      </TouchableOpacity>
+                    )}
 
                     {!table.is_default && (
                       <TouchableOpacity
