@@ -46,11 +46,81 @@ export const useProfile = () => {
 
       console.log("👤 Usuário autenticado:", user.id);
 
+      // Tenta buscar perfil por id
       const { data, error } = await supabase
         .from("users")
         .select("*")
         .eq("id", user.id)
-        .single();
+        .maybeSingle();
+
+      if (!data) {
+        // Fallback: tentar por email (para contas antigas)
+        if (user.email) {
+          const { data: byEmail } = await supabase
+            .from("users")
+            .select("*")
+            .eq("email", user.email)
+            .maybeSingle();
+          if (byEmail) {
+            console.log("✅ Perfil encontrado por email:", byEmail);
+            return byEmail as UserProfile;
+          }
+        }
+
+        console.log("ℹ️ Perfil não encontrado, criando perfil padrão...");
+        const userType = (user.user_metadata as any)?.user_type || "CLIENT";
+        const insertPayload = {
+          id: user.id,
+          email: user.email || "",
+          username: user.email || user.id,
+          first_name: (user.user_metadata as any)?.first_name || "",
+          last_name: (user.user_metadata as any)?.last_name || "",
+          user_type: userType,
+          phone: "",
+          birth_date: null,
+          is_verified: false,
+          is_phone_verified: false,
+          is_email_verified: false,
+          is_active: true,
+          is_premium: false,
+          premium_expires_at: null,
+          last_active: new Date().toISOString(),
+          preferred_language: "pt-br",
+          preferred_currency: "BRL",
+          timezone: "America/Sao_Paulo",
+          email_notifications: true,
+          sms_notifications: false,
+          marketing_emails: true,
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        } as any;
+        const { data: created, error: insertErr } = await supabase
+          .from("users")
+          .insert([insertPayload])
+          .select()
+          .single();
+        if (insertErr) {
+          // Se conflito por email, buscar novamente por email
+          if ((insertErr as any).code === "23505" && user.email) {
+            const { data: fetched } = await supabase
+              .from("users")
+              .select("*")
+              .eq("email", user.email)
+              .maybeSingle();
+            if (fetched) {
+              console.log(
+                "ℹ️ Conflito de email, usando registro existente:",
+                fetched
+              );
+              return fetched as UserProfile;
+            }
+          }
+          console.log("❌ Erro ao criar perfil padrão:", insertErr);
+          throw insertErr;
+        }
+        console.log("✅ Perfil criado:", created);
+        return created as UserProfile;
+      }
 
       if (error) {
         console.log("❌ Erro ao buscar perfil:", error);

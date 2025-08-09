@@ -50,49 +50,65 @@ export function useSellerProducts() {
         throw new Error("Usuário não autenticado");
       }
 
-      // Buscar o designer_profile do usuário
-      const { data: designerProfile, error: designerError } = await supabase
-        .from("designer_profiles")
-        .select("id")
-        .eq("user_id", user.id)
-        .single();
-
-      if (designerError) {
-        console.error("Erro ao buscar designer profile:", designerError);
-        throw new Error("Erro ao buscar perfil do vendedor");
-      }
-
-      if (!designerProfile) {
-        throw new Error("Perfil de vendedor não encontrado");
-      }
+      // Obter company_id (se existir) para filtrar produtos
+      let companyId: string | null = null;
+      try {
+        const { data: companyUser } = await supabase
+          .from("company_users")
+          .select("company_id")
+          .eq("user_id", user.id)
+          .maybeSingle();
+        companyId = companyUser?.company_id ?? null;
+      } catch {}
 
       // Buscar produtos do vendedor
-      const { data: productsData, error: productsError } = await supabase
-        .from("products")
-        .select(
+      let productsData: any[] | null = null;
+      let productsError: any = null;
+      try {
+        const query = supabase
+          .from("products")
+          .select(
+            `
+            id,
+            name,
+            slug,
+            description,
+            short_description,
+            price,
+            sale_price,
+            status,
+            views_count,
+            sales_count,
+            favorites_count,
+            stock_quantity,
+            created_at,
+            updated_at,
+            category_id,
+            brand_id,
+            company_id
           `
-          id,
-          name,
-          slug,
-          description,
-          short_description,
-          price,
-          sale_price,
-          status,
-          views_count,
-          sales_count,
-          favorites_count,
-          stock_quantity,
-          created_at,
-          updated_at,
-          category_id,
-          brand_id,
-          designer_id,
-          company_id
-        `
-        )
-        .eq("designer_id", designerProfile.id)
-        .order("created_at", { ascending: false });
+          )
+          .order("created_at", { ascending: false });
+        const { data } = await (companyId
+          ? query.eq("company_id", companyId)
+          : query);
+        productsData = data || [];
+      } catch (err: any) {
+        if (err?.code === "42703") {
+          // fallback para colunas antigas
+          const { data, error } = await supabase
+            .from("products")
+            .select(
+              `id,name,slug,description,short_description,price,sale_price,status,views_count,sales_count,favorites_count,stock_quantity,created_at,updated_at,category_id,brand_id,designer_id`
+            )
+            .eq("designer_id", user.id)
+            .order("created_at", { ascending: false });
+          productsData = data || [];
+          productsError = error;
+        } else {
+          productsError = err;
+        }
+      }
 
       if (productsError) {
         console.error("Erro ao buscar produtos:", productsError);

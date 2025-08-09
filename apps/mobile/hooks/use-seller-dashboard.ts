@@ -82,11 +82,53 @@ export const useSellerDashboard = () => {
         if (ordersError)
           console.log("Aviso: Erro ao buscar pedidos:", ordersError);
 
-        // Buscar produtos do vendedor
-        const { data: products, error: productsError } = await supabase
-          .from("products")
-          .select("id, price, stock, is_active")
-          .eq("designer_id", user.id);
+        // Descobrir empresa vinculada ao usuário
+        let companyId: string | null = null;
+        try {
+          const { data: companyUser } = await supabase
+            .from("company_users")
+            .select("company_id")
+            .eq("user_id", user.id)
+            .maybeSingle();
+          companyId = companyUser?.company_id ?? null;
+        } catch {}
+
+        // Buscar produtos do vendedor (tentar por company_id; se coluna não existir, tentar designer_id; se falhar, buscar sem filtro)
+        let products: any[] | null = null;
+        try {
+          const { data, error } = await supabase
+            .from("products")
+            .select("id, status")
+            .maybeSingle();
+          // dummy read to confirm table access
+        } catch {}
+
+        try {
+          const query = supabase.from("products").select("id, status");
+          const { data, error } = await (companyId
+            ? query.eq("company_id", companyId)
+            : query);
+          if (error) throw error;
+          products = data || [];
+        } catch (err: any) {
+          if (err?.code === "42703") {
+            // coluna company_id não existe → tentar designer_id = user.id
+            try {
+              const { data, error } = await supabase
+                .from("products")
+                .select("id, status")
+                .eq("designer_id", user.id);
+              if (error) throw error;
+              products = data || [];
+            } catch (err2) {
+              console.log("Aviso: Erro ao buscar produtos:", err2);
+              products = [];
+            }
+          } else {
+            console.log("Aviso: Erro ao buscar produtos:", err);
+            products = [];
+          }
+        }
 
         if (productsError)
           console.log("Aviso: Erro ao buscar produtos:", productsError);
@@ -97,7 +139,8 @@ export const useSellerDashboard = () => {
           orders?.reduce((sum, order) => sum + (order.total_amount || 0), 0) ||
           0;
         const averageTicket = totalOrders > 0 ? totalSales / totalOrders : 0;
-        const activeProducts = products?.filter((p) => p.is_active).length || 0;
+        const activeProducts =
+          products?.filter((p: any) => p.status === "ACTIVE").length || 0;
         const pendingOrders =
           orders?.filter((o) => o.status === "pending").length || 0;
 
@@ -248,7 +291,9 @@ export const useSellerDashboard = () => {
       try {
         const { data: products, error } = await supabase
           .from("products")
-          .select("id, name, price, stock, is_active, created_at, updated_at")
+          .select(
+            "id, name, price, stock_quantity, status, created_at, updated_at"
+          )
           .eq("designer_id", user.id)
           .order("created_at", { ascending: false });
 
@@ -258,15 +303,25 @@ export const useSellerDashboard = () => {
         }
 
         return (
-          products?.map((product) => ({
-            id: product.id,
-            name: product.name,
-            price: product.price,
-            stock: product.stock,
-            status: product.is_active ? "active" : "inactive",
-            created_at: product.created_at,
-            updated_at: product.updated_at,
-          })) || []
+          products?.map((product: any) => {
+            const stockQty = Number(product.stock_quantity || 0);
+            const isActive = product.status === "ACTIVE";
+            const status: "active" | "inactive" | "out_of_stock" = !isActive
+              ? "inactive"
+              : stockQty > 0
+                ? "active"
+                : "out_of_stock";
+
+            return {
+              id: product.id,
+              name: product.name,
+              price: Number(product.price),
+              stock: stockQty,
+              status,
+              created_at: product.created_at,
+              updated_at: product.updated_at,
+            } as SellerProduct;
+          }) || []
         );
       } catch (error) {
         console.log("⚠️ Erro ao buscar produtos:", error);

@@ -22,7 +22,9 @@ export default function AddressList() {
             <TouchableOpacity onPress={() => router.back()} className="mr-3">
               <Ionicons name="arrow-back" size={24} color="#7A8450" />
             </TouchableOpacity>
-            <Text className="text-2xl font-bold text-black">Meus Endereços</Text>
+            <Text className="text-2xl font-bold text-black">
+              Meus Endereços
+            </Text>
           </View>
           <TouchableOpacity onPress={handleAddAddress}>
             <Ionicons name="add" size={24} color="#7A8450" />
@@ -40,7 +42,8 @@ export default function AddressList() {
             <Text className="text-blue-800 text-sm font-medium ml-2">Dica</Text>
           </View>
           <Text className="text-blue-700 text-sm mt-2">
-            Gerencie seus endereços de entrega para facilitar suas compras futuras.
+            Gerencie seus endereços de entrega para facilitar suas compras
+            futuras.
           </Text>
         </View>
       </View>
@@ -48,10 +51,14 @@ export default function AddressList() {
       {/* Estatísticas rápidas */}
       <View className="px-5 py-6">
         <View className="bg-white rounded-xl p-6 shadow-sm border border-gray-100 w-full max-w-[300px] self-center">
-          <Text className="text-center text-black font-bold text-lg mb-4">Resumo de Endereços</Text>
+          <Text className="text-center text-black font-bold text-lg mb-4">
+            Resumo de Endereços
+          </Text>
           <View className="flex-row justify-around">
             <View className="items-center">
-              <Text className="text-xl font-bold text-primary">{addresses.length}</Text>
+              <Text className="text-xl font-bold text-primary">
+                {addresses.length}
+              </Text>
               <Text className="text-gray-600 text-sm">Total</Text>
             </View>
             <View className="items-center">
@@ -79,7 +86,9 @@ export default function AddressList() {
           ListEmptyComponent={
             <View className="items-center justify-center mt-20">
               <Ionicons name="location-outline" size={32} color="#A3B18A" />
-              <Text className="text-gray-600 mt-4">Nenhum endereço cadastrado</Text>
+              <Text className="text-gray-600 mt-4">
+                Nenhum endereço cadastrado
+              </Text>
             </View>
           }
           contentContainerStyle={{ paddingBottom: 100 }}
@@ -97,4 +106,4 @@ export default function AddressList() {
       </TouchableOpacity>
     </View>
   );
-} 
+}
