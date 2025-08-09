@@ -9,18 +9,28 @@ import {
   ScrollView,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { PRODUCT_CATEGORIES, ProductCategory, searchCategories } from '../constants/product-categories';
+import { 
+  MAIN_CATEGORIES, 
+  SUBCATEGORIES,
+  getMainCategoryById, 
+  getSubcategoriesByMainCategory,
+  searchMainCategories,
+  searchSubcategories,
+  getSubcategoryById,
+  type ProductMainCategory,
+  type ProductSubcategory
+} from '../constants/product-categories';
 
 interface CategorySelectorProps {
-  selectedCategory?: string;
+  selectedMainCategory?: string;
   selectedSubcategory?: string;
-  onSelectCategory: (category: string, subcategory?: string) => void;
+  onSelectCategory: (mainCategory: string, subcategory?: string) => void;
   placeholder?: string;
   error?: string;
 }
 
 export default function CategorySelector({
-  selectedCategory,
+  selectedMainCategory,
   selectedSubcategory,
   onSelectCategory,
   placeholder = 'Selecione uma categoria',
@@ -28,74 +38,106 @@ export default function CategorySelector({
 }: CategorySelectorProps) {
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedMainCategory, setSelectedMainCategory] = useState<ProductCategory | null>(null);
+  const [selectedMainCategoryData, setSelectedMainCategoryData] = useState<ProductMainCategory | null>(null);
 
-  const filteredCategories = searchQuery 
-    ? searchCategories(searchQuery)
-    : PRODUCT_CATEGORIES;
+  const filteredMainCategories = searchQuery 
+    ? searchMainCategories(searchQuery)
+    : MAIN_CATEGORIES;
 
-  const selectedCategoryData = selectedCategory 
-    ? PRODUCT_CATEGORIES.find(cat => cat.id === selectedCategory)
+  const filteredSubcategories = selectedMainCategoryData 
+    ? (searchQuery 
+        ? searchSubcategories(searchQuery, selectedMainCategoryData.id)
+        : getSubcategoriesByMainCategory(selectedMainCategoryData.id))
+    : [];
+
+  const selectedMainCategoryData_Display = selectedMainCategory 
+    ? getMainCategoryById(selectedMainCategory)
     : null;
 
-  const handleCategorySelect = (category: ProductCategory) => {
-    if (category.subcategories && category.subcategories.length > 0) {
-      setSelectedMainCategory(category);
+  const selectedSubcategoryData = selectedSubcategory 
+    ? getSubcategoryById(selectedSubcategory)
+    : null;
+
+  const handleMainCategorySelect = (category: ProductMainCategory) => {
+    const subcategories = getSubcategoriesByMainCategory(category.id);
+    if (subcategories.length > 0) {
+      setSelectedMainCategoryData(category);
+      setSearchQuery(''); // Limpar busca ao selecionar categoria principal
     } else {
-      onSelectCategory(category.name);
+      // Se não tem subcategorias, seleciona diretamente a categoria principal
+      onSelectCategory(category.id);
       setIsModalVisible(false);
       setSearchQuery('');
-      setSelectedMainCategory(null);
+      setSelectedMainCategoryData(null);
     }
   };
 
-  const handleSubcategorySelect = (subcategory: string) => {
-    if (selectedMainCategory) {
-      onSelectCategory(selectedMainCategory.name, subcategory);
+  const handleSubcategorySelect = (subcategory: ProductSubcategory) => {
+    if (selectedMainCategoryData) {
+      onSelectCategory(selectedMainCategoryData.id, subcategory.id);
       setIsModalVisible(false);
+      setSelectedMainCategoryData(null);
       setSearchQuery('');
-      setSelectedMainCategory(null);
     }
+  };
+
+  const handleSkipSubcategory = () => {
+    if (selectedMainCategoryData) {
+      onSelectCategory(selectedMainCategoryData.id);
+      setIsModalVisible(false);
+      setSelectedMainCategoryData(null);
+      setSearchQuery('');
+    }
+  };
+
+  const handleBackToMainCategories = () => {
+    setSelectedMainCategoryData(null);
+    setSearchQuery('');
   };
 
   const getDisplayText = () => {
-    if (selectedSubcategory) {
-      return `${selectedCategoryData?.name} - ${selectedSubcategory}`;
+    if (selectedSubcategoryData && selectedMainCategoryData_Display) {
+      return `${selectedMainCategoryData_Display.name} - ${selectedSubcategoryData.name}`;
     }
-    if (selectedCategory) {
-      return selectedCategoryData?.name || selectedCategory;
+    if (selectedMainCategoryData_Display) {
+      return selectedMainCategoryData_Display.name;
     }
     return placeholder;
   };
 
-  const renderCategoryItem = ({ item }: { item: ProductCategory }) => (
-    <TouchableOpacity
-      className="flex-row items-center p-4 border-b border-gray-100"
-      onPress={() => handleCategorySelect(item)}
-    >
-      <View className="w-10 h-10 bg-gray-100 rounded-lg items-center justify-center mr-3">
-        <Ionicons name={item.icon as any} size={20} color="#6B7280" />
-      </View>
-      <View className="flex-1">
-        <Text className="font-medium text-gray-900">{item.name}</Text>
-        <Text className="text-sm text-gray-500">{item.description}</Text>
-        {item.subcategories && (
-          <Text className="text-xs text-blue-600 mt-1">
-            {item.subcategories.length} subcategorias
-          </Text>
-        )}
-      </View>
-      <Ionicons name="chevron-forward" size={20} color="#6B7280" />
-    </TouchableOpacity>
-  );
+  const renderMainCategoryItem = ({ item }: { item: ProductMainCategory }) => {
+    const subcategoriesCount = getSubcategoriesByMainCategory(item.id).length;
+    
+    return (
+      <TouchableOpacity
+        className="flex-row items-center p-4 border-b border-gray-100"
+        onPress={() => handleMainCategorySelect(item)}
+      >
+        <View className="w-10 h-10 bg-gray-100 rounded-lg items-center justify-center mr-3">
+          <Ionicons name={item.icon as any} size={20} color="#6B7280" />
+        </View>
+        <View className="flex-1">
+          <Text className="font-medium text-gray-900">{item.name}</Text>
+          <Text className="text-sm text-gray-500">{item.description}</Text>
+          {subcategoriesCount > 0 && (
+            <Text className="text-xs text-blue-600 mt-1">
+              {subcategoriesCount} subcategorias disponíveis
+            </Text>
+          )}
+        </View>
+        <Ionicons name="chevron-forward" size={20} color="#6B7280" />
+      </TouchableOpacity>
+    );
+  };
 
-  const renderSubcategoryItem = ({ item }: { item: string }) => (
+  const renderSubcategoryItem = ({ item }: { item: ProductSubcategory }) => (
     <TouchableOpacity
       className="flex-row items-center p-4 border-b border-gray-100"
       onPress={() => handleSubcategorySelect(item)}
     >
       <View className="flex-1">
-        <Text className="font-medium text-gray-900">{item}</Text>
+        <Text className="font-medium text-gray-900">{item.name}</Text>
+        <Text className="text-sm text-gray-500">{item.description}</Text>
       </View>
       <Ionicons name="chevron-forward" size={20} color="#6B7280" />
     </TouchableOpacity>
@@ -110,7 +152,7 @@ export default function CategorySelector({
         onPress={() => setIsModalVisible(true)}
       >
         <View className="flex-1">
-          <Text className={`${selectedCategory ? 'text-gray-900' : 'text-gray-500'}`}>
+          <Text className={`${selectedMainCategory ? 'text-gray-900' : 'text-gray-500'}`}>
             {getDisplayText()}
           </Text>
         </View>
@@ -133,31 +175,48 @@ export default function CategorySelector({
               onPress={() => {
                 setIsModalVisible(false);
                 setSearchQuery('');
-                setSelectedMainCategory(null);
+                setSelectedMainCategoryData(null);
               }}
             >
               <Text className="text-blue-600 font-medium">Cancelar</Text>
             </TouchableOpacity>
             
             <Text className="text-lg font-semibold text-gray-900">
-              {selectedMainCategory ? 'Selecionar Subcategoria' : 'Selecionar Categoria'}
+              {selectedMainCategoryData ? 'Subcategoria (Opcional)' : 'Categoria Principal'}
             </Text>
             
             <View className="w-16" />
           </View>
 
           {/* Breadcrumb */}
-          {selectedMainCategory && (
+          {selectedMainCategoryData && (
             <View className="flex-row items-center px-4 py-2 bg-gray-50">
               <TouchableOpacity
-                onPress={() => setSelectedMainCategory(null)}
+                onPress={handleBackToMainCategories}
                 className="flex-row items-center"
               >
                 <Ionicons name="arrow-back" size={16} color="#6B7280" />
                 <Text className="ml-1 text-blue-600">Categorias</Text>
               </TouchableOpacity>
               <Text className="mx-2 text-gray-400">›</Text>
-              <Text className="text-gray-600">{selectedMainCategory.name}</Text>
+              <Text className="text-gray-600 font-medium">{selectedMainCategoryData.name}</Text>
+            </View>
+          )}
+
+          {/* Informação sobre subcategorias opcionais */}
+          {selectedMainCategoryData && (
+            <View className="p-4 bg-blue-50 border-b border-blue-100">
+              <View className="flex-row items-start">
+                <Ionicons name="information-circle" size={20} color="#3B82F6" className="mt-0.5 mr-2" />
+                <View className="flex-1">
+                  <Text className="text-blue-800 font-medium text-sm">
+                    Subcategoria é opcional
+                  </Text>
+                  <Text className="text-blue-700 text-xs mt-1">
+                    Você pode pular esta etapa ou escolher uma subcategoria para ser mais específico.
+                  </Text>
+                </View>
+              </View>
             </View>
           )}
 
@@ -167,23 +226,38 @@ export default function CategorySelector({
               <Ionicons name="search" size={20} color="#6B7280" />
               <TextInput
                 className="flex-1 py-3 px-2 text-gray-900"
-                placeholder={selectedMainCategory ? "Buscar subcategoria..." : "Buscar categoria..."}
+                placeholder={selectedMainCategoryData ? "Buscar subcategoria..." : "Buscar categoria..."}
                 value={searchQuery}
                 onChangeText={setSearchQuery}
               />
             </View>
           </View>
 
+          {/* Botão para pular subcategoria */}
+          {selectedMainCategoryData && (
+            <View className="p-4 border-b border-gray-200">
+              <TouchableOpacity
+                className="bg-gray-100 py-3 px-4 rounded-lg flex-row items-center justify-center"
+                onPress={handleSkipSubcategory}
+              >
+                <Ionicons name="checkmark-circle" size={20} color="#10B981" />
+                <Text className="ml-2 text-gray-700 font-medium">
+                  Usar apenas "{selectedMainCategoryData.name}"
+                </Text>
+              </TouchableOpacity>
+            </View>
+          )}
+
           {/* Content */}
           <FlatList
-            data={selectedMainCategory ? selectedMainCategory.subcategories || [] : filteredCategories}
-            keyExtractor={(item) => typeof item === 'string' ? item : item.id}
-            renderItem={selectedMainCategory ? renderSubcategoryItem : renderCategoryItem}
+            data={selectedMainCategoryData ? filteredSubcategories : filteredMainCategories}
+            keyExtractor={(item) => item.id}
+            renderItem={selectedMainCategoryData ? renderSubcategoryItem : renderMainCategoryItem}
             ListEmptyComponent={
               <View className="flex-1 items-center justify-center py-12">
                 <Ionicons name="search-outline" size={48} color="#9CA3AF" />
                 <Text className="text-lg font-medium text-gray-900 mt-4">
-                  Nenhuma categoria encontrada
+                  Nenhuma {selectedMainCategoryData ? 'subcategoria' : 'categoria'} encontrada
                 </Text>
                 <Text className="text-gray-500 text-center mt-2">
                   Tente buscar por outro termo

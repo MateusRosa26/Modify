@@ -34,7 +34,7 @@ export default function ProductForm({
     name: initialData.name || '',
     description: initialData.description || '',
     price: initialData.price || '',
-    category: initialData.category || '',
+    mainCategory: initialData.mainCategory || '',
     subcategory: initialData.subcategory || '',
     images: initialData.images || [],
     sizes: initialData.sizes || [],
@@ -75,8 +75,8 @@ export default function ProductForm({
       newErrors.price = 'Preço deve ser maior que zero';
     }
 
-    if (!formData.category.trim()) {
-      newErrors.category = 'Categoria é obrigatória';
+    if (!formData.mainCategory.trim()) {
+      newErrors.mainCategory = 'Categoria principal é obrigatória';
     }
 
     if (formData.images.length === 0) {
@@ -276,20 +276,23 @@ export default function ProductForm({
         {/* Categoria */}
         <View className="mb-4">
           <Text className="text-sm font-medium text-gray-700 mb-2">
-            Categoria *
+            Categoria Principal *
+          </Text>
+          <Text className="text-xs text-gray-500 mb-2">
+            Escolha a categoria principal (obrigatória) e opcionalmente uma subcategoria mais específica.
           </Text>
           <CategorySelector
-            selectedCategory={formData.category}
+            selectedMainCategory={formData.mainCategory}
             selectedSubcategory={formData.subcategory}
-            onSelectCategory={(category, subcategory) => {
+            onSelectCategory={(mainCategory, subcategory) => {
               setFormData(prev => ({ 
                 ...prev, 
-                category, 
+                mainCategory, 
                 subcategory: subcategory || '' 
               }));
-              if (errors.category) setErrors(prev => ({ ...prev, category: '' }));
+              if (errors.mainCategory) setErrors(prev => ({ ...prev, mainCategory: '' }));
             }}
-            error={errors.category}
+            error={errors.mainCategory}
           />
         </View>
       </View>
