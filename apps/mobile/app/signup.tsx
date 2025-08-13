@@ -38,12 +38,13 @@ export default function SignUp() {
     try {
       console.log("Iniciando registro com email:", email, "tipo:", userType);
 
+      const normalizedEmail = email.trim().toLowerCase();
       const { error, data } = await supabase.auth.signUp({
-        email,
+        email: normalizedEmail,
         password,
         options: {
           data: {
-            username: email,
+            username: normalizedEmail,
             first_name: firstName,
             last_name: lastName,
             user_type: userType,
@@ -63,87 +64,92 @@ export default function SignUp() {
       // Sincronizar perfil na tabela users
       if (data.user) {
         const { id } = data.user;
-        console.log("Tentando inserir na tabela users com ID:", id);
+        console.log("Sincronizando perfil na tabela users com ID:", id);
 
-        const { error: insertError, data: insertData } = await supabase
+        // UPSERT por ID para evitar duplicidade por email
+        const upsertPayload = {
+          id,
+          email: normalizedEmail,
+          username: normalizedEmail,
+          first_name: firstName,
+          last_name: lastName,
+          user_type: userType,
+          phone: "",
+          birth_date: null,
+          is_verified: false,
+          is_phone_verified: false,
+          is_email_verified: false,
+          is_active: true,
+          is_premium: false,
+          premium_expires_at: null,
+          last_active: new Date().toISOString(),
+          preferred_language: "pt-br",
+          preferred_currency: "BRL",
+          timezone: "America/Sao_Paulo",
+          email_notifications: true,
+          sms_notifications: false,
+          marketing_emails: true,
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        } as const;
+
+        const { error: upsertError, data: upsertData } = await supabase
           .from("users")
-          .insert([
-            {
-              id,
-              email,
-              username: email,
-              first_name: firstName,
-              last_name: lastName,
-              user_type: userType, // 'CLIENT' | 'SELLER'
-              // Placeholders/Defaults para evitar nulls
-              phone: "",
-              birth_date: null,
-              is_verified: false,
-              is_phone_verified: false,
-              is_email_verified: false,
-              is_active: true,
-              is_premium: false,
-              premium_expires_at: null,
-              last_active: new Date().toISOString(),
-              preferred_language: "pt-br",
-              preferred_currency: "BRL",
-              timezone: "America/Sao_Paulo",
-              email_notifications: true,
-              sms_notifications: false,
-              marketing_emails: true,
-              is_verified: false,
-              is_email_verified: false,
-              is_active: true,
-              created_at: new Date().toISOString(),
-              updated_at: new Date().toISOString(),
-            },
-          ])
+          .upsert(upsertPayload, { onConflict: "id" })
           .select();
 
-        if (insertError) {
-          console.log("Erro ao inserir na tabela users:", insertError);
-          setRegisterError(insertError);
+        if (upsertError) {
+          console.log("Erro ao upsert na tabela users:", upsertError);
+          setRegisterError(upsertError);
           setIsRegisterLoading(false);
           return;
         }
 
         console.log(
-          "Usuário inserido com sucesso na tabela users:",
-          insertData
+          "Usuário sincronizado com sucesso na tabela users:",
+          upsertData
         );
 
-        // Se for SELLER, criar perfil do vendedor (designer_profiles)
+        // Se for SELLER, criar perfil do vendedor (seller_profiles)
         if (userType === "SELLER") {
-          const { error: sellerErr } = await supabase
-            .from("designer_profiles")
-            .insert([
-              {
-                user_id: id,
-                brand_name: `${firstName} ${lastName}`.trim() || email,
-                bio: "",
-                specializations: [],
-                experience_level: "BEGINNER",
-                years_of_experience: 0,
-                profile_image: null,
-                portfolio_images: [],
-                website_url: null,
-                instagram_handle: null,
-                min_price_range: null,
-                max_price_range: null,
-                accepts_custom_orders: true,
-                accepts_upcycling: false,
-                lead_time_days: 14,
-                total_orders: 0,
-                completed_orders: 0,
-                average_rating: 0,
-                total_reviews: 0,
-                is_verified: false,
-                is_active: true,
-                is_accepting_orders: true,
-              },
-            ]);
-          if (sellerErr) {
-            console.log("Erro ao criar designer_profiles:", sellerErr);
+          try {
+            const { error: sellerErr } = await supabase
+              .from("seller_profiles")
+              .insert([
+                {
+                  user_id: id,
+                  brand_name:
+                    `${firstName} ${lastName}`.trim() || normalizedEmail,
+                  bio: "",
+                  specializations: [],
+                  experience_level: "BEGINNER",
+                  years_of_experience: 0,
+                  profile_image: null,
+                  portfolio_images: [],
+                  website_url: null,
+                  instagram_handle: null,
+                  min_price_range: null,
+                  max_price_range: null,
+                  accepts_custom_orders: true,
+                  accepts_upcycling: false,
+                  lead_time_days: 14,
+                  total_orders: 0,
+                  completed_orders: 0,
+                  average_rating: 0,
+                  total_reviews: 0,
+                  is_verified: false,
+                  is_active: true,
+                  is_accepting_orders: true,
+                },
+              ]);
+            if (sellerErr) {
+              console.log("Erro ao criar seller_profiles:", sellerErr);
+            }
+          } catch (e) {
+            console.log(
+              "Tabela seller_profiles ausente ou RLS bloqueando; seguir sem bloquear cadastro.",
+              e
+            );
           }
         }
       }

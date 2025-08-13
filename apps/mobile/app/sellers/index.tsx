@@ -9,8 +9,7 @@ import {
   Dimensions,
 } from "react-native";
 import { useRouter } from "expo-router";
-// Evitar quebra: lista vazia até implementarmos o hook real
-const useSellers = () => ({ data: [] as any[] });
+import { useSellers } from "../../mock/hooks/useSellers";
 
 const categories = [
   { key: "personalizacao", label: "Personalização" },

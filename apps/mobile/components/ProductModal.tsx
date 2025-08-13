@@ -37,8 +37,7 @@ export const ProductModal: React.FC<Props> = ({
   onClose,
   onBuy,
 }) => {
-  if (!visible || !product) return null;
-
+  // Hooks devem ser chamados em todas as renderizações
   const [selectedSize, setSelectedSize] = React.useState<string | null>(null);
   const [selectedColor, setSelectedColor] = React.useState<string | null>(null);
   const [showDescription, setShowDescription] = React.useState(false);
@@ -81,8 +80,10 @@ export const ProductModal: React.FC<Props> = ({
   const panResponder = React.useRef(
     PanResponder.create({
       onStartShouldSetPanResponder: () => true,
-      onMoveShouldSetPanResponder: (_: GestureResponderEvent, gestureState: PanResponderGestureState) =>
-        gestureState.dy > 4,
+      onMoveShouldSetPanResponder: (
+        _: GestureResponderEvent,
+        gestureState: PanResponderGestureState
+      ) => gestureState.dy > 4,
       onPanResponderMove: (_evt, gestureState) => {
         if (gestureState.dy > 0) {
           panY.setValue(gestureState.dy);
@@ -103,18 +104,39 @@ export const ProductModal: React.FC<Props> = ({
     if (visible) {
       panY.setValue(0); // reset for new open
     }
-  }, [visible]);
+  }, [visible, panY]);
 
-  const screenWidth = Dimensions.get('window').width;
+  // Só renderiza conteúdo quando visível e com produto válido
+  if (!visible || !product) return null;
+
+  const screenWidth = Dimensions.get("window").width;
   const imageWidth = screenWidth - 32;
 
   return (
     <Modal visible={visible} animationType="none" transparent>
       <Animated.View
-        style={[{ opacity: overlayOpacity, flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' }]}
+        style={[
+          {
+            opacity: overlayOpacity,
+            flex: 1,
+            backgroundColor: "rgba(0,0,0,0.4)",
+            justifyContent: "flex-end",
+          },
+        ]}
       >
         <Animated.View
-          style={[{ transform: [{ translateY: panY }], backgroundColor: 'white', borderTopLeftRadius: 16, borderTopRightRadius: 16, paddingBottom: 16, paddingHorizontal: 16, maxHeight: '90%' }]}>
+          style={[
+            {
+              transform: [{ translateY: panY }],
+              backgroundColor: "white",
+              borderTopLeftRadius: 16,
+              borderTopRightRadius: 16,
+              paddingBottom: 16,
+              paddingHorizontal: 16,
+              maxHeight: "90%",
+            },
+          ]}
+        >
           {/* Drag indicator with panHandlers */}
           <View
             {...panResponder.panHandlers}
@@ -149,7 +171,11 @@ export const ProductModal: React.FC<Props> = ({
                   showsHorizontalScrollIndicator={false}
                   nestedScrollEnabled
                   keyExtractor={(uri, idx) => `${uri}-${idx}`}
-                  getItemLayout={(_, index) => ({ length: imageWidth, offset: imageWidth * index, index })}
+                  getItemLayout={(_, index) => ({
+                    length: imageWidth,
+                    offset: imageWidth * index,
+                    index,
+                  })}
                   onMomentumScrollEnd={({ nativeEvent }) => {
                     const w = Dimensions.get("window").width - 32; // padding 16 each side
                     const idx = Math.round(nativeEvent.contentOffset.x / w);

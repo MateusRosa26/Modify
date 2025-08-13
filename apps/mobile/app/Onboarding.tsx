@@ -1,5 +1,6 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useTranslation } from "react-i18next";
 import { Dimensions, Image, Text, TouchableOpacity, View } from "react-native";
 
@@ -32,11 +33,14 @@ export default function Onboarding() {
   const { t } = useTranslation();
   const router = useRouter();
 
-  const handleNext = () => {
+  const handleNext = async () => {
     if (current < slides.length - 1) {
       setCurrent(current + 1);
     } else {
-      router.push("/signup-type");
+      try {
+        await AsyncStorage.setItem("onboarding_done", "true");
+      } catch {}
+      router.replace("/login");
     }
   };
 

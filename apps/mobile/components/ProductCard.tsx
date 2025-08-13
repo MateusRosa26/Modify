@@ -7,7 +7,7 @@ import { useWishlist } from "../hooks/use-wishlist";
 interface Props {
   product: Product;
   onPress?: () => void;
-  width: number;
+  width?: number;
 }
 
 export const ProductCard: React.FC<Props> = ({ product, onPress, width }) => {
@@ -37,7 +37,7 @@ export const ProductCard: React.FC<Props> = ({ product, onPress, width }) => {
     <TouchableOpacity
       onPress={onPress}
       activeOpacity={0.8}
-      style={{ width }}
+      style={width ? { width } : undefined}
       className="mr-3"
     >
       {/* Image card with shadow */}
