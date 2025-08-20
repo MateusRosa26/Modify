@@ -9,11 +9,17 @@ import {
   Alert,
 } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
+// TODO: substituir por hooks reais
+// import { useSeller } from "../../hooks/use-seller";
+// import { useSellerProducts } from "../../hooks/use-seller-products";
+// import { useSellerPortfolio } from "../../hooks/use-seller-portfolio";
+// import { useSellerReviews } from "../../hooks/use-seller-reviews";
+import { useCart } from "../../hooks/use-cart";
+// Usar hooks mock enquanto API real não está integrada
 import { useSeller } from "../../mock/hooks/useSeller";
 import { useSellerProducts } from "../../mock/hooks/useSellerProducts";
 import { useSellerPortfolio } from "../../mock/hooks/useSellerPortfolio";
 import { useSellerReviews } from "../../mock/hooks/useSellerReviews";
-import { useCart } from "../../hooks/use-cart";
 import { SellerHeader } from "../../components/SellerHeader";
 import { HorizontalGrid } from "../../components/HorizontalGrid";
 import { ProductCard } from "../../components/ProductCard";

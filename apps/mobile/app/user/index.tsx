@@ -121,7 +121,7 @@ const adaptProfileToUser = (profile: any): User => {
 
 export default function UserProfile() {
   const router = useRouter();
-  const { profile, isLoading } = useProfile();
+  const { profile, isLoading, error, refetch } = useProfile();
   const { data: orders } = useOrders();
   const { data: unreadNotifications } = useUnreadNotifications();
   const { data: chats = [] } = useChats();
@@ -129,7 +129,19 @@ export default function UserProfile() {
   if (isLoading || !profile) {
     return (
       <View className="flex-1 bg-background items-center justify-center">
-        <Text className="text-gray-500">Carregando...</Text>
+        {error ? (
+          <>
+            <Text className="text-red-500 mb-3">{`${(error as any)?.message || "Erro ao carregar perfil"}`}</Text>
+            <TouchableOpacity
+              onPress={() => refetch()}
+              className="bg-primary px-4 py-2 rounded-full"
+            >
+              <Text className="text-white font-semibold">Tentar novamente</Text>
+            </TouchableOpacity>
+          </>
+        ) : (
+          <Text className="text-gray-500">Carregando...</Text>
+        )}
       </View>
     );
   }

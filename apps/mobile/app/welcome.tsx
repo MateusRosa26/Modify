@@ -7,10 +7,12 @@ import {
   View,
   Image,
 } from "react-native";
+import { useEffect } from "react";
 
 export default function Welcome() {
   const router = useRouter();
   const { t } = useTranslation();
+
   return (
     <View className="flex-1 bg-background">
       <ImageBackground

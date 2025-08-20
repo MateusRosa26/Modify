@@ -9,7 +9,7 @@ export interface UserProfile {
   last_name: string;
   phone?: string;
   birth_date?: string;
-  user_type: "CLIENT" | "DESIGNER" | "ADMIN";
+  user_type: "CLIENT" | "SELLER" | "ADMIN";
   is_verified: boolean;
   is_email_verified: boolean;
   is_active: boolean;
@@ -46,11 +46,34 @@ export const useProfile = () => {
 
       console.log("👤 Usuário autenticado:", user.id);
 
+      // Tenta buscar perfil por id
       const { data, error } = await supabase
         .from("users")
         .select("*")
         .eq("id", user.id)
-        .single();
+        .maybeSingle();
+
+      if (!data) {
+        // Fallback: tentar por email (para contas antigas)
+        if (user.email) {
+          const normalizedEmail = user.email.trim().toLowerCase();
+          const { data: byEmail, error: byEmailErr } = await supabase
+            .from("users")
+            .select("*")
+            .eq("email", normalizedEmail)
+            .maybeSingle();
+          if (byEmail) {
+            console.log("✅ Perfil encontrado por email:", byEmail);
+            return byEmail as UserProfile;
+          }
+          if (byEmailErr) {
+            console.log("ℹ️ Falha ao buscar por email:", byEmailErr);
+          }
+        }
+
+        // Não criar perfil automaticamente aqui; deixar signup sincronizar
+        throw new Error("Perfil não encontrado");
+      }
 
       if (error) {
         console.log("❌ Erro ao buscar perfil:", error);
@@ -99,6 +122,8 @@ export const useProfile = () => {
     profile,
     isLoading,
     error,
+    // expor refetch para a UI lidar com re-tentativas
+    refetch: () => queryClient.invalidateQueries({ queryKey: ["profile"] }),
     updateProfile: updateProfile.mutate,
     isUpdating: updateProfile.isPending,
     updateError: updateProfile.error,

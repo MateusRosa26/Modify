@@ -3,8 +3,11 @@ export interface Seller {
   name: string;
   avatar: string;
   rating: number;
-  category?: 'personalizacao' | 'exclusivas' | 'designer' | 'loja';
-  tags?: string[];
+  type: 'designer' | 'loja'; // Obrigatório - diferenciação principal
+  category?: 'personalizacao' | 'exclusivas' | 'designer' | 'loja'; // Mantido para compatibilidade
+  tags?: string[]; // Características específicas (upcycling, eco-friendly, etc.)
+  sales?: number; // Número de vendas para scoring
+  reviewCount?: number; // Quantidade de avaliações para scoring
 }
 
 export interface Product {
@@ -16,6 +19,9 @@ export interface Product {
   sizes?: string[];
   colors?: string[];
   price: number;
+  rating?: number; // Rating do produto (0-5)
+  sales?: number; // Número de vendas do produto
+  reviewCount?: number; // Número de avaliações do produto
   category?: 'feminino' | 'masculino' | 'sob-medida' | 'customizacao' | 'upcycling';
   productType?: 'vestidos' | 'calcas' | 'camisetas' | 'blusas' | 'casacos' | 'saias' | 'bolsas' | 'sapatos' | 'acessorios' | 'intimos' | 'jaquetas';
   tags?: string[];

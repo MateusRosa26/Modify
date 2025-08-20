@@ -24,6 +24,10 @@ export default function RootLayout() {
                 options={{ headerShown: false }}
               />
               <Stack.Screen
+                name="signup-type"
+                options={{ headerShown: false }}
+              />
+              <Stack.Screen
                 name="signup"
                 options={() => ({
                   title: i18n.t("signup.title"),
@@ -34,6 +38,30 @@ export default function RootLayout() {
                 name="login"
                 options={() => ({ title: i18n.t("login.title") })}
               />
+              <Stack.Screen name="home" options={{ headerShown: false }} />
+              <Stack.Screen
+                name="seller-dashboard"
+                options={{ headerShown: false }}
+              />
+              <Stack.Screen
+                name="forgot-password"
+                options={{ headerShown: false }}
+              />
+              <Stack.Screen name="cart" options={{ headerShown: false }} />
+              <Stack.Screen name="checkout" options={{ headerShown: false }} />
+              <Stack.Screen name="user" options={{ headerShown: false }} />
+              <Stack.Screen name="seller" options={{ headerShown: false }} />
+              <Stack.Screen name="sellers" options={{ headerShown: false }} />
+              <Stack.Screen
+                name="search-results"
+                options={{ headerShown: false }}
+              />
+              <Stack.Screen
+                name="notifications"
+                options={{ headerShown: false }}
+              />
+              <Stack.Screen name="faq" options={{ headerShown: false }} />
+              <Stack.Screen name="wishlist" options={{ headerShown: false }} />
             </Stack>
             {/* @ts-ignore */}
             {require("react-native-toast-message").default && (

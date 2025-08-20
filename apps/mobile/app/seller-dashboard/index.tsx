@@ -1,46 +1,35 @@
-import React from 'react';
-import { 
-  View, 
-  Text, 
-  ScrollView, 
-  TouchableOpacity, 
+import { useRouter } from "expo-router";
+import {
+  View,
+  Text,
+  ScrollView,
+  TouchableOpacity,
   SafeAreaView,
-  Dimensions 
-} from 'react-native';
-import { useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
-import { useAuth } from '../../hooks/use-auth';
+  Dimensions,
+  ActivityIndicator,
+} from "react-native";
+import React from "react";
+import { Ionicons } from "@expo/vector-icons";
+import { useAuth } from "../../hooks/use-auth";
+import { useSellerDashboard } from "../../hooks/use-seller-dashboard";
+import { useProfile } from "../../hooks/use-profile";
 
-const { width } = Dimensions.get('window');
+const { width } = Dimensions.get("window");
 
-// Mock data para demonstração
-const mockStats = {
-  totalSales: 'R$ 12.450',
-  totalOrders: 127,
-  averageTicket: 'R$ 98',
-  activeProducts: 24,
-  pendingOrders: 8,
-  visits: 342,
-  conversion: '5,2%',
-  monthlyGrowth: '+12%',
-  rating: 4.8,
-  responseTime: '2h',
-};
-
-const mockRecentOrders = [
-  { id: '1', customer: 'Maria Silva', product: 'Vestido Upcycling', value: 'R$ 299', status: 'pending' },
-  { id: '2', customer: 'Ana Costa', product: 'Blusa Vintage', value: 'R$ 189', status: 'confirmed' },
-  { id: '3', customer: 'João Santos', product: 'Jaqueta Custom', value: 'R$ 450', status: 'in_progress' },
-];
-
-const StatCard = ({ title, value, subtitle, icon, onPress }: {
+const StatCard = ({
+  title,
+  value,
+  subtitle,
+  icon,
+  onPress,
+}: {
   title: string;
   value: string;
   subtitle?: string;
   icon: string;
   onPress?: () => void;
 }) => (
-  <TouchableOpacity 
+  <TouchableOpacity
     className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 flex-1 mx-1"
     onPress={onPress}
     activeOpacity={0.7}
@@ -61,32 +50,55 @@ const StatCard = ({ title, value, subtitle, icon, onPress }: {
 const OrderItem = ({ order }: { order: any }) => {
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'pending': return 'bg-amber-100 text-amber-800';
-      case 'confirmed': return 'bg-green-100 text-green-800';
-      case 'in_progress': return 'bg-blue-100 text-blue-800';
-      default: return 'bg-gray-100 text-gray-800';
+      case "pending":
+        return "bg-amber-100 text-amber-800";
+      case "confirmed":
+        return "bg-green-100 text-green-800";
+      case "in_progress":
+        return "bg-blue-100 text-blue-800";
+      default:
+        return "bg-gray-100 text-gray-800";
     }
   };
 
   const getStatusText = (status: string) => {
     switch (status) {
-      case 'pending': return 'Pendente';
-      case 'confirmed': return 'Confirmado';
-      case 'in_progress': return 'Em Produção';
-      default: return 'Status';
+      case "pending":
+        return "Pendente";
+      case "confirmed":
+        return "Confirmado";
+      case "in_progress":
+        return "Em Produção";
+      default:
+        return "Status";
     }
+  };
+
+  const formatCurrency = (value: number) => {
+    return new Intl.NumberFormat("pt-BR", {
+      style: "currency",
+      currency: "BRL",
+    }).format(value);
   };
 
   return (
     <View className="bg-white rounded-lg p-4 mb-3 shadow-sm border border-gray-100">
       <View className="flex-row items-center justify-between mb-2">
-        <Text className="font-semibold text-text">{order.customer}</Text>
-        <Text className="font-bold text-black">{order.value}</Text>
+        <Text className="font-semibold text-text">{order.customer_name}</Text>
+        <Text className="font-bold text-black">
+          {formatCurrency(order.value)}
+        </Text>
       </View>
-      <Text className="text-sm text-text-secondary mb-2">{order.product}</Text>
+      <Text className="text-sm text-text-secondary mb-2">
+        {order.product_name}
+      </Text>
       <View className="flex-row items-center justify-between">
-        <View className={`px-2 py-1 rounded-full ${getStatusColor(order.status)}`}>
-          <Text className="text-xs font-medium">{getStatusText(order.status)}</Text>
+        <View
+          className={`px-2 py-1 rounded-full ${getStatusColor(order.status)}`}
+        >
+          <Text className="text-xs font-medium">
+            {getStatusText(order.status)}
+          </Text>
         </View>
         <TouchableOpacity>
           <Text className="text-black text-sm font-medium">Ver detalhes</Text>
@@ -99,41 +111,128 @@ const OrderItem = ({ order }: { order: any }) => {
 export default function SellerDashboard() {
   const router = useRouter();
   const { user } = useAuth();
+  const { profile, isLoading: isLoadingProfile } = useProfile();
+  const {
+    stats,
+    recentOrders,
+    isLoading,
+    error,
+    upgradeToSeller,
+    isUpgrading,
+    refetch,
+  } = useSellerDashboard();
 
   const handleQuickAction = (action: string) => {
     switch (action) {
-      case 'add-product':
-        router.push('/seller-dashboard/products');
+      case "add-product":
+        router.push("/seller-dashboard/products");
         break;
-      case 'view-orders':
-        router.push('/seller-dashboard/orders');
+      case "view-orders":
+        router.push("/seller-dashboard/orders");
         break;
-      case 'chat':
-        router.push('/seller-dashboard/chat');
+      case "messages":
+        // Navegar para chat quando implementado
+        console.log("Chat não implementado ainda");
         break;
     }
   };
 
+  const formatCurrency = (value: number) => {
+    return new Intl.NumberFormat("pt-BR", {
+      style: "currency",
+      currency: "BRL",
+    }).format(value);
+  };
+
+  const formatPercentage = (value: number) => {
+    return `${value.toFixed(1)}%`;
+  };
+
+  // Verificar se usuário precisa ser upgradeado para vendedor
+  const needsUpgrade = profile && profile.user_type !== "SELLER";
+
+  // Loading state
+  if (isLoading || isLoadingProfile) {
+    return (
+      <SafeAreaView className="flex-1 bg-background items-center justify-center">
+        <ActivityIndicator size="large" color="#E6A57E" />
+        <Text className="mt-4 text-text-secondary">
+          Carregando dashboard...
+        </Text>
+      </SafeAreaView>
+    );
+  }
+
+  // Error state
+  if (error) {
+    return (
+      <SafeAreaView className="flex-1 bg-background items-center justify-center p-4">
+        <Ionicons name="alert-circle-outline" size={48} color="#EF4444" />
+        <Text className="text-lg font-semibold text-text mt-4 text-center">
+          Erro ao carregar dashboard
+        </Text>
+        <Text className="text-text-secondary mt-2 text-center">
+          {error instanceof Error ? error.message : "Erro desconhecido"}
+        </Text>
+        <TouchableOpacity
+          className="bg-primary rounded-xl px-6 py-3 mt-4"
+          onPress={refetch}
+        >
+          <Text className="text-white font-semibold">Tentar novamente</Text>
+        </TouchableOpacity>
+      </SafeAreaView>
+    );
+  }
+
+  // Upgrade to seller prompt
+  if (needsUpgrade) {
+    return (
+      <SafeAreaView className="flex-1 bg-background items-center justify-center p-4">
+        <Ionicons name="storefront-outline" size={64} color="#E6A57E" />
+        <Text className="text-2xl font-bold text-text mt-4 text-center">
+          Torne-se um Vendedor
+        </Text>
+        <Text className="text-text-secondary mt-2 text-center">
+          Para acessar o dashboard de vendedor, você precisa ativar sua conta
+          como vendedor.
+        </Text>
+        <TouchableOpacity
+          className="bg-primary rounded-xl px-8 py-4 mt-6"
+          onPress={upgradeToSeller}
+          disabled={isUpgrading}
+        >
+          {isUpgrading ? (
+            <ActivityIndicator color="white" />
+          ) : (
+            <Text className="text-white font-semibold text-lg">
+              Ativar Conta de Vendedor
+            </Text>
+          )}
+        </TouchableOpacity>
+        <TouchableOpacity className="mt-4" onPress={() => router.push("/home")}>
+          <Text className="text-text-secondary">Voltar ao início</Text>
+        </TouchableOpacity>
+      </SafeAreaView>
+    );
+  }
+
   return (
     <SafeAreaView className="flex-1 bg-background">
       <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
-        {/* Header com saudação e ícone de Configurações */}
+        {/* Header com saudação e ícone de Home */}
         <View className="px-4 pt-4 pb-6 flex-row items-start justify-between">
-          {/* Saudação */}
           <View className="flex-1">
             <Text className="text-2xl font-bold text-text mb-1">
-              Olá, {user?.firstName || 'Vendedor'}! 👋
+              Olá, {profile?.first_name || user?.name || "Vendedor"}! 👋
             </Text>
             <Text className="text-text-secondary">
               Gerencie seu negócio e acompanhe suas vendas
             </Text>
           </View>
-
-          {/* Botão Home */}
           <TouchableOpacity
             accessibilityRole="button"
             accessibilityLabel="Home"
-            onPress={() => router.push({ pathname: '/home' })}
+            onPress={() => router.push("/home")}
             className="p-2 rounded-full bg-gray-100 ml-2"
           >
             <Ionicons name="home" size={20} color="#000" />
@@ -142,19 +241,23 @@ export default function SellerDashboard() {
 
         {/* Quick Actions */}
         <View className="px-4 mb-6">
-          <Text className="text-lg font-semibold text-text mb-3">Ações Rápidas</Text>
+          <Text className="text-lg font-semibold text-text mb-3">
+            Ações Rápidas
+          </Text>
           <View className="flex-row gap-3">
-            <TouchableOpacity 
+            <TouchableOpacity
               className="bg-primary rounded-xl p-4 flex-1 items-center"
-              onPress={() => handleQuickAction('add-product')}
+              onPress={() => handleQuickAction("add-product")}
             >
               <Ionicons name="add-circle-outline" size={24} color="white" />
-              <Text className="text-white font-medium mt-1">Adicionar Produto</Text>
+              <Text className="text-white font-medium mt-1">
+                Adicionar Produto
+              </Text>
             </TouchableOpacity>
-            
-            <TouchableOpacity 
+
+            <TouchableOpacity
               className="bg-secondary rounded-xl p-4 flex-1 items-center"
-              onPress={() => handleQuickAction('view-orders')}
+              onPress={() => handleQuickAction("view-orders")}
             >
               <Ionicons name="receipt-outline" size={24} color="white" />
               <Text className="text-white font-medium mt-1">Ver Pedidos</Text>
@@ -164,22 +267,26 @@ export default function SellerDashboard() {
 
         {/* Stats Grid */}
         <View className="px-4 mb-6">
-          <Text className="text-lg font-semibold text-text mb-3">Estatísticas</Text>
-          
+          <Text className="text-lg font-semibold text-text mb-3">
+            Estatísticas
+          </Text>
+
           {/* Row 1 */}
           <View className="flex-row mb-3">
             <StatCard
               title="Vendas Totais"
-              value={mockStats.totalSales}
-              subtitle={`${mockStats.monthlyGrowth} vs mês anterior`}
+              value={stats ? formatCurrency(stats.totalSales) : "R$ 0"}
+              subtitle={
+                stats ? `+${stats.monthlyGrowth}% vs mês anterior` : "Sem dados"
+              }
               icon="trending-up-outline"
             />
             <StatCard
               title="Pendentes"
-              value={mockStats.pendingOrders.toString()}
+              value={stats ? stats.pendingOrders.toString() : "0"}
               subtitle="Pedidos a enviar"
               icon="time-outline"
-              onPress={() => handleQuickAction('view-orders')}
+              onPress={() => handleQuickAction("view-orders")}
             />
           </View>
 
@@ -187,13 +294,13 @@ export default function SellerDashboard() {
           <View className="flex-row mb-3">
             <StatCard
               title="Ticket Médio"
-              value={mockStats.averageTicket}
+              value={stats ? formatCurrency(stats.averageTicket) : "R$ 0"}
               subtitle="Por pedido"
               icon="calculator-outline"
             />
             <StatCard
               title="Visitas"
-              value={mockStats.visits.toString()}
+              value={stats ? stats.visits.toString() : "0"}
               subtitle="Últimos 7 dias"
               icon="eye-outline"
             />
@@ -203,13 +310,13 @@ export default function SellerDashboard() {
           <View className="flex-row">
             <StatCard
               title="Conversão"
-              value={mockStats.conversion}
+              value={stats ? formatPercentage(stats.conversion) : "0%"}
               subtitle="Vendas/Visitas"
               icon="swap-vertical-outline"
             />
             <StatCard
               title="Produtos Ativos"
-              value={mockStats.activeProducts.toString()}
+              value={stats ? stats.activeProducts.toString() : "0"}
               subtitle="No catálogo"
               icon="cube-outline"
             />
@@ -224,52 +331,69 @@ export default function SellerDashboard() {
         {/* Recent Orders */}
         <View className="px-4 mb-6">
           <View className="flex-row items-center justify-between mb-3">
-            <Text className="text-lg font-semibold text-text">Pedidos Recentes</Text>
-            <TouchableOpacity onPress={() => handleQuickAction('view-orders')}>
+            <Text className="text-lg font-semibold text-text">
+              Pedidos Recentes
+            </Text>
+            <TouchableOpacity onPress={() => handleQuickAction("view-orders")}>
               <Text className="text-primary font-medium">Ver todos</Text>
             </TouchableOpacity>
           </View>
-          
-          {mockRecentOrders.map((order) => (
-            <OrderItem key={order.id} order={order} />
-          ))}
+
+          {recentOrders && recentOrders.length > 0 ? (
+            recentOrders.map((order) => (
+              <OrderItem key={order.id} order={order} />
+            ))
+          ) : (
+            <View className="bg-white rounded-lg p-8 items-center">
+              <Ionicons name="receipt-outline" size={48} color="#E5E7EB" />
+              <Text className="text-text-secondary mt-2">
+                Nenhum pedido ainda
+              </Text>
+            </View>
+          )}
         </View>
 
         {/* Additional Actions */}
         <View className="px-4 pb-8">
-          <Text className="text-lg font-semibold text-text mb-3">Mais Ações</Text>
+          <Text className="text-lg font-semibold text-text mb-3">
+            Mais Ações
+          </Text>
           <View className="flex-row gap-3">
-            <TouchableOpacity 
+            <TouchableOpacity
               className="bg-white border border-primary rounded-xl p-4 flex-1 items-center"
-              onPress={() => handleQuickAction('chat')}
+              onPress={() => handleQuickAction("messages")}
             >
               <Ionicons name="chatbubble-outline" size={24} color="#E6A57E" />
               <Text className="text-primary font-medium mt-1">Mensagens</Text>
             </TouchableOpacity>
-            
-            <TouchableOpacity 
+
+            <TouchableOpacity
               className="bg-white border border-secondary rounded-xl p-4 flex-1 items-center"
-              onPress={() => router.push('/seller-dashboard/settings')}
+              onPress={() => router.push("/seller-dashboard/settings")}
             >
               <Ionicons name="settings-outline" size={24} color="#7A8450" />
-              <Text className="text-secondary font-medium mt-1">Configurações</Text>
+              <Text className="text-secondary font-medium mt-1">
+                Configurações
+              </Text>
             </TouchableOpacity>
           </View>
         </View>
       </ScrollView>
     </SafeAreaView>
   );
-} 
+}
 
 // Componente gráfico semanal simples
 const ChartWeekly = () => {
   const data = [1200, 900, 1500, 700, 2000, 1800, 950];
-  const labels = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+  const labels = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
   const max = Math.max(...data);
 
   return (
     <View className="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
-      <Text className="font-semibold text-text mb-4">Vendas da Semana (R$)</Text>
+      <Text className="font-semibold text-text mb-4">
+        Vendas da Semana (R$)
+      </Text>
       <View className="flex-row items-end justify-between h-48">
         {data.map((v, idx) => (
           <View key={idx} className="items-center flex-1 mx-1">
@@ -277,10 +401,12 @@ const ChartWeekly = () => {
               style={{ height: (v / max) * 160 }}
               className="w-full bg-primary rounded-t-md"
             />
-            <Text className="text-xs mt-1 text-text-secondary">{labels[idx]}</Text>
+            <Text className="text-xs mt-1 text-text-secondary">
+              {labels[idx]}
+            </Text>
           </View>
         ))}
       </View>
     </View>
   );
-}; 
+};

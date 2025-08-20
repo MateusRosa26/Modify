@@ -18,16 +18,16 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   },
 });
 
-// Teste rápido: buscar um registro da tabela 'users' e exibir no console
-(async () => {
-  try {
-    const { data, error } = await supabase.from("users").select("*").limit(1);
-    if (error) {
-      console.log("Erro ao buscar usuários:", error.message);
-    } else {
-      console.log("Usuários encontrados:", data);
-    }
-  } catch (err) {
-    console.log("Erro inesperado ao testar Supabase:", err);
-  }
-})();
+// Para testar a conexão com Supabase, use este código em um componente:
+// const testSupabaseConnection = async () => {
+//   try {
+//     const { data, error } = await supabase.from("users").select("*").limit(1);
+//     if (error) {
+//       console.log("Erro ao buscar usuários:", error.message);
+//     } else {
+//       console.log("Usuários encontrados:", data);
+//     }
+//   } catch (err) {
+//     console.log("Erro inesperado ao testar Supabase:", err);
+//   }
+// };
