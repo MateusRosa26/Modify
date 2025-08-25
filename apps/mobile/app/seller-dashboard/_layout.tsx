@@ -45,6 +45,16 @@ export default function SellerDashboardLayout() {
         }}
       />
 
+      <Tabs.Screen
+        name="guide"
+        options={{
+          title: 'Guia',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="library-outline" size={size} color={color} />
+          ),
+        }}
+      />
+
       {/* Ocultar TODAS as outras rotas */}
       <Tabs.Screen name="settings" options={{ href: null }} />
       <Tabs.Screen name="settings/index" options={{ href: null }} />
@@ -65,6 +75,8 @@ export default function SellerDashboardLayout() {
       <Tabs.Screen name="size-tables/[id]" options={{ href: null }} />
       <Tabs.Screen name="size-tables/[id]/edit" options={{ href: null }} />
       <Tabs.Screen name="size-tables/[id]/edit/index" options={{ href: null }} />
+      <Tabs.Screen name="guide" options={{ href: null }} />
+      <Tabs.Screen name="guide/index" options={{ href: null }} />
 
     </Tabs>
   );

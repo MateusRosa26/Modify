@@ -12,7 +12,6 @@ import React, { useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useQueryClient } from "@tanstack/react-query";
 import { currentUser as mockClientUser } from "../mock/data/user";
-import { useAuth } from "../hooks/use-auth";
 import { supabase } from "../lib/supabase";
 
 export default function Login() {

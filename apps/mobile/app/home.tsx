@@ -293,6 +293,15 @@ export default function Home() {
         </TouchableOpacity>
         <TouchableOpacity
           className="items-center flex-1"
+          onPress={() => router.push("/guide" as any)}
+        >
+          <Ionicons name="library-outline" size={26} color="#A3B18A" />
+          <Text className="text-[11px] text-primary-light mt-[2px]">
+            Guia
+          </Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          className="items-center flex-1"
           onPress={() => router.push("/cart")}
         >
           <View>
