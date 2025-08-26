@@ -18,8 +18,8 @@ export const SellerHeader: React.FC<Props> = ({ name, avatar, rating, bio }) => 
           source={{ uri: avatar }}
           className="w-24 h-24 rounded-full mr-4"
         />
-        <View className="flex-1 items-center">
-          <Text className="text-lg font-semibold text-gray-900" numberOfLines={1}>
+        <View className="flex-1 items-center justify-center" style={{ marginLeft: -28 }}>
+          <Text className="text-lg font-semibold text-gray-900 text-center" numberOfLines={1}>
             {name}
           </Text>
         </View>
