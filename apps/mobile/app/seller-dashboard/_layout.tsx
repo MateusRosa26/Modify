@@ -75,8 +75,6 @@ export default function SellerDashboardLayout() {
       <Tabs.Screen name="size-tables/[id]" options={{ href: null }} />
       <Tabs.Screen name="size-tables/[id]/edit" options={{ href: null }} />
       <Tabs.Screen name="size-tables/[id]/edit/index" options={{ href: null }} />
-      <Tabs.Screen name="guide" options={{ href: null }} />
-      <Tabs.Screen name="guide/index" options={{ href: null }} />
 
     </Tabs>
   );

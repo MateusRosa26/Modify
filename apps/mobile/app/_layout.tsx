@@ -35,6 +35,13 @@ export default function RootLayout() {
                 })}
               />
               <Stack.Screen
+                name="seller-signup"
+                options={{ 
+                  title: "Criar Conta de Vendedor",
+                  headerBackVisible: false,
+                }}
+              />
+              <Stack.Screen
                 name="login"
                 options={() => ({ title: i18n.t("login.title") })}
               />
