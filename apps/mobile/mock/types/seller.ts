@@ -3,6 +3,7 @@ export interface Seller {
   name: string;
   avatar: string;
   rating: number;
+  bio?: string; // Descrição da loja
   type: 'designer' | 'loja'; // Obrigatório - diferenciação principal
   category?: 'personalizacao' | 'exclusivas' | 'designer' | 'loja'; // Mantido para compatibilidade
   tags?: string[]; // Características específicas (upcycling, eco-friendly, etc.)

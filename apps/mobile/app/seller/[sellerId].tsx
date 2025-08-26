@@ -77,6 +77,7 @@ export default function SellerScreen() {
         name={seller.name}
         avatar={seller.avatar}
         rating={seller.rating}
+        bio={seller.bio}
       />
 
       {/* Produtos */}
