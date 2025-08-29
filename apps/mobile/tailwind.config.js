@@ -116,6 +116,17 @@ module.exports = {
           800: "#1E40AF",
           900: "#1E3A8A",
         },
+        // Legacy alias to avoid breaking existing components (bg-primary, text-primary)
+        primary: {
+          DEFAULT: "#FFA368", // maps to brand-400
+          light: "#FFBC8E", // previous light shade
+        },
+        // Legacy secondary (olive) still referenced in some screens
+        secondary: {
+          DEFAULT: "#7A8450",
+          light: "#89945B",
+          dark: "#5F663C",
+        },
       },
     },
   },
