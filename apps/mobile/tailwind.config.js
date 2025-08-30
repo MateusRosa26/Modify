@@ -137,6 +137,11 @@ module.exports = {
         indicator: {
           counter: "#E63946", // quantity counters / notifications
         },
+
+        // Card backgrounds
+        cardBg: {
+          primary: "#F8FAFC", // default card background (ice white)
+        },
       },
     },
   },
