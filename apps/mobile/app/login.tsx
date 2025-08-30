@@ -11,7 +11,7 @@ import {
 import React, { useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useQueryClient } from "@tanstack/react-query";
-
+import { SafeLayout } from "../components/SafeLayout";
 
 import { supabase } from "../lib/supabase";
 
@@ -76,7 +76,8 @@ export default function Login() {
 
 
   return (
-         <View className="flex-1 justify-start items-center px-8 pt-4 pb-8 bg-background-surface">
+    <SafeLayout className="flex-1 bg-background-surface">
+      <View className="flex-1 justify-start items-center px-8 pt-4 pb-8">
                     <View className="w-full items-center mb-12">
          <Image
            source={require("../assets/images/logo-modify-green.png")}
@@ -168,6 +169,7 @@ export default function Login() {
            </Text>
          </TouchableOpacity>
        </View>
-    </View>
+      </View>
+    </SafeLayout>
   );
 }

@@ -13,6 +13,7 @@ import { useCart } from "../hooks/use-cart";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { WishlistCard } from "../components/WishlistCard";
+import { SafeLayout } from "../components/SafeLayout";
 
 const { width } = Dimensions.get('window');
 
@@ -35,9 +36,9 @@ export default function WishlistScreen() {
 
   if (items.length === 0) {
     return (
-      <View className="flex-1 bg-background-subtle">
+      <SafeLayout className="flex-1 bg-background-subtle">
         {/* Header */}
-        <View className="bg-background-surface px-4 py-6 border-b border-neutral-200">
+        <View className="bg-background-surface px-4 py-2 border-b border-neutral-200">
           <View className="flex-row items-center justify-between">
             <TouchableOpacity onPress={() => router.back()}>
               <Text className="text-icon-primary">
@@ -80,14 +81,14 @@ export default function WishlistScreen() {
             </TouchableOpacity>
           </View>
         </View>
-      </View>
+      </SafeLayout>
     );
   }
 
   return (
-    <View className="flex-1 bg-background-subtle">
+    <SafeLayout className="flex-1 bg-background-subtle">
       {/* Header */}
-      <View className="bg-background-surface px-4 py-6 border-b border-neutral-200">
+      <View className="bg-background-surface px-4 py-2 border-b border-neutral-200">
         <View className="flex-row items-center justify-between">
           <TouchableOpacity onPress={() => router.back()}>
             <Text className="text-icon-primary">
@@ -115,7 +116,7 @@ export default function WishlistScreen() {
             onRemove={removeItem}
           />
         )}
-      />
-    </View>
-  );
-}
+              />
+      </SafeLayout>
+    );
+  }

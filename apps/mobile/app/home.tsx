@@ -17,6 +17,7 @@ import { ProductCard } from "../components/ProductCard";
 import { ProductModal } from "../components/ProductModal";
 import { SearchBar } from "../components/SearchBar";
 import { CategoryType } from "../types/search";
+import { SafeLayout, ScreenContainer } from "../components/SafeLayout";
 
 export default function Home() {
   const router = useRouter();
@@ -54,18 +55,17 @@ export default function Home() {
   };
 
   return (
-    <View className="flex-1 bg-background">
+    <SafeLayout>
       <ScrollView
         className="flex-1"
         contentContainerStyle={{
-          paddingHorizontal: 18,
-          paddingTop: 48,
           paddingBottom: 88, // Espaço para a tab bar (68px + 20px de margem)
         }}
         showsVerticalScrollIndicator={false}
       >
+        <ScreenContainer>
       {/* Header */}
-      <View className="flex-row items-center justify-between mb-[18px]">
+      <View className="flex-row items-center justify-between mb-[18px] pt-4">
         <TouchableOpacity>
           <Text className="text-icon-primary">
             <Ionicons name="menu" size={28} color="currentColor" />
@@ -250,6 +250,7 @@ export default function Home() {
         </TouchableOpacity>
       </View>
       {/* Removed old Feature Products section as replaced by Em Alta */}
+        </ScreenContainer>
       </ScrollView>
       
       {/* Tab Bar fixa - Agora fora do ScrollView */}
@@ -334,6 +335,6 @@ export default function Home() {
           setSelectedProduct(null);
         }}
       />
-    </View>
+    </SafeLayout>
   );
 }

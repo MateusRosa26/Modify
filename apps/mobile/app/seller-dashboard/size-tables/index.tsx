@@ -10,6 +10,7 @@ import {
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useSizeTables } from '../../../hooks/use-size-tables';
+import { SafeLayout } from '../../../components/SafeLayout';
 
 export default function SizeTablesScreen() {
   const {
@@ -114,9 +115,9 @@ export default function SizeTablesScreen() {
   }
 
   return (
-    <View className="flex-1 bg-background">
+    <SafeLayout className="flex-1 bg-background">
       {/* Header */}
-      <View className="bg-cardBg-primary border-b border-neutral-200 px-6 py-4">
+      <View className="bg-cardBg-primary border-b border-neutral-200 px-6 py-2">
         <View className="flex-row items-center justify-between">
                      <TouchableOpacity
              onPress={() => router.push('/seller-dashboard/')}
@@ -365,6 +366,6 @@ export default function SizeTablesScreen() {
           </TouchableOpacity>
         </View>
       </ScrollView>
-    </View>
+    </SafeLayout>
   );
 }

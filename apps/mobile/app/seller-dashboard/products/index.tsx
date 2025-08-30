@@ -4,7 +4,6 @@ import {
   Text,
   FlatList,
   TouchableOpacity,
-  SafeAreaView,
   RefreshControl,
   ScrollView,
   Alert,
@@ -15,6 +14,7 @@ import {
   useSellerProducts,
   SellerProduct,
 } from "../../../hooks/use-seller-products";
+import { SafeLayout } from "../../../components/SafeLayout";
 
 type ProductStatus = "ACTIVE" | "DRAFT" | "ARCHIVED";
 
@@ -185,9 +185,9 @@ export default function SellerProducts() {
   }, [refetch]);
 
   return (
-    <SafeAreaView className="flex-1 bg-background">
+    <SafeLayout className="flex-1 bg-background">
       {/* Header */}
-      <View className="px-4 pt-4 pb-6 bg-cardBg-primary border-b border-neutral-100">
+      <View className="px-4 pt-2 pb-6 bg-cardBg-primary border-b border-neutral-100">
         <View className="flex-row items-center justify-between">
           <View>
             <Text className="text-2xl font-bold text-text-primary">Meus Produtos</Text>
@@ -267,6 +267,6 @@ export default function SellerProducts() {
           </View>
         }
       />
-    </SafeAreaView>
+    </SafeLayout>
   );
 }

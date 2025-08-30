@@ -15,6 +15,7 @@ import {
 import React, { useState, useEffect } from "react";
 import { supabase } from "../lib/supabase";
 import { Ionicons } from "@expo/vector-icons";
+import { SafeLayout } from "../components/SafeLayout";
 
 // Função para aplicar máscara de CPF
 const applyCPFMask = (value: string) => {
@@ -298,17 +299,19 @@ export default function SignUp() {
   };
 
   return (
-    <KeyboardAvoidingView 
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-      className="flex-1 bg-background-surface"
-    >
-      <ScrollView 
-        className="flex-1 px-6"
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 40 }}
+    <SafeLayout className="flex-1 bg-background-surface">
+      <KeyboardAvoidingView 
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        className="flex-1"
       >
-        {/* Header */}
-        <View className="items-center pt-12 pb-8">
+        <ScrollView 
+          className="flex-1"
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ paddingBottom: 40 }}
+        >
+          <View className="px-6">
+            {/* Header */}
+            <View className="items-center pt-4 pb-8">
           <Image
             source={require("../assets/images/logo-modify-green.png")}
             className="w-32 h-16 mb-4"
@@ -506,7 +509,9 @@ export default function SignUp() {
             </Text>
           </TouchableOpacity>
         </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
-  );
+            </View>
+          </ScrollView>
+        </KeyboardAvoidingView>
+      </SafeLayout>
+    );
 }

@@ -7,12 +7,13 @@ import {
   View,
   Image,
 } from "react-native";
+import { SafeLayout } from "../components/SafeLayout";
 
 export default function Welcome() {
   const router = useRouter();
   const { t } = useTranslation();
   return (
-    <View className="flex-1 bg-background">
+    <SafeLayout className="flex-1 bg-background">
       <ImageBackground
         source={require("../assets/images/welcome.png")}
         className="flex-1 w-full h-full"
@@ -46,6 +47,6 @@ export default function Welcome() {
           </TouchableOpacity>
         </View>
       </ImageBackground>
-    </View>
+    </SafeLayout>
   );
 }

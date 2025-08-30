@@ -15,6 +15,7 @@ import { useSearch } from "../hooks/use-search";
 import { ProductModal } from "../components/ProductModal";
 import { CartItemCard } from "../components/CartItemCard";
 import { Product } from "../mock/types/seller";
+import { SafeLayout } from "../components/SafeLayout";
 
 export default function CartScreen() {
   const { items, removeItem, clearCart, increaseQuantity, decreaseQuantity } = useCart();
@@ -55,9 +56,9 @@ export default function CartScreen() {
 
   if (items.length === 0) {
     return (
-      <View className="flex-1 bg-background-subtle">
+      <SafeLayout className="flex-1 bg-background-subtle">
         {/* Header */}
-        <View className="bg-cardBg-primary px-4 py-6 border-b border-neutral-200">
+        <View className="bg-cardBg-primary px-4 py-2 border-b border-neutral-200">
           <View className="flex-row items-center justify-between">
             <TouchableOpacity onPress={() => router.back()}>
               <Text className="text-icon-primary">
@@ -100,14 +101,14 @@ export default function CartScreen() {
             </TouchableOpacity>
           </View>
         </View>
-      </View>
+      </SafeLayout>
     );
   }
 
   return (
-    <View className="flex-1 bg-background-subtle">
+    <SafeLayout className="flex-1 bg-background-subtle">
       {/* Header */}
-      <View className="bg-cardBg-primary px-4 py-6 border-b border-neutral-200">
+      <View className="bg-cardBg-primary px-4 py-2 border-b border-neutral-200">
         <View className="flex-row items-center justify-between">
           <TouchableOpacity onPress={() => router.back()}>
             <Text className="text-icon-primary">
@@ -180,6 +181,6 @@ export default function CartScreen() {
           setSelectedProduct(null);
         }}
       />
-    </View>
+    </SafeLayout>
   );
 }

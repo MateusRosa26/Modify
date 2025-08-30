@@ -4,7 +4,6 @@ import {
   Text,
   ScrollView,
   TouchableOpacity,
-  SafeAreaView,
   Dimensions,
   ActivityIndicator,
 } from "react-native";
@@ -13,6 +12,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "../../hooks/use-auth";
 import { useSellerDashboard } from "../../hooks/use-seller-dashboard";
 import { useProfile } from "../../hooks/use-profile";
+import { SafeLayout } from "../../components/SafeLayout";
 
 const { width } = Dimensions.get("window");
 
@@ -156,21 +156,21 @@ export default function SellerDashboard() {
   // Loading state
   if (isLoading || isLoadingProfile) {
     return (
-      <SafeAreaView className="flex-1 bg-background items-center justify-center">
+      <SafeLayout className="flex-1 bg-background items-center justify-center">
         <Text className="text-success-500">
           <ActivityIndicator size="large" color="currentColor" />
         </Text>
         <Text className="mt-4 text-text-secondary">
           Carregando dashboard...
         </Text>
-      </SafeAreaView>
+      </SafeLayout>
     );
   }
 
   // Error state
   if (error) {
     return (
-      <SafeAreaView className="flex-1 bg-background items-center justify-center p-4">
+      <SafeLayout className="flex-1 bg-background items-center justify-center p-4">
         <Text className="text-error-500">
           <Ionicons name="alert-circle-outline" size={48} color="currentColor" />
         </Text>
@@ -186,14 +186,14 @@ export default function SellerDashboard() {
         >
           <Text className="text-white font-semibold">Tentar novamente</Text>
         </TouchableOpacity>
-      </SafeAreaView>
+      </SafeLayout>
     );
   }
 
   // Upgrade to seller prompt
   if (needsUpgrade) {
     return (
-      <SafeAreaView className="flex-1 bg-background items-center justify-center p-4">
+      <SafeLayout className="flex-1 bg-background items-center justify-center p-4">
         <Text className="text-icon-primary">
           <Ionicons name="storefront-outline" size={64} color="currentColor" />
         </Text>
@@ -220,15 +220,15 @@ export default function SellerDashboard() {
         <TouchableOpacity className="mt-4" onPress={() => router.push("/home")}>
           <Text className="text-text-secondary">Voltar ao início</Text>
         </TouchableOpacity>
-      </SafeAreaView>
+      </SafeLayout>
     );
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-background">
+    <SafeLayout className="flex-1 bg-background">
       <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
         {/* Header com saudação e ícone de Home */}
-        <View className="px-4 pt-4 pb-6 flex-row items-start justify-between">
+        <View className="px-4 pt-2 pb-6 flex-row items-start justify-between">
           <View className="flex-1">
                        <Text className="text-2xl font-bold text-text-primary mb-1">
              Olá, {profile?.first_name || user?.name || "Vendedor"}! 👋
@@ -433,7 +433,7 @@ export default function SellerDashboard() {
           </View>
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </SafeLayout>
   );
 }
 
