@@ -30,17 +30,19 @@ const StatCard = ({
   onPress?: () => void;
 }) => (
   <TouchableOpacity
-    className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 flex-1 mx-1"
+    className="bg-cardBg-primary rounded-xl p-4 shadow-sm border border-neutral-100 flex-1 mx-1"
     onPress={onPress}
     activeOpacity={0.7}
   >
     <View className="flex-row items-center justify-between mb-3">
       <Text className="text-sm font-medium text-text-secondary">{title}</Text>
-      <View className="w-8 h-8 bg-primary/10 rounded-lg items-center justify-center">
-        <Ionicons name={icon as any} size={16} color="#E6A57E" />
+      <View className="w-8 h-8 bg-brand-100 rounded-lg items-center justify-center">
+        <Text className="text-icon-primary">
+          <Ionicons name={icon as any} size={16} color="currentColor" />
+        </Text>
       </View>
     </View>
-    <Text className="text-xl font-bold text-text mb-1">{value}</Text>
+    <Text className="text-xl font-bold text-text-primary mb-1">{value}</Text>
     {subtitle && (
       <Text className="text-xs text-text-secondary">{subtitle}</Text>
     )}
@@ -82,10 +84,10 @@ const OrderItem = ({ order }: { order: any }) => {
   };
 
   return (
-    <View className="bg-white rounded-lg p-4 mb-3 shadow-sm border border-gray-100">
+    <View className="bg-cardBg-primary rounded-lg p-4 mb-3 shadow-sm border border-neutral-100">
       <View className="flex-row items-center justify-between mb-2">
-        <Text className="font-semibold text-text">{order.customer_name}</Text>
-        <Text className="font-bold text-black">
+        <Text className="font-semibold text-text-primary">{order.customer_name}</Text>
+        <Text className="font-bold text-text-primary">
           {formatCurrency(order.value)}
         </Text>
       </View>
@@ -101,7 +103,7 @@ const OrderItem = ({ order }: { order: any }) => {
           </Text>
         </View>
         <TouchableOpacity>
-          <Text className="text-black text-sm font-medium">Ver detalhes</Text>
+          <Text className="text-text-secondary text-sm font-medium">Ver detalhes</Text>
         </TouchableOpacity>
       </View>
     </View>
@@ -155,7 +157,9 @@ export default function SellerDashboard() {
   if (isLoading || isLoadingProfile) {
     return (
       <SafeAreaView className="flex-1 bg-background items-center justify-center">
-        <ActivityIndicator size="large" color="#E6A57E" />
+        <Text className="text-success-500">
+          <ActivityIndicator size="large" color="currentColor" />
+        </Text>
         <Text className="mt-4 text-text-secondary">
           Carregando dashboard...
         </Text>
@@ -167,15 +171,17 @@ export default function SellerDashboard() {
   if (error) {
     return (
       <SafeAreaView className="flex-1 bg-background items-center justify-center p-4">
-        <Ionicons name="alert-circle-outline" size={48} color="#EF4444" />
-        <Text className="text-lg font-semibold text-text mt-4 text-center">
+        <Text className="text-error-500">
+          <Ionicons name="alert-circle-outline" size={48} color="currentColor" />
+        </Text>
+        <Text className="text-lg font-semibold text-text-primary mt-4 text-center">
           Erro ao carregar dashboard
         </Text>
         <Text className="text-text-secondary mt-2 text-center">
           {error instanceof Error ? error.message : "Erro desconhecido"}
         </Text>
         <TouchableOpacity
-          className="bg-primary rounded-xl px-6 py-3 mt-4"
+          className="bg-cta rounded-xl px-6 py-3 mt-4"
           onPress={refetch}
         >
           <Text className="text-white font-semibold">Tentar novamente</Text>
@@ -188,8 +194,10 @@ export default function SellerDashboard() {
   if (needsUpgrade) {
     return (
       <SafeAreaView className="flex-1 bg-background items-center justify-center p-4">
-        <Ionicons name="storefront-outline" size={64} color="#E6A57E" />
-        <Text className="text-2xl font-bold text-text mt-4 text-center">
+        <Text className="text-icon-primary">
+          <Ionicons name="storefront-outline" size={64} color="currentColor" />
+        </Text>
+        <Text className="text-2xl font-bold text-text-primary mt-4 text-center">
           Torne-se um Vendedor
         </Text>
         <Text className="text-text-secondary mt-2 text-center">
@@ -197,7 +205,7 @@ export default function SellerDashboard() {
           como vendedor.
         </Text>
         <TouchableOpacity
-          className="bg-primary rounded-xl px-8 py-4 mt-6"
+          className="bg-cta rounded-xl px-8 py-4 mt-6"
           onPress={upgradeToSeller}
           disabled={isUpgrading}
         >
@@ -222,54 +230,56 @@ export default function SellerDashboard() {
         {/* Header com saudação e ícone de Home */}
         <View className="px-4 pt-4 pb-6 flex-row items-start justify-between">
           <View className="flex-1">
-            <Text className="text-2xl font-bold text-text mb-1">
-              Olá, {profile?.first_name || user?.name || "Vendedor"}! 👋
-            </Text>
+                       <Text className="text-2xl font-bold text-text-primary mb-1">
+             Olá, {profile?.first_name || user?.name || "Vendedor"}! 👋
+           </Text>
             <Text className="text-text-secondary">
               Gerencie seu negócio e acompanhe suas vendas
             </Text>
           </View>
-          <TouchableOpacity
-            accessibilityRole="button"
-            accessibilityLabel="Home"
-            onPress={() => router.push("/home")}
-            className="p-2 rounded-full bg-gray-100 ml-2"
-          >
-            <Ionicons name="home" size={20} color="#000" />
-          </TouchableOpacity>
+                     <TouchableOpacity
+             accessibilityRole="button"
+             accessibilityLabel="Home"
+             onPress={() => router.push("/home")}
+             className="p-2 rounded-full bg-neutral-100 ml-2"
+           >
+             <Text className="text-icon-neutral">
+               <Ionicons name="home" size={20} color="currentColor" />
+             </Text>
+           </TouchableOpacity>
         </View>
 
         {/* Quick Actions */}
         <View className="px-4 mb-6">
-          <Text className="text-lg font-semibold text-text mb-3">
-            Ações Rápidas
-          </Text>
+                     <Text className="text-lg font-semibold text-text-primary mb-3">
+             Ações Rápidas
+           </Text>
           <View className="flex-row gap-3">
-            <TouchableOpacity
-              className="bg-primary rounded-xl p-4 flex-1 items-center"
-              onPress={() => handleQuickAction("add-product")}
-            >
-              <Ionicons name="add-circle-outline" size={24} color="white" />
-              <Text className="text-white font-medium mt-1">
-                Adicionar Produto
-              </Text>
-            </TouchableOpacity>
+                         <TouchableOpacity
+               className="bg-cta rounded-xl p-4 flex-1 items-center"
+               onPress={() => handleQuickAction("add-product")}
+             >
+               <Ionicons name="add-circle-outline" size={24} color="white" />
+               <Text className="text-white font-medium mt-1">
+                 Adicionar Produto
+               </Text>
+             </TouchableOpacity>
 
-            <TouchableOpacity
-              className="bg-secondary rounded-xl p-4 flex-1 items-center"
-              onPress={() => handleQuickAction("view-orders")}
-            >
-              <Ionicons name="receipt-outline" size={24} color="white" />
-              <Text className="text-white font-medium mt-1">Ver Pedidos</Text>
-            </TouchableOpacity>
+             <TouchableOpacity
+               className="bg-brand-400 rounded-xl p-4 flex-1 items-center"
+               onPress={() => handleQuickAction("view-orders")}
+             >
+               <Ionicons name="receipt-outline" size={24} color="white" />
+               <Text className="text-white font-medium mt-1">Ver Pedidos</Text>
+             </TouchableOpacity>
           </View>
         </View>
 
         {/* Stats Grid */}
         <View className="px-4 mb-6">
-          <Text className="text-lg font-semibold text-text mb-3">
-            Estatísticas
-          </Text>
+                     <Text className="text-lg font-semibold text-text-primary mb-3">
+             Estatísticas
+           </Text>
 
           {/* Row 1 */}
           <View className="flex-row mb-3">
@@ -331,11 +341,11 @@ export default function SellerDashboard() {
         {/* Recent Orders */}
         <View className="px-4 mb-6">
           <View className="flex-row items-center justify-between mb-3">
-            <Text className="text-lg font-semibold text-text">
-              Pedidos Recentes
-            </Text>
+                         <Text className="text-lg font-semibold text-text-primary">
+               Pedidos Recentes
+             </Text>
             <TouchableOpacity onPress={() => handleQuickAction("view-orders")}>
-              <Text className="text-primary font-medium">Ver todos</Text>
+                             <Text className="text-text-secondary font-medium">Ver todos</Text>
             </TouchableOpacity>
           </View>
 
@@ -344,38 +354,82 @@ export default function SellerDashboard() {
               <OrderItem key={order.id} order={order} />
             ))
           ) : (
-            <View className="bg-white rounded-lg p-8 items-center">
-              <Ionicons name="receipt-outline" size={48} color="#E5E7EB" />
-              <Text className="text-text-secondary mt-2">
-                Nenhum pedido ainda
-              </Text>
-            </View>
+                         <View className="bg-cardBg-primary rounded-lg p-8 items-center">
+               <Text className="text-icon-neutral">
+                 <Ionicons name="receipt-outline" size={48} color="currentColor" />
+               </Text>
+               <Text className="text-text-secondary mt-2">
+                 Nenhum pedido ainda
+               </Text>
+             </View>
           )}
         </View>
 
         {/* Additional Actions */}
         <View className="px-4 pb-8">
-          <Text className="text-lg font-semibold text-text mb-3">
-            Mais Ações
-          </Text>
-          <View className="flex-row gap-3">
-            <TouchableOpacity
-              className="bg-white border border-primary rounded-xl p-4 flex-1 items-center"
-              onPress={() => handleQuickAction("messages")}
-            >
-              <Ionicons name="chatbubble-outline" size={24} color="#E6A57E" />
-              <Text className="text-primary font-medium mt-1">Mensagens</Text>
-            </TouchableOpacity>
+                     <Text className="text-lg font-semibold text-text-primary mb-3">
+             Mais Ações
+           </Text>
+          
+          {/* Row 1 */}
+          <View className="flex-row gap-3 mb-3">
+                         <TouchableOpacity
+               className="bg-cardBg-primary border border-brand-500 rounded-xl p-4 flex-1 items-center"
+               onPress={() => router.push("/seller-dashboard/settings")}
+             >
+               <Text className="text-icon-primary">
+                 <Ionicons name="settings-outline" size={24} color="currentColor" />
+               </Text>
+               <Text className="text-text-secondary font-medium mt-1">Configurações</Text>
+             </TouchableOpacity>
 
-            <TouchableOpacity
-              className="bg-white border border-secondary rounded-xl p-4 flex-1 items-center"
-              onPress={() => router.push("/seller-dashboard/settings")}
-            >
-              <Ionicons name="settings-outline" size={24} color="#7A8450" />
-              <Text className="text-secondary font-medium mt-1">
-                Configurações
-              </Text>
-            </TouchableOpacity>
+             <TouchableOpacity
+               className="bg-cardBg-primary border border-brand-400 rounded-xl p-4 flex-1 items-center"
+               onPress={() => router.push("/seller-dashboard/analytics")}
+             >
+               <Text className="text-icon-primary">
+                 <Ionicons name="analytics-outline" size={24} color="currentColor" />
+               </Text>
+               <Text className="text-text-secondary font-medium mt-1">Analytics</Text>
+             </TouchableOpacity>
+          </View>
+
+          {/* Row 2 */}
+          <View className="flex-row gap-3 mb-3">
+                         <TouchableOpacity
+               className="bg-cardBg-primary border border-info-300 rounded-xl p-4 flex-1 items-center"
+               onPress={() => router.push("/seller-dashboard/size-tables")}
+             >
+               <Text className="text-info-600">
+                 <Ionicons name="resize-outline" size={24} color="currentColor" />
+               </Text>
+               <Text className="text-info-700 font-medium mt-1">Tabelas</Text>
+             </TouchableOpacity>
+
+             <TouchableOpacity
+               className="bg-cardBg-primary border border-neutral-300 rounded-xl p-4 flex-1 items-center"
+               onPress={() => router.push("/seller-dashboard/chat")}
+             >
+               <Text className="text-icon-neutral">
+                 <Ionicons name="chatbubble-outline" size={24} color="currentColor" />
+               </Text>
+               <Text className="text-text-secondary font-medium mt-1">Chat</Text>
+             </TouchableOpacity>
+          </View>
+
+          {/* Row 3 */}
+          <View className="flex-row gap-3">
+                         <TouchableOpacity
+               className="bg-cardBg-primary border border-neutral-300 rounded-xl p-4 flex-1 items-center"
+               onPress={() => router.push("/seller-dashboard/reviews")}
+             >
+               <Text className="text-icon-neutral">
+                 <Ionicons name="star-outline" size={24} color="currentColor" />
+               </Text>
+               <Text className="text-text-secondary font-medium mt-1">Avaliações</Text>
+             </TouchableOpacity>
+
+            <View className="flex-1" />
           </View>
         </View>
       </ScrollView>
@@ -389,24 +443,24 @@ const ChartWeekly = () => {
   const labels = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
   const max = Math.max(...data);
 
-  return (
-    <View className="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
-      <Text className="font-semibold text-text mb-4">
-        Vendas da Semana (R$)
-      </Text>
-      <View className="flex-row items-end justify-between h-48">
-        {data.map((v, idx) => (
-          <View key={idx} className="items-center flex-1 mx-1">
-            <View
-              style={{ height: (v / max) * 160 }}
-              className="w-full bg-primary rounded-t-md"
-            />
-            <Text className="text-xs mt-1 text-text-secondary">
-              {labels[idx]}
-            </Text>
-          </View>
-        ))}
-      </View>
-    </View>
-  );
+     return (
+     <View className="bg-cardBg-primary rounded-xl p-4 shadow-sm border border-neutral-100">
+       <Text className="font-semibold text-text-primary mb-4">
+         Vendas da Semana (R$)
+       </Text>
+       <View className="flex-row items-end justify-between h-48">
+         {data.map((v, idx) => (
+           <View key={idx} className="items-center flex-1 mx-1">
+             <View
+               style={{ height: (v / max) * 160 }}
+               className="w-full bg-brand-500 rounded-t-md"
+             />
+             <Text className="text-xs mt-1 text-text-secondary">
+               {labels[idx]}
+             </Text>
+           </View>
+         ))}
+       </View>
+     </View>
+   );
 };

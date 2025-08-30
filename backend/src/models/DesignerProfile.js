@@ -62,6 +62,15 @@ DesignerProfile.init(
     brand_name: {
       type: DataTypes.STRING(100),
     },
+    razao_social: {
+      type: DataTypes.STRING(200),
+    },
+    nome_fantasia: {
+      type: DataTypes.STRING(200),
+    },
+    store_address: {
+      type: DataTypes.TEXT,
+    },
     bio: {
       type: DataTypes.TEXT,
     },
@@ -102,6 +111,10 @@ DesignerProfile.init(
     profile_image: {
       type: DataTypes.STRING,
       comment: "URL da imagem de perfil",
+    },
+    cover_image: {
+      type: DataTypes.STRING,
+      comment: "URL da imagem de capa da loja",
     },
     portfolio_images: {
       type: DataTypes.JSON,

@@ -88,37 +88,37 @@ export default function SearchResults() {
   return (
     <View className="flex-1 bg-background">
       {/* Header */}
-      <View className="bg-white px-4 py-3 pt-12 border-b border-gray-200">
+      <View className="bg-background-surface px-4 py-3 pt-12 border-b border-neutral-200">
         <View className="flex-row items-center justify-between">
           <TouchableOpacity onPress={handleBack}>
-            <Ionicons name="arrow-back" size={24} color="#374151" />
+            <Text className="text-icon-neutral">
+              <Ionicons name="arrow-back" size={24} color="currentColor" />
+            </Text>
           </TouchableOpacity>
-          <Text className="text-lg font-semibold text-gray-900 flex-1 text-center">
+          <Text className="text-lg font-semibold text-text-primary flex-1 text-center">
             Resultados
           </Text>
           <TouchableOpacity onPress={clearFilters}>
-            <Text className="text-primary font-medium">Limpar</Text>
+            <Text className="text-brand-500 font-medium">Limpar</Text>
           </TouchableOpacity>
         </View>
 
         {/* Filtros aplicados */}
-        <Text className="text-sm text-gray-600 mt-2 text-center">
+        <Text className="text-sm text-text-muted mt-2 text-center">
           {getFilterText()}
         </Text>
 
         {/* Contador de resultados */}
-        {(hasSearched || displayProducts.length > 0) && (
-          <Text className="text-xs text-gray-500 mt-1 text-center">
-            {isSearching
-              ? "Buscando..."
-              : `${displayProducts.length} produto${displayProducts.length !== 1 ? "s" : ""} encontrado${displayProducts.length !== 1 ? "s" : ""}`}
+        {hasSearched && (
+          <Text className="text-xs text-text-muted mt-1 text-center">
+            {isSearching ? 'Buscando...' : `${results.length} produto${results.length !== 1 ? 's' : ''} encontrado${results.length !== 1 ? 's' : ''}`}
           </Text>
         )}
       </View>
 
       {/* SearchBar para refinar busca */}
-      <View className="px-4 pb-2 bg-white border-b border-gray-100">
-        <SearchBar
+      <View className="px-4 pb-2 bg-background-surface border-b border-neutral-100">
+        <SearchBar 
           onCategorySelect={handleCategorySelect}
           onSearch={handleTextSearch}
           navigateOnSubmit={false}
@@ -138,15 +138,22 @@ export default function SearchResults() {
       >
         {isSearching ? (
           <View className="flex-1 justify-center items-center py-20">
-            <Text className="text-gray-500 text-lg">Buscando produtos...</Text>
+            <Text className="text-text-muted text-lg">Buscando produtos...</Text>
           </View>
-        ) : displayProducts.length === 0 ? (
+        ) : !hasSearched ? (
           <View className="flex-1 justify-center items-center py-20">
-            <Ionicons name="sad-outline" size={48} color="#9CA3AF" />
-            <Text className="text-gray-500 text-lg mt-4">
-              Nenhum produto encontrado
+            <Text className="text-icon-primary">
+              <Ionicons name="search" size={48} color="currentColor" />
             </Text>
-            <Text className="text-gray-400 text-sm mt-2 text-center">
+            <Text className="text-text-muted text-lg mt-4">Faça uma busca para ver resultados</Text>
+          </View>
+        ) : results.length === 0 ? (
+          <View className="flex-1 justify-center items-center py-20">
+            <Text className="text-icon-secondary">
+              <Ionicons name="sad-outline" size={48} color="currentColor" />
+            </Text>
+            <Text className="text-text-muted text-lg mt-4">Nenhum produto encontrado</Text>
+            <Text className="text-text-muted text-sm mt-2 text-center">
               Tente ajustar os filtros ou usar termos diferentes
             </Text>
           </View>

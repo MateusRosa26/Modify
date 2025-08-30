@@ -22,12 +22,13 @@ const userService = {
       last_name,
       user_type = "CLIENT",
       phone,
+      cpf,
       birth_date,
     } = data;
 
     const existingUser = await User.findOne({
       where: {
-        [Op.or]: [{ email }, { username }],
+        [Op.or]: [{ email }, { username }, { cpf }],
       },
     });
     if (existingUser) {
@@ -42,6 +43,7 @@ const userService = {
       last_name,
       user_type,
       phone,
+      cpf,
       birth_date,
     });
 

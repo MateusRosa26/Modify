@@ -37,10 +37,7 @@ export default function Onboarding() {
     if (current < slides.length - 1) {
       setCurrent(current + 1);
     } else {
-      try {
-        await AsyncStorage.setItem("onboarding_done", "true");
-      } catch {}
-      router.replace("/login");
+      router.push("/login");
     }
   };
 

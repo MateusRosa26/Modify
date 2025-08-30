@@ -34,14 +34,14 @@ export default function CheckoutScreen() {
   };
 
   return (
-    <ScrollView
-      style={{ flex: 1, backgroundColor: "#fff" }}
-      contentContainerStyle={{ padding: 16 }}
-    >
-      <Text style={{ fontSize: 24, fontWeight: "bold", marginBottom: 16 }}>
+         <ScrollView
+       className="flex-1 bg-background"
+       contentContainerStyle={{ padding: 16 }}
+     >
+      <Text className="text-2xl font-bold mb-4 text-text-primary">
         Checkout
       </Text>
-      <Text style={{ fontSize: 18, fontWeight: "bold", marginBottom: 8 }}>
+      <Text className="text-lg font-bold mb-2 text-text-primary">
         Resumo do Pedido
       </Text>
       <FlatList
@@ -51,95 +51,57 @@ export default function CheckoutScreen() {
         }
         renderItem={({ item }) => (
           <View
-            style={{
-              flexDirection: "row",
-              alignItems: "center",
-              marginBottom: 12,
-              borderBottomWidth: 1,
-              borderColor: "#eee",
-              paddingBottom: 8,
-            }}
+            className="flex-row items-center mb-3 border-b border-neutral-200 pb-2"
           >
             {item.image && (
               <Image
                 source={{ uri: item.image }}
-                style={{
-                  width: 48,
-                  height: 48,
-                  borderRadius: 8,
-                  marginRight: 10,
-                }}
+                className="w-12 h-12 rounded-lg mr-2.5"
               />
             )}
-            <View style={{ flex: 1 }}>
-              <Text style={{ fontWeight: "bold" }}>{item.name}</Text>
+            <View className="flex-1">
+              <Text className="font-bold text-text-primary">{item.name}</Text>
               {item.color && (
-                <Text style={{ color: "#555" }}>Cor: {item.color}</Text>
+                <Text className="text-text-muted">Cor: {item.color}</Text>
               )}
               {item.size && (
-                <Text style={{ color: "#555" }}>Tamanho: {item.size}</Text>
+                <Text className="text-text-muted">Tamanho: {item.size}</Text>
               )}
-              <Text style={{ color: "#7A8450" }}>Qtd: {item.quantity}</Text>
+              <Text className="text-brand-500">Qtd: {item.quantity}</Text>
             </View>
-            <Text style={{ fontWeight: "bold", color: "#7A8450" }}>
+            <Text className="font-bold text-brand-500">
               R$ {(item.price * item.quantity).toFixed(2)}
             </Text>
           </View>
         )}
         scrollEnabled={false}
       />
-      <Text style={{ fontSize: 18, fontWeight: "bold", marginTop: 12 }}>
+      <Text className="text-lg font-bold mt-3 text-text-primary">
         Total: R$ {totalValue.toFixed(2)}
       </Text>
-      <Text
-        style={{
-          fontSize: 18,
-          fontWeight: "bold",
-          marginTop: 24,
-          marginBottom: 8,
-        }}
-      >
+      <Text className="text-lg font-bold mt-6 mb-2 text-text-primary">
         Endereço de Entrega
       </Text>
       <TextInput
         placeholder="Digite seu endereço completo"
         value={address}
         onChangeText={setAddress}
-        style={{
-          borderWidth: 1,
-          borderColor: "#ccc",
-          borderRadius: 8,
-          padding: 10,
-          marginBottom: 16,
-        }}
+        className="border border-neutral-300 rounded-lg p-2.5 mb-4"
       />
-      <Text style={{ fontSize: 18, fontWeight: "bold", marginBottom: 8 }}>
+      <Text className="text-lg font-bold mb-2 text-text-primary">
         Forma de Pagamento
       </Text>
       <TextInput
         placeholder="Ex: Cartão de crédito, Pix, etc."
         value={payment}
         onChangeText={setPayment}
-        style={{
-          borderWidth: 1,
-          borderColor: "#ccc",
-          borderRadius: 8,
-          padding: 10,
-          marginBottom: 24,
-        }}
+        className="border border-neutral-300 rounded-lg p-2.5 mb-6"
       />
       <TouchableOpacity
         onPress={handleFinish}
-        style={{ backgroundColor: "#7A8450", padding: 16, borderRadius: 8 }}
+        className="bg-cta p-4 rounded-lg"
       >
-        <Text
-          style={{
-            color: "#fff",
-            fontWeight: "bold",
-            fontSize: 16,
-            textAlign: "center",
-          }}
-        >
+        <Text className="text-white font-bold text-base text-center">
           Finalizar Pedido
         </Text>
       </TouchableOpacity>

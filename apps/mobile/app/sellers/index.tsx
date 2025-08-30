@@ -6,36 +6,24 @@ import {
   Image,
   TouchableOpacity,
   FlatList,
-  Dimensions,
-} from "react-native";
-import { useRouter } from "expo-router";
-import { useSellers } from "../../mock/hooks/useSellers";
-
-const categories = [
-  { key: "personalizacao", label: "Personalização" },
-  { key: "exclusivas", label: "Exclusivas" },
-  { key: "designer", label: "Designer" },
-  { key: "loja", label: "Lojas" },
-] as const;
+} from 'react-native';
+import { useRouter } from 'expo-router';
+import { useSellers } from '../../mock/hooks/useSellers';
+import { SELLER_CATEGORIES, SellerCategory } from '../../constants/seller-categories';
+import { getTagStyle } from '../../constants/seller-tags';
 
 export default function SellersList() {
   const { data: allSellers = [] } = useSellers();
   const router = useRouter();
 
-  const [selected, setSelected] = useState<
-    (typeof categories)[number]["key"] | null
-  >(null);
+  const [selected, setSelected] = useState<string | null>(null);
 
   const sellers = useMemo(() => {
     if (!selected) return allSellers;
-    if (selected === "loja")
-      return allSellers.filter((s) => (s.category ?? "loja") === "loja");
     return allSellers.filter((s) => s.category === selected);
   }, [allSellers, selected]);
 
-  const width = Dimensions.get("window").width;
-
-  const renderCylinder = (cat: (typeof categories)[number]) => {
+  const renderCylinder = (cat: SellerCategory) => {
     const active = selected === cat.key;
     return (
       <TouchableOpacity
@@ -46,13 +34,8 @@ export default function SellersList() {
         }`}
         style={{ elevation: active ? 3 : 0 }}
       >
-        <Text
-          className={
-            active
-              ? "text-white text-base font-bold text-center"
-              : "text-gray-700 text-base font-semibold text-center"
-          }
-        >
+        <Text className="text-2xl mb-1">{cat.icon}</Text>
+        <Text className={active ? 'text-white text-xs font-bold text-center' : 'text-gray-700 text-xs font-semibold text-center'}>
           {cat.label}
         </Text>
       </TouchableOpacity>
@@ -76,36 +59,22 @@ export default function SellersList() {
         >
           {item.name}
         </Text>
-        <Text className="text-gray-600 mb-2 text-base">
-          ⭐ {item.rating.toFixed(1)}
-        </Text>
-        {/* tags */}
+        <Text className="text-gray-600 mb-2 text-base">⭐ {item.rating.toFixed(1)}</Text>
+        {/* tags com design melhorado usando constantes */}
         <View className="flex-row flex-wrap" style={{ gap: 6 }}>
-          {item.tags?.map((t: string, index: number) => (
-            <View
-              key={t}
-              className={`px-3 py-2 rounded-full ${
-                index % 3 === 0
-                  ? "bg-blue-50 border border-blue-200"
-                  : index % 3 === 1
-                    ? "bg-green-50 border border-green-200"
-                    : "bg-purple-50 border border-purple-200"
-              }`}
-            >
-              <Text
-                className={`text-sm ${
-                  index % 3 === 0
-                    ? "text-blue-600"
-                    : index % 3 === 1
-                      ? "text-green-600"
-                      : "text-purple-600"
-                }`}
-                numberOfLines={1}
+          {item.tags?.map((t: string, index: number) => {
+            const tagStyle = getTagStyle(t);
+            return (
+              <View 
+                key={t} 
+                className={`px-3 py-2 rounded-full border ${tagStyle.backgroundColor}`}
               >
-                {t}
-              </Text>
-            </View>
-          ))}
+                <Text className={`text-sm font-medium ${tagStyle.color}`} numberOfLines={1}>
+                  {t}
+                </Text>
+              </View>
+            );
+          })}
         </View>
       </View>
     </TouchableOpacity>
@@ -113,24 +82,30 @@ export default function SellersList() {
 
   return (
     <View className="flex-1 bg-white">
-      {/* Banner com cilindros de filtro */}
-      <View style={{ width }} className="flex-row">
-        <View className="flex-1 bg-secondary/10 items-center py-6 flex-row justify-center">
-          {renderCylinder(categories[0])}
-          {renderCylinder(categories[1])}
-        </View>
-        <View className="flex-1 bg-secondary/20 items-center py-6 flex-row justify-center">
-          {renderCylinder(categories[2])}
-          {renderCylinder(categories[3])}
-        </View>
+      {/* Header com título */}
+      <View className="bg-white px-4 py-4 border-b border-gray-200">
+        <Text className="text-2xl font-bold text-gray-900 text-center">Lojas & Designers</Text>
+        <Text className="text-gray-600 text-center mt-1">Descubra estilos únicos</Text>
       </View>
 
-      {/* Sellers list */}
+      {/* Banner com cilindros de filtro - Ajustado o espaçamento */}
+      <View className="bg-gray-50 py-6">
+        <ScrollView 
+          horizontal 
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ paddingHorizontal: 16 }}
+        >
+          {SELLER_CATEGORIES.map(renderCylinder)}
+        </ScrollView>
+      </View>
+
+      {/* Sellers list - Ajustado o espaçamento superior */}
       <FlatList
         data={sellers}
         keyExtractor={(s) => s.id}
         renderItem={renderSeller}
-        contentContainerStyle={{ paddingVertical: 16, paddingBottom: 32 }}
+        contentContainerStyle={{ paddingTop: 16, paddingBottom: 32 }}
+        showsVerticalScrollIndicator={false}
       />
     </View>
   );

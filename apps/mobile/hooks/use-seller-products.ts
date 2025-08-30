@@ -20,7 +20,7 @@ export interface SellerProduct {
   // Relacionamentos
   category_id: string;
   brand_id: string;
-  designer_id: string;
+  seller_id: string;
   company_id: string;
 }
 
@@ -50,16 +50,21 @@ export function useSellerProducts() {
         throw new Error("Usuário não autenticado");
       }
 
-      // Obter company_id (se existir) para filtrar produtos
-      let companyId: string | null = null;
-      try {
-        const { data: companyUser } = await supabase
-          .from("company_users")
-          .select("company_id")
-          .eq("user_id", user.id)
-          .maybeSingle();
-        companyId = companyUser?.company_id ?? null;
-      } catch {}
+      // Buscar o designer_profile do usuário
+      const { data: sellerProfile, error: sellerError } = await supabase
+        .from("seller_profiles")
+        .select("id")
+        .eq("user_id", user.id)
+        .single();
+
+      if (sellerError) {
+        console.error("Erro ao buscar designer profile:", sellerError);
+        throw new Error("Erro ao buscar perfil do vendedor");
+      }
+
+      if (!sellerProfile) {
+        throw new Error("Perfil de vendedor não encontrado");
+      }
 
       // Buscar produtos do vendedor
       let productsData: any[] | null = null;
@@ -87,28 +92,28 @@ export function useSellerProducts() {
             brand_id,
             company_id
           `
-          )
-          .order("created_at", { ascending: false });
-        const { data } = await (companyId
-          ? query.eq("company_id", companyId)
-          : query);
-        productsData = data || [];
-      } catch (err: any) {
-        if (err?.code === "42703") {
-          // fallback para colunas antigas
-          const { data, error } = await supabase
-            .from("products")
-            .select(
-              `id,name,slug,description,short_description,price,sale_price,status,views_count,sales_count,favorites_count,stock_quantity,created_at,updated_at,category_id,brand_id,designer_id`
-            )
-            .eq("designer_id", user.id)
-            .order("created_at", { ascending: false });
-          productsData = data || [];
-          productsError = error;
-        } else {
-          productsError = err;
-        }
-      }
+          id,
+          name,
+          slug,
+          description,
+          short_description,
+          price,
+          sale_price,
+          status,
+          views_count,
+          sales_count,
+          favorites_count,
+          stock_quantity,
+          created_at,
+          updated_at,
+          category_id,
+          brand_id,
+          seller_id,
+          company_id
+        `
+        )
+        .eq("seller_id", sellerProfile.id)
+        .order("created_at", { ascending: false });
 
       if (productsError) {
         console.error("Erro ao buscar produtos:", productsError);
@@ -127,13 +132,13 @@ export function useSellerProducts() {
       }
 
       // Buscar o designer_profile do usuário
-      const { data: designerProfile, error: designerError } = await supabase
-        .from("designer_profiles")
+      const { data: sellerProfile, error: sellerError } = await supabase
+        .from("seller_profiles")
         .select("id")
         .eq("user_id", user.id)
         .single();
 
-      if (designerError) {
+      if (sellerError) {
         throw new Error("Erro ao buscar perfil do vendedor");
       }
 
@@ -141,7 +146,7 @@ export function useSellerProducts() {
         .from("products")
         .insert({
           ...productData,
-          designer_id: designerProfile.id,
+          seller_id: sellerProfile.id,
           company_id: user.id, // Usar user.id como company_id
           slug: productData.name.toLowerCase().replace(/\s+/g, "-"),
           status: "DRAFT",

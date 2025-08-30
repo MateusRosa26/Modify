@@ -3,8 +3,9 @@ export interface Seller {
   name: string;
   avatar: string;
   rating: number;
+  bio?: string; // Descrição da loja
   type: 'designer' | 'loja'; // Obrigatório - diferenciação principal
-  category?: 'personalizacao' | 'exclusivas' | 'designer' | 'loja'; // Mantido para compatibilidade
+  category: 'sustentavel' | 'exclusivo' | 'casual' | 'premium' | 'vintage' | 'streetwear' | 'formal' | 'esportivo'; // Nova categoria baseada no estilo
   tags?: string[]; // Características específicas (upcycling, eco-friendly, etc.)
   sales?: number; // Número de vendas para scoring
   reviewCount?: number; // Quantidade de avaliações para scoring

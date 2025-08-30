@@ -28,6 +28,21 @@ const registerValidation = [
     .withMessage("Password must be at least 6 characters"),
   body("first_name").notEmpty().withMessage("First name is required"),
   body("last_name").notEmpty().withMessage("Last name is required"),
+  body("phone")
+    .notEmpty()
+    .withMessage("Phone number is required")
+    .matches(/^\+?1?\d{9,15}$/)
+    .withMessage("Invalid phone number format"),
+  body("cpf")
+    .notEmpty()
+    .withMessage("CPF is required")
+    .matches(/^\d{3}\.\d{3}\.\d{3}-\d{2}$/)
+    .withMessage("Invalid CPF format"),
+  body("birth_date")
+    .notEmpty()
+    .withMessage("Birth date is required")
+    .isISO8601()
+    .withMessage("Invalid date format"),
   body("user_type")
     .optional()
     .isIn(["CLIENT", "DESIGNER"])

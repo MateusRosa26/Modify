@@ -77,27 +77,20 @@ export default function NewPasswordScreen() {
 
   return (
     <KeyboardAvoidingView
-      style={{ flex: 1, backgroundColor: "#fff" }}
+      className="flex-1 bg-background-surface"
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
-      <View style={{ flex: 1, padding: 24, justifyContent: "center" }}>
-        <Text style={{ fontWeight: "bold", fontSize: 20, marginBottom: 16 }}>
+      <View className="flex-1 p-6 justify-center">
+        <Text className="font-bold text-xl mb-4 text-text-primary">
           {t("forgotPassword.newPasswordTitle") || "Nova Senha"}
         </Text>
-        <Text style={{ color: "#555", marginBottom: 32 }}>
+        <Text className="text-text-muted mb-8">
           {t("forgotPassword.newPasswordInstruction") ||
             "Digite sua nova senha"}
         </Text>
-        <View style={{ marginBottom: 20 }}>
+        <View className="mb-5">
           <TextInput
-            style={{
-              borderWidth: 1,
-              borderColor: "#eee",
-              borderRadius: 8,
-              paddingHorizontal: 12,
-              height: 48,
-              marginBottom: 8,
-            }}
+            className="border border-neutral-200 rounded-lg px-3 h-12 mb-2"
             placeholder={
               t("forgotPassword.passwordPlaceholder") || "Nova senha"
             }
@@ -106,56 +99,46 @@ export default function NewPasswordScreen() {
             onChangeText={setPassword}
           />
           <TouchableOpacity
-            style={{ position: "absolute", right: 16, top: 12 }}
+            className="absolute right-4 top-3"
             onPress={() => setShowPassword((v) => !v)}
           >
-            <Text style={{ color: "#bbb" }}>{showPassword ? "🙈" : "👁️"}</Text>
+            <Text className="text-icon-neutral">{showPassword ? "🙈" : "👁️"}</Text>
           </TouchableOpacity>
         </View>
-        <View style={{ marginBottom: 32 }}>
+                <View className="mb-8">
           <TextInput
-            style={{
-              borderWidth: 1,
-              borderColor: "#eee",
-              borderRadius: 8,
-              paddingHorizontal: 12,
-              height: 48,
-              marginBottom: 8,
-            }}
+            className="border border-neutral-200 rounded-lg px-3 h-12 mb-2"
             placeholder={
               t("forgotPassword.confirmPasswordPlaceholder") ||
-              "Confirmar senha"
+                "Confirmar senha"
             }
             secureTextEntry={!showConfirm}
             value={confirm}
             onChangeText={setConfirm}
           />
           <TouchableOpacity
-            style={{ position: "absolute", right: 16, top: 12 }}
+            className="absolute right-4 top-3"
             onPress={() => setShowConfirm((v) => !v)}
           >
-            <Text style={{ color: "#bbb" }}>{showConfirm ? "🙈" : "👁️"}</Text>
+            <Text className="text-icon-neutral">{showConfirm ? "🙈" : "👁️"}</Text>
           </TouchableOpacity>
         </View>
         {error && (
-          <Text style={{ color: "red", marginBottom: 16, textAlign: "center" }}>
+          <Text className="text-error-500 mb-4 text-center">
             {error}
           </Text>
         )}
         <TouchableOpacity
-          style={{
-            backgroundColor: isLoading ? "#888" : "#111",
-            borderRadius: 24,
-            paddingVertical: 14,
-            alignItems: "center",
-          }}
+          className={`rounded-3xl py-3.5 items-center ${
+            isLoading ? 'bg-neutral-400' : 'bg-cta'
+          }`}
           onPress={handleConfirm}
           disabled={!password || !confirm || password !== confirm || isLoading}
         >
           {isLoading ? (
             <ActivityIndicator color="#fff" />
           ) : (
-            <Text style={{ color: "#fff", fontWeight: "bold", fontSize: 16 }}>
+            <Text className="text-white font-bold text-base">
               {t("forgotPassword.confirm") || "Confirmar"}
             </Text>
           )}

@@ -7,44 +7,225 @@ import {
   TouchableOpacity,
   View,
   ActivityIndicator,
+  ScrollView,
+  KeyboardAvoidingView,
+  Platform,
+  Alert,
 } from "react-native";
 import React, { useState, useEffect } from "react";
 import { supabase } from "../lib/supabase";
+import { Ionicons } from "@expo/vector-icons";
+
+// Função para aplicar máscara de CPF
+const applyCPFMask = (value: string) => {
+  const numbers = value.replace(/\D/g, '');
+  return numbers.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
+};
+
+// Função para aplicar máscara de telefone
+const applyPhoneMask = (value: string) => {
+  const numbers = value.replace(/\D/g, '');
+  if (numbers.length <= 11) {
+    return numbers.replace(/(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
+  }
+  return value;
+};
+
+// Função para aplicar máscara de data
+const applyDateMask = (value: string) => {
+  const numbers = value.replace(/\D/g, '');
+  if (numbers.length <= 8) {
+    return numbers.replace(/(\d{2})(\d{2})(\d{4})/, '$1/$2/$3');
+  }
+  return value;
+};
+
+// Função para validar CPF
+const validateCPF = (cpf: string) => {
+  const numbers = cpf.replace(/\D/g, '');
+  if (numbers.length !== 11) return false;
+  
+  // Verificar se todos os dígitos são iguais
+  if (/^(\d)\1{10}$/.test(numbers)) return false;
+  
+  // Validar primeiro dígito verificador
+  let sum = 0;
+  for (let i = 0; i < 9; i++) {
+    sum += parseInt(numbers[i]) * (10 - i);
+  }
+  let remainder = (sum * 10) % 11;
+  if (remainder === 10 || remainder === 11) remainder = 0;
+  if (remainder !== parseInt(numbers[9])) return false;
+  
+  // Validar segundo dígito verificador
+  sum = 0;
+  for (let i = 0; i < 10; i++) {
+    sum += parseInt(numbers[i]) * (11 - i);
+  }
+  remainder = (sum * 10) % 11;
+  if (remainder === 10 || remainder === 11) remainder = 0;
+  if (remainder !== parseInt(numbers[10])) return false;
+  
+  return true;
+};
+
+// Função para validar email
+const validateEmail = (email: string) => {
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  return emailRegex.test(email);
+};
+
+// Função para validar data de nascimento
+const validateBirthDate = (date: string) => {
+  // Converter formato DD/MM/AAAA para AAAA-MM-DD
+  const parts = date.split('/');
+  if (parts.length !== 3) return 0;
+  
+  const day = parseInt(parts[0]);
+  const month = parseInt(parts[1]) - 1; // Mês começa em 0
+  const year = parseInt(parts[2]);
+  
+  const birthDate = new Date(year, month, day);
+  const today = new Date();
+  
+  // Verificar se a data é válida
+  if (birthDate.getDate() !== day || birthDate.getMonth() !== month || birthDate.getFullYear() !== year) {
+    return 0;
+  }
+  
+  const age = today.getFullYear() - birthDate.getFullYear();
+  const monthDiff = today.getMonth() - birthDate.getMonth();
+  
+  if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+    return age - 1;
+  }
+  return age;
+};
 
 export default function SignUp() {
   const router = useRouter();
   const { t } = useTranslation();
   const params = useLocalSearchParams();
 
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [userType, setUserType] = useState<"CLIENT" | "SELLER">("CLIENT");
-  const [registerError, setRegisterError] = useState<any>(null);
-  const [isRegisterLoading, setIsRegisterLoading] = useState(false);
+  // Estados do formulário
+  const [formData, setFormData] = useState({
+    email: "",
+    fullName: "",
+    whatsapp: "",
+    cpf: "",
+    birthDate: "",
+    instagram: "",
+    password: "",
+    confirmPassword: "",
+  });
 
-  // Receber o tipo de usuário dos parâmetros da rota
-  useEffect(() => {
-    if (params.userType) {
-      setUserType(params.userType as "CLIENT" | "SELLER");
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [isRegisterLoading, setIsRegisterLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+  const userType = "CLIENT"; // Focando apenas no cadastro de usuário por enquanto
+
+  // Função para atualizar campos do formulário
+  const handleInputChange = (field: string, value: string) => {
+    let processedValue = value;
+
+    // Aplicar máscaras
+    if (field === 'cpf') {
+      processedValue = applyCPFMask(value);
+    } else if (field === 'whatsapp') {
+      processedValue = applyPhoneMask(value);
+    } else if (field === 'birthDate') {
+      processedValue = applyDateMask(value);
     }
-  }, [params.userType]);
+
+    setFormData(prev => ({ ...prev, [field]: processedValue }));
+    
+    // Limpar erro do campo quando usuário começa a digitar
+    if (errors[field]) {
+      setErrors(prev => ({ ...prev, [field]: "" }));
+    }
+  };
+
+  // Função para validar campos
+  const validateField = (field: string, value: string) => {
+    switch (field) {
+      case 'email':
+        if (!value) return "E-mail é obrigatório";
+        if (!validateEmail(value)) return "E-mail inválido";
+        break;
+      case 'fullName':
+        if (!value) return "Nome completo é obrigatório";
+        if (value.trim().split(' ').length < 2) return "Digite nome e sobrenome";
+        break;
+      case 'whatsapp':
+        if (!value) return "WhatsApp é obrigatório";
+        if (value.replace(/\D/g, '').length < 11) return "WhatsApp inválido";
+        break;
+      case 'cpf':
+        if (!value) return "CPF é obrigatório";
+        if (!validateCPF(value)) return "CPF inválido";
+        break;
+      case 'birthDate':
+        if (!value) return "Data de nascimento é obrigatória";
+        if (value.length < 10) return "Data de nascimento incompleta";
+        const age = validateBirthDate(value);
+        if (age < 18) return "Você deve ter pelo menos 18 anos";
+        if (age > 120) return "Data de nascimento inválida";
+        break;
+      case 'password':
+        if (!value) return "Senha é obrigatória";
+        if (value.length < 6) return "Senha deve ter pelo menos 6 caracteres";
+        break;
+      case 'confirmPassword':
+        if (!value) return "Confirme sua senha";
+        if (value !== formData.password) return "Senhas não coincidem";
+        break;
+    }
+    return "";
+  };
+
+  // Função para validar todo o formulário
+  const validateForm = () => {
+    const newErrors: Record<string, string> = {};
+    
+    Object.keys(formData).forEach(field => {
+      const error = validateField(field, formData[field as keyof typeof formData]);
+      if (error) {
+        newErrors[field] = error;
+      }
+    });
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
 
   const handleRegister = async () => {
-    setRegisterError(null);
+    if (!validateForm()) {
+      Alert.alert("Erro", "Por favor, corrija os erros no formulário");
+      return;
+    }
+
     setIsRegisterLoading(true);
     try {
-      console.log("Iniciando registro com email:", email, "tipo:", userType);
+      // Separar nome completo em primeiro e último nome
+      const nameParts = formData.fullName.trim().split(' ');
+      const firstName = nameParts[0];
+      const lastName = nameParts.slice(1).join(' ');
+
+      // Converter data de nascimento para formato ISO
+      const dateParts = formData.birthDate.split('/');
+      const birthDateISO = `${dateParts[2]}-${dateParts[1]}-${dateParts[0]}`;
+
+      console.log("Iniciando registro com email:", formData.email);
 
       const normalizedEmail = email.trim().toLowerCase();
       const { error, data } = await supabase.auth.signUp({
-        email: normalizedEmail,
-        password,
+        email: formData.email,
+        password: formData.password,
         options: {
           data: {
-            username: normalizedEmail,
+            username: formData.email,
             first_name: firstName,
             last_name: lastName,
             user_type: userType,
@@ -54,7 +235,7 @@ export default function SignUp() {
 
       if (error) {
         console.log("Erro no signUp:", error);
-        setRegisterError(error);
+        Alert.alert("Erro", error.message || "Erro ao criar conta");
         setIsRegisterLoading(false);
         return;
       }
@@ -95,214 +276,265 @@ export default function SignUp() {
 
         const { error: upsertError, data: upsertData } = await supabase
           .from("users")
-          .upsert(upsertPayload, { onConflict: "id" })
+          .insert([
+            {
+              id,
+              email: formData.email,
+              username: formData.email,
+              first_name: firstName,
+              last_name: lastName,
+              user_type: userType,
+              phone: formData.whatsapp.replace(/\D/g, ''),
+              cpf: formData.cpf,
+              birth_date: birthDateISO,
+              is_verified: false,
+              is_email_verified: false,
+              is_active: true,
+              created_at: new Date().toISOString(),
+              updated_at: new Date().toISOString(),
+            },
+          ])
           .select();
 
-        if (upsertError) {
-          console.log("Erro ao upsert na tabela users:", upsertError);
-          setRegisterError(upsertError);
+        if (insertError) {
+          console.log("Erro ao inserir na tabela users:", insertError);
+          Alert.alert("Erro", "Erro ao salvar dados do usuário");
           setIsRegisterLoading(false);
           return;
         }
 
-        console.log(
-          "Usuário sincronizado com sucesso na tabela users:",
-          upsertData
-        );
+        console.log("Usuário inserido com sucesso na tabela users:", insertData);
+      }
 
-        // Se for SELLER, criar perfil do vendedor (seller_profiles)
-        if (userType === "SELLER") {
-          try {
-            const { error: sellerErr } = await supabase
-              .from("seller_profiles")
-              .insert([
-                {
-                  user_id: id,
-                  brand_name:
-                    `${firstName} ${lastName}`.trim() || normalizedEmail,
-                  bio: "",
-                  specializations: [],
-                  experience_level: "BEGINNER",
-                  years_of_experience: 0,
-                  profile_image: null,
-                  portfolio_images: [],
-                  website_url: null,
-                  instagram_handle: null,
-                  min_price_range: null,
-                  max_price_range: null,
-                  accepts_custom_orders: true,
-                  accepts_upcycling: false,
-                  lead_time_days: 14,
-                  total_orders: 0,
-                  completed_orders: 0,
-                  average_rating: 0,
-                  total_reviews: 0,
-                  is_verified: false,
-                  is_active: true,
-                  is_accepting_orders: true,
-                },
-              ]);
-            if (sellerErr) {
-              console.log("Erro ao criar seller_profiles:", sellerErr);
-            }
-          } catch (e) {
-            console.log(
-              "Tabela seller_profiles ausente ou RLS bloqueando; seguir sem bloquear cadastro.",
-              e
-            );
+      Alert.alert(
+        "Sucesso!", 
+        "Conta criada com sucesso! Verifique seu e-mail para confirmar a conta.",
+        [
+          {
+            text: "OK",
+            onPress: () => router.replace("/home")
           }
-        }
-      }
+        ]
+      );
 
-      // Redirecionar baseado no tipo de usuário
-      if (userType === "SELLER") {
-        router.replace("/seller-dashboard");
-      } else {
-        router.replace("/home");
-      }
     } catch (err) {
       console.log("Erro inesperado:", err);
-      setRegisterError(err);
+      Alert.alert("Erro", "Erro inesperado ao criar conta");
     } finally {
       setIsRegisterLoading(false);
     }
   };
 
   return (
-    <View className="flex-1 justify-center items-center p-[6vw] bg-white">
-      <View className="w-full items-center">
-        <Image
-          source={require("../assets/images/logo-modify-green.png")}
-          className="w-[32vw] h-[16vh] mb-[2vh]"
-          resizeMode="contain"
-          accessibilityLabel="Logo Modify"
-        />
-      </View>
-      <Text className="text-[6vw] font-bold mb-[3vh] text-center">
-        {userType === "SELLER"
-          ? "Criar Conta de Vendedor"
-          : t("signup.title").replace(
-              /(\bempresa\b|\bapp\b|\bplataforma\b)/gi,
-              "Modify"
-            )}
-      </Text>
-
-      {/* Indicador do tipo de conta selecionado */}
-      <View className="w-full max-w-[340px] mb-[2vh]">
-        <View className="bg-gray-100 rounded-[3vw] p-[2vh] items-center">
-          <Text className="text-[4vw] font-medium text-gray-700">
-            {userType === "CLIENT"
-              ? "👤 Conta de Usuário"
-              : "🏪 Conta de Vendedor"}
-          </Text>
-          <Text className="text-[3vw] text-gray-500 mt-1">
-            {userType === "CLIENT"
-              ? "Para comprar produtos"
-              : "Para vender seus produtos"}
-          </Text>
-        </View>
-      </View>
-
-      <TextInput
-        className="w-full max-w-[340px] h-[6vh] border-b border-black rounded-[3vw] px-[4vw] mb-[2vh] bg-white/80"
-        placeholder={t("signup.name")}
-        value={firstName}
-        onChangeText={setFirstName}
-      />
-      <TextInput
-        className="w-full max-w-[340px] h-[6vh] border-b border-black rounded-[3vw] px-[4vw] mb-[2vh] bg-white/80"
-        placeholder={t("signup.surname") || "Sobrenome"}
-        value={lastName}
-        onChangeText={setLastName}
-      />
-      <TextInput
-        className="w-full max-w-[340px] h-[6vh] border-b border-black rounded-[3vw] px-[4vw] mb-[2vh] bg-white/80"
-        placeholder={t("signup.email")}
-        keyboardType="email-address"
-        autoCapitalize="none"
-        value={email}
-        onChangeText={setEmail}
-      />
-      <TextInput
-        className="w-full max-w-[340px] h-[6vh] border-b border-black rounded-[3vw] px-[4vw] mb-[2vh] bg-white/80"
-        placeholder={t("signup.password")}
-        secureTextEntry
-        value={password}
-        onChangeText={setPassword}
-      />
-      <TextInput
-        className="w-full max-w-[340px] h-[6vh] border-b border-black rounded-[3vw] px-[4vw] mb-[2vh] bg-white/80"
-        placeholder={t("signup.confirmPassword")}
-        secureTextEntry
-        value={confirmPassword}
-        onChangeText={setConfirmPassword}
-      />
-      {registerError && (
-        <Text style={{ color: "red", marginBottom: 8 }}>
-          {registerError instanceof Error
-            ? registerError.message
-            : "Registration failed"}
-        </Text>
-      )}
-      <TouchableOpacity
-        className="max-w-[340px] bg-secondary py-[2vh] px-[8vw] rounded-[6vw] items-center mt-[1vh] mb-[2vh]"
-        onPress={handleRegister}
-        disabled={
-          !firstName ||
-          !lastName ||
-          !email ||
-          !password ||
-          !confirmPassword ||
-          password !== confirmPassword ||
-          isRegisterLoading
-        }
+    <KeyboardAvoidingView 
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      className="flex-1 bg-background-surface"
+    >
+      <ScrollView 
+        className="flex-1 px-6"
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: 40 }}
       >
-        {isRegisterLoading ? (
-          <ActivityIndicator color="#fff" />
-        ) : (
-          <Text className="text-white font-bold text-[4vw]">
-            {userType === "SELLER"
-              ? "Criar Conta de Vendedor"
-              : t("signup.button")}
+        {/* Header */}
+        <View className="items-center pt-12 pb-8">
+          <Image
+            source={require("../assets/images/logo-modify-green.png")}
+            className="w-32 h-16 mb-4"
+            resizeMode="contain"
+            accessibilityLabel="Logo Modify"
+          />
+          <Text className="text-2xl font-bold text-center text-text-primary">
+            Criar Conta de Usuário
           </Text>
-        )}
-      </TouchableOpacity>
-      <View className="flex-row justify-center items-center mb-[2vh]">
-        <View className="w-[10vw] h-[10vw] rounded-full overflow-hidden bg-white mx-[2vw] items-center justify-center">
-          <Image
-            source={require("../assets/images/apple.png")}
-            className="w-full h-full"
-            resizeMode="contain"
-          />
+          <Text className="text-sm text-text-muted text-center mt-2">
+            Preencha seus dados para começar
+          </Text>
         </View>
-        <View className="w-[10vw] h-[10vw] rounded-full overflow-hidden bg-white mx-[2vw] items-center justify-center">
-          <Image
-            source={require("../assets/images/google.png")}
-            className="w-full h-full"
-            resizeMode="contain"
-          />
+
+        {/* Formulário */}
+        <View className="space-y-4">
+          {/* E-mail */}
+          <View>
+            <Text className="text-sm font-medium text-text-secondary mb-2">
+              Seu melhor e-mail <Text className="text-red-500">*</Text>
+            </Text>
+            <View className={`border rounded-lg px-4 py-3 ${errors.email ? 'border-error-500' : 'border-neutral-300'}`}>
+              <TextInput
+                className="text-base"
+                placeholder="exemplo@email.com"
+                keyboardType="email-address"
+                autoCapitalize="none"
+                value={formData.email}
+                onChangeText={(value) => handleInputChange('email', value)}
+              />
+            </View>
+            {errors.email && <Text className="text-red-500 text-sm mt-1">{errors.email}</Text>}
+          </View>
+
+          {/* Nome Completo */}
+          <View>
+            <Text className="text-sm font-medium text-text-secondary mb-2">
+              Nome Completo <Text className="text-red-500">*</Text>
+            </Text>
+            <View className={`border rounded-lg px-4 py-3 ${errors.fullName ? 'border-error-500' : 'border-neutral-300'}`}>
+              <TextInput
+                className="text-base"
+                placeholder="Nome e sobrenome"
+                autoCapitalize="words"
+                value={formData.fullName}
+                onChangeText={(value) => handleInputChange('fullName', value)}
+              />
+            </View>
+            {errors.fullName && <Text className="text-red-500 text-sm mt-1">{errors.fullName}</Text>}
+          </View>
+
+          {/* WhatsApp */}
+          <View>
+            <Text className="text-sm font-medium text-text-secondary mb-2">
+              WhatsApp <Text className="text-red-500">*</Text>
+            </Text>
+            <View className={`border rounded-lg px-4 py-3 ${errors.whatsapp ? 'border-error-500' : 'border-neutral-300'}`}>
+              <TextInput
+                className="text-base"
+                placeholder="(11) 99999-9999"
+                keyboardType="phone-pad"
+                value={formData.whatsapp}
+                onChangeText={(value) => handleInputChange('whatsapp', value)}
+              />
+            </View>
+            {errors.whatsapp && <Text className="text-red-500 text-sm mt-1">{errors.whatsapp}</Text>}
+          </View>
+
+          {/* CPF */}
+          <View>
+            <Text className="text-sm font-medium text-text-secondary mb-2">
+              CPF <Text className="text-red-500">*</Text>
+            </Text>
+            <View className={`border rounded-lg px-4 py-3 ${errors.cpf ? 'border-error-500' : 'border-neutral-300'}`}>
+              <TextInput
+                className="text-base"
+                placeholder="000.000.000-00"
+                keyboardType="numeric"
+                value={formData.cpf}
+                onChangeText={(value) => handleInputChange('cpf', value)}
+              />
+            </View>
+            {errors.cpf && <Text className="text-red-500 text-sm mt-1">{errors.cpf}</Text>}
+          </View>
+
+          {/* Data de Nascimento */}
+          <View>
+            <Text className="text-sm font-medium text-text-secondary mb-2">
+              Data de Nascimento <Text className="text-red-500">*</Text>
+            </Text>
+            <View className={`border rounded-lg px-4 py-3 ${errors.birthDate ? 'border-error-500' : 'border-neutral-300'}`}>
+              <TextInput
+                className="text-base"
+                placeholder="DD/MM/AAAA"
+                keyboardType="numeric"
+                value={formData.birthDate}
+                onChangeText={(value) => handleInputChange('birthDate', value)}
+              />
+            </View>
+            {errors.birthDate && <Text className="text-red-500 text-sm mt-1">{errors.birthDate}</Text>}
+          </View>
+
+          {/* Instagram */}
+          <View>
+            <Text className="text-sm font-medium text-text-secondary mb-2">
+              Instagram <Text className="text-text-muted">(Opcional)</Text>
+            </Text>
+            <View className="border border-neutral-300 rounded-lg px-4 py-3">
+              <TextInput
+                className="text-base"
+                placeholder="@seu_usuario"
+                autoCapitalize="none"
+                value={formData.instagram}
+                onChangeText={(value) => handleInputChange('instagram', value)}
+              />
+            </View>
+          </View>
+
+          {/* Senha */}
+          <View>
+            <Text className="text-sm font-medium text-text-secondary mb-2">
+              Senha <Text className="text-red-500">*</Text>
+            </Text>
+            <View className={`border rounded-lg px-4 py-3 flex-row items-center ${errors.password ? 'border-error-500' : 'border-neutral-300'}`}>
+              <TextInput
+                className="flex-1 text-base"
+                placeholder="Mínimo 6 caracteres"
+                secureTextEntry={!showPassword}
+                value={formData.password}
+                onChangeText={(value) => handleInputChange('password', value)}
+              />
+              <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
+                <Text className="text-icon-neutral">
+                  <Ionicons 
+                    name={showPassword ? "eye-off" : "eye"} 
+                    size={20} 
+                    color="currentColor" 
+                  />
+                </Text>
+              </TouchableOpacity>
+            </View>
+            {errors.password && <Text className="text-red-500 text-sm mt-1">{errors.password}</Text>}
+          </View>
+
+          {/* Confirmar Senha */}
+          <View>
+            <Text className="text-sm font-medium text-text-secondary mb-2">
+              Confirmar Senha <Text className="text-red-500">*</Text>
+            </Text>
+            <View className={`border rounded-lg px-4 py-3 flex-row items-center ${errors.confirmPassword ? 'border-error-500' : 'border-neutral-300'}`}>
+              <TextInput
+                className="flex-1 text-base"
+                placeholder="Digite a senha novamente"
+                secureTextEntry={!showConfirmPassword}
+                value={formData.confirmPassword}
+                onChangeText={(value) => handleInputChange('confirmPassword', value)}
+              />
+              <TouchableOpacity onPress={() => setShowConfirmPassword(!showConfirmPassword)}>
+                <Text className="text-icon-neutral">
+                  <Ionicons 
+                    name={showConfirmPassword ? "eye-off" : "eye"} 
+                    size={20} 
+                    color="currentColor" 
+                  />
+                </Text>
+              </TouchableOpacity>
+            </View>
+            {errors.confirmPassword && <Text className="text-red-500 text-sm mt-1">{errors.confirmPassword}</Text>}
+          </View>
         </View>
-        <View className="w-[10vw] h-[10vw] rounded-full overflow-hidden bg-white mx-[2vw] items-center justify-center">
-          <Image
-            source={require("../assets/images/facebook.png")}
-            className="w-full h-full"
-            resizeMode="contain"
-          />
-        </View>
-      </View>
-      <View className="flex-row items-center justify-center">
-        <Text className="text-[3.5vw]">
-          {t("signup.alreadyAccount").replace(
-            /(\bempresa\b|\bapp\b|\bplataforma\b)/gi,
-            "Modify"
+
+        {/* Botão de Cadastro */}
+        <TouchableOpacity
+          className={`mt-8 py-4 rounded-full items-center ${isRegisterLoading ? 'bg-neutral-400' : 'bg-cta'}`}
+          onPress={handleRegister}
+          disabled={isRegisterLoading}
+        >
+          {isRegisterLoading ? (
+            <ActivityIndicator color="#fff" />
+          ) : (
+            <Text className="text-white font-bold text-base">
+              Criar Conta
+            </Text>
           )}
-        </Text>
-        <TouchableOpacity onPress={() => router.push("/login")}>
-          <Text className="font-bold ml-[1.5vw] text-[3.5vw]">
-            {t("signup.login")}
-          </Text>
         </TouchableOpacity>
-      </View>
-    </View>
+
+        {/* Link para Login */}
+        <View className="flex-row items-center justify-center mt-6">
+          <Text className="text-sm text-text-muted">
+            Já tem uma conta?
+          </Text>
+          <TouchableOpacity onPress={() => router.push("/login")}>
+            <Text className="font-bold ml-1 text-sm text-brand-500">
+              Fazer login
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }

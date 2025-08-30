@@ -164,19 +164,12 @@ export default function VerificationCodeScreen() {
   if (isLoading) {
     return (
       <KeyboardAvoidingView
-        style={{ flex: 1, backgroundColor: "#fff" }}
+        className="flex-1 bg-background-surface"
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
-        <View
-          style={{
-            flex: 1,
-            padding: 24,
-            justifyContent: "center",
-            alignItems: "center",
-          }}
-        >
+        <View className="flex-1 p-6 justify-center items-center">
           <ActivityIndicator size="large" color="#111" />
-          <Text style={{ marginTop: 16, color: "#555", textAlign: "center" }}>
+          <Text className="mt-4 text-text-muted text-center">
             {t("forgotPassword.verifyingToken") ||
               "Verificando token de recuperação..."}
           </Text>
@@ -187,50 +180,32 @@ export default function VerificationCodeScreen() {
 
   return (
     <KeyboardAvoidingView
-      style={{ flex: 1, backgroundColor: "#fff" }}
+      className="flex-1 bg-background-surface"
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
-      <View style={{ flex: 1, padding: 24, justifyContent: "center" }}>
-        <Text
-          style={{
-            fontWeight: "bold",
-            fontSize: 20,
-            marginBottom: 16,
-            textAlign: "center",
-          }}
-        >
+      <View className="flex-1 p-6 justify-center">
+        <Text className="font-bold text-xl mb-4 text-center text-text-primary">
           ❌ Erro na Verificação
         </Text>
 
-        <Text style={{ color: "#555", marginBottom: 32, textAlign: "center" }}>
+        <Text className="text-text-muted mb-8 text-center">
           {error}
         </Text>
 
         <TouchableOpacity
-          style={{
-            backgroundColor: "#007AFF",
-            borderRadius: 24,
-            paddingVertical: 14,
-            alignItems: "center",
-            marginBottom: 16,
-          }}
+          className="bg-info-500 rounded-3xl py-3.5 items-center mb-4"
           onPress={handleRequestNewLink}
         >
-          <Text style={{ color: "#fff", fontWeight: "bold", fontSize: 16 }}>
+          <Text className="text-white font-bold text-base">
             Solicitar Novo Link
           </Text>
         </TouchableOpacity>
 
         <TouchableOpacity
-          style={{
-            backgroundColor: "#111",
-            borderRadius: 24,
-            paddingVertical: 14,
-            alignItems: "center",
-          }}
+          className="bg-cta rounded-3xl py-3.5 items-center"
           onPress={handleBackToLogin}
         >
-          <Text style={{ color: "#fff", fontWeight: "bold", fontSize: 16 }}>
+          <Text className="text-white font-bold text-base">
             {t("forgotPassword.backToLogin") || "Voltar ao Login"}
           </Text>
         </TouchableOpacity>

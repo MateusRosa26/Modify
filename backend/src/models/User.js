@@ -103,6 +103,13 @@ User.init(
         is: /^\+?1?\d{9,15}$/,
       },
     },
+    cpf: {
+      type: DataTypes.STRING(14),
+      unique: true,
+      validate: {
+        is: /^\d{3}\.\d{3}\.\d{3}-\d{2}$/,
+      },
+    },
     birth_date: {
       type: DataTypes.DATEONLY,
     },

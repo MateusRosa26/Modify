@@ -94,111 +94,165 @@ export default function Home() {
         }}
         showsVerticalScrollIndicator={false}
       >
-        {/* Header */}
-        <View className="flex-row items-center justify-between mb-[18px]">
-          <TouchableOpacity>
-            <Ionicons name="menu" size={28} color="#7A8450" />
+      {/* Header */}
+      <View className="flex-row items-center justify-between mb-[18px]">
+        <TouchableOpacity>
+          <Text className="text-icon-primary">
+            <Ionicons name="menu" size={28} color="currentColor" />
+          </Text>
+        </TouchableOpacity>
+        <Text className="text-[22px] font-bold text-black">Modify</Text>
+        <View style={{ flexDirection: "row", alignItems: "center" }}>
+          <TouchableOpacity style={{ marginRight: 12 }}>
+            <Text className="text-icon-primary"><Ionicons name="notifications-outline" size={26} color="currentColor" /></Text>
           </TouchableOpacity>
-          <Text className="text-[22px] font-bold text-black">Modify</Text>
-          <View style={{ flexDirection: "row", alignItems: "center" }}>
-            <TouchableOpacity style={{ marginRight: 12 }}>
-              <Ionicons
-                name="notifications-outline"
-                size={26}
-                color="#7A8450"
-              />
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={{ marginRight: 12 }}
-              onPress={() => router.push("/wishlist")}
-            >
-              <View>
-                <Ionicons name="heart-outline" size={26} color="#7A8450" />
-                {wishlistCount > 0 && (
-                  <View
-                    style={{
-                      position: "absolute",
-                      top: -6,
-                      right: -6,
-                      backgroundColor: "#e63946",
-                      borderRadius: 8,
-                      minWidth: 16,
-                      height: 16,
-                      justifyContent: "center",
-                      alignItems: "center",
-                      paddingHorizontal: 4,
-                    }}
-                  >
-                    <Text
-                      style={{
-                        color: "white",
-                        fontSize: 10,
-                        fontWeight: "bold",
-                      }}
-                    >
-                      {wishlistCount}
-                    </Text>
-                  </View>
-                )}
-              </View>
-            </TouchableOpacity>
-            <TouchableOpacity onPress={() => router.push("/cart")}>
-              <View>
-                <Ionicons name="cart-outline" size={26} color="#7A8450" />
-                {cartCount > 0 && (
-                  <View
-                    style={{
-                      position: "absolute",
-                      top: -6,
-                      right: -6,
-                      backgroundColor: "#e63946",
-                      borderRadius: 8,
-                      minWidth: 16,
-                      height: 16,
-                      justifyContent: "center",
-                      alignItems: "center",
-                      paddingHorizontal: 4,
-                    }}
-                  >
-                    <Text
-                      style={{
-                        color: "white",
-                        fontSize: 10,
-                        fontWeight: "bold",
-                      }}
-                    >
-                      {cartCount}
-                    </Text>
-                  </View>
-                )}
-              </View>
-            </TouchableOpacity>
+          <TouchableOpacity
+            style={{ marginRight: 12 }}
+            onPress={() => router.push("/wishlist")}
+          >
+            <View>
+              <Text className="text-icon-primary"><Ionicons name="heart-outline" size={26} color="currentColor" /></Text>
+                             {wishlistCount > 0 && (
+                 <View
+                   className="absolute -top-2 -right-2 bg-indicator-counter rounded-full min-w-5 h-5 justify-center items-center px-1"
+                 >
+                   <Text className="text-white text-xs font-bold">
+                     {wishlistCount}
+                   </Text>
+                 </View>
+               )}
+            </View>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={() => router.push("/cart")}>
+            <View>
+              <Text className="text-icon-primary"><Ionicons name="cart-outline" size={26} color="currentColor" /></Text>
+                             {cartCount > 0 && (
+                 <View
+                   className="absolute -top-2 -right-2 bg-indicator-counter rounded-full min-w-5 h-5 justify-center items-center px-1"
+                 >
+                   <Text className="text-white text-xs font-bold">
+                     {cartCount}
+                   </Text>
+                 </View>
+               )}
+            </View>
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      {/* SearchBar Component - Modular e Reutilizável */}
+      <SearchBar 
+        onCategorySelect={handleCategorySelect}
+        onSearch={handleTextSearch}
+        className=""
+      />
+      {/* Banner Promocional */}
+      <View className="w-full h-[140px] rounded-[18px] overflow-hidden flex-row items-center mb-[22px] bg-background-surface">
+        <Image
+          source={{ uri: "https://images.unsplash.com/photo-1521334884684-d80222895322?auto=format&fit=crop&w=800&q=60" }}
+          resizeMode="cover"
+          className="flex-1 h-full"
+        />
+        {/* Texto sobreposto */}
+        <View className="absolute left-0 top-0 bottom-0 right-0 bg-black/20" />
+        <View className="absolute left-4 bottom-4">
+          <Text className="text-[18px] font-bold text-white mb-[2px]">
+            Autumn Collection
+          </Text>
+          <Text className="text-[15px] text-white mb-[6px]">2024</Text>
+        </View>
+      </View>
+      {/* Em Alta */}
+      <View className="mb-[18px]">
+        <View className="flex-row justify-between items-center mb-[10px] px-[2px]">
+          <Text className="text-[17px] font-bold text-text-primary">Em Alta</Text>
+          <TouchableOpacity onPress={() => router.push("/trending")}>
+            <Text className="text-[13px] font-medium text-text-secondary">
+              Show all
+            </Text>
+          </TouchableOpacity>
+        </View>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+          {productsEmAlta.map((prod) => (
+            <ProductCard
+              key={prod.id}
+              product={prod}
+              width={120}
+              onPress={() => {
+                setSelectedProduct(prod);
+                setModalVisible(true);
+              }}
+            />
+          ))}
+        </ScrollView>
+      </View>
+
+      {/* Recomendados */}
+      <View className="mb-[18px]">
+        <View className="flex-row justify-between items-center mb-[10px] px-[2px]">
+          <Text className="text-[17px] font-bold text-text-primary">Recomendados</Text>
+          <TouchableOpacity>
+            <Text className="text-[13px] font-medium text-text-secondary">Show all</Text>
+          </TouchableOpacity>
+        </View>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+          {productsRecomendados.map((prod) => (
+            <ProductCard
+              key={prod.id}
+              product={prod}
+              width={120}
+              onPress={() => {
+                setSelectedProduct(prod);
+                setModalVisible(true);
+              }}
+            />
+          ))}
+        </ScrollView>
+      </View>
+
+      {/* Melhores Designers */}
+      <View className="mb-[18px]">
+        <View className="flex-row justify-between items-center mb-[10px] px-[2px]">
+          <Text className="text-[17px] font-bold text-text-primary">
+            Melhores Designers
+          </Text>
+          <TouchableOpacity onPress={() => router.push("/designers")}>
+            <Text className="text-[13px] font-medium text-text-secondary">
+              Show all
+            </Text>
+          </TouchableOpacity>
+        </View>
+        <TouchableOpacity 
+          className="mb-[12px] w-full"
+          onPress={() => router.push("/designers")}
+          activeOpacity={0.8}
+        >
+          <View className="w-full h-[100px] bg-background-surface rounded-[14px] flex-row items-center overflow-hidden shadow-md">
+            <Image
+              source={{ uri: "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?auto=format&fit=crop&w=400&q=60" }}
+              resizeMode="cover"
+              className="w-[100px] h-full"
+            />
+            <View className="flex-1 pl-[18px] justify-center">
+              <Text className="text-[13px] text-text-secondary mb-[2px]">
+                Descubra designers exclusivos
+              </Text>
+              <Text className="text-[16px] font-bold text-text-primary">
+                Peças únicas e personalizadas
+              </Text>
+            </View>
           </View>
         </View>
 
-        {/* SearchBar Component - Modular e Reutilizável */}
-        <SearchBar
-          onCategorySelect={handleCategorySelect}
-          onSearch={handleTextSearch}
-          navigateOnSubmit={false}
-          resetSignal={resetKey}
-          selectedCategoryOverride={pendingCategory}
-          className=""
-        />
-        {/* Banner Promocional */}
-        <View className="w-full h-[140px] rounded-[18px] overflow-hidden flex-row items-center mb-[22px] bg-white">
-          <Image
-            source={{
-              uri: "https://images.unsplash.com/photo-1521334884684-d80222895322?auto=format&fit=crop&w=800&q=60",
-            }}
-            resizeMode="cover"
-            className="flex-1 h-full"
-          />
-          {/* Texto sobreposto */}
-          <View className="absolute left-0 top-0 bottom-0 right-0 bg-black/20" />
-          <View className="absolute left-4 bottom-4">
-            <Text className="text-[18px] font-bold text-white mb-[2px]">
-              Autumn Collection
+      {/* Melhores Lojas */}
+      <View className="mb-[18px]">
+        <View className="flex-row justify-between items-center mb-[10px] px-[2px]">
+          <Text className="text-[17px] font-bold text-text-primary">
+            Melhores Lojas
+          </Text>
+          <TouchableOpacity onPress={() => router.push("/stores")}>
+            <Text className="text-[13px] font-medium text-text-secondary">
+              Show all
             </Text>
             <Text className="text-[15px] text-white mb-[6px]">2024</Text>
           </View>
@@ -291,18 +345,25 @@ export default function Home() {
             </View>
           </TouchableOpacity>
         </View>
-
-        {/* Melhores Lojas */}
-        <View className="mb-[18px]">
-          <View className="flex-row justify-between items-center mb-[10px] px-[2px]">
-            <Text className="text-[17px] font-bold text-primary">
-              Melhores Lojas
-            </Text>
-            <TouchableOpacity onPress={() => router.push("/stores")}>
-              <Text className="text-[13px] font-medium text-primary-light">
-                Show all
+        <TouchableOpacity 
+          className="mb-[12px] w-full"
+          onPress={() => router.push("/stores")}
+          activeOpacity={0.8}
+        >
+          <View className="w-full h-[100px] bg-background-surface rounded-[14px] flex-row items-center overflow-hidden shadow-md">
+            <Image
+              source={{ uri: "https://images.unsplash.com/photo-1520975957406-1d5030023964?auto=format&fit=crop&w=400&q=60" }}
+              resizeMode="cover"
+              className="w-[100px] h-full"
+            />
+            <View className="flex-1 pl-[18px] justify-center">
+              <Text className="text-[13px] text-text-secondary mb-[2px]">
+                Descubra lojas renomadas
               </Text>
-            </TouchableOpacity>
+              <Text className="text-[16px] font-bold text-text-primary">
+                Marcas e tendências premium
+              </Text>
+            </View>
           </View>
           <TouchableOpacity
             className="mb-[12px] w-full"
@@ -332,18 +393,27 @@ export default function Home() {
       </ScrollView>
 
       {/* Tab Bar fixa - Agora fora do ScrollView */}
-      <View className="absolute left-0 right-0 bottom-0 h-[68px] bg-white flex-row items-center justify-around border-t border-primary-light z-50 shadow-lg">
+      <View className="absolute left-0 right-0 bottom-0 h-[68px] bg-background-surface flex-row items-center justify-around border-t border-brand-400 z-50 shadow-lg">
         <View className="items-center flex-1">
-          <Ionicons name="home" size={26} color="#7A8450" />
-          <Text className="text-[11px] text-primary mt-[2px]">Home</Text>
+          <Text className="text-icon-primary"><Ionicons name="home" size={26} color="currentColor" /></Text>
+          <Text className="text-[11px] text-text-primary mt-[2px]">Home</Text>
         </View>
         <TouchableOpacity
           className="items-center flex-1"
           onPress={() => router.push("/sellers")}
         >
-          <Ionicons name="search" size={26} color="#A3B18A" />
-          <Text className="text-[11px] text-primary-light mt-[2px]">
+          <Text className="text-icon-secondary"><Ionicons name="search" size={26} color="currentColor" /></Text>
+          <Text className="text-[11px] text-text-secondary mt-[2px]">
             Search
+          </Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          className="items-center flex-1"
+          onPress={() => router.push("/guide" as any)}
+        >
+          <Text className="text-icon-secondary"><Ionicons name="library-outline" size={26} color="currentColor" /></Text>
+          <Text className="text-[11px] text-text-secondary mt-[2px]">
+            Guia
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
@@ -351,38 +421,25 @@ export default function Home() {
           onPress={() => router.push("/cart")}
         >
           <View>
-            <Ionicons name="cart-outline" size={26} color="#A3B18A" />
-            {cartCount > 0 && (
-              <View
-                style={{
-                  position: "absolute",
-                  top: -6,
-                  right: -6,
-                  backgroundColor: "#e63946",
-                  borderRadius: 8,
-                  minWidth: 16,
-                  height: 16,
-                  justifyContent: "center",
-                  alignItems: "center",
-                  paddingHorizontal: 4,
-                }}
-              >
-                <Text
-                  style={{ color: "white", fontSize: 10, fontWeight: "bold" }}
-                >
-                  {cartCount}
-                </Text>
-              </View>
-            )}
+            <Text className="text-icon-secondary"><Ionicons name="cart-outline" size={26} color="currentColor" /></Text>
+                         {cartCount > 0 && (
+               <View
+                 className="absolute -top-2 -right-2 bg-indicator-counter rounded-full min-w-5 h-5 justify-center items-center px-1"
+               >
+                 <Text className="text-white text-xs font-bold">
+                   {cartCount}
+                 </Text>
+               </View>
+             )}
           </View>
-          <Text className="text-[11px] text-primary-light mt-[2px]">Cart</Text>
+          <Text className="text-[11px] text-text-secondary mt-[2px]">Cart</Text>
         </TouchableOpacity>
         <TouchableOpacity
           className="items-center flex-1"
           onPress={() => router.push("/user")}
         >
-          <Ionicons name="person-outline" size={26} color="#A3B18A" />
-          <Text className="text-[11px] text-primary-light mt-[2px]">
+          <Text className="text-icon-secondary"><Ionicons name="person-outline" size={26} color="currentColor" /></Text>
+          <Text className="text-[11px] text-text-secondary mt-[2px]">
             Profile
           </Text>
         </TouchableOpacity>

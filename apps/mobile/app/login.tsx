@@ -10,7 +10,8 @@ import {
 } from "react-native";
 import React, { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useAuth } from "../hooks/use-auth";
+
+
 import { supabase } from "../lib/supabase";
 
 export default function Login() {
@@ -21,6 +22,8 @@ export default function Login() {
   const [loginError, setLoginError] = useState<any>(null);
   const [isLoginLoading, setIsLoginLoading] = useState(false);
   const queryClient = useQueryClient();
+
+
 
   const handleLogin = async () => {
     setLoginError(null);
@@ -70,74 +73,101 @@ export default function Login() {
     }
   };
 
+
+
   return (
-    <View className="flex-1 justify-center items-center p-[6vw] bg-white">
-      <View className="w-full items-center">
-        <Image
-          source={require("../assets/images/logo-modify-green.png")}
-          className="w-[32vw] h-[16vh] mb-[2vh]"
-          resizeMode="contain"
-          accessibilityLabel="Logo Modify"
-        />
-      </View>
-      <Text className="text-[6vw] font-bold mb-[3vh] text-center">
+         <View className="flex-1 justify-start items-center px-8 pt-4 pb-8 bg-background-surface">
+                    <View className="w-full items-center mb-12">
+         <Image
+           source={require("../assets/images/logo-modify-green.png")}
+           className="w-48 h-48 mb-8"
+           resizeMode="contain"
+           accessibilityLabel="Logo Modify"
+         />
+       </View>
+             <Text className="text-3xl font-bold mb-8 text-center text-text-primary">
         {t("login.title").replace(
           /(\bempresa\b|\bapp\b|\bplataforma\b)/gi,
           "Modify"
         )}
       </Text>
-      <TextInput
-        className="w-full max-w-[340px] h-[6vh] border-b rounded-[3vw] px-[4vw] mb-[2vh] bg-white/80"
-        placeholder={t("login.email")}
-        keyboardType="email-address"
-        autoCapitalize="none"
-        value={email}
-        onChangeText={setEmail}
-      />
-      <TextInput
-        className="w-full max-w-[340px] h-[6vh] border-b rounded-[3vw] px-[4vw] mb-[2vh] bg-white/80"
-        placeholder={t("login.password")}
-        secureTextEntry
-        value={password}
-        onChangeText={setPassword}
-      />
+             <TextInput
+         className="w-full max-w-md h-14 border-2 border-neutral-200 rounded-xl px-5 mb-5 bg-background-surface text-base"
+         placeholder={t("login.email")}
+         keyboardType="email-address"
+         autoCapitalize="none"
+         value={email}
+         onChangeText={setEmail}
+       />
+       <TextInput
+         className="w-full max-w-md h-14 border-2 border-neutral-200 rounded-xl px-5 mb-5 bg-background-surface text-base"
+         placeholder={t("login.password")}
+         secureTextEntry
+         value={password}
+         onChangeText={setPassword}
+       />
       {loginError && (
         <Text style={{ color: "red", marginBottom: 8 }}>
           {loginError instanceof Error ? loginError.message : "Login failed"}
         </Text>
       )}
-      <View className="w-full max-w-[340px] items-end mb-[1vh]">
+             <View className="w-full max-w-md items-end mb-6">
         <TouchableOpacity onPress={() => router.push("/forgot-password")}>
-          <Text className="font-bold text-[3.5vw]">{t("login.forgot")}</Text>
+          <Text className="font-semibold text-lg text-brand-500">{t("login.forgot")}</Text>
         </TouchableOpacity>
       </View>
-      <TouchableOpacity
-        className="max-w-[340px] bg-secondary py-[2vh] px-[8vw] rounded-[6vw] items-center mt-[1vh] mb-[2vh]"
-        onPress={handleLogin}
-        disabled={!email || !password || isLoginLoading}
-      >
+                    <TouchableOpacity
+         className="w-full max-w-md bg-cta hover:bg-cta-hover active:bg-cta-active py-4 px-8 rounded-xl items-center mb-8"
+         onPress={handleLogin}
+         disabled={!email || !password || isLoginLoading}
+       >
         {isLoginLoading ? (
           <ActivityIndicator color="#fff" />
         ) : (
-          <Text className="text-white font-bold text-[4vw]">
+          <Text className="text-white font-bold text-lg">
             {t("login.button")}
           </Text>
         )}
       </TouchableOpacity>
 
-      <View className="flex-row items-center justify-center">
-        <Text className="text-[3.5vw]">
-          {t("login.noAccount").replace(
-            /(\bempresa\b|\bapp\b|\bplataforma\b)/gi,
-            "Modify"
-          )}
-        </Text>
-        <TouchableOpacity onPress={() => router.push("/signup-type")}>
-          <Text className="font-bold ml-[1.5vw] text-[3.5vw]">
-            {t("login.signup")}
-          </Text>
-        </TouchableOpacity>
+
+      
+                    <View className="flex-row justify-center items-center mb-6">
+         <View className="w-14 h-14 rounded-full overflow-hidden bg-background-surface mx-3 items-center justify-center shadow-md border border-neutral-100">
+          <Image
+            source={require("../assets/images/apple.png")}
+            className="w-full h-full"
+            resizeMode="contain"
+          />
+        </View>
+                 <View className="w-14 h-14 rounded-full overflow-hidden bg-background-surface mx-3 items-center justify-center shadow-md border border-neutral-100">
+           <Image
+             source={require("../assets/images/google.png")}
+             className="w-full h-full"
+             resizeMode="contain"
+           />
+         </View>
+         <View className="w-14 h-14 rounded-full overflow-hidden bg-background-surface mx-3 items-center justify-center shadow-md border border-neutral-100">
+          <Image
+            source={require("../assets/images/facebook.png")}
+            className="w-full h-full"
+            resizeMode="contain"
+          />
+        </View>
       </View>
+             <View className="flex-row items-center justify-center mt-4">
+         <Text className="text-base text-text-muted">
+           {t("login.noAccount").replace(
+             /(\bempresa\b|\bapp\b|\bplataforma\b)/gi,
+             "Modify"
+           )}
+         </Text>
+         <TouchableOpacity onPress={() => router.push("/signup-type")}>
+           <Text className="font-bold ml-2 text-lg text-brand-500">
+             {t("login.signup")}
+           </Text>
+         </TouchableOpacity>
+       </View>
     </View>
   );
 }

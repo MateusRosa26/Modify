@@ -6,7 +6,7 @@ export interface SellerOrder {
   id: string;
   order_number: string;
   customer_id: string;
-  designer_id?: string;
+  seller_id: string;
   status:
     | "PENDING_PAYMENT"
     | "PAYMENT_CONFIRMED"
@@ -95,16 +95,21 @@ export function useSellerOrders() {
         throw new Error("Usuário não autenticado");
       }
 
-      // Descobrir company_id vinculado ao usuário (vendedor)
-      let companyId: string | null = null;
-      try {
-        const { data: companyUser } = await supabase
-          .from("company_users")
-          .select("company_id")
-          .eq("user_id", user.id)
-          .maybeSingle();
-        companyId = companyUser?.company_id ?? null;
-      } catch {}
+      // Buscar o designer_profile do usuário
+      const { data: sellerProfile, error: sellerError } = await supabase
+        .from("seller_profiles")
+        .select("id")
+        .eq("user_id", user.id)
+        .single();
+
+      if (sellerError) {
+        console.error("Erro ao buscar designer profile:", sellerError);
+        throw new Error("Erro ao buscar perfil do vendedor");
+      }
+
+      if (!sellerProfile) {
+        throw new Error("Perfil de vendedor não encontrado");
+      }
 
       // Buscar pedidos do vendedor com itens e produtos
       let ordersData: any[] | null = null;
@@ -115,6 +120,7 @@ export function useSellerOrders() {
           id,
           order_number,
           customer_id,
+          seller_id,
           status,
           order_type,
           subtotal,
@@ -153,51 +159,11 @@ export function useSellerOrders() {
               sale_price,
               company_id
             )
-          )`;
-
-        const query = supabase
-          .from("orders")
-          .select(baseSelect)
-          .order("created_at", { ascending: false });
-        if (companyId) {
-          // filtro profundo por company_id
-          // @ts-ignore supabase permite path com ponto
-          const { data } = await query.eq(
-            "items.product.company_id",
-            companyId
-          );
-          ordersData = data || [];
-        } else {
-          const { data } = await query;
-          ordersData = data || [];
-        }
-      } catch (err: any) {
-        // Fallback: buscar sem join e filtrar no cliente por company_id se disponível
-        try {
-          const { data } = await supabase
-            .from("orders")
-            .select(
-              `
-              id, order_number, customer_id, status, order_type, subtotal, shipping_cost, tax_amount, discount_amount, total_amount, payment_method, payment_status, order_date, estimated_delivery_date, actual_delivery_date, customer_notes, created_at, updated_at,
-              items:order_items(
-                id, order_id, product_id, quantity, unit_price, total_price, selected_size, selected_color, selected_material, customization_details, item_status, customer_notes, created_at, updated_at,
-                product:products(id, name, slug, price, sale_price, company_id)
-              )
-            `
-            )
-            .order("created_at", { ascending: false });
-          const all = (data || []) as any[];
-          ordersData = companyId
-            ? all.filter((o) =>
-                (o.items || []).some(
-                  (it: any) => it.product?.company_id === companyId
-                )
-              )
-            : all;
-        } catch (err2) {
-          ordersError = err2;
-        }
-      }
+          )
+        `
+        )
+        .eq("seller_id", sellerProfile.id)
+        .order("created_at", { ascending: false });
 
       if (ordersError) {
         console.error("Erro ao buscar pedidos:", ordersError);

@@ -85,10 +85,10 @@ export default function SellerOrders() {
             params: { id: item.id },
           })
         }
-        className="bg-white rounded-lg p-4 mb-3 shadow-sm border border-gray-100"
+        className="bg-cardBg-primary rounded-lg p-4 mb-3 shadow-sm border border-neutral-100"
       >
         <View className="flex-row items-center justify-between mb-2">
-          <Text className="font-semibold text-text">#{item.order_number}</Text>
+          <Text className="font-semibold text-text-primary">#{item.order_number}</Text>
           <Text className="text-text-secondary text-xs">
             {new Date(item.order_date).toLocaleDateString("pt-BR")}
           </Text>
@@ -107,7 +107,7 @@ export default function SellerOrders() {
               {statusText[item.status]}
             </Text>
           </View>
-          <Text className="font-bold text-black">
+          <Text className="font-bold text-text-primary">
             R$ {item.total_amount.toFixed(2)}
           </Text>
         </View>
@@ -117,37 +117,45 @@ export default function SellerOrders() {
 
   const renderEmpty = () => (
     <View className="items-center justify-center mt-20">
-      <Ionicons name="receipt-outline" size={48} color="#9CA3AF" />
+      <Text className="text-icon-neutral">
+        <Ionicons name="receipt-outline" size={48} color="currentColor" />
+      </Text>
       <Text className="mt-4 text-text-secondary">
         Nenhum pedido encontrado.
       </Text>
     </View>
   );
 
+  const handleBack = () => {
+    router.push('/seller-dashboard/' as any);
+  };
+
   return (
     <SafeAreaView className="flex-1 bg-background">
       {/* Header simples */}
-      <View className="px-4 pt-4 pb-2 flex-row items-center justify-between bg-white border-b border-gray-100">
+      <View className="px-4 pt-4 pb-2 flex-row items-center justify-between bg-cardBg-primary border-b border-neutral-100">
         <TouchableOpacity
-          onPress={() => router.back()}
-          className="p-2 rounded-full bg-gray-100"
+          onPress={handleBack}
+          className="p-2 rounded-full bg-neutral-100"
         >
-          <Ionicons name="arrow-back" size={20} color="#000" />
+          <Text className="text-icon-neutral">
+            <Ionicons name="arrow-back" size={20} color="currentColor" />
+          </Text>
         </TouchableOpacity>
-        <Text className="text-lg font-semibold text-text">Pedidos</Text>
+        <Text className="text-lg font-semibold text-text-primary">Pedidos</Text>
         <View style={{ width: 32 }} />
       </View>
 
       {/* Filtros */}
-      <View className="px-4 py-3 bg-white border-b border-gray-100 flex-row gap-2">
+      <View className="px-4 py-3 bg-cardBg-primary border-b border-neutral-100 flex-row gap-2">
         {STATUS_FILTERS.map((f) => (
           <TouchableOpacity
             key={f.key}
             onPress={() => setFilter(f.key)}
-            className={`px-3 py-1 rounded-full ${filter === f.key ? "bg-primary" : "bg-gray-100"}`}
+            className={`px-3 py-1 rounded-full ${filter === f.key ? "bg-cta" : "bg-neutral-100"}`}
           >
             <Text
-              className={`${filter === f.key ? "text-white" : "text-text"} text-xs font-medium`}
+              className={`${filter === f.key ? "text-white" : "text-text-secondary"} text-xs font-medium`}
             >
               {f.label}
             </Text>
