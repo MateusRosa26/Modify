@@ -79,24 +79,28 @@ export default function Guide() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-gray-50">
+    <SafeAreaView className="flex-1 bg-background-subtle">
       {/* Header */}
-      <View className="bg-white px-6 py-4 border-b border-gray-200">
+      <View className="bg-background-surface px-6 py-4 border-b border-neutral-200">
         <View className="flex-row items-center">
           <TouchableOpacity 
             onPress={() => router.back()}
             className="mr-4"
           >
-            <Ionicons name="arrow-back" size={24} color="#7A8450" />
+            <Text className="text-icon-primary">
+              <Ionicons name="arrow-back" size={24} color="currentColor" />
+            </Text>
           </TouchableOpacity>
           <View className="flex-row items-center flex-1">
-            <Ionicons name="library-outline" size={28} color="#7A8450" />
-            <Text className="text-2xl font-bold text-gray-900 ml-3">
+            <Text className="text-icon-primary">
+              <Ionicons name="library-outline" size={28} color="currentColor" />
+            </Text>
+            <Text className="text-2xl font-bold text-text-primary ml-3">
               Guia Modify
             </Text>
           </View>
         </View>
-        <Text className="text-gray-600 mt-2 ml-12">
+        <Text className="text-text-muted mt-2 ml-12">
           Tudo que você precisa saber sobre a Modify
         </Text>
       </View>
@@ -107,22 +111,24 @@ export default function Guide() {
           <View key={section.id} className="mb-4">
             <TouchableOpacity
               onPress={() => handleSectionPress(section)}
-              className="bg-white rounded-lg border border-gray-200 overflow-hidden"
+              className="bg-cardBg-primary rounded-lg border border-neutral-200 overflow-hidden"
               activeOpacity={0.7}
             >
               {/* Header da seção */}
               <View className="flex-row items-center justify-between p-4">
                 <View className="flex-row items-center flex-1">
-                  <Ionicons 
-                    name={section.icon} 
-                    size={24} 
-                    color="#7A8450" 
-                  />
+                  <Text className="text-icon-primary">
+                    <Ionicons 
+                      name={section.icon} 
+                      size={24} 
+                      color="currentColor" 
+                    />
+                  </Text>
                   <View className="ml-3 flex-1">
-                    <Text className="text-lg font-semibold text-gray-900">
+                    <Text className="text-lg font-semibold text-text-primary">
                       {section.title}
                     </Text>
-                    <Text className="text-sm text-gray-600 mt-1">
+                    <Text className="text-sm text-text-muted mt-1">
                       {section.description}
                     </Text>
                   </View>
@@ -130,20 +136,24 @@ export default function Guide() {
                 
                 {/* Ícone de seta ou link externo */}
                 {section.isExternal ? (
-                  <Ionicons name="open-outline" size={20} color="#7A8450" />
+                  <Text className="text-icon-primary">
+                    <Ionicons name="open-outline" size={20} color="currentColor" />
+                  </Text>
                 ) : (
-                  <Ionicons 
-                    name={expandedSection === section.id ? 'chevron-up' : 'chevron-down'} 
-                    size={20} 
-                    color="#7A8450" 
-                  />
+                  <Text className="text-icon-primary">
+                    <Ionicons 
+                      name={expandedSection === section.id ? 'chevron-up' : 'chevron-down'} 
+                      size={20} 
+                      color="currentColor" 
+                    />
+                  </Text>
                 )}
               </View>
 
               {/* Conteúdo expandido */}
               {!section.isExternal && expandedSection === section.id && (
-                <View className="px-4 pb-4 border-t border-gray-100">
-                  <Text className="text-gray-700 leading-6 mt-3">
+                <View className="px-4 pb-4 border-t border-neutral-100">
+                  <Text className="text-text-secondary leading-6 mt-3">
                     {section.content}
                   </Text>
                 </View>

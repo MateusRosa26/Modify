@@ -47,30 +47,20 @@ export default function ForgotPasswordScreen() {
 
   return (
     <KeyboardAvoidingView
-      style={{ flex: 1, backgroundColor: "#fff" }}
+      className="flex-1 bg-background-surface"
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
-      <View style={{ flex: 1, padding: 24, justifyContent: "center" }}>
-        <Text style={{ fontWeight: "bold", fontSize: 20, marginBottom: 16 }}>
+      <View className="flex-1 p-6 justify-center">
+        <Text className="font-bold text-xl mb-4 text-text-primary">
           {t("forgotPassword.title")}
         </Text>
-        <Text style={{ color: "#555", marginBottom: 32 }}>
+        <Text className="text-text-muted mb-8">
           {t("forgotPassword.instruction")}
         </Text>
-        <View
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            borderWidth: 1,
-            borderColor: "#eee",
-            borderRadius: 8,
-            paddingHorizontal: 12,
-            marginBottom: 24,
-          }}
-        >
-          <Text style={{ color: "#bbb", marginRight: 8 }}>✉️</Text>
+        <View className="flex-row items-center border border-neutral-200 rounded-lg px-3 mb-6">
+          <Text className="text-icon-neutral mr-2">✉️</Text>
           <TextInput
-            style={{ flex: 1, height: 48 }}
+            className="flex-1 h-12"
             placeholder={t("forgotPassword.emailPlaceholder")}
             value={email}
             onChangeText={setEmail}
@@ -79,38 +69,32 @@ export default function ForgotPasswordScreen() {
           />
         </View>
         {error && (
-          <Text style={{ color: "red", marginBottom: 16 }}>
+          <Text className="text-error-500 mb-4">
             {error.message}
           </Text>
         )}
         <TouchableOpacity
-          style={{
-            backgroundColor: isLoading ? "#888" : "#111",
-            borderRadius: 24,
-            paddingVertical: 14,
-            alignItems: "center",
-          }}
+          className={`rounded-3xl py-3.5 items-center ${
+            isLoading ? 'bg-neutral-400' : 'bg-cta'
+          }`}
           onPress={handleNext}
           disabled={!email || isLoading}
         >
           {isLoading ? (
             <ActivityIndicator color="#fff" />
           ) : (
-            <Text style={{ color: "#fff", fontWeight: "bold", fontSize: 16 }}>
+            <Text className="text-white font-bold text-base">
               {t("forgotPassword.next")}
             </Text>
           )}
         </TouchableOpacity>
 
         <TouchableOpacity
-          style={{
-            marginTop: 16,
-            alignItems: "center",
-          }}
+          className="mt-4 items-center"
           onPress={() => router.push("/login")}
         >
-          <Text style={{ color: "#666" }}>
-            {t("forgotPassword.backToLogin")}
+          <Text className="text-text-muted font-medium">
+            <Text className="text-brand-500">←</Text> Voltar para o <Text className="text-brand-500">Login</Text>
           </Text>
         </TouchableOpacity>
       </View>
