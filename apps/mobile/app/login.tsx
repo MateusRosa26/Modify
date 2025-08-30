@@ -76,7 +76,7 @@ export default function Login() {
 
 
   return (
-         <View className="flex-1 justify-start items-center px-8 pt-4 pb-8 bg-white">
+         <View className="flex-1 justify-start items-center px-8 pt-4 pb-8 bg-background-surface">
                     <View className="w-full items-center mb-12">
          <Image
            source={require("../assets/images/logo-modify-green.png")}
@@ -85,14 +85,14 @@ export default function Login() {
            accessibilityLabel="Logo Modify"
          />
        </View>
-             <Text className="text-3xl font-bold mb-8 text-center text-gray-800">
+             <Text className="text-3xl font-bold mb-8 text-center text-text-primary">
         {t("login.title").replace(
           /(\bempresa\b|\bapp\b|\bplataforma\b)/gi,
           "Modify"
         )}
       </Text>
              <TextInput
-         className="w-full max-w-md h-14 border-2 border-gray-200 rounded-xl px-5 mb-5 bg-white text-base"
+         className="w-full max-w-md h-14 border-2 border-neutral-200 rounded-xl px-5 mb-5 bg-background-surface text-base"
          placeholder={t("login.email")}
          keyboardType="email-address"
          autoCapitalize="none"
@@ -100,7 +100,7 @@ export default function Login() {
          onChangeText={setEmail}
        />
        <TextInput
-         className="w-full max-w-md h-14 border-2 border-gray-200 rounded-xl px-5 mb-5 bg-white text-base"
+         className="w-full max-w-md h-14 border-2 border-neutral-200 rounded-xl px-5 mb-5 bg-background-surface text-base"
          placeholder={t("login.password")}
          secureTextEntry
          value={password}
@@ -113,11 +113,11 @@ export default function Login() {
       )}
              <View className="w-full max-w-md items-end mb-6">
         <TouchableOpacity onPress={() => router.push("/forgot-password")}>
-          <Text className="font-semibold text-lg text-primary">{t("login.forgot")}</Text>
+          <Text className="font-semibold text-lg text-brand-500">{t("login.forgot")}</Text>
         </TouchableOpacity>
       </View>
                     <TouchableOpacity
-         className="w-full max-w-md bg-primary py-4 px-8 rounded-xl items-center mb-8"
+         className="w-full max-w-md bg-cta hover:bg-cta-hover active:bg-cta-active py-4 px-8 rounded-xl items-center mb-8"
          onPress={handleLogin}
          disabled={!email || !password || isLoginLoading}
        >
@@ -133,21 +133,21 @@ export default function Login() {
 
       
                     <View className="flex-row justify-center items-center mb-6">
-         <View className="w-14 h-14 rounded-full overflow-hidden bg-white mx-3 items-center justify-center shadow-md border border-gray-100">
+         <View className="w-14 h-14 rounded-full overflow-hidden bg-background-surface mx-3 items-center justify-center shadow-md border border-neutral-100">
           <Image
             source={require("../assets/images/apple.png")}
             className="w-full h-full"
             resizeMode="contain"
           />
         </View>
-                 <View className="w-14 h-14 rounded-full overflow-hidden bg-white mx-3 items-center justify-center shadow-md border border-gray-100">
+                 <View className="w-14 h-14 rounded-full overflow-hidden bg-background-surface mx-3 items-center justify-center shadow-md border border-neutral-100">
            <Image
              source={require("../assets/images/google.png")}
              className="w-full h-full"
              resizeMode="contain"
            />
          </View>
-         <View className="w-14 h-14 rounded-full overflow-hidden bg-white mx-3 items-center justify-center shadow-md border border-gray-100">
+         <View className="w-14 h-14 rounded-full overflow-hidden bg-background-surface mx-3 items-center justify-center shadow-md border border-neutral-100">
           <Image
             source={require("../assets/images/facebook.png")}
             className="w-full h-full"
@@ -156,14 +156,14 @@ export default function Login() {
         </View>
       </View>
              <View className="flex-row items-center justify-center mt-4">
-         <Text className="text-base text-gray-600">
+         <Text className="text-base text-text-muted">
            {t("login.noAccount").replace(
              /(\bempresa\b|\bapp\b|\bplataforma\b)/gi,
              "Modify"
            )}
          </Text>
          <TouchableOpacity onPress={() => router.push("/signup-type")}>
-           <Text className="font-bold ml-2 text-lg text-primary">
+           <Text className="font-bold ml-2 text-lg text-brand-500">
              {t("login.signup")}
            </Text>
          </TouchableOpacity>

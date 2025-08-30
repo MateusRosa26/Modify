@@ -127,6 +127,16 @@ module.exports = {
           light: "#89945B",
           dark: "#5F663C",
         },
+        // Icon colors
+        icon: {
+          primary: "#7A8450", // matches secondary DEFAULT
+          secondary: "#A3B18A", // lighter variant
+        },
+
+        // Indicators / badges (small UI elements)
+        indicator: {
+          counter: "#E63946", // quantity counters / notifications
+        },
       },
     },
   },

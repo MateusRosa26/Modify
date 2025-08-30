@@ -300,7 +300,7 @@ export default function SignUp() {
   return (
     <KeyboardAvoidingView 
       behavior={Platform.OS === "ios" ? "padding" : "height"}
-      className="flex-1 bg-white"
+      className="flex-1 bg-background-surface"
     >
       <ScrollView 
         className="flex-1 px-6"
@@ -315,10 +315,10 @@ export default function SignUp() {
             resizeMode="contain"
             accessibilityLabel="Logo Modify"
           />
-          <Text className="text-2xl font-bold text-center text-gray-800">
+          <Text className="text-2xl font-bold text-center text-text-primary">
             Criar Conta de Usuário
           </Text>
-          <Text className="text-sm text-gray-600 text-center mt-2">
+          <Text className="text-sm text-text-muted text-center mt-2">
             Preencha seus dados para começar
           </Text>
         </View>
@@ -327,10 +327,10 @@ export default function SignUp() {
         <View className="space-y-4">
           {/* E-mail */}
           <View>
-            <Text className="text-sm font-medium text-gray-700 mb-2">
+            <Text className="text-sm font-medium text-text-secondary mb-2">
               Seu melhor e-mail <Text className="text-red-500">*</Text>
             </Text>
-            <View className={`border rounded-lg px-4 py-3 ${errors.email ? 'border-red-500' : 'border-gray-300'}`}>
+            <View className={`border rounded-lg px-4 py-3 ${errors.email ? 'border-error-500' : 'border-neutral-300'}`}>
               <TextInput
                 className="text-base"
                 placeholder="exemplo@email.com"
@@ -345,10 +345,10 @@ export default function SignUp() {
 
           {/* Nome Completo */}
           <View>
-            <Text className="text-sm font-medium text-gray-700 mb-2">
+            <Text className="text-sm font-medium text-text-secondary mb-2">
               Nome Completo <Text className="text-red-500">*</Text>
             </Text>
-            <View className={`border rounded-lg px-4 py-3 ${errors.fullName ? 'border-red-500' : 'border-gray-300'}`}>
+            <View className={`border rounded-lg px-4 py-3 ${errors.fullName ? 'border-error-500' : 'border-neutral-300'}`}>
               <TextInput
                 className="text-base"
                 placeholder="Nome e sobrenome"
@@ -362,10 +362,10 @@ export default function SignUp() {
 
           {/* WhatsApp */}
           <View>
-            <Text className="text-sm font-medium text-gray-700 mb-2">
+            <Text className="text-sm font-medium text-text-secondary mb-2">
               WhatsApp <Text className="text-red-500">*</Text>
             </Text>
-            <View className={`border rounded-lg px-4 py-3 ${errors.whatsapp ? 'border-red-500' : 'border-gray-300'}`}>
+            <View className={`border rounded-lg px-4 py-3 ${errors.whatsapp ? 'border-error-500' : 'border-neutral-300'}`}>
               <TextInput
                 className="text-base"
                 placeholder="(11) 99999-9999"
@@ -379,10 +379,10 @@ export default function SignUp() {
 
           {/* CPF */}
           <View>
-            <Text className="text-sm font-medium text-gray-700 mb-2">
+            <Text className="text-sm font-medium text-text-secondary mb-2">
               CPF <Text className="text-red-500">*</Text>
             </Text>
-            <View className={`border rounded-lg px-4 py-3 ${errors.cpf ? 'border-red-500' : 'border-gray-300'}`}>
+            <View className={`border rounded-lg px-4 py-3 ${errors.cpf ? 'border-error-500' : 'border-neutral-300'}`}>
               <TextInput
                 className="text-base"
                 placeholder="000.000.000-00"
@@ -396,10 +396,10 @@ export default function SignUp() {
 
           {/* Data de Nascimento */}
           <View>
-            <Text className="text-sm font-medium text-gray-700 mb-2">
+            <Text className="text-sm font-medium text-text-secondary mb-2">
               Data de Nascimento <Text className="text-red-500">*</Text>
             </Text>
-            <View className={`border rounded-lg px-4 py-3 ${errors.birthDate ? 'border-red-500' : 'border-gray-300'}`}>
+            <View className={`border rounded-lg px-4 py-3 ${errors.birthDate ? 'border-error-500' : 'border-neutral-300'}`}>
               <TextInput
                 className="text-base"
                 placeholder="DD/MM/AAAA"
@@ -413,10 +413,10 @@ export default function SignUp() {
 
           {/* Instagram */}
           <View>
-            <Text className="text-sm font-medium text-gray-700 mb-2">
-              Instagram <Text className="text-gray-500">(Opcional)</Text>
+            <Text className="text-sm font-medium text-text-secondary mb-2">
+              Instagram <Text className="text-text-muted">(Opcional)</Text>
             </Text>
-            <View className="border border-gray-300 rounded-lg px-4 py-3">
+            <View className="border border-neutral-300 rounded-lg px-4 py-3">
               <TextInput
                 className="text-base"
                 placeholder="@seu_usuario"
@@ -429,10 +429,10 @@ export default function SignUp() {
 
           {/* Senha */}
           <View>
-            <Text className="text-sm font-medium text-gray-700 mb-2">
+            <Text className="text-sm font-medium text-text-secondary mb-2">
               Senha <Text className="text-red-500">*</Text>
             </Text>
-            <View className={`border rounded-lg px-4 py-3 flex-row items-center ${errors.password ? 'border-red-500' : 'border-gray-300'}`}>
+            <View className={`border rounded-lg px-4 py-3 flex-row items-center ${errors.password ? 'border-error-500' : 'border-neutral-300'}`}>
               <TextInput
                 className="flex-1 text-base"
                 placeholder="Mínimo 6 caracteres"
@@ -444,7 +444,7 @@ export default function SignUp() {
                 <Ionicons 
                   name={showPassword ? "eye-off" : "eye"} 
                   size={20} 
-                  color="#6B7280" 
+                  color="#737373" 
                 />
               </TouchableOpacity>
             </View>
@@ -453,10 +453,10 @@ export default function SignUp() {
 
           {/* Confirmar Senha */}
           <View>
-            <Text className="text-sm font-medium text-gray-700 mb-2">
+            <Text className="text-sm font-medium text-text-secondary mb-2">
               Confirmar Senha <Text className="text-red-500">*</Text>
             </Text>
-            <View className={`border rounded-lg px-4 py-3 flex-row items-center ${errors.confirmPassword ? 'border-red-500' : 'border-gray-300'}`}>
+            <View className={`border rounded-lg px-4 py-3 flex-row items-center ${errors.confirmPassword ? 'border-error-500' : 'border-neutral-300'}`}>
               <TextInput
                 className="flex-1 text-base"
                 placeholder="Digite a senha novamente"
@@ -468,7 +468,7 @@ export default function SignUp() {
                 <Ionicons 
                   name={showConfirmPassword ? "eye-off" : "eye"} 
                   size={20} 
-                  color="#6B7280" 
+                  color="#737373" 
                 />
               </TouchableOpacity>
             </View>
@@ -478,7 +478,7 @@ export default function SignUp() {
 
         {/* Botão de Cadastro */}
         <TouchableOpacity
-          className={`mt-8 py-4 rounded-full items-center ${isRegisterLoading ? 'bg-gray-400' : 'bg-primary'}`}
+          className={`mt-8 py-4 rounded-full items-center ${isRegisterLoading ? 'bg-neutral-400' : 'bg-cta'}`}
           onPress={handleRegister}
           disabled={isRegisterLoading}
         >
@@ -493,11 +493,11 @@ export default function SignUp() {
 
         {/* Link para Login */}
         <View className="flex-row items-center justify-center mt-6">
-          <Text className="text-sm text-gray-600">
+          <Text className="text-sm text-text-muted">
             Já tem uma conta?
           </Text>
           <TouchableOpacity onPress={() => router.push("/login")}>
-            <Text className="font-bold ml-1 text-sm text-primary">
+            <Text className="font-bold ml-1 text-sm text-brand-500">
               Fazer login
             </Text>
           </TouchableOpacity>
