@@ -22,6 +22,12 @@ export interface SellerProduct {
   brand_id: string;
   seller_id: string;
   company_id: string;
+  // Dados da categoria (opcional)
+  categories?: {
+    id: string;
+    name: string;
+    slug: string;
+  } | null;
 }
 
 export interface CreateProductData {
@@ -66,7 +72,7 @@ export function useSellerProducts() {
         throw new Error("Perfil de vendedor não encontrado");
       }
 
-      // Buscar produtos do vendedor
+      // Buscar produtos do vendedor com dados da categoria (LEFT JOIN)
       const { data: productsData, error: productsError } = await supabase
         .from("products")
         .select(
@@ -88,7 +94,12 @@ export function useSellerProducts() {
           category_id,
           brand_id,
           seller_id,
-          company_id
+          company_id,
+          categories(
+            id,
+            name,
+            slug
+          )
         `
         )
         .eq("seller_id", sellerProfile.id)

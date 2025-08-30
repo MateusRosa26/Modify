@@ -21,28 +21,28 @@ type ProductStatus = "ACTIVE" | "DRAFT" | "ARCHIVED";
 const ProductItem = ({ product }: { product: SellerProduct }) => {
   
   const getStatusColor = (status: string) => {
-    switch (status) {
+    switch (status.toLowerCase()) {
       case "active":
-        return "bg-green-100 text-green-800";
+        return "bg-success-100 text-success-800";
       case "draft":
-        return "bg-gray-100 text-gray-800";
-      case "sold":
-        return "bg-blue-100 text-blue-800";
+        return "bg-neutral-100 text-neutral-700";
+      case "archived":
+        return "bg-error-100 text-error-800";
       default:
-        return "bg-gray-100 text-gray-800";
+        return "bg-neutral-100 text-neutral-700";
     }
   };
 
   const getStatusText = (status: string) => {
-    switch (status) {
+    switch (status.toLowerCase()) {
       case "active":
         return "Ativo";
       case "draft":
         return "Rascunho";
-      case "sold":
-        return "Vendido";
+      case "archived":
+        return "Arquivado";
       default:
-        return "Status";
+        return status;
     }
   };
 
@@ -115,6 +115,25 @@ const ProductItem = ({ product }: { product: SellerProduct }) => {
                         </View>
                       </View>
 
+                      {/* Categoria do Produto */}
+                      <View className="mb-2">
+                        <Text className="text-xs text-text-muted mb-1">Categoria:</Text>
+                        {product.categories ? (
+                          <View className="px-2 py-1 bg-info-100 rounded-full self-start">
+                            <Text className="text-xs text-info-700 font-medium">
+                              {product.categories.name}
+                            </Text>
+                          </View>
+                        ) : (
+                          <View className="px-2 py-1 bg-neutral-100 rounded-full self-start">
+                            <Text className="text-xs text-neutral-500 font-medium">
+                              Sem categoria
+                            </Text>
+                          </View>
+                        )}
+
+                      </View>
+
                       {/* Cores disponíveis */}
                       {product.colors && product.colors.length > 0 && (
                         <View className="mb-2">
@@ -170,13 +189,31 @@ const ProductItem = ({ product }: { product: SellerProduct }) => {
 export default function SellerProducts() {
   const { products, isLoading, error, refetch } = useSellerProducts();
   const [filter, setFilter] = useState<"all" | ProductStatus>("all");
+  const [categoryFilter, setCategoryFilter] = useState<string>("all");
   const [refreshing, setRefreshing] = useState(false);
+
+  // Debug: Log dos dados
+  console.log("SellerProducts - products:", products);
+  console.log("SellerProducts - isLoading:", isLoading);
+  console.log("SellerProducts - error:", error);
 
   const filtered = useMemo(() => {
     if (!products) return [];
-    if (filter === "all") return products;
-    return products.filter((p) => p.status === filter);
-  }, [filter, products]);
+    
+    let filteredProducts = products;
+    
+    // Filtro por status
+    if (filter !== "all") {
+      filteredProducts = filteredProducts.filter((p) => p.status === filter);
+    }
+    
+    // Filtro por categoria
+    if (categoryFilter !== "all") {
+      filteredProducts = filteredProducts.filter((p) => p.categories?.id === categoryFilter);
+    }
+    
+    return filteredProducts;
+  }, [filter, categoryFilter, products]);
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
@@ -208,65 +245,157 @@ export default function SellerProducts() {
       <View className="px-4 py-3 bg-cardBg-primary border-b border-neutral-100">
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
           <View className="flex-row gap-2">
-            <TouchableOpacity className="bg-cta rounded-full px-4 py-2">
-              <Text className="text-white text-sm font-medium">Todos</Text>
+            <TouchableOpacity 
+              className={`rounded-full px-4 py-2 ${filter === "all" ? "bg-cta" : "bg-neutral-100"}`}
+              onPress={() => setFilter("all")}
+            >
+              <Text className={`text-sm font-medium ${filter === "all" ? "text-white" : "text-text-secondary"}`}>
+                Todos
+              </Text>
             </TouchableOpacity>
-            <TouchableOpacity className="bg-neutral-100 rounded-full px-4 py-2">
-              <Text className="text-text-secondary text-sm font-medium">Ativos</Text>
+            <TouchableOpacity 
+              className={`rounded-full px-4 py-2 ${filter === "ACTIVE" ? "bg-cta" : "bg-neutral-100"}`}
+              onPress={() => setFilter("ACTIVE")}
+            >
+              <Text className={`text-sm font-medium ${filter === "ACTIVE" ? "text-white" : "text-text-secondary"}`}>
+                Ativos
+              </Text>
             </TouchableOpacity>
-            <TouchableOpacity className="bg-neutral-100 rounded-full px-4 py-2">
-              <Text className="text-text-secondary text-sm font-medium">
+            <TouchableOpacity 
+              className={`rounded-full px-4 py-2 ${filter === "DRAFT" ? "bg-cta" : "bg-neutral-100"}`}
+              onPress={() => setFilter("DRAFT")}
+            >
+              <Text className={`text-sm font-medium ${filter === "DRAFT" ? "text-white" : "text-text-secondary"}`}>
                 Rascunhos
               </Text>
             </TouchableOpacity>
-            <TouchableOpacity className="bg-neutral-100 rounded-full px-4 py-2">
-              <Text className="text-text-secondary text-sm font-medium">
-                Vendidos
-              </Text>
-            </TouchableOpacity>
-          </View>
-        </ScrollView>
-      </View>
+                         <TouchableOpacity 
+               className={`rounded-full px-4 py-2 ${filter === "ARCHIVED" ? "bg-cta" : "bg-neutral-100"}`}
+               onPress={() => setFilter("ARCHIVED")}
+             >
+               <Text className={`text-sm font-medium ${filter === "ARCHIVED" ? "text-white" : "text-text-secondary"}`}>
+                 Arquivados
+               </Text>
+             </TouchableOpacity>
+           </View>
+         </ScrollView>
+       </View>
 
-      {/* Lista */}
-      <FlatList
-        data={filtered}
-        keyExtractor={(item) => item.id}
-        contentContainerStyle={{
-          paddingHorizontal: 16,
-          paddingVertical: 16,
-          paddingBottom: 32,
-        }}
-        renderItem={({ item }) => <ProductItem product={item} />}
-        refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-        }
-        ListEmptyComponent={
-          <View className="flex-1 items-center justify-center py-12">
-            <View className="w-24 h-24 bg-neutral-100 rounded-full items-center justify-center mb-4">
-              <Text className="text-icon-neutral">
-                <Ionicons name="cube-outline" size={32} color="currentColor" />
-              </Text>
-            </View>
-            <Text className="text-xl font-semibold text-text-primary mb-2">
-              Nenhum produto ainda
+       {/* Filtro por Categoria */}
+       <View className="px-4 py-3 bg-cardBg-primary border-b border-neutral-100">
+         <Text className="text-sm font-medium text-text-secondary mb-2">Filtrar por Categoria:</Text>
+         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+           <View className="flex-row gap-2">
+             <TouchableOpacity 
+               className={`rounded-full px-4 py-2 ${categoryFilter === "all" ? "bg-cta" : "bg-neutral-100"}`}
+               onPress={() => setCategoryFilter("all")}
+             >
+               <Text className={`text-sm font-medium ${categoryFilter === "all" ? "text-white" : "text-text-secondary"}`}>
+                 Todas
+               </Text>
+             </TouchableOpacity>
+             {products && Array.from(new Set(products.map(p => p.categories?.id).filter(Boolean))).map((categoryId) => {
+               const category = products.find(p => p.categories?.id === categoryId)?.categories;
+               if (!category) return null;
+               return (
+                 <TouchableOpacity 
+                   key={categoryId}
+                   className={`rounded-full px-4 py-2 ${categoryFilter === categoryId ? "bg-cta" : "bg-neutral-100"}`}
+                   onPress={() => setCategoryFilter(categoryId)}
+                 >
+                   <Text className={`text-sm font-medium ${categoryFilter === categoryId ? "text-white" : "text-text-secondary"}`}>
+                     {category.name}
+                   </Text>
+                 </TouchableOpacity>
+               );
+             })}
+           </View>
+         </ScrollView>
+       </View>
+
+      {/* Loading State */}
+      {isLoading && (
+        <View className="flex-1 items-center justify-center py-12">
+          <View className="w-24 h-24 bg-neutral-100 rounded-full items-center justify-center mb-4">
+            <Text className="text-neutral-500">
+              <Ionicons name="refresh" size={32} color="currentColor" />
             </Text>
-            <Text className="text-text-secondary text-center mb-6 px-8">
-              Adicione seu primeiro produto para começar a vender na plataforma
-            </Text>
-            <TouchableOpacity
-              className="bg-cta rounded-xl px-6 py-3"
-              onPress={() =>
-                router.push("/seller-dashboard/products/add/")
-              }
-            >
-              <Text className="text-white font-medium">
-                Adicionar Primeiro Produto
-              </Text>
-            </TouchableOpacity>
           </View>
-        }
-      />
+          <Text className="text-xl font-semibold text-text-primary mb-2">
+            Carregando produtos...
+          </Text>
+          <Text className="text-text-secondary text-center mb-6 px-8">
+            Aguarde enquanto buscamos seus produtos no banco de dados
+          </Text>
+        </View>
+      )}
+
+      {/* Error State */}
+      {error && !isLoading && (
+        <View className="flex-1 items-center justify-center py-12">
+          <View className="w-24 h-24 bg-error-100 rounded-full items-center justify-center mb-4">
+            <Text className="text-error-500">
+              <Ionicons name="alert-circle" size={32} color="currentColor" />
+            </Text>
+          </View>
+          <Text className="text-xl font-semibold text-error-600 mb-2">
+            Erro ao carregar produtos
+          </Text>
+          <Text className="text-error-500 text-center mb-6 px-8">
+            {error.message || 'Erro desconhecido'}
+          </Text>
+          <TouchableOpacity
+            className="bg-error-500 rounded-xl px-6 py-3"
+            onPress={() => refetch()}
+          >
+            <Text className="text-white font-medium">
+              Tentar Novamente
+            </Text>
+          </TouchableOpacity>
+        </View>
+      )}
+
+      {/* Products List */}
+      {!isLoading && !error && (
+        <FlatList
+          data={filtered}
+          keyExtractor={(item) => item.id}
+          contentContainerStyle={{
+            paddingHorizontal: 16,
+            paddingVertical: 16,
+            paddingBottom: 32,
+          }}
+          renderItem={({ item }) => <ProductItem product={item} />}
+          refreshControl={
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+          }
+          ListEmptyComponent={
+            <View className="flex-1 items-center justify-center py-12">
+                        <View className="w-24 h-24 bg-neutral-100 rounded-full items-center justify-center mb-4">
+            <Text className="text-neutral-500">
+              <Ionicons name="cube-outline" size={32} color="currentColor" />
+            </Text>
+          </View>
+              <Text className="text-xl font-semibold text-text-primary mb-2">
+                Nenhum produto ainda
+              </Text>
+              <Text className="text-text-secondary text-center mb-6 px-8">
+                Adicione seu primeiro produto para começar a vender na plataforma
+              </Text>
+              <TouchableOpacity
+                className="bg-cta rounded-xl px-6 py-3"
+                onPress={() =>
+                  router.push("/seller-dashboard/products/add/")
+                }
+              >
+                <Text className="text-white font-medium">
+                  Adicionar Primeiro Produto
+                </Text>
+              </TouchableOpacity>
+            </View>
+          }
+        />
+      )}
     </SafeLayout>
   );
 }
