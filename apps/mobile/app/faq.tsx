@@ -169,23 +169,27 @@ export default function FAQPage() {
     <SafeAreaView className="flex-1 bg-background">
       <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
         {/* Header */}
-        <View className="px-5 py-6 bg-white border-b border-gray-100">
+        <View className="px-5 py-6 bg-background-surface border-b border-neutral-100">
           <View className="flex-row items-center mb-4">
             <TouchableOpacity onPress={() => router.back()} className="mr-3">
-              <Ionicons name="arrow-back" size={24} color="#7A8450" />
+              <Text className="text-icon-primary">
+                <Ionicons name="arrow-back" size={24} color="currentColor" />
+              </Text>
             </TouchableOpacity>
-            <Text className="text-2xl font-bold text-black">FAQ</Text>
+            <Text className="text-2xl font-bold text-text-primary">FAQ</Text>
           </View>
           
-          <Text className="text-gray-600 text-base mb-4">
+          <Text className="text-text-muted text-base mb-4">
             Encontre respostas para as dúvidas mais comuns sobre o Modify
           </Text>
 
           {/* Search Bar */}
-          <View className="flex-row items-center bg-gray-50 rounded-xl px-4 py-3">
-            <Ionicons name="search" size={20} color="#9CA3AF" />
+          <View className="flex-row items-center bg-neutral-50 rounded-xl px-4 py-3">
+            <Text className="text-icon-neutral">
+              <Ionicons name="search" size={20} color="currentColor" />
+            </Text>
             <TextInput
-              className="flex-1 ml-3 text-base text-gray-900"
+              className="flex-1 ml-3 text-base text-text-primary"
               placeholder="Buscar nas perguntas..."
               value={searchQuery}
               onChangeText={setSearchQuery}
@@ -193,14 +197,16 @@ export default function FAQPage() {
             />
             {searchQuery.length > 0 && (
               <TouchableOpacity onPress={() => setSearchQuery('')}>
-                <Ionicons name="close-circle" size={20} color="#9CA3AF" />
+                <Text className="text-icon-neutral">
+                  <Ionicons name="close-circle" size={20} color="currentColor" />
+                </Text>
               </TouchableOpacity>
             )}
           </View>
         </View>
 
         {/* Categories */}
-        <View className="px-5 py-4 bg-white border-b border-gray-100">
+        <View className="px-5 py-4 bg-background-surface border-b border-neutral-100">
           <ScrollView horizontal showsHorizontalScrollIndicator={false}>
             <View className="flex-row gap-3">
               {categories.map((category) => (
@@ -209,17 +215,19 @@ export default function FAQPage() {
                   onPress={() => setSelectedCategory(category.id)}
                   className={`flex-row items-center px-4 py-2 rounded-full border ${
                     selectedCategory === category.id
-                      ? 'bg-primary border-primary'
-                      : 'bg-white border-gray-200'
+                      ? 'bg-cta border-cta'
+                      : 'bg-background-surface border-neutral-200'
                   }`}
                 >
-                  <Ionicons
-                    name={category.icon}
-                    size={16}
-                    color={selectedCategory === category.id ? 'white' : '#7A8450'}
-                  />
+                  <Text className={selectedCategory === category.id ? 'text-white' : 'text-icon-primary'}>
+                    <Ionicons
+                      name={category.icon}
+                      size={16}
+                      color="currentColor"
+                    />
+                  </Text>
                   <Text className={`ml-2 text-sm font-medium ${
-                    selectedCategory === category.id ? 'text-white' : 'text-black'
+                    selectedCategory === category.id ? 'text-white' : 'text-text-primary'
                   }`}>
                     {category.name} ({category.count})
                   </Text>
@@ -233,35 +241,39 @@ export default function FAQPage() {
         <View className="px-5 py-4">
           {filteredFAQs.length === 0 ? (
             <View className="items-center py-12">
-              <Ionicons name="search-outline" size={48} color="#9CA3AF" />
-              <Text className="text-gray-500 text-lg mt-4 text-center">
+              <Text className="text-icon-neutral">
+              <Ionicons name="search-outline" size={48} color="currentColor" />
+            </Text>
+              <Text className="text-text-muted text-lg mt-4 text-center">
                 Nenhuma pergunta encontrada
               </Text>
-              <Text className="text-gray-400 text-sm mt-2 text-center">
+              <Text className="text-text-muted text-sm mt-2 text-center">
                 Tente usar outras palavras-chave
               </Text>
             </View>
           ) : (
             <View className="space-y-3">
               {filteredFAQs.map((item) => (
-                <View key={item.id} className="bg-white rounded-xl border border-gray-100 overflow-hidden">
+                <View key={item.id} className="bg-cardBg-primary rounded-xl border border-neutral-100 overflow-hidden">
                   <TouchableOpacity
                     onPress={() => toggleExpanded(item.id)}
                     className="p-4 flex-row items-center justify-between"
                   >
-                    <Text className="flex-1 text-base font-medium text-gray-900 mr-3">
+                    <Text className="flex-1 text-base font-medium text-text-primary mr-3">
                       {item.question}
                     </Text>
-                    <Ionicons
-                      name={expandedItems.includes(item.id) ? 'chevron-up' : 'chevron-down'}
-                      size={20}
-                      color="#7A8450"
-                    />
+                    <Text className="text-icon-primary">
+                      <Ionicons
+                        name={expandedItems.includes(item.id) ? 'chevron-up' : 'chevron-down'}
+                        size={20}
+                        color="currentColor"
+                      />
+                    </Text>
                   </TouchableOpacity>
                   
                   {expandedItems.includes(item.id) && (
-                    <View className="px-4 pb-4 border-t border-gray-100">
-                      <Text className="text-gray-700 text-base leading-6 mt-3">
+                    <View className="px-4 pb-4 border-t border-neutral-100">
+                      <Text className="text-text-muted text-base leading-6 mt-3">
                         {item.answer}
                       </Text>
                     </View>
@@ -273,23 +285,25 @@ export default function FAQPage() {
         </View>
 
         {/* Contact Support Section */}
-        <View className="mx-5 my-6 bg-primary/5 rounded-xl p-6 border border-primary/10">
+        <View className="mx-5 my-6 bg-brand-50 rounded-xl p-6 border border-brand-100">
           <View className="items-center">
-            <View className="w-16 h-16 bg-primary/10 rounded-full items-center justify-center mb-4">
-              <Ionicons name="chatbubbles-outline" size={32} color="#7A8450" />
+            <View className="w-16 h-16 bg-brand-100 rounded-full items-center justify-center mb-4">
+              <Text className="text-icon-primary">
+                <Ionicons name="chatbubbles-outline" size={32} color="currentColor" />
+              </Text>
             </View>
             
-            <Text className="text-xl font-bold text-primary mb-2">
+            <Text className="text-xl font-bold text-brand-500 mb-2">
               Não encontrou sua resposta?
             </Text>
             
-            <Text className="text-gray-600 text-center mb-6">
+            <Text className="text-text-muted text-center mb-6">
               Nossa equipe de suporte está pronta para ajudar você com qualquer dúvida
             </Text>
             
             <TouchableOpacity
               onPress={handleContactSupport}
-              className="bg-primary px-8 py-3 rounded-full flex-row items-center"
+              className="bg-cta px-8 py-3 rounded-full flex-row items-center"
             >
               <Ionicons name="headset-outline" size={20} color="white" />
               <Text className="text-white font-medium ml-2">
@@ -301,11 +315,11 @@ export default function FAQPage() {
 
         {/* Footer Info */}
         <View className="px-5 pb-8">
-          <View className="bg-gray-50 rounded-xl p-4">
-            <Text className="text-gray-600 text-sm text-center">
+          <View className="bg-neutral-50 rounded-xl p-4">
+            <Text className="text-text-muted text-sm text-center">
               Horário de atendimento: Segunda a Sexta, 9h às 18h
             </Text>
-            <Text className="text-gray-500 text-xs text-center mt-1">
+            <Text className="text-text-muted text-xs text-center mt-1">
               Respondemos em até 24 horas úteis
             </Text>
           </View>

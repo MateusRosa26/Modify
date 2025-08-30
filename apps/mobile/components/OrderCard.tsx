@@ -69,13 +69,13 @@ export const OrderCard: React.FC<OrderCardProps> = ({
   return (
     <TouchableOpacity
       onPress={handleViewOrder}
-      className="bg-white rounded-xl p-4 mb-4 shadow-sm border border-gray-100"
+      className="bg-cardBg-primary rounded-xl p-4 mb-4 shadow-sm border border-neutral-100"
     >
       {/* Header do pedido */}
       <View className="flex-row items-center justify-between mb-3">
         <View className="flex-row items-center">
-          <Text className="text-gray-500 text-sm">Pedido </Text>
-          <Text className="text-black font-semibold">#{order.id.slice(-6)}</Text>
+          <Text className="text-text-muted text-sm">Pedido </Text>
+          <Text className="text-text-primary font-semibold">#{order.id.slice(-6)}</Text>
         </View>
         <View className={`px-3 py-1 rounded-full ${getStatusColor(order.status)}`}>
           <Text className="text-xs font-medium">{getStatusText(order.status)}</Text>
@@ -84,10 +84,10 @@ export const OrderCard: React.FC<OrderCardProps> = ({
 
       {/* Informações do pedido */}
       <View className="flex-row items-center justify-between mb-3">
-        <Text className="text-gray-600 text-sm">
+        <Text className="text-text-muted text-sm">
           {formatDate(order.orderDate)}
         </Text>
-        <Text className="text-lg font-bold text-black">
+        <Text className="text-lg font-bold text-text-primary">
           R$ {order.totalAmount.toFixed(2)}
         </Text>
       </View>
@@ -101,36 +101,38 @@ export const OrderCard: React.FC<OrderCardProps> = ({
               className="w-12 h-12 rounded-lg mr-3"
             />
             <View className="flex-1">
-              <Text className="text-primary font-medium text-sm" numberOfLines={1}>
+              <Text className="text-text-primary font-medium text-sm" numberOfLines={1}>
                 {item.productName}
               </Text>
-              <Text className="text-gray-500 text-xs">
+              <Text className="text-text-muted text-xs">
                 {item.sellerName} • Qtd: {item.quantity}
               </Text>
             </View>
           </View>
         ))}
         {order.items.length > 2 && (
-          <Text className="text-gray-500 text-xs ml-15">
+          <Text className="text-text-muted text-xs ml-15">
             +{order.items.length - 2} item(s) adicional(is)
           </Text>
         )}
       </View>
 
       {/* Ações */}
-      <View className="flex-row items-center justify-between border-t border-gray-100 pt-3">
+      <View className="flex-row items-center justify-between border-t border-neutral-100 pt-3">
         <TouchableOpacity
           onPress={handleViewOrder}
           className="flex-row items-center"
         >
-          <Ionicons name="eye-outline" size={16} color="#7A8450" />
-          <Text className="text-primary text-sm font-medium ml-2">Ver Detalhes</Text>
+          <Text className="text-icon-primary">
+            <Ionicons name="eye-outline" size={16} color="currentColor" />
+          </Text>
+          <Text className="text-text-secondary text-sm font-medium ml-2">Ver Detalhes</Text>
         </TouchableOpacity>
         
         {showReorderButton && order.status === 'delivered' && (
           <TouchableOpacity
             onPress={handleReorder}
-            className="flex-row items-center bg-primary-light px-4 py-2 rounded-full"
+            className="flex-row items-center bg-cta px-4 py-2 rounded-full"
           >
             <Ionicons name="refresh-outline" size={16} color="white" />
             <Text className="text-white text-sm font-medium ml-2">Recomprar</Text>
@@ -139,8 +141,10 @@ export const OrderCard: React.FC<OrderCardProps> = ({
 
         {order.trackingNumber && (
           <TouchableOpacity className="flex-row items-center">
-            <Ionicons name="location-outline" size={16} color="#7A8450" />
-            <Text className="text-primary text-sm font-medium ml-2">Rastrear</Text>
+            <Text className="text-icon-primary">
+              <Ionicons name="location-outline" size={16} color="currentColor" />
+            </Text>
+            <Text className="text-text-secondary text-sm font-medium ml-2">Rastrear</Text>
           </TouchableOpacity>
         )}
       </View>

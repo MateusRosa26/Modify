@@ -39,26 +39,28 @@ export default function OrdersList() {
         onPress={() => setSelectedFilter(item.key)}
         className={`mr-3 px-4 py-3 rounded-full border flex-row items-center ${
           isSelected 
-            ? 'bg-primary border-primary' 
-            : 'bg-white border-gray-200'
+            ? 'bg-cta border-cta' 
+            : 'bg-background-surface border-neutral-200'
         }`}
       >
-        <Ionicons 
-          name={item.icon as any} 
-          size={16} 
-          color={isSelected ? 'white' : '#7A8450'} 
-        />
+        <Text className={isSelected ? 'text-white' : 'text-icon-primary'}>
+          <Ionicons 
+            name={item.icon as any} 
+            size={16} 
+            color="currentColor" 
+          />
+        </Text>
         <Text className={`ml-2 font-medium ${
-          isSelected ? 'text-white' : 'text-black'
+          isSelected ? 'text-white' : 'text-text-primary'
         }`}>
           {item.label}
         </Text>
         {count > 0 && (
           <View className={`ml-2 px-2 py-1 rounded-full ${
-            isSelected ? 'bg-white/20' : 'bg-gray-100'
+            isSelected ? 'bg-white/20' : 'bg-neutral-100'
           }`}>
             <Text className={`text-xs font-bold ${
-              isSelected ? 'text-white' : 'text-gray-600'
+              isSelected ? 'text-white' : 'text-text-muted'
             }`}>
               {count}
             </Text>
@@ -75,39 +77,43 @@ export default function OrdersList() {
   return (
     <View className="flex-1 bg-background">
       {/* Header */}
-      <View className="bg-white px-5 py-6 border-b border-gray-100">
+      <View className="bg-background-surface px-5 py-6 border-b border-neutral-100">
         <View className="flex-row items-center justify-between">
           <View className="flex-row items-center">
             <TouchableOpacity 
               onPress={() => router.back()}
               className="mr-3"
             >
-              <Ionicons name="arrow-back" size={24} color="#7A8450" />
+              <Text className="text-icon-primary">
+                <Ionicons name="arrow-back" size={24} color="currentColor" />
+              </Text>
             </TouchableOpacity>
-            <Text className="text-2xl font-bold text-black">Meus Pedidos</Text>
+            <Text className="text-2xl font-bold text-text-primary">Meus Pedidos</Text>
           </View>
           <TouchableOpacity>
-            <Ionicons name="search-outline" size={24} color="#7A8450" />
+            <Text className="text-icon-primary">
+              <Ionicons name="search-outline" size={24} color="currentColor" />
+            </Text>
           </TouchableOpacity>
         </View>
         
         {/* Estatísticas rápidas */}
-        <View className="flex-row justify-around mt-6 bg-gray-50 rounded-xl p-4">
+        <View className="flex-row justify-around mt-6 bg-neutral-50 rounded-xl p-4">
           <View className="items-center">
-            <Text className="text-lg font-bold text-primary">{orders.length}</Text>
-            <Text className="text-gray-600 text-sm">Total</Text>
+            <Text className="text-lg font-bold text-brand-500">{orders.length}</Text>
+            <Text className="text-text-muted text-sm">Total</Text>
           </View>
           <View className="items-center">
-            <Text className="text-lg font-bold text-green-600">
+            <Text className="text-lg font-bold text-success-600">
               {orders.filter(o => o.status === 'delivered').length}
             </Text>
-            <Text className="text-gray-600 text-sm">Entregues</Text>
+            <Text className="text-text-muted text-sm">Entregues</Text>
           </View>
           <View className="items-center">
-            <Text className="text-lg font-bold text-blue-600">
+            <Text className="text-lg font-bold text-info-600">
               {orders.filter(o => ['pending', 'processing', 'shipped'].includes(o.status)).length}
             </Text>
-            <Text className="text-gray-600 text-sm">Em Andamento</Text>
+            <Text className="text-text-muted text-sm">Em Andamento</Text>
           </View>
         </View>
       </View>
@@ -136,13 +142,15 @@ export default function OrdersList() {
           />
         ) : (
           <View className="flex-1 items-center justify-center">
-            <View className="w-20 h-20 bg-gray-100 rounded-full items-center justify-center mb-4">
-              <Ionicons name="bag-outline" size={32} color="#A3B18A" />
+            <View className="w-20 h-20 bg-neutral-100 rounded-full items-center justify-center mb-4">
+              <Text className="text-icon-secondary">
+                <Ionicons name="bag-outline" size={32} color="currentColor" />
+              </Text>
             </View>
-            <Text className="text-xl font-semibold text-primary mb-2">
+            <Text className="text-xl font-semibold text-text-primary mb-2">
               Nenhum pedido encontrado
             </Text>
-            <Text className="text-gray-600 text-center mb-6">
+            <Text className="text-text-muted text-center mb-6">
               {selectedFilter === 'all' 
                 ? 'Você ainda não fez nenhum pedido.'
                 : `Não há pedidos com status "${statusFilters.find(f => f.key === selectedFilter)?.label}".`
@@ -150,7 +158,7 @@ export default function OrdersList() {
             </Text>
             <TouchableOpacity 
               onPress={() => router.push('/sellers')}
-              className="bg-primary px-6 py-3 rounded-full"
+              className="bg-cta px-6 py-3 rounded-full"
             >
               <Text className="text-white font-medium">Começar a Comprar</Text>
             </TouchableOpacity>

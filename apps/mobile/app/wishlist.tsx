@@ -35,14 +35,16 @@ export default function WishlistScreen() {
 
   if (items.length === 0) {
     return (
-      <View className="flex-1 bg-gray-50">
+      <View className="flex-1 bg-background-subtle">
         {/* Header */}
-        <View className="bg-white px-4 py-6 border-b border-gray-200">
+        <View className="bg-background-surface px-4 py-6 border-b border-neutral-200">
           <View className="flex-row items-center justify-between">
             <TouchableOpacity onPress={() => router.back()}>
-              <Ionicons name="arrow-back" size={24} color="#374151" />
+              <Text className="text-icon-primary">
+                <Ionicons name="arrow-back" size={24} color="currentColor" />
+              </Text>
             </TouchableOpacity>
-            <Text className="text-xl font-bold text-gray-900">Favoritos</Text>
+            <Text className="text-xl font-bold text-text-primary">Favoritos</Text>
             <View style={{ width: 24 }} />
           </View>
         </View>
@@ -51,23 +53,25 @@ export default function WishlistScreen() {
         <View className="flex-1 items-center justify-center px-8">
           <View className="items-center">
             {/* Icon */}
-            <View className="w-24 h-24 bg-gray-100 rounded-full items-center justify-center mb-6">
-              <Ionicons name="heart-outline" size={48} color="#9CA3AF" />
+            <View className="w-24 h-24 bg-neutral-100 rounded-full items-center justify-center mb-6">
+              <Text className="text-icon-secondary">
+                <Ionicons name="heart-outline" size={48} color="currentColor" />
+              </Text>
             </View>
 
             {/* Title */}
-            <Text className="text-2xl font-bold text-gray-900 mb-3 text-center">
+            <Text className="text-2xl font-bold text-text-primary mb-3 text-center">
               Sua lista de favoritos está vazia
             </Text>
 
             {/* Description */}
-            <Text className="text-gray-600 text-center mb-8 leading-6">
+            <Text className="text-text-muted text-center mb-8 leading-6">
               Salve seus produtos favoritos aqui para encontrá-los facilmente depois
             </Text>
 
             {/* CTA Button */}
             <TouchableOpacity
-              className="bg-primary px-8 py-4 rounded-full"
+              className="bg-cta px-8 py-4 rounded-full"
               onPress={() => router.push("/")}
             >
               <Text className="text-white font-semibold text-lg">
@@ -81,17 +85,19 @@ export default function WishlistScreen() {
   }
 
   return (
-    <View className="flex-1 bg-gray-50">
+    <View className="flex-1 bg-background-subtle">
       {/* Header */}
-      <View className="bg-white px-4 py-6 border-b border-gray-200">
+      <View className="bg-background-surface px-4 py-6 border-b border-neutral-200">
         <View className="flex-row items-center justify-between">
           <TouchableOpacity onPress={() => router.back()}>
-            <Ionicons name="arrow-back" size={24} color="#374151" />
+            <Text className="text-icon-primary">
+              <Ionicons name="arrow-back" size={24} color="currentColor" />
+            </Text>
           </TouchableOpacity>
-          <Text className="text-xl font-bold text-gray-900">Favoritos</Text>
+          <Text className="text-xl font-bold text-text-primary">Favoritos</Text>
           <View style={{ width: 24 }} />
         </View>
-        <Text className="text-gray-600 mt-1">
+        <Text className="text-text-muted mt-1">
           {items.length} {items.length === 1 ? 'item' : 'itens'} salvos
         </Text>
       </View>

@@ -129,7 +129,7 @@ export default function UserProfile() {
   if (isLoading || !profile) {
     return (
       <View className="flex-1 bg-background items-center justify-center">
-        <Text className="text-gray-500">Carregando...</Text>
+        <Text className="text-text-muted">Carregando...</Text>
       </View>
     );
   }
@@ -146,21 +146,25 @@ export default function UserProfile() {
   }) => (
     <TouchableOpacity
       onPress={() => router.push(item.route as any)}
-      className="bg-white rounded-xl p-4 mb-3 shadow-sm border border-gray-100 flex-row items-center"
+      className="bg-cardBg-primary rounded-xl p-4 mb-3 shadow-sm border border-neutral-100 flex-row items-center"
     >
       <View
         className="w-12 h-12 rounded-full items-center justify-center mr-4"
         style={{ backgroundColor: `${item.color}20` }}
       >
-        <Ionicons name={item.icon as any} size={24} color={item.color} />
+        <Text className="text-icon-primary">
+          <Ionicons name={item.icon as any} size={24} color="currentColor" />
+        </Text>
       </View>
       <View className="flex-1">
-        <Text className="text-primary font-semibold text-base">
+        <Text className="text-text-primary font-semibold text-base">
           {item.title}
         </Text>
-        <Text className="text-gray-600 text-sm">{item.subtitle}</Text>
+        <Text className="text-text-muted text-sm">{item.subtitle}</Text>
       </View>
-      <Ionicons name="chevron-forward-outline" size={20} color="#A3B18A" />
+      <Text className="text-icon-secondary">
+        <Ionicons name="chevron-forward-outline" size={20} color="currentColor" />
+      </Text>
     </TouchableOpacity>
   );
 
@@ -177,14 +181,14 @@ export default function UserProfile() {
         {recentOrders.length > 0 && (
           <View className="mb-6">
             <View className="flex-row items-center justify-between mb-4">
-              <Text className="text-xl font-bold text-primary">
+              <Text className="text-xl font-bold text-text-primary">
                 Pedidos Recentes
               </Text>
-              <TouchableOpacity onPress={() => router.push("/user/orders")}>
-                <Text className="text-primary-light font-medium">
-                  Ver Todos
-                </Text>
-              </TouchableOpacity>
+                             <TouchableOpacity onPress={() => router.push("/user/orders")}>
+                 <Text className="text-text-secondary font-medium">
+                   Ver Todos
+                 </Text>
+               </TouchableOpacity>
             </View>
 
             {recentOrders.map((order) => (
@@ -195,56 +199,60 @@ export default function UserProfile() {
 
         {/* Ações Rápidas */}
         <View className="mb-6">
-          <Text className="text-xl font-bold text-primary mb-4">
+          <Text className="text-xl font-bold text-text-primary mb-4">
             Ações Rápidas
           </Text>
 
           <View className="flex-row gap-3 mb-4">
             <TouchableOpacity
               onPress={() => router.push("/user/chats")}
-              className="flex-1 bg-white rounded-xl p-4 shadow-sm border border-gray-100 items-center"
+              className="flex-1 bg-cardBg-primary rounded-xl p-4 shadow-sm border border-neutral-100 items-center"
             >
-              <View className="w-14 h-14 bg-primary/90 rounded-full items-center justify-center mb-3">
+              <View className="w-14 h-14 bg-cta rounded-full items-center justify-center mb-3">
                 <Ionicons name="chatbubble-outline" size={28} color="white" />
               </View>
-              <Text className="text-primary font-medium text-sm text-center">
-                Chats
-              </Text>
+                             <Text className="text-text-primary font-medium text-sm text-center">
+                 Chats
+               </Text>
             </TouchableOpacity>
 
             <TouchableOpacity
               onPress={() => router.push("/user/wishlist")}
-              className="flex-1 bg-white rounded-xl p-4 shadow-sm border border-gray-100 items-center"
+              className="flex-1 bg-cardBg-primary rounded-xl p-4 shadow-sm border border-neutral-100 items-center"
             >
-              <View className="w-12 h-12 bg-red-100 rounded-full items-center justify-center mb-3">
-                <Ionicons name="heart-outline" size={24} color="#EF4444" />
+              <View className="w-12 h-12 bg-error-50 rounded-full items-center justify-center mb-3">
+                <Text className="text-error-500">
+                  <Ionicons name="heart-outline" size={24} color="currentColor" />
+                </Text>
               </View>
-              <Text className="text-primary font-medium text-sm text-center">
-                Ver Favoritos
-              </Text>
+                             <Text className="text-text-primary font-medium text-sm text-center">
+                 Ver Favoritos
+               </Text>
             </TouchableOpacity>
 
             <TouchableOpacity
               onPress={() => router.push("/faq")}
-              className="flex-1 bg-white rounded-xl p-4 shadow-sm border border-gray-100 items-center"
+              className="flex-1 bg-cardBg-primary rounded-xl p-4 shadow-sm border border-neutral-100 items-center"
             >
-              <View className="w-12 h-12 bg-green-100 rounded-full items-center justify-center mb-3">
-                <Ionicons
-                  name="help-circle-outline"
-                  size={24}
-                  color="#10B981"
-                />
+              <View className="w-12 h-12 bg-success-50 rounded-full items-center justify-center mb-3">
+                <Text className="text-success-500">
+                  <Ionicons
+                    name="help-circle-outline"
+                    size={24}
+                    color="currentColor"
+                  />
+                </Text>
               </View>
-              <Text className="text-primary font-medium text-sm text-center">
-                FAQ
-              </Text>
+                             <Text className="text-text-primary font-medium text-sm text-center">
+                 FAQ
+               </Text>
             </TouchableOpacity>
           </View>
         </View>
 
         {/* Menu de Navegação */}
         <View className="mb-6">
-          <Text className="text-xl font-bold text-primary mb-4">Menu</Text>
+          <Text className="text-xl font-bold text-text-primary mb-4">Menu</Text>
 
           <FlatList
             data={navigationItems}
@@ -255,36 +263,42 @@ export default function UserProfile() {
         </View>
 
         {/* Programa de Fidelidade */}
-        <View className="bg-gradient-to-r from-secondary/20 to-primary/20 rounded-xl p-4 mb-6">
+        <View className="bg-gradient-to-r from-brand-50 to-brand-100 rounded-xl p-4 mb-6">
           <View className="flex-row items-center justify-between mb-3">
-            <Text className="text-primary font-bold text-lg">
+            <Text className="text-text-primary font-bold text-lg">
               Programa de Fidelidade
             </Text>
-            <Ionicons name="star" size={24} color="#E6A57E" />
+            <Text className="text-brand-500">
+              <Ionicons name="star" size={24} color="currentColor" />
+            </Text>
           </View>
-          <Text className="text-gray-700 mb-3">
+          <Text className="text-text-muted mb-3">
             Você tem{" "}
-            <Text className="font-bold text-primary">
+            <Text className="font-bold text-brand-500">
               {user.stats.loyaltyPoints} pontos
             </Text>
           </Text>
-          <TouchableOpacity className="bg-primary px-4 py-2 rounded-full self-start">
+          <TouchableOpacity className="bg-cta px-4 py-2 rounded-full self-start">
             <Text className="text-white font-medium">Ver Benefícios</Text>
           </TouchableOpacity>
         </View>
 
         {/* Footer com configurações */}
-        <View className="border-t border-gray-200 pt-6">
+        <View className="border-t border-neutral-200 pt-6">
           <TouchableOpacity className="flex-row items-center justify-center py-4">
-            <Ionicons name="settings-outline" size={20} color="#7A8450" />
-            <Text className="text-primary font-medium ml-2">
-              Configurações da Conta
+            <Text className="text-icon-primary">
+              <Ionicons name="settings-outline" size={20} color="currentColor" />
             </Text>
+                         <Text className="text-text-primary font-medium ml-2">
+               Configurações da Conta
+             </Text>
           </TouchableOpacity>
 
           <TouchableOpacity className="flex-row items-center justify-center py-4">
-            <Ionicons name="log-out-outline" size={20} color="#EF4444" />
-            <Text className="text-red-500 font-medium ml-2">Sair da Conta</Text>
+            <Text className="text-error-500">
+              <Ionicons name="log-out-outline" size={20} color="currentColor" />
+            </Text>
+            <Text className="text-error-500 font-medium ml-2">Sair da Conta</Text>
           </TouchableOpacity>
         </View>
       </View>
