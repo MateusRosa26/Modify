@@ -366,16 +366,16 @@ export default function SellerSignUp() {
       case 1:
         return (
           <View className="space-y-4">
-            <Text className="text-lg font-bold text-gray-800 mb-4">
+            <Text className="text-lg font-bold text-text-primary mb-4">
               Dados Pessoais
             </Text>
             
             {/* E-mail */}
             <View>
-              <Text className="text-sm font-medium text-gray-700 mb-2">
+              <Text className="text-sm font-medium text-text-secondary mb-2">
                 E-mail de Cadastro <Text className="text-red-500">*</Text>
               </Text>
-              <View className={`border rounded-lg px-4 py-3 ${errors.email ? 'border-red-500' : 'border-gray-300'}`}>
+              <View className={`border rounded-lg px-4 py-3 ${errors.email ? 'border-error-500' : 'border-neutral-300'}`}>
                 <TextInput
                   className="text-base"
                   placeholder="exemplo@email.com"
@@ -385,15 +385,15 @@ export default function SellerSignUp() {
                   onChangeText={(value) => handleInputChange('email', value)}
                 />
               </View>
-              {errors.email && <Text className="text-red-500 text-sm mt-1">{errors.email}</Text>}
+              {errors.email && <Text className="text-error-500 text-sm mt-1">{errors.email}</Text>}
             </View>
 
             {/* Nome Completo */}
             <View>
-              <Text className="text-sm font-medium text-gray-700 mb-2">
+              <Text className="text-sm font-medium text-text-secondary mb-2">
                 Nome Completo <Text className="text-red-500">*</Text>
               </Text>
-              <View className={`border rounded-lg px-4 py-3 ${errors.fullName ? 'border-red-500' : 'border-gray-300'}`}>
+              <View className={`border rounded-lg px-4 py-3 ${errors.fullName ? 'border-error-500' : 'border-neutral-300'}`}>
                 <TextInput
                   className="text-base"
                   placeholder="Nome e sobrenome"
@@ -402,15 +402,15 @@ export default function SellerSignUp() {
                   onChangeText={(value) => handleInputChange('fullName', value)}
                 />
               </View>
-              {errors.fullName && <Text className="text-red-500 text-sm mt-1">{errors.fullName}</Text>}
+              {errors.fullName && <Text className="text-error-500 text-sm mt-1">{errors.fullName}</Text>}
             </View>
 
             {/* Telefone */}
             <View>
-              <Text className="text-sm font-medium text-gray-700 mb-2">
+              <Text className="text-sm font-medium text-text-secondary mb-2">
                 Telefone Celular <Text className="text-red-500">*</Text>
               </Text>
-              <View className={`border rounded-lg px-4 py-3 ${errors.phone ? 'border-red-500' : 'border-gray-300'}`}>
+              <View className={`border rounded-lg px-4 py-3 ${errors.phone ? 'border-error-500' : 'border-neutral-300'}`}>
                 <TextInput
                   className="text-base"
                   placeholder="(11) 99999-9999"
@@ -419,15 +419,15 @@ export default function SellerSignUp() {
                   onChangeText={(value) => handleInputChange('phone', value)}
                 />
               </View>
-              {errors.phone && <Text className="text-red-500 text-sm mt-1">{errors.phone}</Text>}
+              {errors.phone && <Text className="text-error-500 text-sm mt-1">{errors.phone}</Text>}
             </View>
 
             {/* Endereço */}
             <View>
-              <Text className="text-sm font-medium text-gray-700 mb-2">
+              <Text className="text-sm font-medium text-text-secondary mb-2">
                 Endereço <Text className="text-red-500">*</Text>
               </Text>
-              <View className={`border rounded-lg px-4 py-3 ${errors.address ? 'border-red-500' : 'border-gray-300'}`}>
+              <View className={`border rounded-lg px-4 py-3 ${errors.address ? 'border-error-500' : 'border-neutral-300'}`}>
                 <TextInput
                   className="text-base"
                   placeholder="Endereço completo"
@@ -436,7 +436,7 @@ export default function SellerSignUp() {
                   onChangeText={(value) => handleInputChange('address', value)}
                 />
               </View>
-              {errors.address && <Text className="text-red-500 text-sm mt-1">{errors.address}</Text>}
+              {errors.address && <Text className="text-error-500 text-sm mt-1">{errors.address}</Text>}
             </View>
           </View>
         );
@@ -444,16 +444,16 @@ export default function SellerSignUp() {
       case 2:
         return (
           <View className="space-y-4">
-            <Text className="text-lg font-bold text-gray-800 mb-4">
+            <Text className="text-lg font-bold text-text-primary mb-4">
               Dados Empresariais
             </Text>
             
             {/* CNPJ/CPF */}
             <View>
-              <Text className="text-sm font-medium text-gray-700 mb-2">
+              <Text className="text-sm font-medium text-text-secondary mb-2">
                 CNPJ / CPF <Text className="text-red-500">*</Text>
               </Text>
-              <View className={`border rounded-lg px-4 py-3 ${errors.cnpjCpf ? 'border-red-500' : 'border-gray-300'}`}>
+              <View className={`border rounded-lg px-4 py-3 ${errors.cnpjCpf ? 'border-error-500' : 'border-neutral-300'}`}>
                 <TextInput
                   className="text-base"
                   placeholder="000.000.000-00 ou 00.000.000/0000-00"
@@ -462,15 +462,15 @@ export default function SellerSignUp() {
                   onChangeText={(value) => handleInputChange('cnpjCpf', value)}
                 />
               </View>
-              {errors.cnpjCpf && <Text className="text-red-500 text-sm mt-1">{errors.cnpjCpf}</Text>}
+              {errors.cnpjCpf && <Text className="text-error-500 text-sm mt-1">{errors.cnpjCpf}</Text>}
             </View>
 
             {/* Razão Social */}
             <View>
-              <Text className="text-sm font-medium text-gray-700 mb-2">
+              <Text className="text-sm font-medium text-text-secondary mb-2">
                 Razão Social <Text className="text-red-500">*</Text>
               </Text>
-              <View className={`border rounded-lg px-4 py-3 ${errors.razaoSocial ? 'border-red-500' : 'border-gray-300'}`}>
+              <View className={`border rounded-lg px-4 py-3 ${errors.razaoSocial ? 'border-error-500' : 'border-neutral-300'}`}>
                 <TextInput
                   className="text-base"
                   placeholder="Razão social da empresa"
@@ -479,15 +479,15 @@ export default function SellerSignUp() {
                   onChangeText={(value) => handleInputChange('razaoSocial', value)}
                 />
               </View>
-              {errors.razaoSocial && <Text className="text-red-500 text-sm mt-1">{errors.razaoSocial}</Text>}
+              {errors.razaoSocial && <Text className="text-error-500 text-sm mt-1">{errors.razaoSocial}</Text>}
             </View>
 
             {/* Nome Fantasia */}
             <View>
-              <Text className="text-sm font-medium text-gray-700 mb-2">
-                Nome Fantasia <Text className="text-gray-500">(Opcional)</Text>
+              <Text className="text-sm font-medium text-text-secondary mb-2">
+                Nome Fantasia <Text className="text-text-muted">(Opcional)</Text>
               </Text>
-              <View className="border border-gray-300 rounded-lg px-4 py-3">
+              <View className="border border-neutral-300 rounded-lg px-4 py-3">
                 <TextInput
                   className="text-base"
                   placeholder="Nome fantasia da empresa"
@@ -500,10 +500,10 @@ export default function SellerSignUp() {
 
             {/* Nome da Loja */}
             <View>
-              <Text className="text-sm font-medium text-gray-700 mb-2">
+              <Text className="text-sm font-medium text-text-secondary mb-2">
                 Nome da Loja <Text className="text-red-500">*</Text>
               </Text>
-              <View className={`border rounded-lg px-4 py-3 ${errors.storeName ? 'border-red-500' : 'border-gray-300'}`}>
+              <View className={`border rounded-lg px-4 py-3 ${errors.storeName ? 'border-error-500' : 'border-neutral-300'}`}>
                 <TextInput
                   className="text-base"
                   placeholder="Nome da sua loja"
@@ -512,7 +512,7 @@ export default function SellerSignUp() {
                   onChangeText={(value) => handleInputChange('storeName', value)}
                 />
               </View>
-              {errors.storeName && <Text className="text-red-500 text-sm mt-1">{errors.storeName}</Text>}
+              {errors.storeName && <Text className="text-error-500 text-sm mt-1">{errors.storeName}</Text>}
             </View>
           </View>
         );
@@ -520,25 +520,27 @@ export default function SellerSignUp() {
       case 3:
         return (
           <View className="space-y-4">
-            <Text className="text-lg font-bold text-gray-800 mb-4">
+            <Text className="text-lg font-bold text-text-primary mb-4">
               Dados da Loja
             </Text>
             
             {/* Foto da Loja */}
             <View>
-              <Text className="text-sm font-medium text-gray-700 mb-2">
-                Foto da Loja <Text className="text-gray-500">(Opcional)</Text>
+              <Text className="text-sm font-medium text-text-secondary mb-2">
+                Foto da Loja <Text className="text-text-muted">(Opcional)</Text>
               </Text>
               <TouchableOpacity
                 onPress={() => pickImage('storePhoto')}
-                className="border-2 border-dashed border-gray-300 rounded-lg p-4 items-center"
+                className="border-2 border-dashed border-neutral-300 rounded-lg p-4 items-center"
               >
                 {formData.storePhoto ? (
                   <Image source={{ uri: formData.storePhoto.uri }} className="w-20 h-20 rounded-lg" />
                 ) : (
                   <View className="items-center">
-                    <Ionicons name="camera" size={24} color="#6B7280" />
-                    <Text className="text-sm text-gray-500 mt-2">Selecionar foto</Text>
+                    <Text className="text-icon-neutral">
+                      <Ionicons name="camera" size={24} color="currentColor" />
+                    </Text>
+                    <Text className="text-sm text-text-muted mt-2">Selecionar foto</Text>
                   </View>
                 )}
               </TouchableOpacity>
@@ -546,19 +548,21 @@ export default function SellerSignUp() {
 
             {/* Foto de Capa */}
             <View>
-              <Text className="text-sm font-medium text-gray-700 mb-2">
-                Foto de Capa <Text className="text-gray-500">(Opcional)</Text>
+              <Text className="text-sm font-medium text-text-secondary mb-2">
+                Foto de Capa <Text className="text-text-muted">(Opcional)</Text>
               </Text>
               <TouchableOpacity
                 onPress={() => pickImage('coverPhoto')}
-                className="border-2 border-dashed border-gray-300 rounded-lg p-4 items-center"
+                className="border-2 border-dashed border-neutral-300 rounded-lg p-4 items-center"
               >
                 {formData.coverPhoto ? (
                   <Image source={{ uri: formData.coverPhoto.uri }} className="w-full h-20 rounded-lg" />
                 ) : (
                   <View className="items-center">
-                    <Ionicons name="image" size={24} color="#6B7280" />
-                    <Text className="text-sm text-gray-500 mt-2">Selecionar foto de capa</Text>
+                    <Text className="text-icon-neutral">
+                      <Ionicons name="image" size={24} color="currentColor" />
+                    </Text>
+                    <Text className="text-sm text-text-muted mt-2">Selecionar foto de capa</Text>
                   </View>
                 )}
               </TouchableOpacity>
@@ -566,10 +570,10 @@ export default function SellerSignUp() {
 
             {/* Descrição da Loja */}
             <View>
-              <Text className="text-sm font-medium text-gray-700 mb-2">
-                Descrição da Loja <Text className="text-gray-500">(Opcional)</Text>
+              <Text className="text-sm font-medium text-text-secondary mb-2">
+                Descrição da Loja <Text className="text-text-muted">(Opcional)</Text>
               </Text>
-              <View className="border border-gray-300 rounded-lg px-4 py-3">
+              <View className="border border-neutral-300 rounded-lg px-4 py-3">
                 <TextInput
                   className="text-base"
                   placeholder="Conte um pouco sobre sua loja..."
@@ -584,8 +588,8 @@ export default function SellerSignUp() {
 
             {/* Tags de Estilo */}
             <View>
-              <Text className="text-sm font-medium text-gray-700 mb-2">
-                Tag de Estilo <Text className="text-gray-500">(Máximo 2 opções)</Text>
+              <Text className="text-sm font-medium text-text-secondary mb-2">
+                Tag de Estilo <Text className="text-text-muted">(Máximo 2 opções)</Text>
               </Text>
               <View className="flex-row flex-wrap gap-2">
                 {STYLE_TAGS.map((tag) => (
@@ -594,13 +598,13 @@ export default function SellerSignUp() {
                     onPress={() => toggleStyleTag(tag)}
                     className={`px-3 py-2 rounded-full border ${
                       formData.styleTags.includes(tag)
-                        ? 'bg-primary border-primary'
-                        : 'bg-white border-gray-300'
+                        ? 'bg-brand-500 border-brand-500'
+                        : 'bg-cardBg-primary border-neutral-300'
                     }`}
                   >
                     <Text
                       className={`text-sm ${
-                        formData.styleTags.includes(tag) ? 'text-white' : 'text-gray-700'
+                        formData.styleTags.includes(tag) ? 'text-white' : 'text-text-secondary'
                       }`}
                     >
                       {tag}
@@ -612,10 +616,10 @@ export default function SellerSignUp() {
 
             {/* Valor de Pedido Mínimo */}
             <View>
-              <Text className="text-sm font-medium text-gray-700 mb-2">
-                Valor de Pedido Mínimo <Text className="text-gray-500">(Opcional)</Text>
+              <Text className="text-sm font-medium text-text-secondary mb-2">
+                Valor de Pedido Mínimo <Text className="text-text-muted">(Opcional)</Text>
               </Text>
-              <View className="border border-gray-300 rounded-lg px-4 py-3">
+              <View className="border border-neutral-300 rounded-lg px-4 py-3">
                 <TextInput
                   className="text-base"
                   placeholder="R$ 0,00"
@@ -628,10 +632,10 @@ export default function SellerSignUp() {
 
                          {/* Instagram */}
              <View>
-               <Text className="text-sm font-medium text-gray-700 mb-2">
-                 Instagram <Text className="text-gray-500">(Opcional)</Text>
+               <Text className="text-sm font-medium text-text-secondary mb-2">
+                 Instagram <Text className="text-text-muted">(Opcional)</Text>
                </Text>
-               <View className="border border-gray-300 rounded-lg px-4 py-3">
+               <View className="border border-neutral-300 rounded-lg px-4 py-3">
                  <TextInput
                    className="text-base"
                    placeholder="@seu_usuario"
@@ -647,16 +651,16 @@ export default function SellerSignUp() {
       case 4:
         return (
           <View className="space-y-4">
-            <Text className="text-lg font-bold text-gray-800 mb-4">
+            <Text className="text-lg font-bold text-text-primary mb-4">
               Senha de Acesso
             </Text>
             
             {/* Senha */}
             <View>
-              <Text className="text-sm font-medium text-gray-700 mb-2">
+              <Text className="text-sm font-medium text-text-secondary mb-2">
                 Senha <Text className="text-red-500">*</Text>
               </Text>
-              <View className={`border rounded-lg px-4 py-3 flex-row items-center ${errors.password ? 'border-red-500' : 'border-gray-300'}`}>
+              <View className={`border rounded-lg px-4 py-3 flex-row items-center ${errors.password ? 'border-error-500' : 'border-neutral-300'}`}>
                 <TextInput
                   className="flex-1 text-base"
                   placeholder="Mínimo 6 caracteres"
@@ -665,22 +669,24 @@ export default function SellerSignUp() {
                   onChangeText={(value) => handleInputChange('password', value)}
                 />
                 <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
-                  <Ionicons 
-                    name={showPassword ? "eye-off" : "eye"} 
-                    size={20} 
-                    color="#6B7280" 
-                  />
+                  <Text className="text-icon-neutral">
+                    <Ionicons 
+                      name={showPassword ? "eye-off" : "eye"} 
+                      size={20} 
+                      color="currentColor" 
+                    />
+                  </Text>
                 </TouchableOpacity>
               </View>
-              {errors.password && <Text className="text-red-500 text-sm mt-1">{errors.password}</Text>}
+              {errors.password && <Text className="text-error-500 text-sm mt-1">{errors.password}</Text>}
             </View>
 
             {/* Confirmar Senha */}
             <View>
-              <Text className="text-sm font-medium text-gray-700 mb-2">
+              <Text className="text-sm font-medium text-text-secondary mb-2">
                 Confirmar Senha <Text className="text-red-500">*</Text>
               </Text>
-              <View className={`border rounded-lg px-4 py-3 flex-row items-center ${errors.confirmPassword ? 'border-red-500' : 'border-gray-300'}`}>
+              <View className={`border rounded-lg px-4 py-3 flex-row items-center ${errors.confirmPassword ? 'border-error-500' : 'border-neutral-300'}`}>
                 <TextInput
                   className="flex-1 text-base"
                   placeholder="Digite a senha novamente"
@@ -689,14 +695,16 @@ export default function SellerSignUp() {
                   onChangeText={(value) => handleInputChange('confirmPassword', value)}
                 />
                 <TouchableOpacity onPress={() => setShowConfirmPassword(!showConfirmPassword)}>
-                  <Ionicons 
-                    name={showConfirmPassword ? "eye-off" : "eye"} 
-                    size={20} 
-                    color="#6B7280" 
-                  />
+                  <Text className="text-icon-neutral">
+                    <Ionicons 
+                      name={showConfirmPassword ? "eye-off" : "eye"} 
+                      size={20} 
+                      color="currentColor" 
+                    />
+                  </Text>
                 </TouchableOpacity>
               </View>
-              {errors.confirmPassword && <Text className="text-red-500 text-sm mt-1">{errors.confirmPassword}</Text>}
+              {errors.confirmPassword && <Text className="text-error-500 text-sm mt-1">{errors.confirmPassword}</Text>}
             </View>
           </View>
         );
@@ -706,7 +714,7 @@ export default function SellerSignUp() {
   return (
     <KeyboardAvoidingView 
       behavior={Platform.OS === "ios" ? "padding" : "height"}
-      className="flex-1 bg-white"
+      className="flex-1 bg-background-surface"
     >
       <ScrollView 
         className="flex-1 px-6"
@@ -721,10 +729,10 @@ export default function SellerSignUp() {
             resizeMode="contain"
             accessibilityLabel="Logo Modify"
           />
-          <Text className="text-2xl font-bold text-center text-gray-800">
+          <Text className="text-2xl font-bold text-center text-text-primary">
             Criar Conta de Vendedor
           </Text>
-          <Text className="text-sm text-gray-600 text-center mt-2">
+          <Text className="text-sm text-text-muted text-center mt-2">
             Etapa {currentStep} de 4
           </Text>
         </View>
@@ -735,12 +743,13 @@ export default function SellerSignUp() {
             <View key={step} className="flex-1 flex-row items-center">
               <View
                 className={`w-8 h-8 rounded-full items-center justify-center ${
-                  step <= currentStep ? 'bg-primary' : 'bg-gray-300'
+                  step <= currentStep ? 'bg-brand-500' : 'bg-neutral-300'
                 }`}
+                style={{ borderRadius: 16 }}
               >
                 <Text
                   className={`text-sm font-bold ${
-                    step <= currentStep ? 'text-white' : 'text-gray-600'
+                    step <= currentStep ? 'text-white' : 'text-text-muted'
                   }`}
                 >
                   {step}
@@ -749,7 +758,7 @@ export default function SellerSignUp() {
               {step < 4 && (
                 <View
                   className={`flex-1 h-1 mx-2 ${
-                    step < currentStep ? 'bg-primary' : 'bg-gray-300'
+                    step < currentStep ? 'bg-brand-500' : 'bg-neutral-300'
                   }`}
                 />
               )}
@@ -765,16 +774,16 @@ export default function SellerSignUp() {
           {currentStep > 1 && (
             <TouchableOpacity
               onPress={prevStep}
-              className="px-6 py-3 border border-gray-300 rounded-lg"
+              className="px-6 py-3 border border-neutral-300 rounded-lg"
             >
-              <Text className="text-gray-700 font-medium">Anterior</Text>
+              <Text className="text-text-secondary font-medium">Anterior</Text>
             </TouchableOpacity>
           )}
           
           {currentStep < 4 ? (
             <TouchableOpacity
               onPress={nextStep}
-              className="px-6 py-3 bg-primary rounded-lg ml-auto"
+              className="px-6 py-3 bg-cta rounded-lg ml-auto"
             >
               <Text className="text-white font-medium">Próximo</Text>
             </TouchableOpacity>
@@ -782,7 +791,7 @@ export default function SellerSignUp() {
             <TouchableOpacity
               onPress={handleRegister}
               disabled={isRegisterLoading}
-              className={`px-6 py-3 rounded-lg ml-auto ${isRegisterLoading ? 'bg-gray-400' : 'bg-primary'}`}
+              className={`px-6 py-3 rounded-lg ml-auto ${isRegisterLoading ? 'bg-neutral-400' : 'bg-cta'}`}
             >
               {isRegisterLoading ? (
                 <ActivityIndicator color="#fff" />
@@ -795,11 +804,11 @@ export default function SellerSignUp() {
 
         {/* Link para Login */}
         <View className="flex-row items-center justify-center mt-6">
-          <Text className="text-sm text-gray-600">
+          <Text className="text-sm text-text-muted">
             Já tem uma conta?
           </Text>
           <TouchableOpacity onPress={() => router.push("/login")}>
-            <Text className="font-bold ml-1 text-sm text-primary">
+            <Text className="font-bold ml-1 text-sm text-brand-500">
               Fazer login
             </Text>
           </TouchableOpacity>

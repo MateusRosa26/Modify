@@ -441,11 +441,13 @@ export default function SignUp() {
                 onChangeText={(value) => handleInputChange('password', value)}
               />
               <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
-                <Ionicons 
-                  name={showPassword ? "eye-off" : "eye"} 
-                  size={20} 
-                  color="#737373" 
-                />
+                <Text className="text-icon-neutral">
+                  <Ionicons 
+                    name={showPassword ? "eye-off" : "eye"} 
+                    size={20} 
+                    color="currentColor" 
+                  />
+                </Text>
               </TouchableOpacity>
             </View>
             {errors.password && <Text className="text-red-500 text-sm mt-1">{errors.password}</Text>}
@@ -465,11 +467,13 @@ export default function SignUp() {
                 onChangeText={(value) => handleInputChange('confirmPassword', value)}
               />
               <TouchableOpacity onPress={() => setShowConfirmPassword(!showConfirmPassword)}>
-                <Ionicons 
-                  name={showConfirmPassword ? "eye-off" : "eye"} 
-                  size={20} 
-                  color="#737373" 
-                />
+                <Text className="text-icon-neutral">
+                  <Ionicons 
+                    name={showConfirmPassword ? "eye-off" : "eye"} 
+                    size={20} 
+                    color="currentColor" 
+                  />
+                </Text>
               </TouchableOpacity>
             </View>
             {errors.confirmPassword && <Text className="text-red-500 text-sm mt-1">{errors.confirmPassword}</Text>}

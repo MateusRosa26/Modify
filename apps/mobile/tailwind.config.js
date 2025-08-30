@@ -131,6 +131,7 @@ module.exports = {
         icon: {
           primary: "#7A8450", // matches secondary DEFAULT
           secondary: "#A3B18A", // lighter variant
+          neutral: "#737373", // default neutral icon
         },
 
         // Indicators / badges (small UI elements)
