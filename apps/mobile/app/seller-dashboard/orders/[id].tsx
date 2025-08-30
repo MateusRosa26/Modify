@@ -29,50 +29,54 @@ export default function OrderDetail() {
   return (
     <SafeAreaView className="flex-1 bg-background">
       {/* Header */}
-      <View className="px-4 pt-4 pb-2 flex-row items-center justify-between bg-white border-b border-gray-100">
-        <TouchableOpacity onPress={handleBack} className="p-2 rounded-full bg-gray-100">
-          <Ionicons name="arrow-back" size={20} color="#000" />
+      <View className="px-4 pt-4 pb-2 flex-row items-center justify-between bg-cardBg-primary border-b border-neutral-100">
+        <TouchableOpacity onPress={handleBack} className="p-2 rounded-full bg-neutral-100">
+          <Text className="text-icon-neutral">
+            <Ionicons name="arrow-back" size={20} color="currentColor" />
+          </Text>
         </TouchableOpacity>
-        <Text className="text-lg font-semibold text-text">Pedido #{order.id}</Text>
+        <Text className="text-lg font-semibold text-text-primary">Pedido #{order.id}</Text>
         <View style={{ width: 32 }} />
       </View>
 
       <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
         {/* Card Info */}
-        <View className="bg-white m-4 p-4 rounded-xl shadow-sm border border-gray-100">
+        <View className="bg-cardBg-primary m-4 p-4 rounded-xl shadow-sm border border-neutral-100">
           <View className="flex-row items-center justify-between mb-3">
-            <Text className="font-semibold text-text">Cliente</Text>
-            <Text>{order.customer}</Text>
+            <Text className="font-semibold text-text-primary">Cliente</Text>
+            <Text className="text-text-secondary">{order.customer}</Text>
           </View>
           <View className="flex-row items-center justify-between mb-3">
-            <Text className="font-semibold text-text">Produto</Text>
-            <Text className="max-w-[60%] text-right" numberOfLines={1}>{order.product}</Text>
+            <Text className="font-semibold text-text-primary">Produto</Text>
+            <Text className="max-w-[60%] text-right text-text-secondary" numberOfLines={1}>{order.product}</Text>
           </View>
           <View className="flex-row items-center justify-between">
-            <Text className="font-semibold text-text">Valor</Text>
-            <Text className="font-medium">{order.value}</Text>
+            <Text className="font-semibold text-text-primary">Valor</Text>
+            <Text className="font-medium text-text-primary">{order.value}</Text>
           </View>
         </View>
 
         {/* Timeline */}
-        <View className="m-4 bg-white p-4 rounded-xl shadow-sm border border-gray-100">
-          <Text className="font-semibold text-text mb-4">Linha do Tempo</Text>
+        <View className="m-4 bg-cardBg-primary p-4 rounded-xl shadow-sm border border-neutral-100">
+          <Text className="font-semibold text-text-primary mb-4">Linha do Tempo</Text>
           {order.timeline.map((step, idx) => (
             <View key={idx} className="flex-row items-start">
               {/* Vertical line */}
               <View className="items-center w-6">
-                <Ionicons
-                  name={step.done ? 'checkmark-circle' : 'ellipse-outline'}
-                  size={18}
-                  color={step.done ? '#22c55e' : '#9ca3af'}
-                />
+                <Text className={step.done ? 'text-success-500' : 'text-icon-neutral'}>
+                  <Ionicons
+                    name={step.done ? 'checkmark-circle' : 'ellipse-outline'}
+                    size={18}
+                    color="currentColor"
+                  />
+                </Text>
                 {idx < order.timeline.length - 1 && (
-                  <View className="w-px bg-gray-300 flex-1" style={{ marginTop: 2 }} />
+                  <View className="w-px bg-neutral-300 flex-1" style={{ marginTop: 2 }} />
                 )}
               </View>
               {/* Text */}
               <View className="flex-1 pb-4">
-                <Text className="text-sm" numberOfLines={2}>{step.label}</Text>
+                <Text className="text-sm text-text-primary" numberOfLines={2}>{step.label}</Text>
                 <Text className="text-xs text-text-secondary">{step.date}</Text>
               </View>
             </View>

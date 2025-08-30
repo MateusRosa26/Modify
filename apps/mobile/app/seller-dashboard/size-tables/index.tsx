@@ -93,17 +93,19 @@ export default function SizeTablesScreen() {
 
   if (error) {
     return (
-      <View className="flex-1 bg-gray-50 justify-center items-center p-6">
-        <Ionicons name="alert-circle" size={48} color="#EF4444" />
-        <Text className="text-lg font-semibold text-gray-900 mt-4 text-center">
+      <View className="flex-1 bg-background justify-center items-center p-6">
+        <Text className="text-error-500">
+          <Ionicons name="alert-circle" size={48} color="currentColor" />
+        </Text>
+        <Text className="text-lg font-semibold text-text-primary mt-4 text-center">
           Erro ao carregar tabelas
         </Text>
-        <Text className="text-sm text-gray-600 mt-2 text-center">
+        <Text className="text-sm text-text-secondary mt-2 text-center">
           Não foi possível carregar suas tabelas de tamanhos
         </Text>
         <TouchableOpacity
           onPress={handleRefresh}
-          className="bg-blue-600 px-6 py-3 rounded-lg mt-4"
+          className="bg-cta px-6 py-3 rounded-lg mt-4"
         >
           <Text className="text-white font-medium">Tentar Novamente</Text>
         </TouchableOpacity>
@@ -112,31 +114,35 @@ export default function SizeTablesScreen() {
   }
 
   return (
-    <View className="flex-1 bg-gray-50">
+    <View className="flex-1 bg-background">
       {/* Header */}
-      <View className="bg-white border-b border-gray-200 px-6 py-4">
+      <View className="bg-cardBg-primary border-b border-neutral-200 px-6 py-4">
         <View className="flex-row items-center justify-between">
-          <TouchableOpacity
-            onPress={() => router.push('/seller-dashboard/')}
-            className="flex-row items-center"
-          >
-            <Ionicons name="arrow-back" size={24} color="#374151" />
-            <Text className="ml-2 text-gray-700 font-medium">Dashboard</Text>
-          </TouchableOpacity>
+                     <TouchableOpacity
+             onPress={() => router.push('/seller-dashboard/')}
+             className="flex-row items-center"
+           >
+             <Text className="text-icon-neutral">
+               <Ionicons name="arrow-back" size={24} color="currentColor" />
+             </Text>
+             <Text className="ml-2 text-text-secondary font-medium">Dashboard</Text>
+           </TouchableOpacity>
           
-          <Text className="text-xl font-bold text-gray-900">
+          <Text className="text-xl font-bold text-text-primary">
             Tabelas de Tamanhos
           </Text>
           
           <TouchableOpacity
             onPress={() => router.push('/seller-dashboard/size-tables/add')}
-            className="bg-green-600 px-4 py-2 rounded-lg"
+            className="bg-cta px-4 py-2 rounded-lg"
           >
-            <Ionicons name="add" size={20} color="white" />
+            <Text className="text-white">
+              <Ionicons name="add" size={20} color="currentColor" />
+            </Text>
           </TouchableOpacity>
         </View>
 
-        <Text className="text-sm text-gray-600 mt-2">
+        <Text className="text-sm text-text-secondary mt-2">
           Gerencie suas tabelas de medidas para produtos
         </Text>
       </View>
@@ -149,49 +155,51 @@ export default function SizeTablesScreen() {
         showsVerticalScrollIndicator={false}
       >
         {/* Estatísticas */}
-        <View className="bg-white mx-6 mt-6 p-4 rounded-lg border border-gray-200">
-          <Text className="text-lg font-semibold text-gray-900 mb-3">
+        <View className="bg-cardBg-primary mx-6 mt-6 p-4 rounded-lg border border-neutral-200">
+          <Text className="text-lg font-semibold text-text-primary mb-3">
             📊 Resumo
           </Text>
           <View className="flex-row justify-between">
             <View className="items-center">
-              <Text className="text-2xl font-bold text-blue-600">
+              <Text className="text-2xl font-bold text-info-600">
                 {sizeTables.length}
               </Text>
-              <Text className="text-sm text-gray-600">Total de Tabelas</Text>
+              <Text className="text-sm text-text-secondary">Total de Tabelas</Text>
             </View>
             <View className="items-center">
-              <Text className="text-2xl font-bold text-green-600">
+              <Text className="text-2xl font-bold text-success-600">
                 {sizeTables.filter(t => t.type === 'standard').length}
               </Text>
-              <Text className="text-sm text-gray-600">Padrão</Text>
+              <Text className="text-sm text-text-secondary">Padrão</Text>
             </View>
             <View className="items-center">
-              <Text className="text-2xl font-bold text-purple-600">
+              <Text className="text-2xl font-bold text-info-600">
                 {sizeTables.filter(t => t.type === 'custom').length}
               </Text>
-              <Text className="text-sm text-gray-600">Personalizadas</Text>
+              <Text className="text-sm text-text-secondary">Personalizadas</Text>
             </View>
           </View>
         </View>
 
         {/* Tabela Padrão Atual */}
         {defaultSizeTable && (
-          <View className="bg-white mx-6 mt-4 p-4 rounded-lg border border-green-200">
+          <View className="bg-cardBg-primary mx-6 mt-4 p-4 rounded-lg border border-success-200">
             <View className="flex-row items-center mb-3">
-              <Ionicons name="star" size={20} color="#10B981" />
-              <Text className="text-lg font-semibold text-gray-900 ml-2">
+              <Text className="text-success-500">
+                <Ionicons name="star" size={20} color="currentColor" />
+              </Text>
+              <Text className="text-lg font-semibold text-text-primary ml-2">
                 Tabela Padrão Atual
               </Text>
             </View>
-            <View className="bg-green-50 p-3 rounded-lg">
-              <Text className="text-base font-medium text-green-900">
+            <View className="bg-success-50 p-3 rounded-lg">
+              <Text className="text-base font-medium text-success-900">
                 {getFitTypeIcon(defaultSizeTable.fit_type)} {defaultSizeTable.name}
               </Text>
-              <Text className="text-sm text-green-700 mt-1">
+              <Text className="text-sm text-success-700 mt-1">
                 {getFitTypeDescription(defaultSizeTable.fit_type)}
               </Text>
-              <Text className="text-xs text-green-600 mt-2">
+              <Text className="text-xs text-success-600 mt-2">
                 ✨ Usada automaticamente em novos produtos
               </Text>
             </View>
@@ -200,26 +208,28 @@ export default function SizeTablesScreen() {
 
         {/* Lista de Tabelas */}
         <View className="mx-6 mt-6">
-          <Text className="text-lg font-semibold text-gray-900 mb-4">
+          <Text className="text-lg font-semibold text-text-primary mb-4">
             📋 Suas Tabelas
           </Text>
 
           {isLoading ? (
-            <View className="bg-white p-8 rounded-lg border border-gray-200 items-center">
-              <Text className="text-gray-600">Carregando tabelas...</Text>
+            <View className="bg-cardBg-primary p-8 rounded-lg border border-neutral-200 items-center">
+              <Text className="text-text-secondary">Carregando tabelas...</Text>
             </View>
           ) : sizeTables.length === 0 ? (
-            <View className="bg-white p-8 rounded-lg border border-gray-200 items-center">
-              <Ionicons name="documents-outline" size={48} color="#9CA3AF" />
-              <Text className="text-lg font-semibold text-gray-900 mt-4">
+            <View className="bg-cardBg-primary p-8 rounded-lg border border-neutral-200 items-center">
+              <Text className="text-icon-neutral">
+                <Ionicons name="documents-outline" size={48} color="currentColor" />
+              </Text>
+              <Text className="text-lg font-semibold text-text-primary mt-4">
                 Nenhuma tabela encontrada
               </Text>
-              <Text className="text-sm text-gray-600 mt-2 text-center">
+              <Text className="text-sm text-text-secondary mt-2 text-center">
                 Crie sua primeira tabela de tamanhos para começar
               </Text>
               <TouchableOpacity
                 onPress={() => router.push('/seller-dashboard/size-tables/add')}
-                className="bg-blue-600 px-6 py-3 rounded-lg mt-4"
+                className="bg-cta px-6 py-3 rounded-lg mt-4"
               >
                 <Text className="text-white font-medium">Criar Primeira Tabela</Text>
               </TouchableOpacity>
@@ -228,30 +238,30 @@ export default function SizeTablesScreen() {
             sizeTables.map((table) => (
               <View
                 key={table.id}
-                className={`bg-white p-4 rounded-lg border mb-3 ${
-                  table.is_default ? 'border-green-300' : 'border-gray-200'
+                className={`bg-cardBg-primary p-4 rounded-lg border mb-3 ${
+                  table.is_default ? 'border-success-300' : 'border-neutral-200'
                 }`}
               >
                 {/* Header da Tabela */}
                 <View className="flex-row items-center justify-between mb-3">
                   <View className="flex-1">
                     <View className="flex-row items-center">
-                      <Text className="text-lg font-semibold text-gray-900">
+                      <Text className="text-lg font-semibold text-text-primary">
                         {getFitTypeIcon(table.fit_type)} {table.name}
                       </Text>
                       {table.is_default && (
-                        <View className="bg-green-100 px-2 py-1 rounded-full ml-2">
-                          <Text className="text-xs font-medium text-green-800">
+                        <View className="bg-success-100 px-2 py-1 rounded-full ml-2">
+                          <Text className="text-xs font-medium text-success-800">
                             PADRÃO
                           </Text>
                         </View>
                       )}
                     </View>
-                    <Text className="text-sm text-gray-600 mt-1">
+                    <Text className="text-sm text-text-secondary mt-1">
                       {getFitTypeDescription(table.fit_type)}
                     </Text>
                     {table.description && (
-                      <Text className="text-xs text-gray-500 mt-1">
+                      <Text className="text-xs text-text-muted mt-1">
                         {table.description}
                       </Text>
                     )}
@@ -263,9 +273,11 @@ export default function SizeTablesScreen() {
                       onPress={() =>
                         router.push(`/seller-dashboard/size-tables/${table.id}`)
                       }
-                      className="bg-blue-50 p-2 rounded-lg"
+                      className="bg-info-50 p-2 rounded-lg"
                     >
-                      <Ionicons name="eye" size={18} color="#3B82F6" />
+                      <Text className="text-info-600">
+                        <Ionicons name="eye" size={18} color="currentColor" />
+                      </Text>
                     </TouchableOpacity>
                     
                     {table.type === 'custom' && (
@@ -273,47 +285,57 @@ export default function SizeTablesScreen() {
                         onPress={() =>
                           router.push(`/seller-dashboard/size-tables/${table.id}/edit`)
                         }
-                        className="bg-yellow-50 p-2 rounded-lg"
+                        className="bg-warning-50 p-2 rounded-lg"
                       >
-                        <Ionicons name="pencil" size={18} color="#F59E0B" />
+                        <Text className="text-warning-600">
+                          <Ionicons name="pencil" size={18} color="currentColor" />
+                        </Text>
                       </TouchableOpacity>
                     )}
 
                     {!table.is_default && (
                       <TouchableOpacity
                         onPress={() => handleSetDefault(table.id, table.name)}
-                        className="bg-green-50 p-2 rounded-lg"
+                        className="bg-success-50 p-2 rounded-lg"
                       >
-                        <Ionicons name="star-outline" size={18} color="#10B981" />
+                        <Text className="text-success-600">
+                          <Ionicons name="star-outline" size={18} color="currentColor" />
+                        </Text>
                       </TouchableOpacity>
                     )}
 
                     {table.type === 'custom' && (
                       <TouchableOpacity
                         onPress={() => handleDeleteTable(table.id, table.name)}
-                        className="bg-red-50 p-2 rounded-lg"
+                        className="bg-error-50 p-2 rounded-lg"
                       >
-                        <Ionicons name="trash" size={18} color="#EF4444" />
+                        <Text className="text-error-600">
+                          <Ionicons name="trash" size={18} color="currentColor" />
+                        </Text>
                       </TouchableOpacity>
                     )}
                   </View>
                 </View>
 
                 {/* Info da Tabela */}
-                <View className="flex-row justify-between items-center pt-3 border-t border-gray-100">
+                <View className="flex-row justify-between items-center pt-3 border-t border-neutral-100">
                   <View className="flex-row items-center">
-                    <Ionicons name="resize" size={16} color="#6B7280" />
-                    <Text className="text-sm text-gray-600 ml-1">
+                    <Text className="text-icon-neutral">
+                      <Ionicons name="resize" size={16} color="currentColor" />
+                    </Text>
+                    <Text className="text-sm text-text-secondary ml-1">
                       {table.sizes.length} tamanhos
                     </Text>
                   </View>
                   <View className="flex-row items-center">
-                    <Ionicons
-                      name={table.type === 'standard' ? 'shield-checkmark' : 'create'}
-                      size={16}
-                      color="#6B7280"
-                    />
-                    <Text className="text-sm text-gray-600 ml-1 capitalize">
+                    <Text className="text-icon-neutral">
+                      <Ionicons
+                        name={table.type === 'standard' ? 'shield-checkmark' : 'create'}
+                        size={16}
+                        color="currentColor"
+                      />
+                    </Text>
+                    <Text className="text-sm text-text-secondary ml-1 capitalize">
                       {table.type === 'standard' ? 'Padrão' : 'Personalizada'}
                     </Text>
                   </View>
@@ -327,10 +349,12 @@ export default function SizeTablesScreen() {
         <View className="mx-6 mt-6 mb-8">
           <TouchableOpacity
             onPress={() => router.push('/seller-dashboard/size-tables/add')}
-            className="bg-gradient-to-r from-blue-600 to-purple-600 p-4 rounded-lg"
+            className="bg-cta p-4 rounded-lg"
           >
             <View className="flex-row items-center justify-center">
-              <Ionicons name="add-circle" size={24} color="white" />
+              <Text className="text-white">
+                <Ionicons name="add-circle" size={24} color="currentColor" />
+              </Text>
               <Text className="text-white font-semibold text-lg ml-2">
                 Criar Nova Tabela
               </Text>

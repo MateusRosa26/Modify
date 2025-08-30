@@ -63,18 +63,20 @@ export default function AddProductScreen() {
   };
 
   return (
-    <View className="flex-1 bg-white">
+    <View className="flex-1 bg-background">
       {/* Header */}
-      <View className="flex-row items-center justify-between p-4 border-b border-gray-200 bg-white">
+      <View className="flex-row items-center justify-between p-4 border-b border-neutral-200 bg-cardBg-primary">
         <TouchableOpacity
           onPress={handleBack}
           className="flex-row items-center"
         >
-          <Ionicons name="arrow-back" size={24} color="#374151" />
-          <Text className="ml-2 text-gray-700 font-medium">Voltar</Text>
+          <Text className="text-icon-neutral">
+            <Ionicons name="arrow-back" size={24} color="currentColor" />
+          </Text>
+          <Text className="ml-2 text-text-secondary font-medium">Voltar</Text>
         </TouchableOpacity>
         
-        <Text className="text-lg font-semibold text-gray-900">
+        <Text className="text-lg font-semibold text-text-primary">
           Adicionar Produto
         </Text>
         
@@ -82,31 +84,33 @@ export default function AddProductScreen() {
           onPress={() => router.push('/seller-dashboard/products/')}
           className="flex-row items-center"
         >
-          <Ionicons name="list" size={24} color="#374151" />
-          <Text className="ml-2 text-gray-700 font-medium">Produtos</Text>
+          <Text className="text-icon-neutral">
+            <Ionicons name="list" size={24} color="currentColor" />
+          </Text>
+          <Text className="ml-2 text-text-secondary font-medium">Produtos</Text>
         </TouchableOpacity>
       </View>
 
       {/* Breadcrumb */}
-      <View className="flex-row items-center px-4 py-2 bg-gray-50">
+      <View className="flex-row items-center px-4 py-2 bg-neutral-50">
         <TouchableOpacity onPress={() => router.push('/seller-dashboard/')}>
-          <Text className="text-blue-600">Dashboard</Text>
+          <Text className="text-text-secondary">Dashboard</Text>
         </TouchableOpacity>
-        <Text className="mx-2 text-gray-400">›</Text>
+        <Text className="mx-2 text-neutral-400">›</Text>
         <TouchableOpacity onPress={() => router.push('/seller-dashboard/products/')}>
-          <Text className="text-blue-600">Produtos</Text>
+          <Text className="text-text-secondary">Produtos</Text>
         </TouchableOpacity>
-        <Text className="mx-2 text-gray-400">›</Text>
-        <Text className="text-gray-600">Adicionar</Text>
+        <Text className="mx-2 text-neutral-400">›</Text>
+        <Text className="text-text-secondary">Adicionar</Text>
       </View>
 
       {/* Content */}
       <ScrollView className="flex-1 p-4">
         <View className="mb-4">
-          <Text className="text-2xl font-bold text-gray-900 mb-2">
+          <Text className="text-2xl font-bold text-text-primary mb-2">
             Novo Produto
           </Text>
-          <Text className="text-gray-600">
+          <Text className="text-text-secondary">
             Preencha as informações do seu produto para começar a vender
           </Text>
         </View>
@@ -122,9 +126,11 @@ export default function AddProductScreen() {
       {/* Loading Overlay */}
       {isSubmitting && (
         <View className="absolute inset-0 bg-black bg-opacity-50 justify-center items-center">
-          <View className="bg-white p-6 rounded-lg">
-            <ActivityIndicator size="large" color="#10B981" />
-            <Text className="mt-4 text-gray-700 font-medium">
+          <View className="bg-cardBg-primary p-6 rounded-lg">
+            <Text className="text-success-500">
+              <ActivityIndicator size="large" color="currentColor" />
+            </Text>
+            <Text className="mt-4 text-text-primary font-medium">
               Criando produto...
             </Text>
           </View>

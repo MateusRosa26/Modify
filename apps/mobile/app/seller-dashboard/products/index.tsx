@@ -120,15 +120,15 @@ const ProductItem = ({ product }: { product: SellerProduct }) => {
                         <View className="mb-2">
                           <Text className="text-xs text-text-muted mb-1">Cores:</Text>
                           <View className="flex-row flex-wrap">
-                            {product.colors.slice(0, 3).map((color, index) => (
-                              <View
-                                key={index}
-                                className="mr-1 px-2 py-1 bg-info-50 rounded-full flex-row items-center"
-                              >
-                                <View className="w-2 h-2 rounded-full mr-1 bg-neutral-400" />
-                                <Text className="text-xs text-info-700">{color}</Text>
-                              </View>
-                            ))}
+                                                         {product.colors.slice(0, 3).map((color, index) => (
+                               <View
+                                 key={index}
+                                 className="mr-1 px-2 py-1 bg-blue-50 rounded-full flex-row items-center"
+                               >
+                                 <View className="w-2 h-2 rounded-full mr-1 bg-gray-400" />
+                                 <Text className="text-xs text-blue-700">{color}</Text>
+                               </View>
+                             ))}
                             {product.colors.length > 3 && (
                               <View className="px-2 py-1 bg-neutral-100 rounded-full">
                                 <Text className="text-xs text-text-muted">
@@ -141,14 +141,14 @@ const ProductItem = ({ product }: { product: SellerProduct }) => {
                       )}
 
           <View className="flex-row items-center justify-between">
-            <TouchableOpacity 
-              className="bg-brand-100 px-3 py-1 rounded-lg"
-              onPress={(e) => {
-                e.stopPropagation();
-                handleEdit();
-              }}
-            >
-              <Text className="text-brand-700 text-xs font-medium">Editar</Text>
+                         <TouchableOpacity 
+               className="bg-neutral-100 px-3 py-1 rounded-lg"
+               onPress={(e) => {
+                 e.stopPropagation();
+                 handleEdit();
+               }}
+             >
+                              <Text className="text-text-secondary text-xs font-medium">Editar</Text>
             </TouchableOpacity>
             <TouchableOpacity
               onPress={(e) => {

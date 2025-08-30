@@ -157,7 +157,7 @@ export default function SellerDashboard() {
   if (isLoading || isLoadingProfile) {
     return (
       <SafeAreaView className="flex-1 bg-background items-center justify-center">
-        <Text className="text-brand-500">
+        <Text className="text-success-500">
           <ActivityIndicator size="large" color="currentColor" />
         </Text>
         <Text className="mt-4 text-text-secondary">
@@ -194,7 +194,7 @@ export default function SellerDashboard() {
   if (needsUpgrade) {
     return (
       <SafeAreaView className="flex-1 bg-background items-center justify-center p-4">
-        <Text className="text-brand-500">
+        <Text className="text-icon-primary">
           <Ionicons name="storefront-outline" size={64} color="currentColor" />
         </Text>
         <Text className="text-2xl font-bold text-text-primary mt-4 text-center">
@@ -380,7 +380,7 @@ export default function SellerDashboard() {
                <Text className="text-icon-primary">
                  <Ionicons name="settings-outline" size={24} color="currentColor" />
                </Text>
-               <Text className="text-brand-500 font-medium mt-1">Configurações</Text>
+               <Text className="text-text-secondary font-medium mt-1">Configurações</Text>
              </TouchableOpacity>
 
              <TouchableOpacity
@@ -390,7 +390,7 @@ export default function SellerDashboard() {
                <Text className="text-icon-primary">
                  <Ionicons name="analytics-outline" size={24} color="currentColor" />
                </Text>
-               <Text className="text-brand-400 font-medium mt-1">Analytics</Text>
+               <Text className="text-text-secondary font-medium mt-1">Analytics</Text>
              </TouchableOpacity>
           </View>
 

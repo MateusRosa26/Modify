@@ -149,10 +149,12 @@ export default function EditSizeTableScreen() {
 
   if (isLoading) {
     return (
-      <SafeAreaView className="flex-1 bg-gray-50">
+      <SafeAreaView className="flex-1 bg-background">
         <View className="flex-1 justify-center items-center">
-          <ActivityIndicator size="large" color="#8B5CF6" />
-          <Text className="text-gray-600 mt-4">Carregando tabela...</Text>
+          <Text className="text-neutral-500">
+            <ActivityIndicator size="large" color="currentColor" />
+          </Text>
+          <Text className="text-text-secondary mt-4">Carregando tabela...</Text>
         </View>
       </SafeAreaView>
     );
@@ -160,13 +162,15 @@ export default function EditSizeTableScreen() {
 
   if (!sizeTable) {
     return (
-      <SafeAreaView className="flex-1 bg-gray-50">
+      <SafeAreaView className="flex-1 bg-background">
         <View className="flex-1 justify-center items-center">
-          <Ionicons name="alert-circle" size={64} color="#EF4444" />
-          <Text className="text-gray-900 text-lg font-semibold mt-4">Tabela não encontrada</Text>
+          <Text className="text-error-500">
+            <Ionicons name="alert-circle" size={64} color="currentColor" />
+          </Text>
+          <Text className="text-text-primary text-lg font-semibold mt-4">Tabela não encontrada</Text>
           <TouchableOpacity
             onPress={() => router.push('/seller-dashboard/size-tables')}
-            className="bg-purple-600 px-6 py-3 rounded-lg mt-6"
+            className="bg-cta px-6 py-3 rounded-lg mt-6"
           >
             <Text className="text-white font-semibold">Voltar</Text>
           </TouchableOpacity>
@@ -177,16 +181,18 @@ export default function EditSizeTableScreen() {
 
   if (sizeTable.type === 'standard') {
     return (
-      <SafeAreaView className="flex-1 bg-gray-50">
+      <SafeAreaView className="flex-1 bg-background">
         <View className="flex-1 justify-center items-center">
-          <Ionicons name="lock-closed" size={64} color="#F59E0B" />
-          <Text className="text-gray-900 text-lg font-semibold mt-4">Tabela não editável</Text>
-          <Text className="text-gray-600 text-center mt-2 mx-8">
+          <Text className="text-warning-500">
+            <Ionicons name="lock-closed" size={64} color="currentColor" />
+          </Text>
+          <Text className="text-text-primary text-lg font-semibold mt-4">Tabela não editável</Text>
+          <Text className="text-text-secondary text-center mt-2 mx-8">
             Tabelas padrão não podem ser editadas. Crie uma tabela personalizada para ter controle total.
           </Text>
           <TouchableOpacity
             onPress={() => router.push('/seller-dashboard/size-tables')}
-            className="bg-purple-600 px-6 py-3 rounded-lg mt-6"
+            className="bg-cta px-6 py-3 rounded-lg mt-6"
           >
             <Text className="text-white font-semibold">Voltar</Text>
           </TouchableOpacity>
@@ -196,20 +202,22 @@ export default function EditSizeTableScreen() {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-gray-50">
+    <SafeAreaView className="flex-1 bg-background">
       {/* Header */}
-      <View className="bg-white px-6 py-4 border-b border-gray-200">
+      <View className="bg-cardBg-primary px-6 py-4 border-b border-neutral-200">
         <View className="flex-row items-center justify-between">
           <View className="flex-row items-center">
             <TouchableOpacity 
               onPress={() => router.push('/seller-dashboard/size-tables')}
               className="mr-4"
             >
-              <Ionicons name="arrow-back" size={24} color="#374151" />
+              <Text className="text-icon-neutral">
+                <Ionicons name="arrow-back" size={24} color="currentColor" />
+              </Text>
             </TouchableOpacity>
             <View>
-              <Text className="text-xl font-bold text-gray-900">Editar Tabela</Text>
-              <Text className="text-sm text-gray-600">{sizeTable.name}</Text>
+              <Text className="text-xl font-bold text-text-primary">Editar Tabela</Text>
+              <Text className="text-sm text-text-secondary">{sizeTable.name}</Text>
             </View>
           </View>
           <TouchableOpacity
@@ -217,12 +225,14 @@ export default function EditSizeTableScreen() {
             disabled={isUpdating}
             className={`px-4 py-2 rounded-lg ${
               isUpdating 
-                ? 'bg-gray-300' 
-                : 'bg-purple-600'
+                ? 'bg-neutral-300' 
+                : 'bg-cta'
             }`}
           >
             {isUpdating ? (
-              <ActivityIndicator size="small" color="#9CA3AF" />
+              <Text className="text-neutral-500">
+                <ActivityIndicator size="small" color="currentColor" />
+              </Text>
             ) : (
               <Text className="text-white font-semibold">Salvar</Text>
             )}
@@ -232,89 +242,93 @@ export default function EditSizeTableScreen() {
 
       <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
         {/* Nome da Tabela */}
-        <View className="bg-white mx-6 mt-6 p-4 rounded-lg">
-          <Text className="text-base font-semibold text-gray-900 mb-3">
+        <View className="bg-cardBg-primary mx-6 mt-6 p-4 rounded-lg">
+          <Text className="text-base font-semibold text-text-primary mb-3">
             Nome da Tabela
           </Text>
           <TextInput
             value={tableName}
             onChangeText={setTableName}
             placeholder="Ex: Vestidos Verão 2024"
-            className="border border-gray-300 rounded-lg px-4 py-3 text-base"
+            className="border border-neutral-300 rounded-lg px-4 py-3 text-base"
             placeholderTextColor="#9CA3AF"
           />
         </View>
 
         {/* Lista de Tamanhos */}
-        <View className="bg-white mx-6 mt-4 p-4 rounded-lg">
+        <View className="bg-cardBg-primary mx-6 mt-4 p-4 rounded-lg">
           <View className="flex-row items-center justify-between mb-4">
-            <Text className="text-base font-semibold text-gray-900">
+            <Text className="text-base font-semibold text-text-primary">
               Tamanhos ({sizes.length})
             </Text>
             <TouchableOpacity
               onPress={addSize}
-              className="bg-purple-100 px-3 py-2 rounded-lg flex-row items-center"
+              className="bg-cta px-3 py-2 rounded-lg flex-row items-center"
             >
-              <Ionicons name="add" size={16} color="#8B5CF6" />
-              <Text className="text-purple-600 font-medium ml-1">Adicionar</Text>
+              <Text className="text-white">
+                <Ionicons name="add" size={16} color="currentColor" />
+              </Text>
+              <Text className="text-white font-medium ml-1">Adicionar</Text>
             </TouchableOpacity>
           </View>
 
           {sizes.map((size, index) => (
-            <View key={size.id} className="border border-gray-200 rounded-lg p-4 mb-4">
+            <View key={size.id} className="border border-neutral-200 rounded-lg p-4 mb-4">
               {/* Header do tamanho */}
               <View className="flex-row items-center justify-between mb-4">
-                <Text className="text-lg font-semibold text-gray-900">
+                <Text className="text-lg font-semibold text-text-primary">
                   Tamanho {index + 1}
                 </Text>
                 <TouchableOpacity
                   onPress={() => removeSize(size.id)}
-                  className="bg-red-100 p-2 rounded-lg"
+                  className="bg-error-100 p-2 rounded-lg"
                 >
-                  <Ionicons name="trash" size={16} color="#EF4444" />
+                  <Text className="text-error-500">
+                    <Ionicons name="trash" size={16} color="currentColor" />
+                  </Text>
                 </TouchableOpacity>
               </View>
 
               {/* Nome do tamanho */}
               <View className="mb-4">
-                <Text className="text-sm font-medium text-gray-700 mb-2">
+                <Text className="text-sm font-medium text-text-secondary mb-2">
                   Nome *
                 </Text>
                 <TextInput
                   value={size.size}
                   onChangeText={(value) => updateSize(size.id, 'size', value)}
                   placeholder="Ex: PP, P, M, G, GG"
-                  className="border border-gray-300 rounded-lg px-3 py-3 text-base"
+                  className="border border-neutral-300 rounded-lg px-3 py-3 text-base"
                   placeholderTextColor="#9CA3AF"
                 />
               </View>
 
               {/* Medidas */}
-              <Text className="text-sm font-medium text-gray-700 mb-3">
+              <Text className="text-sm font-medium text-text-secondary mb-3">
                 Medidas (cm) - Mínimo e Máximo
               </Text>
 
               {/* Busto */}
               <View className="flex-row mb-3">
                 <View className="flex-1 mr-2">
-                  <Text className="text-xs text-gray-600 mb-1">Busto Min</Text>
+                  <Text className="text-xs text-text-secondary mb-1">Busto Min</Text>
                   <TextInput
                     value={size.bust_min}
                     onChangeText={(value) => updateSize(size.id, 'bust_min', value)}
                     placeholder="82"
                     keyboardType="numeric"
-                    className="border border-gray-300 rounded-lg px-3 py-2 text-sm"
+                    className="border border-neutral-300 rounded-lg px-3 py-2 text-sm"
                     placeholderTextColor="#9CA3AF"
                   />
                 </View>
                 <View className="flex-1 ml-2">
-                  <Text className="text-xs text-gray-600 mb-1">Busto Max</Text>
+                  <Text className="text-xs text-text-secondary mb-1">Busto Max</Text>
                   <TextInput
                     value={size.bust_max}
                     onChangeText={(value) => updateSize(size.id, 'bust_max', value)}
                     placeholder="86"
                     keyboardType="numeric"
-                    className="border border-gray-300 rounded-lg px-3 py-2 text-sm"
+                    className="border border-neutral-300 rounded-lg px-3 py-2 text-sm"
                     placeholderTextColor="#9CA3AF"
                   />
                 </View>
@@ -323,24 +337,24 @@ export default function EditSizeTableScreen() {
               {/* Cintura */}
               <View className="flex-row mb-3">
                 <View className="flex-1 mr-2">
-                  <Text className="text-xs text-gray-600 mb-1">Cintura Min</Text>
+                  <Text className="text-xs text-text-secondary mb-1">Cintura Min</Text>
                   <TextInput
                     value={size.waist_min}
                     onChangeText={(value) => updateSize(size.id, 'waist_min', value)}
                     placeholder="64"
                     keyboardType="numeric"
-                    className="border border-gray-300 rounded-lg px-3 py-2 text-sm"
+                    className="border border-neutral-300 rounded-lg px-3 py-2 text-sm"
                     placeholderTextColor="#9CA3AF"
                   />
                 </View>
                 <View className="flex-1 ml-2">
-                  <Text className="text-xs text-gray-600 mb-1">Cintura Max</Text>
+                  <Text className="text-xs text-text-secondary mb-1">Cintura Max</Text>
                   <TextInput
                     value={size.waist_max}
                     onChangeText={(value) => updateSize(size.id, 'waist_max', value)}
                     placeholder="68"
                     keyboardType="numeric"
-                    className="border border-gray-300 rounded-lg px-3 py-2 text-sm"
+                    className="border border-neutral-300 rounded-lg px-3 py-2 text-sm"
                     placeholderTextColor="#9CA3AF"
                   />
                 </View>
@@ -349,24 +363,24 @@ export default function EditSizeTableScreen() {
               {/* Quadril */}
               <View className="flex-row mb-3">
                 <View className="flex-1 mr-2">
-                  <Text className="text-xs text-gray-600 mb-1">Quadril Min</Text>
+                  <Text className="text-xs text-text-secondary mb-1">Quadril Min</Text>
                   <TextInput
                     value={size.hips_min}
                     onChangeText={(value) => updateSize(size.id, 'hips_min', value)}
                     placeholder="88"
                     keyboardType="numeric"
-                    className="border border-gray-300 rounded-lg px-3 py-2 text-sm"
+                    className="border border-neutral-300 rounded-lg px-3 py-2 text-sm"
                     placeholderTextColor="#9CA3AF"
                   />
                 </View>
                 <View className="flex-1 ml-2">
-                  <Text className="text-xs text-gray-600 mb-1">Quadril Max</Text>
+                  <Text className="text-xs text-text-secondary mb-1">Quadril Max</Text>
                   <TextInput
                     value={size.hips_max}
                     onChangeText={(value) => updateSize(size.id, 'hips_max', value)}
                     placeholder="92"
                     keyboardType="numeric"
-                    className="border border-gray-300 rounded-lg px-3 py-2 text-sm"
+                    className="border border-neutral-300 rounded-lg px-3 py-2 text-sm"
                     placeholderTextColor="#9CA3AF"
                   />
                 </View>
@@ -375,24 +389,24 @@ export default function EditSizeTableScreen() {
               {/* Comprimento */}
               <View className="flex-row mb-4">
                 <View className="flex-1 mr-2">
-                  <Text className="text-xs text-gray-600 mb-1">Comprimento Min</Text>
+                  <Text className="text-xs text-text-secondary mb-1">Comprimento Min</Text>
                   <TextInput
                     value={size.length_min}
                     onChangeText={(value) => updateSize(size.id, 'length_min', value)}
                     placeholder="62"
                     keyboardType="numeric"
-                    className="border border-gray-300 rounded-lg px-3 py-2 text-sm"
+                    className="border border-neutral-300 rounded-lg px-3 py-2 text-sm"
                     placeholderTextColor="#9CA3AF"
                   />
                 </View>
                 <View className="flex-1 ml-2">
-                  <Text className="text-xs text-gray-600 mb-1">Comprimento Max</Text>
+                  <Text className="text-xs text-text-secondary mb-1">Comprimento Max</Text>
                   <TextInput
                     value={size.length_max}
                     onChangeText={(value) => updateSize(size.id, 'length_max', value)}
                     placeholder="67"
                     keyboardType="numeric"
-                    className="border border-gray-300 rounded-lg px-3 py-2 text-sm"
+                    className="border border-neutral-300 rounded-lg px-3 py-2 text-sm"
                     placeholderTextColor="#9CA3AF"
                   />
                 </View>
@@ -400,7 +414,7 @@ export default function EditSizeTableScreen() {
 
               {/* Descrição */}
               <View>
-                <Text className="text-sm font-medium text-gray-700 mb-2">
+                <Text className="text-sm font-medium text-text-secondary mb-2">
                   Descrição
                 </Text>
                 <TextInput
@@ -409,7 +423,7 @@ export default function EditSizeTableScreen() {
                   placeholder="Ex: Pequeno - ideal para pessoas baixas (opcional)"
                   multiline
                   numberOfLines={2}
-                  className="border border-gray-300 rounded-lg px-3 py-3 text-base"
+                  className="border border-neutral-300 rounded-lg px-3 py-3 text-base"
                   placeholderTextColor="#9CA3AF"
                 />
               </View>
@@ -417,12 +431,14 @@ export default function EditSizeTableScreen() {
           ))}
 
           {sizes.length === 0 && (
-            <View className="bg-gray-50 p-8 rounded-lg items-center">
-              <Ionicons name="shirt-outline" size={48} color="#9CA3AF" />
-              <Text className="text-gray-600 text-center mt-3">
+            <View className="bg-neutral-50 p-8 rounded-lg items-center">
+              <Text className="text-icon-neutral">
+                <Ionicons name="shirt-outline" size={48} color="currentColor" />
+              </Text>
+              <Text className="text-text-secondary text-center mt-3">
                 Nenhum tamanho adicionado ainda
               </Text>
-              <Text className="text-gray-500 text-sm text-center mt-1">
+              <Text className="text-text-muted text-sm text-center mt-1">
                 Clique em "Adicionar" para criar o primeiro tamanho
               </Text>
             </View>

@@ -70,26 +70,28 @@ export default function ProductDetailsScreen() {
 
   if (isLoading) {
     return (
-      <View className="flex-1 bg-white justify-center items-center">
-        <ActivityIndicator size="large" color="#10B981" />
-        <Text className="mt-4 text-gray-600">Carregando produto...</Text>
+      <View className="flex-1 bg-background justify-center items-center">
+        <ActivityIndicator size="large" color="currentColor" />
+        <Text className="mt-4 text-text-secondary">Carregando produto...</Text>
       </View>
     );
   }
 
   if (error || !product) {
     return (
-      <View className="flex-1 bg-white justify-center items-center p-4">
-        <Ionicons name="alert-circle-outline" size={64} color="#EF4444" />
-        <Text className="text-xl font-semibold text-gray-900 mt-4 mb-2">
+      <View className="flex-1 bg-background justify-center items-center p-4">
+        <Text className="text-error-500">
+          <Ionicons name="alert-circle-outline" size={64} color="currentColor" />
+        </Text>
+        <Text className="text-xl font-semibold text-text-primary mt-4 mb-2">
           Produto não encontrado
         </Text>
-        <Text className="text-gray-600 text-center mb-6">
+        <Text className="text-text-secondary text-center mb-6">
           O produto que você está procurando não existe ou foi removido.
         </Text>
         <TouchableOpacity
           onPress={() => router.push('/seller-dashboard/products/')}
-          className="bg-green-600 px-6 py-3 rounded-lg"
+          className="bg-cta px-6 py-3 rounded-lg"
         >
           <Text className="text-white font-semibold">Voltar aos Produtos</Text>
         </TouchableOpacity>
@@ -98,18 +100,20 @@ export default function ProductDetailsScreen() {
   }
 
   return (
-    <View className="flex-1 bg-white">
+    <View className="flex-1 bg-background">
       {/* Header */}
-      <View className="flex-row items-center justify-between p-4 border-b border-gray-200 bg-white">
+      <View className="flex-row items-center justify-between p-4 border-b border-neutral-200 bg-cardBg-primary">
         <TouchableOpacity
           onPress={handleBack}
           className="flex-row items-center"
         >
-          <Ionicons name="arrow-back" size={24} color="#374151" />
-          <Text className="ml-2 text-gray-700 font-medium">Voltar</Text>
+          <Text className="text-icon-neutral">
+            <Ionicons name="arrow-back" size={24} color="currentColor" />
+          </Text>
+          <Text className="ml-2 text-text-secondary font-medium">Voltar</Text>
         </TouchableOpacity>
         
-        <Text className="text-lg font-semibold text-gray-900">
+        <Text className="text-lg font-semibold text-text-primary">
           Detalhes do Produto
         </Text>
         
@@ -118,28 +122,32 @@ export default function ProductDetailsScreen() {
             onPress={handleEdit}
             className="p-2"
           >
-            <Ionicons name="create-outline" size={24} color="#10B981" />
+            <Text className="text-success-500">
+              <Ionicons name="create-outline" size={24} color="currentColor" />
+            </Text>
           </TouchableOpacity>
           <TouchableOpacity
             onPress={handleDelete}
             className="p-2"
           >
-            <Ionicons name="trash-outline" size={24} color="#EF4444" />
+            <Text className="text-error-500">
+              <Ionicons name="trash-outline" size={24} color="currentColor" />
+            </Text>
           </TouchableOpacity>
         </View>
       </View>
 
       {/* Breadcrumb */}
-      <View className="flex-row items-center px-4 py-2 bg-gray-50">
+      <View className="flex-row items-center px-4 py-2 bg-neutral-50">
         <TouchableOpacity onPress={() => router.push('/seller-dashboard/')}>
-          <Text className="text-blue-600">Dashboard</Text>
+          <Text className="text-text-secondary">Dashboard</Text>
         </TouchableOpacity>
-        <Text className="mx-2 text-gray-400">›</Text>
+        <Text className="mx-2 text-neutral-400">›</Text>
         <TouchableOpacity onPress={() => router.push('/seller-dashboard/products/')}>
-          <Text className="text-blue-600">Produtos</Text>
+          <Text className="text-text-secondary">Produtos</Text>
         </TouchableOpacity>
-        <Text className="mx-2 text-gray-400">›</Text>
-        <Text className="text-gray-600">Detalhes</Text>
+        <Text className="mx-2 text-neutral-400">›</Text>
+        <Text className="text-text-secondary">Detalhes</Text>
       </View>
 
       {/* Content */}
@@ -162,22 +170,22 @@ export default function ProductDetailsScreen() {
 
         {/* Informações Básicas */}
         <View className="mb-6">
-          <Text className="text-2xl font-bold text-gray-900 mb-2">
+          <Text className="text-2xl font-bold text-text-primary mb-2">
             {product.name}
           </Text>
           
           <View className="flex-row items-center mb-4">
-            <Text className="text-3xl font-bold text-green-600">
+            <Text className="text-3xl font-bold text-success-600">
               R$ {parseFloat(product.price).toFixed(2).replace('.', ',')}
             </Text>
-            <View className="ml-4 px-3 py-1 bg-gray-100 rounded-full">
-              <Text className="text-gray-700 font-medium">
+            <View className="ml-4 px-3 py-1 bg-neutral-100 rounded-full">
+              <Text className="text-text-secondary font-medium">
                 {product.category}
               </Text>
             </View>
           </View>
 
-          <Text className="text-gray-700 leading-6">
+          <Text className="text-text-secondary leading-6">
             {product.description}
           </Text>
         </View>
@@ -185,16 +193,16 @@ export default function ProductDetailsScreen() {
                             {/* Tamanhos */}
                     {product.sizes && product.sizes.length > 0 && (
                       <View className="mb-6">
-                        <Text className="text-lg font-semibold text-gray-900 mb-3">
+                        <Text className="text-lg font-semibold text-text-primary mb-3">
                           Tamanhos Disponíveis
                         </Text>
                         <View className="flex-row flex-wrap">
                           {product.sizes.map((size, index) => (
                             <View
                               key={index}
-                              className="mr-2 mb-2 px-4 py-2 bg-green-100 rounded-full"
+                              className="mr-2 mb-2 px-4 py-2 bg-success-100 rounded-full"
                             >
-                              <Text className="text-green-800 font-medium">{size}</Text>
+                              <Text className="text-success-800 font-medium">{size}</Text>
                             </View>
                           ))}
                         </View>
@@ -204,17 +212,17 @@ export default function ProductDetailsScreen() {
                     {/* Cores */}
                     {product.colors && product.colors.length > 0 && (
                       <View className="mb-6">
-                        <Text className="text-lg font-semibold text-gray-900 mb-3">
+                        <Text className="text-lg font-semibold text-text-primary mb-3">
                           Cores Disponíveis
                         </Text>
                         <View className="flex-row flex-wrap">
                           {product.colors.map((color, index) => (
                             <View
                               key={index}
-                              className="mr-2 mb-2 px-4 py-2 bg-blue-100 rounded-full flex-row items-center"
+                              className="mr-2 mb-2 px-4 py-2 bg-info-100 rounded-full flex-row items-center"
                             >
-                              <View className="w-4 h-4 rounded-full mr-2 bg-gray-300" />
-                              <Text className="text-blue-800 font-medium">{color}</Text>
+                              <View className="w-4 h-4 rounded-full mr-2 bg-neutral-300" />
+                              <Text className="text-info-800 font-medium">{color}</Text>
                             </View>
                           ))}
                         </View>
@@ -224,55 +232,55 @@ export default function ProductDetailsScreen() {
         {/* Materiais */}
         {product.materials && (
           <View className="mb-6">
-            <Text className="text-lg font-semibold text-gray-900 mb-3">
+            <Text className="text-lg font-semibold text-text-primary mb-3">
               Materiais
             </Text>
-            <Text className="text-gray-700">{product.materials}</Text>
+            <Text className="text-text-secondary">{product.materials}</Text>
           </View>
         )}
 
         {/* Instruções de Cuidado */}
         {product.care_instructions && (
           <View className="mb-6">
-            <Text className="text-lg font-semibold text-gray-900 mb-3">
+            <Text className="text-lg font-semibold text-text-primary mb-3">
               Instruções de Cuidado
             </Text>
-            <Text className="text-gray-700">{product.care_instructions}</Text>
+            <Text className="text-text-secondary">{product.care_instructions}</Text>
           </View>
         )}
 
         {/* Informações do Produto */}
-        <View className="mb-6 bg-gray-50 p-4 rounded-lg">
-          <Text className="text-lg font-semibold text-gray-900 mb-3">
+        <View className="mb-6 bg-neutral-50 p-4 rounded-lg">
+          <Text className="text-lg font-semibold text-text-primary mb-3">
             Informações do Produto
           </Text>
           
           <View className="space-y-2">
             <View className="flex-row justify-between">
-              <Text className="text-gray-600">ID do Produto:</Text>
-              <Text className="text-gray-900 font-medium">{product.id}</Text>
+              <Text className="text-text-secondary">ID do Produto:</Text>
+              <Text className="text-text-primary font-medium">{product.id}</Text>
             </View>
             
             <View className="flex-row justify-between">
-              <Text className="text-gray-600">Status:</Text>
-              <View className="px-2 py-1 bg-green-100 rounded">
-                <Text className="text-green-800 text-sm font-medium">
+              <Text className="text-text-secondary">Status:</Text>
+              <View className="px-2 py-1 bg-success-100 rounded">
+                <Text className="text-success-800 text-sm font-medium">
                   Ativo
                 </Text>
               </View>
             </View>
             
             <View className="flex-row justify-between">
-              <Text className="text-gray-600">Criado em:</Text>
-              <Text className="text-gray-900">
+              <Text className="text-text-secondary">Criado em:</Text>
+              <Text className="text-text-primary">
                 {new Date(product.created_at).toLocaleDateString('pt-BR')}
               </Text>
             </View>
             
             {product.updated_at && (
               <View className="flex-row justify-between">
-                <Text className="text-gray-600">Atualizado em:</Text>
-                <Text className="text-gray-900">
+                <Text className="text-text-secondary">Atualizado em:</Text>
+                <Text className="text-text-primary">
                   {new Date(product.updated_at).toLocaleDateString('pt-BR')}
                 </Text>
               </View>
@@ -284,14 +292,14 @@ export default function ProductDetailsScreen() {
         <View className="flex-row space-x-4 mb-6">
           <TouchableOpacity
             onPress={handleEdit}
-            className="flex-1 bg-green-600 py-3 rounded-lg items-center"
+            className="flex-1 bg-cta py-3 rounded-lg items-center"
           >
             <Text className="text-white font-semibold">Editar Produto</Text>
           </TouchableOpacity>
           
           <TouchableOpacity
             onPress={handleDelete}
-            className="flex-1 bg-red-600 py-3 rounded-lg items-center"
+            className="flex-1 bg-error-600 py-3 rounded-lg items-center"
           >
             <Text className="text-white font-semibold">Excluir</Text>
           </TouchableOpacity>
@@ -301,9 +309,11 @@ export default function ProductDetailsScreen() {
       {/* Loading Overlay */}
       {isDeleting && (
         <View className="absolute inset-0 bg-black bg-opacity-50 justify-center items-center">
-          <View className="bg-white p-6 rounded-lg">
-            <ActivityIndicator size="large" color="#EF4444" />
-            <Text className="mt-4 text-gray-700 font-medium">
+          <View className="bg-cardBg-primary p-6 rounded-lg">
+            <Text className="text-error-500">
+              <ActivityIndicator size="large" color="currentColor" />
+            </Text>
+            <Text className="mt-4 text-text-primary font-medium">
               Excluindo produto...
             </Text>
           </View>

@@ -93,26 +93,30 @@ export default function EditProductScreen() {
 
   if (isLoading) {
     return (
-      <View className="flex-1 bg-white justify-center items-center">
-        <ActivityIndicator size="large" color="#10B981" />
-        <Text className="mt-4 text-gray-600">Carregando produto...</Text>
+      <View className="flex-1 bg-background justify-center items-center">
+        <Text className="text-success-500">
+          <ActivityIndicator size="large" color="currentColor" />
+        </Text>
+        <Text className="mt-4 text-text-secondary">Carregando produto...</Text>
       </View>
     );
   }
 
   if (error || !product) {
     return (
-      <View className="flex-1 bg-white justify-center items-center p-4">
-        <Ionicons name="alert-circle-outline" size={64} color="#EF4444" />
-        <Text className="text-xl font-semibold text-gray-900 mt-4 mb-2">
+      <View className="flex-1 bg-background justify-center items-center p-4">
+        <Text className="text-error-500">
+          <Ionicons name="alert-circle-outline" size={64} color="currentColor" />
+        </Text>
+        <Text className="text-xl font-semibold text-text-primary mt-4 mb-2">
           Produto não encontrado
         </Text>
-        <Text className="text-gray-600 text-center mb-6">
+        <Text className="text-text-secondary text-center mb-6">
           O produto que você está tentando editar não existe ou foi removido.
         </Text>
         <TouchableOpacity
           onPress={() => router.push('/seller-dashboard/products/')}
-          className="bg-green-600 px-6 py-3 rounded-lg"
+          className="bg-cta px-6 py-3 rounded-lg"
         >
           <Text className="text-white font-semibold">Voltar aos Produtos</Text>
         </TouchableOpacity>
@@ -122,26 +126,30 @@ export default function EditProductScreen() {
 
   if (!initialData) {
     return (
-      <View className="flex-1 bg-white justify-center items-center">
-        <ActivityIndicator size="large" color="#10B981" />
-        <Text className="mt-4 text-gray-600">Preparando formulário...</Text>
+      <View className="flex-1 bg-background justify-center items-center">
+        <Text className="text-success-500">
+          <ActivityIndicator size="large" color="currentColor" />
+        </Text>
+        <Text className="mt-4 text-text-secondary">Preparando formulário...</Text>
       </View>
     );
   }
 
   return (
-    <View className="flex-1 bg-white">
+    <View className="flex-1 bg-background">
       {/* Header */}
-      <View className="flex-row items-center justify-between p-4 border-b border-gray-200 bg-white">
+      <View className="flex-row items-center justify-between p-4 border-b border-neutral-200 bg-cardBg-primary">
         <TouchableOpacity
           onPress={handleBack}
           className="flex-row items-center"
         >
-          <Ionicons name="arrow-back" size={24} color="#374151" />
-          <Text className="ml-2 text-gray-700 font-medium">Voltar</Text>
+          <Text className="text-icon-neutral">
+            <Ionicons name="arrow-back" size={24} color="currentColor" />
+          </Text>
+          <Text className="ml-2 text-text-secondary font-medium">Voltar</Text>
         </TouchableOpacity>
         
-        <Text className="text-lg font-semibold text-gray-900">
+        <Text className="text-lg font-semibold text-text-primary">
           Editar Produto
         </Text>
         
@@ -149,35 +157,37 @@ export default function EditProductScreen() {
           onPress={() => router.push(`/seller-dashboard/products/${id}/`)}
           className="flex-row items-center"
         >
-          <Ionicons name="eye-outline" size={24} color="#374151" />
-          <Text className="ml-2 text-gray-700 font-medium">Visualizar</Text>
+          <Text className="text-icon-neutral">
+            <Ionicons name="eye-outline" size={24} color="currentColor" />
+          </Text>
+          <Text className="ml-2 text-text-secondary font-medium">Visualizar</Text>
         </TouchableOpacity>
       </View>
 
       {/* Breadcrumb */}
-      <View className="flex-row items-center px-4 py-2 bg-gray-50">
+      <View className="flex-row items-center px-4 py-2 bg-neutral-50">
         <TouchableOpacity onPress={() => router.push('/seller-dashboard/')}>
-          <Text className="text-blue-600">Dashboard</Text>
+          <Text className="text-text-secondary">Dashboard</Text>
         </TouchableOpacity>
-        <Text className="mx-2 text-gray-400">›</Text>
+        <Text className="mx-2 text-neutral-400">›</Text>
         <TouchableOpacity onPress={() => router.push('/seller-dashboard/products/')}>
-          <Text className="text-blue-600">Produtos</Text>
+          <Text className="text-text-secondary">Produtos</Text>
         </TouchableOpacity>
-        <Text className="mx-2 text-gray-400">›</Text>
+        <Text className="mx-2 text-neutral-400">›</Text>
         <TouchableOpacity onPress={() => router.push(`/seller-dashboard/products/${id}/`)}>
-          <Text className="text-blue-600">Detalhes</Text>
+          <Text className="text-text-secondary">Detalhes</Text>
         </TouchableOpacity>
-        <Text className="mx-2 text-gray-400">›</Text>
-        <Text className="text-gray-600">Editar</Text>
+        <Text className="mx-2 text-neutral-400">›</Text>
+        <Text className="text-text-secondary">Editar</Text>
       </View>
 
       {/* Content */}
       <ScrollView className="flex-1 p-4">
         <View className="mb-4">
-          <Text className="text-2xl font-bold text-gray-900 mb-2">
+          <Text className="text-2xl font-bold text-text-primary mb-2">
             Editar Produto
           </Text>
-          <Text className="text-gray-600">
+          <Text className="text-text-secondary">
             Atualize as informações do seu produto
           </Text>
         </View>
@@ -194,9 +204,11 @@ export default function EditProductScreen() {
       {/* Loading Overlay */}
       {isSubmitting && (
         <View className="absolute inset-0 bg-black bg-opacity-50 justify-center items-center">
-          <View className="bg-white p-6 rounded-lg">
-            <ActivityIndicator size="large" color="#10B981" />
-            <Text className="mt-4 text-gray-700 font-medium">
+          <View className="bg-cardBg-primary p-6 rounded-lg">
+            <Text className="text-success-500">
+              <ActivityIndicator size="large" color="currentColor" />
+            </Text>
+            <Text className="mt-4 text-text-primary font-medium">
               Atualizando produto...
             </Text>
           </View>

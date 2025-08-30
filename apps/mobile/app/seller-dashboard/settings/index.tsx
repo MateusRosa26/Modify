@@ -46,11 +46,13 @@ export default function SellerSettings() {
   return (
     <SafeAreaView className="flex-1 bg-background">
       {/* Header simples */}
-      <View className="px-4 pt-4 pb-2 flex-row items-center justify-between bg-white border-b border-gray-100">
-        <TouchableOpacity onPress={handleBack} className="p-2 rounded-full bg-gray-100">
-          <Ionicons name="arrow-back" size={20} color="#000" />
+      <View className="px-4 pt-4 pb-2 flex-row items-center justify-between bg-cardBg-primary border-b border-neutral-100">
+        <TouchableOpacity onPress={handleBack} className="p-2 rounded-full bg-neutral-100">
+          <Text className="text-icon-neutral">
+            <Ionicons name="arrow-back" size={20} color="currentColor" />
+          </Text>
         </TouchableOpacity>
-        <Text className="text-lg font-semibold text-text">Configurações da Loja</Text>
+        <Text className="text-lg font-semibold text-text-primary">Configurações da Loja</Text>
         <View style={{ width: 32 }} /> {/* placeholder to balance flex-row */}
       </View>
 
@@ -60,47 +62,49 @@ export default function SellerSettings() {
           {avatar ? (
             <Image source={{ uri: avatar }} className="w-24 h-24 rounded-full" />
           ) : (
-            <View className="w-24 h-24 rounded-full bg-gray-200 items-center justify-center">
-              <Ionicons name="camera" size={28} color="#6B7280" />
+            <View className="w-24 h-24 rounded-full bg-neutral-200 items-center justify-center">
+              <Text className="text-icon-neutral">
+                <Ionicons name="camera" size={28} color="currentColor" />
+              </Text>
             </View>
           )}
-          <Text className="text-center text-primary mt-2">Alterar Foto</Text>
+          <Text className="text-center text-text-secondary mt-2">Alterar Foto</Text>
         </TouchableOpacity>
 
         {/* Nome da Loja */}
-        <Text className="text-sm font-medium text-text mb-1">Nome da Loja</Text>
+        <Text className="text-sm font-medium text-text-primary mb-1">Nome da Loja</Text>
         <TextInput
           value={name}
           onChangeText={setName}
           placeholder="Nome da Loja"
-          className="bg-white border border-gray-200 rounded-lg px-3 py-2 mb-4"
+          className="bg-cardBg-primary border border-neutral-200 rounded-lg px-3 py-2 mb-4"
         />
 
         {/* Bio */}
-        <Text className="text-sm font-medium text-text mb-1">Descrição / Bio</Text>
+        <Text className="text-sm font-medium text-text-primary mb-1">Descrição / Bio</Text>
         <TextInput
           value={bio}
           onChangeText={setBio}
           placeholder="Fale sobre sua loja"
           multiline
           numberOfLines={4}
-          className="bg-white border border-gray-200 rounded-lg px-3 py-2 mb-4 h-24 text-justify"
+          className="bg-cardBg-primary border border-neutral-200 rounded-lg px-3 py-2 mb-4 h-24 text-justify"
           textAlignVertical="top"
         />
 
         {/* Notificações */}
         <View className="flex-row items-center justify-between mb-6">
-          <Text className="text-sm font-medium text-text">Receber Notificações</Text>
+          <Text className="text-sm font-medium text-text-primary">Receber Notificações</Text>
           <Switch
             value={notificationsEnabled}
             onValueChange={setNotificationsEnabled}
-            trackColor={{ false: '#d1d5db', true: '#E6A57E' }}
-            thumbColor="#fff"
+            trackColor={{ false: '#9ca3af', true: '#E6A57E' }}
+            thumbColor="#ffffff"
           />
         </View>
 
         {/* Botão Salvar */}
-        <TouchableOpacity onPress={handleSave} className="bg-primary rounded-xl py-3 items-center">
+        <TouchableOpacity onPress={handleSave} className="bg-cta rounded-xl py-3 items-center">
           <Text className="text-white font-semibold">Salvar Alterações</Text>
         </TouchableOpacity>
       </View>
