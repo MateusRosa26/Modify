@@ -65,6 +65,7 @@ export default function ProductForm({
       // Mapeamento simples de palavras-chave para categorias
       const categoryMapping: Record<string, string> = {
         'camiseta': 'camiseta',
+        'camisa': 'camisa',
         'blusa': 'blusa', 
         'vestido': 'vestido',
         'calça': 'calca',

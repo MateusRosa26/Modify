@@ -28,6 +28,7 @@ export interface SellerProduct {
     name: string;
     slug: string;
   } | null;
+
 }
 
 export interface CreateProductData {
@@ -95,7 +96,7 @@ export function useSellerProducts() {
           brand_id,
           seller_id,
           company_id,
-          categories(
+          categories!inner(
             id,
             name,
             slug

@@ -115,7 +115,7 @@ const ProductItem = ({ product }: { product: SellerProduct }) => {
                         </View>
                       </View>
 
-                      {/* Categoria do Produto */}
+                                            {/* Categoria do Produto */}
                       <View className="mb-2">
                         <Text className="text-xs text-text-muted mb-1">Categoria:</Text>
                         {product.categories ? (
@@ -131,7 +131,6 @@ const ProductItem = ({ product }: { product: SellerProduct }) => {
                             </Text>
                           </View>
                         )}
-
                       </View>
 
                       {/* Cores disponíveis */}
@@ -281,37 +280,39 @@ export default function SellerProducts() {
          </ScrollView>
        </View>
 
-       {/* Filtro por Categoria */}
-       <View className="px-4 py-3 bg-cardBg-primary border-b border-neutral-100">
-         <Text className="text-sm font-medium text-text-secondary mb-2">Filtrar por Categoria:</Text>
-         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-           <View className="flex-row gap-2">
-             <TouchableOpacity 
-               className={`rounded-full px-4 py-2 ${categoryFilter === "all" ? "bg-cta" : "bg-neutral-100"}`}
-               onPress={() => setCategoryFilter("all")}
-             >
-               <Text className={`text-sm font-medium ${categoryFilter === "all" ? "text-white" : "text-text-secondary"}`}>
-                 Todas
-               </Text>
-             </TouchableOpacity>
-             {products && Array.from(new Set(products.map(p => p.categories?.id).filter(Boolean))).map((categoryId) => {
-               const category = products.find(p => p.categories?.id === categoryId)?.categories;
-               if (!category) return null;
-               return (
-                 <TouchableOpacity 
-                   key={categoryId}
-                   className={`rounded-full px-4 py-2 ${categoryFilter === categoryId ? "bg-cta" : "bg-neutral-100"}`}
-                   onPress={() => setCategoryFilter(categoryId)}
-                 >
-                   <Text className={`text-sm font-medium ${categoryFilter === categoryId ? "text-white" : "text-text-secondary"}`}>
-                     {category.name}
-                   </Text>
-                 </TouchableOpacity>
-               );
-             })}
-           </View>
-         </ScrollView>
-       </View>
+               {/* Filtro por Categoria */}
+        <View className="px-4 py-3 bg-cardBg-primary border-b border-neutral-100">
+          <Text className="text-sm font-medium text-text-secondary mb-2">Filtrar por Categoria:</Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+            <View className="flex-row gap-2">
+              <TouchableOpacity 
+                className={`rounded-full px-4 py-2 ${categoryFilter === "all" ? "bg-cta" : "bg-neutral-100"}`}
+                onPress={() => setCategoryFilter("all")}
+              >
+                <Text className={`text-sm font-medium ${categoryFilter === "all" ? "text-white" : "text-text-secondary"}`}>
+                  Todas
+                </Text>
+              </TouchableOpacity>
+              {products && Array.from(new Set(products.map(p => p.categories?.id).filter(Boolean))).map((categoryId) => {
+                const category = products.find(p => p.categories?.id === categoryId)?.categories;
+                if (!category) return null;
+                return (
+                  <TouchableOpacity 
+                    key={categoryId}
+                    className={`rounded-full px-4 py-2 ${categoryFilter === categoryId ? "bg-cta" : "bg-neutral-100"}`}
+                    onPress={() => setCategoryFilter(categoryId)}
+                  >
+                    <Text className={`text-sm font-medium ${categoryFilter === categoryId ? "text-white" : "text-text-secondary"}`}>
+                      {category.name}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </ScrollView>
+        </View>
+
+
 
       {/* Loading State */}
       {isLoading && (
