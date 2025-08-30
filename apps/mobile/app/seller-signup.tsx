@@ -373,7 +373,7 @@ export default function SellerSignUp() {
             {/* E-mail */}
             <View>
               <Text className="text-sm font-medium text-text-secondary mb-2">
-                E-mail de Cadastro <Text className="text-red-500">*</Text>
+                E-mail de Cadastro <Text className="text-error-500">*</Text>
               </Text>
               <View className={`border rounded-lg px-4 py-3 ${errors.email ? 'border-error-500' : 'border-neutral-300'}`}>
                 <TextInput
@@ -391,7 +391,7 @@ export default function SellerSignUp() {
             {/* Nome Completo */}
             <View>
               <Text className="text-sm font-medium text-text-secondary mb-2">
-                Nome Completo <Text className="text-red-500">*</Text>
+                Nome Completo <Text className="text-error-500">*</Text>
               </Text>
               <View className={`border rounded-lg px-4 py-3 ${errors.fullName ? 'border-error-500' : 'border-neutral-300'}`}>
                 <TextInput
@@ -408,7 +408,7 @@ export default function SellerSignUp() {
             {/* Telefone */}
             <View>
               <Text className="text-sm font-medium text-text-secondary mb-2">
-                Telefone Celular <Text className="text-red-500">*</Text>
+                Telefone Celular <Text className="text-error-500">*</Text>
               </Text>
               <View className={`border rounded-lg px-4 py-3 ${errors.phone ? 'border-error-500' : 'border-neutral-300'}`}>
                 <TextInput
@@ -425,7 +425,7 @@ export default function SellerSignUp() {
             {/* Endereço */}
             <View>
               <Text className="text-sm font-medium text-text-secondary mb-2">
-                Endereço <Text className="text-red-500">*</Text>
+                Endereço <Text className="text-error-500">*</Text>
               </Text>
               <View className={`border rounded-lg px-4 py-3 ${errors.address ? 'border-error-500' : 'border-neutral-300'}`}>
                 <TextInput
@@ -451,7 +451,7 @@ export default function SellerSignUp() {
             {/* CNPJ/CPF */}
             <View>
               <Text className="text-sm font-medium text-text-secondary mb-2">
-                CNPJ / CPF <Text className="text-red-500">*</Text>
+                CNPJ / CPF <Text className="text-error-500">*</Text>
               </Text>
               <View className={`border rounded-lg px-4 py-3 ${errors.cnpjCpf ? 'border-error-500' : 'border-neutral-300'}`}>
                 <TextInput
@@ -468,7 +468,7 @@ export default function SellerSignUp() {
             {/* Razão Social */}
             <View>
               <Text className="text-sm font-medium text-text-secondary mb-2">
-                Razão Social <Text className="text-red-500">*</Text>
+                Razão Social <Text className="text-error-500">*</Text>
               </Text>
               <View className={`border rounded-lg px-4 py-3 ${errors.razaoSocial ? 'border-error-500' : 'border-neutral-300'}`}>
                 <TextInput
@@ -501,7 +501,7 @@ export default function SellerSignUp() {
             {/* Nome da Loja */}
             <View>
               <Text className="text-sm font-medium text-text-secondary mb-2">
-                Nome da Loja <Text className="text-red-500">*</Text>
+                Nome da Loja <Text className="text-error-500">*</Text>
               </Text>
               <View className={`border rounded-lg px-4 py-3 ${errors.storeName ? 'border-error-500' : 'border-neutral-300'}`}>
                 <TextInput
@@ -658,7 +658,7 @@ export default function SellerSignUp() {
             {/* Senha */}
             <View>
               <Text className="text-sm font-medium text-text-secondary mb-2">
-                Senha <Text className="text-red-500">*</Text>
+                Senha <Text className="text-error-500">*</Text>
               </Text>
               <View className={`border rounded-lg px-4 py-3 flex-row items-center ${errors.password ? 'border-error-500' : 'border-neutral-300'}`}>
                 <TextInput
@@ -684,7 +684,7 @@ export default function SellerSignUp() {
             {/* Confirmar Senha */}
             <View>
               <Text className="text-sm font-medium text-text-secondary mb-2">
-                Confirmar Senha <Text className="text-red-500">*</Text>
+                Confirmar Senha <Text className="text-error-500">*</Text>
               </Text>
               <View className={`border rounded-lg px-4 py-3 flex-row items-center ${errors.confirmPassword ? 'border-error-500' : 'border-neutral-300'}`}>
                 <TextInput
@@ -794,7 +794,7 @@ export default function SellerSignUp() {
               className={`px-6 py-3 rounded-lg ml-auto ${isRegisterLoading ? 'bg-neutral-400' : 'bg-cta'}`}
             >
               {isRegisterLoading ? (
-                <ActivityIndicator color="#fff" />
+                <ActivityIndicator color="currentColor" />
               ) : (
                 <Text className="text-white font-medium">Criar Conta</Text>
               )}

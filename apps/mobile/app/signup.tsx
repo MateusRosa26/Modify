@@ -328,7 +328,7 @@ export default function SignUp() {
           {/* E-mail */}
           <View>
             <Text className="text-sm font-medium text-text-secondary mb-2">
-              Seu melhor e-mail <Text className="text-red-500">*</Text>
+              Seu melhor e-mail <Text className="text-error-500">*</Text>
             </Text>
             <View className={`border rounded-lg px-4 py-3 ${errors.email ? 'border-error-500' : 'border-neutral-300'}`}>
               <TextInput
@@ -340,13 +340,13 @@ export default function SignUp() {
                 onChangeText={(value) => handleInputChange('email', value)}
               />
             </View>
-            {errors.email && <Text className="text-red-500 text-sm mt-1">{errors.email}</Text>}
+            {errors.email && <Text className="text-error-500 text-sm mt-1">{errors.email}</Text>}
           </View>
 
           {/* Nome Completo */}
           <View>
             <Text className="text-sm font-medium text-text-secondary mb-2">
-              Nome Completo <Text className="text-red-500">*</Text>
+              Nome Completo <Text className="text-error-500">*</Text>
             </Text>
             <View className={`border rounded-lg px-4 py-3 ${errors.fullName ? 'border-error-500' : 'border-neutral-300'}`}>
               <TextInput
@@ -357,13 +357,13 @@ export default function SignUp() {
                 onChangeText={(value) => handleInputChange('fullName', value)}
               />
             </View>
-            {errors.fullName && <Text className="text-red-500 text-sm mt-1">{errors.fullName}</Text>}
+            {errors.fullName && <Text className="text-error-500 text-sm mt-1">{errors.fullName}</Text>}
           </View>
 
           {/* WhatsApp */}
           <View>
             <Text className="text-sm font-medium text-text-secondary mb-2">
-              WhatsApp <Text className="text-red-500">*</Text>
+              WhatsApp <Text className="text-error-500">*</Text>
             </Text>
             <View className={`border rounded-lg px-4 py-3 ${errors.whatsapp ? 'border-error-500' : 'border-neutral-300'}`}>
               <TextInput
@@ -374,13 +374,13 @@ export default function SignUp() {
                 onChangeText={(value) => handleInputChange('whatsapp', value)}
               />
             </View>
-            {errors.whatsapp && <Text className="text-red-500 text-sm mt-1">{errors.whatsapp}</Text>}
+            {errors.whatsapp && <Text className="text-error-500 text-sm mt-1">{errors.whatsapp}</Text>}
           </View>
 
           {/* CPF */}
           <View>
             <Text className="text-sm font-medium text-text-secondary mb-2">
-              CPF <Text className="text-red-500">*</Text>
+              CPF <Text className="text-error-500">*</Text>
             </Text>
             <View className={`border rounded-lg px-4 py-3 ${errors.cpf ? 'border-error-500' : 'border-neutral-300'}`}>
               <TextInput
@@ -391,13 +391,13 @@ export default function SignUp() {
                 onChangeText={(value) => handleInputChange('cpf', value)}
               />
             </View>
-            {errors.cpf && <Text className="text-red-500 text-sm mt-1">{errors.cpf}</Text>}
+            {errors.cpf && <Text className="text-error-500 text-sm mt-1">{errors.cpf}</Text>}
           </View>
 
           {/* Data de Nascimento */}
           <View>
             <Text className="text-sm font-medium text-text-secondary mb-2">
-              Data de Nascimento <Text className="text-red-500">*</Text>
+              Data de Nascimento <Text className="text-error-500">*</Text>
             </Text>
             <View className={`border rounded-lg px-4 py-3 ${errors.birthDate ? 'border-error-500' : 'border-neutral-300'}`}>
               <TextInput
@@ -408,7 +408,7 @@ export default function SignUp() {
                 onChangeText={(value) => handleInputChange('birthDate', value)}
               />
             </View>
-            {errors.birthDate && <Text className="text-red-500 text-sm mt-1">{errors.birthDate}</Text>}
+            {errors.birthDate && <Text className="text-error-500 text-sm mt-1">{errors.birthDate}</Text>}
           </View>
 
           {/* Instagram */}
@@ -430,7 +430,7 @@ export default function SignUp() {
           {/* Senha */}
           <View>
             <Text className="text-sm font-medium text-text-secondary mb-2">
-              Senha <Text className="text-red-500">*</Text>
+              Senha <Text className="text-error-500">*</Text>
             </Text>
             <View className={`border rounded-lg px-4 py-3 flex-row items-center ${errors.password ? 'border-error-500' : 'border-neutral-300'}`}>
               <TextInput
@@ -450,13 +450,13 @@ export default function SignUp() {
                 </Text>
               </TouchableOpacity>
             </View>
-            {errors.password && <Text className="text-red-500 text-sm mt-1">{errors.password}</Text>}
+            {errors.password && <Text className="text-error-500 text-sm mt-1">{errors.password}</Text>}
           </View>
 
           {/* Confirmar Senha */}
           <View>
             <Text className="text-sm font-medium text-text-secondary mb-2">
-              Confirmar Senha <Text className="text-red-500">*</Text>
+              Confirmar Senha <Text className="text-error-500">*</Text>
             </Text>
             <View className={`border rounded-lg px-4 py-3 flex-row items-center ${errors.confirmPassword ? 'border-error-500' : 'border-neutral-300'}`}>
               <TextInput
@@ -476,7 +476,7 @@ export default function SignUp() {
                 </Text>
               </TouchableOpacity>
             </View>
-            {errors.confirmPassword && <Text className="text-red-500 text-sm mt-1">{errors.confirmPassword}</Text>}
+            {errors.confirmPassword && <Text className="text-error-500 text-sm mt-1">{errors.confirmPassword}</Text>}
           </View>
         </View>
 
@@ -487,7 +487,7 @@ export default function SignUp() {
           disabled={isRegisterLoading}
         >
           {isRegisterLoading ? (
-            <ActivityIndicator color="#fff" />
+            <ActivityIndicator color="currentColor" />
           ) : (
             <Text className="text-white font-bold text-base">
               Criar Conta

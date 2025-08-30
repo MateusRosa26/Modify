@@ -169,15 +169,15 @@ export default function EditProductScreen() {
         <TouchableOpacity onPress={() => router.push('/seller-dashboard/')}>
           <Text className="text-text-secondary">Dashboard</Text>
         </TouchableOpacity>
-        <Text className="mx-2 text-neutral-400">›</Text>
+        <Text className="mx-2 text-text-muted">›</Text>
         <TouchableOpacity onPress={() => router.push('/seller-dashboard/products/')}>
           <Text className="text-text-secondary">Produtos</Text>
         </TouchableOpacity>
-        <Text className="mx-2 text-neutral-400">›</Text>
+        <Text className="mx-2 text-text-muted">›</Text>
         <TouchableOpacity onPress={() => router.push(`/seller-dashboard/products/${id}/`)}>
           <Text className="text-text-secondary">Detalhes</Text>
         </TouchableOpacity>
-        <Text className="mx-2 text-neutral-400">›</Text>
+        <Text className="mx-2 text-text-muted">›</Text>
         <Text className="text-text-secondary">Editar</Text>
       </View>
 
