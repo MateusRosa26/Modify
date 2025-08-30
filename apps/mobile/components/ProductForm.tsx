@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -52,6 +52,51 @@ export default function ProductForm({
   }>>([]);
 
   const [errors, setErrors] = useState<Record<string, string>>({});
+
+  // Lógica de categorização automática
+  useEffect(() => {
+    // Só detecta se não há categoria selecionada e há nome do produto
+    if (!formData.mainCategory && formData.name.trim().length > 3) {
+      // Simulação de detecção automática baseada em palavras-chave
+      const name = formData.name.toLowerCase();
+      const description = (formData.description || '').toLowerCase();
+      const text = `${name} ${description}`;
+      
+      // Mapeamento simples de palavras-chave para categorias
+      const categoryMapping: Record<string, string> = {
+        'camiseta': 'blusas',
+        'blusa': 'blusas', 
+        'vestido': 'vestidos',
+        'calça': 'calcas',
+        'bermuda': 'calcas',
+        'short': 'calcas',
+        'saia': 'saias',
+        'jaqueta': 'casacos',
+        'casaco': 'casacos',
+        'tênis': 'calcados',
+        'sapato': 'calcados',
+        'bolsa': 'acessorios',
+        'mochila': 'acessorios',
+        'carteira': 'acessorios',
+        'joia': 'joias',
+        'anel': 'joias',
+        'colar': 'joias',
+        'brinco': 'joias',
+      };
+
+      // Procura por palavras-chave
+      for (const [keyword, category] of Object.entries(categoryMapping)) {
+        if (text.includes(keyword)) {
+          // Simula um delay para não ser muito agressivo
+          const timer = setTimeout(() => {
+            setFormData(prev => ({ ...prev, mainCategory: category }));
+          }, 1500);
+          
+          return () => clearTimeout(timer);
+        }
+      }
+    }
+  }, [formData.name, formData.description, formData.mainCategory]);
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
@@ -264,7 +309,7 @@ export default function ProductForm({
             Categoria Principal *
           </Text>
           <Text className="text-xs text-gray-500 mb-2">
-            Escolha a categoria principal (obrigatória) e opcionalmente uma subcategoria mais específica.
+            O sistema detectará automaticamente a categoria baseada no nome do produto. Você pode confirmar ou escolher outra.
           </Text>
           <CategorySelector
             selectedMainCategory={formData.mainCategory}
