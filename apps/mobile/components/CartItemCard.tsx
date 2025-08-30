@@ -26,7 +26,7 @@ export const CartItemCard: React.FC<CartItemCardProps> = ({
   onPress
 }) => {
   return (
-    <View className="bg-white rounded-xl p-4 mb-4 shadow-sm border border-gray-100">
+    <View className="bg-cardBg-primary rounded-xl p-4 mb-4 shadow-sm border border-neutral-100">
       <View className="flex-row">
         {/* Product Image */}
         <TouchableOpacity
@@ -49,49 +49,55 @@ export const CartItemCard: React.FC<CartItemCardProps> = ({
             onPress={onPress}
             activeOpacity={0.7}
           >
-            <Text className="font-semibold text-gray-900 text-lg mb-1">
+            <Text className="font-semibold text-text-primary text-lg mb-1">
               {item.name}
             </Text>
             {item.color && (
-              <Text className="text-gray-600 text-sm mb-1">
+              <Text className="text-text-muted text-sm mb-1">
                 Cor: {item.color}
               </Text>
             )}
             {item.size && (
-              <Text className="text-gray-600 text-sm mb-2">
+              <Text className="text-text-muted text-sm mb-2">
                 Tamanho: {item.size}
               </Text>
             )}
-            <Text className="text-primary font-bold text-lg mb-3">
+            <Text className="text-text-primary font-bold text-lg mb-3">
               R$ {item.price.toFixed(2)}
             </Text>
           </TouchableOpacity>
           
           {/* Quantity Controls */}
           <View className="flex-row items-center justify-between">
-            <View className="flex-row items-center bg-gray-100 rounded-lg">
+            <View className="flex-row items-center bg-neutral-200 rounded-lg" style={{ borderRadius: 8 }}>
               <TouchableOpacity
                 onPress={() => onDecrease(item.id, item.color, item.size)}
                 className="w-10 h-10 items-center justify-center"
               >
-                <Ionicons name="remove" size={20} color="#374151" />
+                <Text className="text-icon-primary">
+                  <Ionicons name="remove" size={20} color="currentColor" />
+                </Text>
               </TouchableOpacity>
-              <Text className="px-4 font-semibold text-gray-900">
+              <Text className="px-4 font-semibold text-text-primary">
                 {item.quantity}
-              </Text>
+            </Text>
               <TouchableOpacity
                 onPress={() => onIncrease(item.id, item.color, item.size)}
                 className="w-10 h-10 items-center justify-center"
               >
-                <Ionicons name="add" size={20} color="#374151" />
+                <Text className="text-icon-primary">
+                  <Ionicons name="add" size={20} color="currentColor" />
+                </Text>
               </TouchableOpacity>
             </View>
             
             <TouchableOpacity 
-              className="w-10 h-10 bg-red-50 rounded-lg items-center justify-center"
+              className="w-10 h-10 bg-error-50 rounded-lg items-center justify-center"
               onPress={() => onRemove(item.id, item.color, item.size)}
             >
-              <Ionicons name="trash-outline" size={16} color="#EF4444" />
+              <Text className="text-error-500">
+                <Ionicons name="trash-outline" size={16} color="currentColor" />
+              </Text>
             </TouchableOpacity>
           </View>
         </View>

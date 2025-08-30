@@ -55,14 +55,16 @@ export default function CartScreen() {
 
   if (items.length === 0) {
     return (
-      <View className="flex-1 bg-gray-50">
+      <View className="flex-1 bg-background-subtle">
         {/* Header */}
-        <View className="bg-white px-4 py-6 border-b border-gray-200">
+        <View className="bg-cardBg-primary px-4 py-6 border-b border-neutral-200">
           <View className="flex-row items-center justify-between">
             <TouchableOpacity onPress={() => router.back()}>
-              <Ionicons name="arrow-back" size={24} color="#374151" />
+              <Text className="text-icon-primary">
+                <Ionicons name="arrow-back" size={24} color="currentColor" />
+              </Text>
             </TouchableOpacity>
-            <Text className="text-xl font-bold text-gray-900">Carrinho</Text>
+            <Text className="text-xl font-bold text-text-primary">Carrinho</Text>
             <View style={{ width: 24 }} />
           </View>
         </View>
@@ -71,23 +73,25 @@ export default function CartScreen() {
         <View className="flex-1 items-center justify-center px-8">
           <View className="items-center">
             {/* Icon */}
-            <View className="w-24 h-24 bg-gray-100 rounded-full items-center justify-center mb-6">
-              <Ionicons name="bag-outline" size={48} color="#9CA3AF" />
+            <View className="w-24 h-24 bg-neutral-100 rounded-full items-center justify-center mb-6">
+              <Text className="text-icon-neutral">
+                <Ionicons name="bag-outline" size={48} color="currentColor" />
+              </Text>
             </View>
 
             {/* Title */}
-            <Text className="text-2xl font-bold text-gray-900 mb-3 text-center">
+            <Text className="text-2xl font-bold text-text-primary mb-3 text-center">
               Seu carrinho está vazio
             </Text>
 
             {/* Description */}
-            <Text className="text-gray-600 text-center mb-8 leading-6">
+            <Text className="text-text-muted text-center mb-8 leading-6">
               Adicione produtos ao seu carrinho para começar suas compras
             </Text>
 
             {/* CTA Button */}
             <TouchableOpacity
-              className="bg-primary px-8 py-4 rounded-full"
+              className="bg-cta px-8 py-4 rounded-full"
               onPress={() => router.push("/")}
             >
               <Text className="text-white font-semibold text-lg">
@@ -101,19 +105,23 @@ export default function CartScreen() {
   }
 
   return (
-    <View className="flex-1 bg-gray-50">
+    <View className="flex-1 bg-background-subtle">
       {/* Header */}
-      <View className="bg-white px-4 py-6 border-b border-gray-200">
+      <View className="bg-cardBg-primary px-4 py-6 border-b border-neutral-200">
         <View className="flex-row items-center justify-between">
           <TouchableOpacity onPress={() => router.back()}>
-            <Ionicons name="arrow-back" size={24} color="#374151" />
+            <Text className="text-icon-primary">
+              <Ionicons name="arrow-back" size={24} color="currentColor" />
+            </Text>
           </TouchableOpacity>
-          <Text className="text-xl font-bold text-gray-900">Carrinho</Text>
+          <Text className="text-xl font-bold text-text-primary">Carrinho</Text>
           <TouchableOpacity onPress={clearCart}>
-            <Ionicons name="trash-outline" size={20} color="#EF4444" />
+            <Text className="text-error-500">
+              <Ionicons name="trash-outline" size={20} color="currentColor" />
+            </Text>
           </TouchableOpacity>
         </View>
-        <Text className="text-gray-600 mt-1">
+        <Text className="text-text-muted mt-1">
           {itemCount} {itemCount === 1 ? 'item' : 'itens'} no carrinho
         </Text>
       </View>
@@ -136,18 +144,18 @@ export default function CartScreen() {
       />
 
       {/* Bottom Summary */}
-      <View className="absolute bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4">
+      <View className="absolute bottom-0 left-0 right-0 bg-cardBg-primary border-t border-neutral-200 p-4">
         <View className="flex-row justify-between items-center mb-4">
-          <Text className="text-lg font-semibold text-gray-900">
+          <Text className="text-lg font-semibold text-text-primary">
             Total ({itemCount} {itemCount === 1 ? 'item' : 'itens'})
           </Text>
-          <Text className="text-2xl font-bold text-primary">
+          <Text className="text-2xl font-bold text-text-primary">
             R$ {total.toFixed(2)}
           </Text>
         </View>
 
         <TouchableOpacity
-          className="bg-primary py-4 rounded-xl items-center"
+          className="bg-cta py-4 rounded-xl items-center"
           onPress={handleCheckout}
         >
           <Text className="text-white font-semibold text-lg">

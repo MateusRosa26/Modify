@@ -82,55 +82,29 @@ export default function Home() {
           >
             <View>
               <Text className="text-icon-primary"><Ionicons name="heart-outline" size={26} color="currentColor" /></Text>
-              {wishlistCount > 0 && (
-                <View
-                  style={{
-                    position: "absolute",
-                    top: -6,
-                    right: -6,
-                    className: "bg-indicator-counter",
-                    borderRadius: 8,
-                    minWidth: 16,
-                    height: 16,
-                    justifyContent: "center",
-                    alignItems: "center",
-                    paddingHorizontal: 4,
-                  }}
-                >
-                  <Text
-                    style={{ color: "white", fontSize: 10, fontWeight: "bold" }}
-                  >
-                    {wishlistCount}
-                  </Text>
-                </View>
-              )}
+                             {wishlistCount > 0 && (
+                 <View
+                   className="absolute -top-2 -right-2 bg-indicator-counter rounded-full min-w-5 h-5 justify-center items-center px-1"
+                 >
+                   <Text className="text-white text-xs font-bold">
+                     {wishlistCount}
+                   </Text>
+                 </View>
+               )}
             </View>
           </TouchableOpacity>
           <TouchableOpacity onPress={() => router.push("/cart")}>
             <View>
               <Text className="text-icon-primary"><Ionicons name="cart-outline" size={26} color="currentColor" /></Text>
-              {cartCount > 0 && (
-                <View
-                  style={{
-                    position: "absolute",
-                    top: -6,
-                    right: -6,
-                    className: "bg-indicator-counter",
-                    borderRadius: 8,
-                    minWidth: 16,
-                    height: 16,
-                    justifyContent: "center",
-                    alignItems: "center",
-                    paddingHorizontal: 4,
-                  }}
-                >
-                  <Text
-                    style={{ color: "white", fontSize: 10, fontWeight: "bold" }}
-                  >
-                    {cartCount}
-                  </Text>
-                </View>
-              )}
+                             {cartCount > 0 && (
+                 <View
+                   className="absolute -top-2 -right-2 bg-indicator-counter rounded-full min-w-5 h-5 justify-center items-center px-1"
+                 >
+                   <Text className="text-white text-xs font-bold">
+                     {cartCount}
+                   </Text>
+                 </View>
+               )}
             </View>
           </TouchableOpacity>
         </View>
@@ -308,28 +282,15 @@ export default function Home() {
         >
           <View>
             <Text className="text-icon-secondary"><Ionicons name="cart-outline" size={26} color="currentColor" /></Text>
-            {cartCount > 0 && (
-              <View
-                style={{
-                  position: "absolute",
-                  top: -6,
-                  right: -6,
-                  className: "bg-indicator-counter",
-                  borderRadius: 8,
-                  minWidth: 16,
-                  height: 16,
-                  justifyContent: "center",
-                  alignItems: "center",
-                  paddingHorizontal: 4,
-                }}
-              >
-                <Text
-                  style={{ color: "white", fontSize: 10, fontWeight: "bold" }}
-                >
-                  {cartCount}
-                </Text>
-              </View>
-            )}
+                         {cartCount > 0 && (
+               <View
+                 className="absolute -top-2 -right-2 bg-indicator-counter rounded-full min-w-5 h-5 justify-center items-center px-1"
+               >
+                 <Text className="text-white text-xs font-bold">
+                   {cartCount}
+                 </Text>
+               </View>
+             )}
           </View>
           <Text className="text-[11px] text-text-secondary mt-[2px]">Cart</Text>
         </TouchableOpacity>
