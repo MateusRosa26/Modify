@@ -28,6 +28,8 @@ export interface SellerProduct {
     name: string;
     slug: string;
   } | null;
+  // Gênero do produto
+  gender?: "FEMININO" | "MASCULINO" | "UNISEX" | null;
 
 }
 
@@ -96,7 +98,8 @@ export function useSellerProducts() {
           brand_id,
           seller_id,
           company_id,
-          categories!inner(
+          gender,
+          categories!left(
             id,
             name,
             slug

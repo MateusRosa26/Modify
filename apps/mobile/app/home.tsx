@@ -59,7 +59,7 @@ export default function Home() {
       <ScrollView
         className="flex-1"
         contentContainerStyle={{
-          paddingBottom: 88, // Espaço para a tab bar (68px + 20px de margem)
+          paddingBottom: 20, // Espaço mínimo após o conteúdo
         }}
         showsVerticalScrollIndicator={false}
       >
@@ -71,7 +71,7 @@ export default function Home() {
             <Ionicons name="menu" size={28} color="currentColor" />
           </Text>
         </TouchableOpacity>
-        <Text className="text-[22px] font-bold text-black">Modify</Text>
+        <Text className="text-[22px] font-bold text-text-primary">Modify</Text>
         <View style={{ flexDirection: "row", alignItems: "center" }}>
           <TouchableOpacity style={{ marginRight: 12 }}>
             <Text className="text-icon-primary"><Ionicons name="notifications-outline" size={26} color="currentColor" /></Text>
@@ -253,8 +253,8 @@ export default function Home() {
         </ScreenContainer>
       </ScrollView>
       
-      {/* Tab Bar fixa - Agora fora do ScrollView */}
-      <View className="absolute left-0 right-0 bottom-0 h-[68px] bg-background-surface flex-row items-center justify-around border-t border-brand-400 z-50 shadow-lg">
+      {/* Tab Bar fixa - Integrada ao SafeLayout */}
+      <View className="h-[68px] bg-background-surface flex-row items-center justify-around border-t border-primary-400 shadow-lg">
         <View className="items-center flex-1">
           <Text className="text-icon-primary"><Ionicons name="home" size={26} color="currentColor" /></Text>
           <Text className="text-[11px] text-text-primary mt-[2px]">Home</Text>

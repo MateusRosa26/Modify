@@ -115,22 +115,41 @@ const ProductItem = ({ product }: { product: SellerProduct }) => {
                         </View>
                       </View>
 
-                                            {/* Categoria do Produto */}
+                                            {/* Categoria e Gênero do Produto */}
                       <View className="mb-2">
-                        <Text className="text-xs text-text-muted mb-1">Categoria:</Text>
-                        {product.categories ? (
-                          <View className="px-2 py-1 bg-info-100 rounded-full self-start">
-                            <Text className="text-xs text-info-700 font-medium">
-                              {product.categories.name}
-                            </Text>
-                          </View>
-                        ) : (
-                          <View className="px-2 py-1 bg-neutral-100 rounded-full self-start">
-                            <Text className="text-xs text-neutral-500 font-medium">
-                              Sem categoria
-                            </Text>
-                          </View>
-                        )}
+                        <Text className="text-xs text-text-muted mb-1">Categoria e Gênero:</Text>
+                        <View className="flex-row gap-2 flex-wrap">
+                          {/* Categoria */}
+                          {product.categories ? (
+                            <View className="px-2 py-1 bg-info-100 rounded-full">
+                              <Text className="text-xs text-info-700 font-medium">
+                                {product.categories.name}
+                              </Text>
+                            </View>
+                          ) : (
+                            <View className="px-2 py-1 bg-neutral-100 rounded-full">
+                              <Text className="text-xs text-neutral-500 font-medium">
+                                Sem categoria
+                              </Text>
+                            </View>
+                          )}
+                          
+                          {/* Gênero */}
+                          {product.gender ? (
+                            <View className="px-2 py-1 bg-secondary-100 rounded-full">
+                              <Text className="text-xs text-secondary-700 font-medium">
+                                {product.gender === 'FEMININO' ? 'Feminino' : 
+                                 product.gender === 'MASCULINO' ? 'Masculino' : 'Unisex'}
+                              </Text>
+                            </View>
+                          ) : (
+                            <View className="px-2 py-1 bg-neutral-100 rounded-full">
+                              <Text className="text-xs text-neutral-500 font-medium">
+                                Sem gênero
+                              </Text>
+                            </View>
+                          )}
+                        </View>
                       </View>
 
                       {/* Cores disponíveis */}
@@ -189,12 +208,23 @@ export default function SellerProducts() {
   const { products, isLoading, error, refetch } = useSellerProducts();
   const [filter, setFilter] = useState<"all" | ProductStatus>("all");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
+  const [genderFilter, setGenderFilter] = useState<string>("all");
   const [refreshing, setRefreshing] = useState(false);
 
   // Debug: Log dos dados
   console.log("SellerProducts - products:", products);
   console.log("SellerProducts - isLoading:", isLoading);
   console.log("SellerProducts - error:", error);
+  
+  // Debug específico para categorias
+  if (products && products.length > 0) {
+    console.log("Debug - Primeiro produto:", {
+      id: products[0].id,
+      name: products[0].name,
+      category_id: products[0].category_id,
+      categories: products[0].categories
+    });
+  }
 
   const filtered = useMemo(() => {
     if (!products) return [];
@@ -211,8 +241,13 @@ export default function SellerProducts() {
       filteredProducts = filteredProducts.filter((p) => p.categories?.id === categoryFilter);
     }
     
+    // Filtro por gênero
+    if (genderFilter !== "all") {
+      filteredProducts = filteredProducts.filter((p) => p.gender === genderFilter);
+    }
+    
     return filteredProducts;
-  }, [filter, categoryFilter, products]);
+  }, [filter, categoryFilter, genderFilter, products]);
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
@@ -312,7 +347,46 @@ export default function SellerProducts() {
           </ScrollView>
         </View>
 
-
+        {/* Filtro por Gênero */}
+        <View className="px-4 py-3 bg-cardBg-primary border-b border-neutral-100">
+          <Text className="text-sm font-medium text-text-secondary mb-2">Filtrar por Gênero:</Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+            <View className="flex-row gap-2">
+              <TouchableOpacity 
+                className={`rounded-full px-4 py-2 ${genderFilter === "all" ? "bg-cta" : "bg-neutral-100"}`}
+                onPress={() => setGenderFilter("all")}
+              >
+                <Text className={`text-sm font-medium ${genderFilter === "all" ? "text-white" : "text-text-secondary"}`}>
+                  Todos
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity 
+                className={`rounded-full px-4 py-2 ${genderFilter === "FEMININO" ? "bg-cta" : "bg-neutral-100"}`}
+                onPress={() => setGenderFilter("FEMININO")}
+              >
+                <Text className={`text-sm font-medium ${genderFilter === "FEMININO" ? "text-white" : "text-text-secondary"}`}>
+                  Feminino
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity 
+                className={`rounded-full px-4 py-2 ${genderFilter === "MASCULINO" ? "bg-cta" : "bg-neutral-100"}`}
+                onPress={() => setGenderFilter("MASCULINO")}
+              >
+                <Text className={`text-sm font-medium ${genderFilter === "MASCULINO" ? "text-white" : "text-text-secondary"}`}>
+                  Masculino
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity 
+                className={`rounded-full px-4 py-2 ${genderFilter === "UNISEX" ? "bg-cta" : "bg-neutral-100"}`}
+                onPress={() => setGenderFilter("UNISEX")}
+              >
+                <Text className={`text-sm font-medium ${genderFilter === "UNISEX" ? "text-white" : "text-text-secondary"}`}>
+                  Unisex
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </ScrollView>
+        </View>
 
       {/* Loading State */}
       {isLoading && (

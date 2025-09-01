@@ -11,6 +11,7 @@ import { router } from 'expo-router';
 import { useSellerProducts } from '../../../../hooks/use-seller-products';
 import ProductForm from '../../../../components/ProductForm';
 import { Ionicons } from '@expo/vector-icons';
+import { SafeLayout } from '../../../../components/SafeLayout';
 
 export default function AddProductScreen() {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -63,7 +64,7 @@ export default function AddProductScreen() {
   };
 
   return (
-    <View className="flex-1 bg-background">
+    <SafeLayout className="flex-1 bg-background">
       {/* Header */}
       <View className="flex-row items-center justify-between p-4 border-b border-neutral-200 bg-cardBg-primary">
         <TouchableOpacity
@@ -136,6 +137,6 @@ export default function AddProductScreen() {
           </View>
         </View>
       )}
-    </View>
+    </SafeLayout>
   );
 }

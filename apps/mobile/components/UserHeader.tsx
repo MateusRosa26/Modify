@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { User } from '../mock/types/user';
 import { ProfileEditModal } from './ProfileEditModal';
+import { SafeLayout } from './SafeLayout';
 
 interface UserHeaderProps {
   user: User;
@@ -30,16 +31,16 @@ export const UserHeader: React.FC<UserHeaderProps> = ({
   };
 
   return (
-    <View className="bg-white px-5 py-6 border-b border-gray-100">
+    <SafeLayout className="bg-background-surface px-5 py-6 border-b border-neutral-100">
       {/* Header com notificações */}
       <View className="flex-row items-center justify-between mb-6">
-        <Text className="text-2xl font-bold text-black">Meu Perfil</Text>
+        <Text className="text-2xl font-bold text-text-primary">Meu Perfil</Text>
         {showNotifications && (
           <TouchableOpacity 
             onPress={handleNotifications}
             className="relative"
           >
-            <Ionicons name="notifications-outline" size={24} color="#7A8450" />
+            <Ionicons name="notifications-outline" size={24} color="currentColor" />
             {notificationCount > 0 && (
               <View className="absolute -top-2 -right-2 bg-red-500 rounded-full w-5 h-5 items-center justify-center">
                 <Text className="text-white text-xs font-bold">
@@ -54,11 +55,10 @@ export const UserHeader: React.FC<UserHeaderProps> = ({
       {/* Avatar e informações principais */}
       <View className="items-center mb-6">
         <View className="relative">
-          <Image
-            source={{ uri: user.avatar }}
-            className="w-24 h-24 rounded-full"
-            style={{ borderWidth: 3, borderColor: '#7A8450' }}
-          />
+                     <Image
+             source={{ uri: user.avatar }}
+             className="w-24 h-24 rounded-full border-3 border-primary-500"
+           />
           {user.verified && (
             <View className="absolute -bottom-1 -right-1 bg-green-500 rounded-full w-8 h-8 items-center justify-center">
               <Ionicons name="checkmark" size={16} color="white" />
@@ -66,8 +66,8 @@ export const UserHeader: React.FC<UserHeaderProps> = ({
           )}
         </View>
         
-        <Text className="text-xl font-bold text-black mt-4">{user.name}</Text>
-        <Text className="text-gray-600 text-base">{user.email}</Text>
+        <Text className="text-xl font-bold text-text-primary mt-4">{user.name}</Text>
+        <Text className="text-text-secondary text-base">{user.email}</Text>
         
         {showEditButton && (
           <TouchableOpacity
@@ -81,18 +81,18 @@ export const UserHeader: React.FC<UserHeaderProps> = ({
       </View>
 
       {/* Stats */}
-      <View className="flex-row justify-around bg-gray-50 rounded-xl p-4">
+      <View className="flex-row justify-around bg-neutral-50 rounded-xl p-4">
         <View className="items-center">
           <Text className="text-xl font-bold text-primary">{user.stats.totalOrders}</Text>
-          <Text className="text-gray-600 text-sm">Pedidos</Text>
+          <Text className="text-text-secondary text-sm">Pedidos</Text>
         </View>
         <View className="items-center">
           <Text className="text-xl font-bold text-primary">{user.stats.wishlistItems}</Text>
-          <Text className="text-gray-600 text-sm">Favoritos</Text>
+          <Text className="text-text-secondary text-sm">Favoritos</Text>
         </View>
         <View className="items-center">
           <Text className="text-xl font-bold text-primary">{user.stats.loyaltyPoints}</Text>
-          <Text className="text-gray-600 text-sm">Pontos</Text>
+          <Text className="text-text-secondary text-sm">Pontos</Text>
         </View>
       </View>
 
@@ -101,7 +101,7 @@ export const UserHeader: React.FC<UserHeaderProps> = ({
         visible={showEditModal}
         onClose={() => setShowEditModal(false)}
         user={user}
-      />
-    </View>
-  );
+             />
+     </SafeLayout>
+   );
 }; 

@@ -36,6 +36,7 @@ export default function ProductForm({
     price: initialData.price || '',
     mainCategory: initialData.mainCategory || '',
     subcategory: initialData.subcategory || '',
+    gender: initialData.gender || null,
     images: initialData.images || [],
     sizes: initialData.sizes || [],
     colors: initialData.colors || [],
@@ -85,7 +86,7 @@ export default function ProductForm({
         'brinco': 'joia',
       };
 
-      // Procura por palavras-chave
+      // Procura por palavras-chave para categoria
       for (const [keyword, category] of Object.entries(categoryMapping)) {
         if (text.includes(keyword)) {
           // Simula um delay para não ser muito agressivo
@@ -96,8 +97,40 @@ export default function ProductForm({
           return () => clearTimeout(timer);
         }
       }
+
+      // Detecção automática de gênero baseada em palavras-chave
+      if (!formData.gender) {
+        const genderMapping: Record<string, string> = {
+          'vestido': 'FEMININO',
+          'blusa': 'FEMININO', 
+          'saia': 'FEMININO',
+          'lingerie': 'FEMININO',
+          'camisa': 'MASCULINO',
+          'calça': 'MASCULINO',
+          'bermuda': 'MASCULINO',
+          'jaqueta': 'UNISEX',
+          'casaco': 'UNISEX',
+          'tênis': 'UNISEX',
+          'sapato': 'UNISEX',
+          'boné': 'UNISEX',
+          'meia': 'UNISEX',
+          'bolsa': 'UNISEX',
+          'joia': 'UNISEX',
+        };
+
+        // Procura por palavras-chave para gênero
+        for (const [keyword, gender] of Object.entries(genderMapping)) {
+          if (text.includes(keyword)) {
+            const timer = setTimeout(() => {
+              setFormData(prev => ({ ...prev, gender }));
+            }, 2000); // Delay maior para gênero
+            
+            return () => clearTimeout(timer);
+          }
+        }
+      }
     }
-  }, [formData.name, formData.description, formData.mainCategory]);
+  }, [formData.name, formData.description, formData.mainCategory, formData.gender]);
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
@@ -232,7 +265,7 @@ export default function ProductForm({
   return (
     <ScrollView className="flex-1">
       {/* Informações Básicas */}
-      <View className="mb-6">
+      <View className="mb-4">
         <Text className="text-lg font-semibold text-gray-900 mb-4">
           Informações Básicas
         </Text>
@@ -326,10 +359,76 @@ export default function ProductForm({
             error={errors.mainCategory}
           />
         </View>
+
+        {/* Gênero */}
+        <View className="mb-4">
+          <Text className="text-sm font-medium text-gray-700 mb-2">
+            Gênero do Produto
+          </Text>
+          <Text className="text-xs text-gray-500 mb-2">
+            O sistema detectará automaticamente o gênero baseado no nome do produto. Você pode confirmar ou escolher outro.
+          </Text>
+          <View className="flex-row gap-2">
+            <TouchableOpacity 
+              className={`px-4 py-3 rounded-lg border ${
+                formData.gender === 'FEMININO' 
+                  ? 'bg-cta border-cta' 
+                  : 'bg-white border-gray-300'
+              }`}
+              onPress={() => {
+                setFormData(prev => ({ ...prev, gender: 'FEMININO' }));
+                if (errors.gender) setErrors(prev => ({ ...prev, gender: '' }));
+              }}
+            >
+              <Text className={`font-medium ${
+                formData.gender === 'FEMININO' ? 'text-white' : 'text-gray-700'
+              }`}>
+                Feminino
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity 
+              className={`px-4 py-3 rounded-lg border ${
+                formData.gender === 'MASCULINO' 
+                  ? 'bg-cta border-cta' 
+                  : 'bg-white border-gray-300'
+              }`}
+              onPress={() => {
+                setFormData(prev => ({ ...prev, gender: 'MASCULINO' }));
+                if (errors.gender) setErrors(prev => ({ ...prev, gender: '' }));
+              }}
+            >
+              <Text className={`font-medium ${
+                formData.gender === 'MASCULINO' ? 'text-white' : 'text-gray-700'
+              }`}>
+                Masculino
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity 
+              className={`px-4 py-3 rounded-lg border ${
+                formData.gender === 'UNISEX' 
+                  ? 'bg-cta border-cta' 
+                  : 'bg-white border-gray-300'
+              }`}
+              onPress={() => {
+                setFormData(prev => ({ ...prev, gender: 'UNISEX' }));
+                if (errors.gender) setErrors(prev => ({ ...prev, gender: '' }));
+              }}
+            >
+              <Text className={`font-medium ${
+                formData.gender === 'UNISEX' ? 'text-white' : 'text-gray-700'
+              }`}>
+                Unisex
+              </Text>
+            </TouchableOpacity>
+          </View>
+          {errors.gender && (
+            <Text className="text-red-500 text-sm mt-1">{errors.gender}</Text>
+          )}
+        </View>
       </View>
 
       {/* Fotos */}
-      <View className="mb-6">
+      <View className="mb-4">
         <Text className="text-lg font-semibold text-gray-900 mb-4">
           Fotos do Produto *
         </Text>
@@ -410,7 +509,7 @@ export default function ProductForm({
       />
 
       {/* Informações Adicionais */}
-      <View className="mb-6">
+      <View className="mb-4">
         <Text className="text-lg font-semibold text-gray-900 mb-4">
           Informações Adicionais
         </Text>
