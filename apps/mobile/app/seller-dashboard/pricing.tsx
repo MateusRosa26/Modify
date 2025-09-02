@@ -101,12 +101,15 @@ export default function SellerPricingScreen() {
             </Text>
             <TouchableOpacity
               onPress={togglePeriod}
-              className="mx-4 bg-neutral-200 rounded-full p-1 w-16 h-8"
+              className={`mx-4 rounded-full p-1 w-16 h-8 ${
+                selectedPeriod === 'yearly' ? 'bg-brand-400' : 'bg-neutral-200'
+              }`}
             >
               <View
-                className={`w-6 h-6 bg-background-surface rounded-full shadow-sm ${
-                  selectedPeriod === 'yearly' ? 'ml-8' : 'ml-0'
-                }`}
+                className="w-6 h-6 bg-background-surface rounded-full shadow-sm"
+                style={{
+                  marginLeft: selectedPeriod === 'yearly' ? 28 : 0
+                }}
               />
             </TouchableOpacity>
             <View className="flex-row items-center">
