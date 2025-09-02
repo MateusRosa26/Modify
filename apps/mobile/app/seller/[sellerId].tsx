@@ -8,6 +8,7 @@ import { StoreFilters, StoreFilter } from '../../components/StoreFilters';
 import { CommentsCarousel } from '../../components/CommentsCarousel';
 import { usePublicSellerAdapter } from '../../hooks/use-public-seller-adapter';
 import { PublicSellerProduct } from '../../hooks/use-public-seller-products';
+import { Ionicons } from '@expo/vector-icons';
 
 export default function SellerStoreScreen() {
   const { sellerId } = useLocalSearchParams<{ sellerId: string }>();
@@ -178,12 +179,14 @@ export default function SellerStoreScreen() {
           />
           
           {/* Botão Voltar */}
-          <TouchableOpacity
-            onPress={() => router.back()}
-            className="absolute top-12 left-4 w-10 h-10 bg-black/50 rounded-full items-center justify-center"
-          >
-            <Text className="text-white text-lg">←</Text>
-          </TouchableOpacity>
+          <View className="absolute top-12 left-4 w-10 h-10 bg-black/50 rounded-full items-center justify-center">
+            <TouchableOpacity
+              onPress={() => router.back()}
+              className="w-full h-full items-center justify-center"
+            >
+              <Ionicons name="arrow-back" size={18} color="white" />
+            </TouchableOpacity>
+          </View>
           
           {/* Logo/Nome da Loja sobreposto */}
           <View className="absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl px-6 py-4">
