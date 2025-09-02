@@ -16,6 +16,7 @@ export default function SellerStoreScreen() {
   const [filters, setFilters] = useState<StoreFilter>({});
   const [selectedProduct, setSelectedProduct] = useState<PublicSellerProduct | null>(null);
   const [modalVisible, setModalVisible] = useState(false);
+  const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
   
   const { 
     seller, 
@@ -44,6 +45,17 @@ export default function SellerStoreScreen() {
     console.log('Comprar produto:', product.name, 'opções:', options);
     // TODO: Implementar lógica de compra
     handleCloseModal();
+  };
+
+  // Função para verificar se a descrição precisa de "ver mais"
+  const getDescriptionText = () => {
+    const bio = seller?.bio || 'Especialista em upcycling e moda sustentável. Transformando peças vintage em criações únicas e modernas.';
+    return bio;
+  };
+
+  // Função para verificar se a descrição é muito longa (aproximadamente mais de 2 linhas)
+  const isDescriptionLong = (text: string) => {
+    return text.length > 100; // Aproximadamente 2 linhas de texto
   };
 
   // Calcular estatísticas para filtros
@@ -168,7 +180,7 @@ export default function SellerStoreScreen() {
   const width = screenWidth / numColumns;
   
   // Dimensões responsivas
-  const heroHeight = screenHeight * 0.28; // 28% da altura da tela
+  const heroHeight = screenHeight * 0.20; // 20% da altura da tela (reduzido para ficar mais compacto)
   const cardHeight = screenHeight * 0.18; // 18% da altura da tela (mais compacto)
   const cardStartPosition = heroHeight * 0.7; // Card começa aos 70% da foto
 
@@ -196,7 +208,7 @@ export default function SellerStoreScreen() {
           
                      {/* Card com informações da loja */}
            <View 
-             className="absolute bg-background-surface rounded-2xl shadow-lg z-10 justify-center"
+             className="absolute bg-cardBg-primary rounded-2xl shadow-lg z-10 justify-center"
              style={{ 
                left: screenWidth * 0.04,
                right: screenWidth * 0.04,
@@ -214,7 +226,7 @@ export default function SellerStoreScreen() {
              style={{ 
                left: 0,
                right: 0,
-               top: -screenHeight * 0.05
+               top: -screenHeight * 0.055
              }}
            >
              <View 
@@ -236,18 +248,18 @@ export default function SellerStoreScreen() {
             {/* Título da loja - DENTRO do card */}
             <Text 
               className="text-2xl font-bold text-text-primary text-center"
-              style={{ marginBottom: screenHeight * 0.015 }}
+              style={{ marginBottom: screenHeight * 0.012 }}
             >
               {seller.name}
             </Text>
             
             {/* Linha separadora */}
-            <View className="h-px bg-neutral-300 mx-4" style={{ marginBottom: screenHeight * 0.015 }} />
+            <View className="h-px bg-neutral-300 mx-4" style={{ marginBottom: screenHeight * 0.012 }} />
             
             {/* Rating */}
             <View 
               className="flex-row items-center justify-center"
-              style={{ marginBottom: screenHeight * 0.015 }}
+              style={{ marginBottom: screenHeight * 0.012 }}
             >
               <Text className="text-rating">⭐</Text>
               <Text 
@@ -265,17 +277,29 @@ export default function SellerStoreScreen() {
             </View>
             
             {/* Linha separadora */}
-            <View className="h-px bg-neutral-300 mx-4" style={{ marginBottom: screenHeight * 0.015 }} />
+            <View className="h-px bg-neutral-300 mx-4" style={{ marginBottom: screenHeight * 0.012 }} />
             
             {/* Descrição */}
-            <Text className="text-text-secondary text-center text-sm" numberOfLines={2}>
-              {seller.bio || 'Especialista em upcycling e moda sustentável. Transformando peças vintage em criações únicas e modernas.'}
-            </Text>
+            <View style={{ paddingBottom: screenHeight * 0.015 }}>
+              <Text className="text-text-secondary text-center text-sm">
+                <Text numberOfLines={isDescriptionExpanded ? undefined : 2}>
+                  {getDescriptionText()}
+                </Text>
+                {isDescriptionLong(getDescriptionText()) && (
+                  <Text
+                    className="text-text-primary text-sm font-medium"
+                    onPress={() => setIsDescriptionExpanded(!isDescriptionExpanded)}
+                  >
+                    {isDescriptionExpanded ? ' Ver menos' : ' ...Ver mais'}
+                  </Text>
+                )}
+              </Text>
+            </View>
           </View>
         </View>
 
         {/* Espaçamento após o card - responsivo */}
-        <View style={{ height: screenHeight * 0.12 }} />
+        <View style={{ height: screenHeight * 0.14 }} />
 
         {/* Filtros */}
         <StoreFilters
