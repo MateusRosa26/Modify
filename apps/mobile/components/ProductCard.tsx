@@ -1,11 +1,25 @@
 import React from "react";
 import { View, Image, Text, TouchableOpacity } from "react-native";
-import { Product } from "../mock/types/seller";
 import { FontAwesome } from "@expo/vector-icons";
 import { useWishlist } from "../hooks/use-wishlist";
 
+// Interface para produtos do Supabase
+interface SupabaseProduct {
+  id: string;
+  name: string;
+  price: number;
+  images?: Array<{
+    id: string;
+    image: string;
+    alt_text: string | null;
+    is_primary: boolean;
+  }>;
+  // Fallback para compatibilidade com mock
+  image?: string;
+}
+
 interface Props {
-  product: Product;
+  product: SupabaseProduct;
   onPress?: () => void;
   width: number;
 }
@@ -22,16 +36,26 @@ export const ProductCard: React.FC<Props> = ({ product, onPress, width }) => {
         id: product.id,
         name: product.name,
         price: product.price,
-        image: product.image,
+        image: product.image || "",
       });
     }
   };
 
-  // Define fallback clothing image when product.image is missing or not a valid http url
-  const imageUri =
-    product.image && product.image.startsWith("http")
-      ? product.image
-      : "https://images.unsplash.com/photo-1521335629791-ce4aec67dd47?auto=format&fit=crop&w=400&q=60";
+  // Extrair URL da imagem - prioriza images[] do Supabase, fallback para image direta
+  let imageUri = "";
+  
+  if (product.images && Array.isArray(product.images) && product.images.length > 0) {
+    // Produto do Supabase: usar primeira imagem
+    imageUri = product.images[0].image;
+  } else if (product.image && typeof product.image === "string") {
+    // Fallback para compatibilidade
+    imageUri = product.image;
+  }
+  
+  // Fallback se não houver imagem válida
+  if (!imageUri || !imageUri.startsWith("http")) {
+    imageUri = "https://images.unsplash.com/photo-1521335629791-ce4aec67dd47?auto=format&fit=crop&w=400&q=60";
+  }
 
   return (
     <TouchableOpacity

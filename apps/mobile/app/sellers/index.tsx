@@ -6,14 +6,15 @@ import {
   Image,
   TouchableOpacity,
   FlatList,
+  ActivityIndicator,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { useSellers } from '../../mock/hooks/useSellers';
+import { usePublicSellersAdapter } from '../../hooks/use-public-sellers-adapter';
 import { SELLER_CATEGORIES, SellerCategory } from '../../constants/seller-categories';
 import { getTagStyle } from '../../constants/seller-tags';
 
 export default function SellersList() {
-  const { data: allSellers = [] } = useSellers();
+  const { sellers: allSellers = [], isLoading, error, refetch } = usePublicSellersAdapter();
   const router = useRouter();
 
   const [selected, setSelected] = useState<string | null>(null);
@@ -22,6 +23,48 @@ export default function SellersList() {
     if (!selected) return allSellers;
     return allSellers.filter((s) => s.category === selected);
   }, [allSellers, selected]);
+
+  // Loading state
+  if (isLoading) {
+    return (
+      <View className="flex-1 bg-white items-center justify-center">
+        <ActivityIndicator size="large" color="#3b82f6" />
+        <Text className="text-gray-600 mt-4">Carregando vendedores...</Text>
+      </View>
+    );
+  }
+
+  // Error state
+  if (error) {
+    return (
+      <View className="flex-1 bg-white items-center justify-center p-4">
+        <Text className="text-red-500 text-center mb-2">Erro ao carregar vendedores</Text>
+        <Text className="text-gray-500 text-center text-sm">{error.message}</Text>
+        <TouchableOpacity 
+          className="mt-4 bg-blue-500 px-4 py-2 rounded-lg"
+          onPress={() => refetch()}
+        >
+          <Text className="text-white font-semibold">Tentar novamente</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+
+  // Empty state
+  if (!sellers || sellers.length === 0) {
+    return (
+      <View className="flex-1 bg-white items-center justify-center p-4">
+        <Text className="text-gray-600 text-center mb-2">Nenhum vendedor encontrado</Text>
+        <Text className="text-gray-500 text-center text-sm">Tente novamente mais tarde</Text>
+        <TouchableOpacity 
+          className="mt-4 bg-blue-500 px-4 py-2 rounded-lg"
+          onPress={() => refetch()}
+        >
+          <Text className="text-white font-semibold">Recarregar</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
 
   const renderCylinder = (cat: SellerCategory) => {
     const active = selected === cat.key;
@@ -80,6 +123,10 @@ export default function SellersList() {
       <View className="bg-white px-4 py-4 border-b border-gray-200">
         <Text className="text-2xl font-bold text-gray-900 text-center">Lojas & Designers</Text>
         <Text className="text-gray-600 text-center mt-1">Descubra estilos únicos</Text>
+        {/* Debug info */}
+        <Text className="text-xs text-gray-400 text-center mt-1">
+          {sellers.length} vendedor(es) encontrado(s)
+        </Text>
       </View>
 
       {/* Banner com cilindros de filtro - Ajustado o espaçamento */}

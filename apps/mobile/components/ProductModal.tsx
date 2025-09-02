@@ -12,19 +12,52 @@ import {
   PanResponderGestureState,
 } from "react-native";
 import { FontAwesome } from "@expo/vector-icons";
-import { Product, Review } from "../mock/types/seller";
 import { Dimensions } from "react-native";
 import { ProductCard } from "./ProductCard";
 import { PanResponder } from "react-native";
 
+// Interface para produtos do Supabase
+interface SupabaseProduct {
+  id: string;
+  name: string;
+  price: number;
+  description?: string;
+  images?: Array<{
+    id: string;
+    image: string;
+    alt_text: string | null;
+    is_primary: boolean;
+  }>;
+  // Fallback para compatibilidade
+  image?: string;
+  sizes?: string[];
+  colors?: string[];
+  category?: {
+    id: string;
+    name: string;
+    slug: string;
+  };
+  product_type?: string;
+  tags?: string[];
+}
+
+// Interface para reviews do Supabase
+interface SupabaseReview {
+  id: string;
+  user_name: string;
+  rating: number;
+  content: string;
+  created_at: string;
+}
+
 interface Props {
   visible: boolean;
-  product: Product | null;
-  reviews: Review[];
-  recommendedProducts?: Product[];
+  product: SupabaseProduct | null;
+  reviews: SupabaseReview[];
+  recommendedProducts?: SupabaseProduct[];
   onClose: () => void;
   onBuy?: (
-    product: Product,
+    product: SupabaseProduct,
     options: { color?: string; size?: string }
   ) => void;
 }
@@ -74,7 +107,7 @@ export const ProductModal: React.FC<Props> = ({
       duration: 220,
       useNativeDriver: true,
     }).start(() => {
-      onClose(); // parent will unmount modal; panY reset on next open
+      onClose();
     });
   };
 
@@ -101,12 +134,16 @@ export const ProductModal: React.FC<Props> = ({
 
   React.useEffect(() => {
     if (visible) {
-      panY.setValue(0); // reset for new open
+      panY.setValue(0);
     }
   }, [visible]);
 
   const screenWidth = Dimensions.get('window').width;
   const imageWidth = screenWidth - 32;
+
+  // Extrair URLs das imagens
+  const imageUrls = product.images?.map(img => img.image) || [];
+  const hasImages = imageUrls.length > 0;
 
   return (
     <Modal visible={visible} animationType="none" transparent>
@@ -137,10 +174,10 @@ export const ProductModal: React.FC<Props> = ({
               </TouchableOpacity>
             </View>
             {/* Images Carousel */}
-            {product.images?.length ? (
+            {hasImages ? (
               <>
                 <FlatList
-                  data={product.images}
+                  data={imageUrls}
                   horizontal
                   pagingEnabled
                   snapToInterval={imageWidth}
@@ -151,7 +188,7 @@ export const ProductModal: React.FC<Props> = ({
                   keyExtractor={(uri, idx) => `${uri}-${idx}`}
                   getItemLayout={(_, index) => ({ length: imageWidth, offset: imageWidth * index, index })}
                   onMomentumScrollEnd={({ nativeEvent }) => {
-                    const w = Dimensions.get("window").width - 32; // padding 16 each side
+                    const w = Dimensions.get("window").width - 32;
                     const idx = Math.round(nativeEvent.contentOffset.x / w);
                     setImageIndex(idx);
                   }}
@@ -171,7 +208,7 @@ export const ProductModal: React.FC<Props> = ({
                   className="mb-2"
                 />
                 <View className="flex-row justify-center mb-2">
-                  {product.images.map((_, idx) => (
+                  {imageUrls.map((_, idx) => (
                     <View
                       key={idx}
                       className={`${idx === imageIndex ? "bg-primary" : "bg-gray-300"} w-2 h-2 rounded-full mx-1`}
@@ -181,7 +218,7 @@ export const ProductModal: React.FC<Props> = ({
               </>
             ) : (
               <Image
-                source={{ uri: product.image }}
+                source={{ uri: product.image || "https://images.unsplash.com/photo-1521335629791-ce4aec67dd47?auto=format&fit=crop&w=400&q=60" }}
                 className="w-full aspect-square rounded-lg mb-3"
               />
             )}
@@ -246,7 +283,7 @@ export const ProductModal: React.FC<Props> = ({
             </TouchableOpacity>
             {showDescription && (
               <Text className="text-gray-700 mb-4">
-                Descrição detalhada do produto ainda não disponível.
+                {product.description || "Descrição detalhada do produto ainda não disponível."}
               </Text>
             )}
 
@@ -295,10 +332,10 @@ export const ProductModal: React.FC<Props> = ({
                             {rev.rating.toFixed(1)}
                           </Text>
                           <Text className="ml-2 text-sm text-gray-800">
-                            {rev.author}
+                            {rev.user_name}
                           </Text>
                         </View>
-                        <Text className="text-gray-700">{rev.comment}</Text>
+                        <Text className="text-gray-700">{rev.content}</Text>
                       </View>
                     ))}
                   </>

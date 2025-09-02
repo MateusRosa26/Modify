@@ -1,190 +1,307 @@
-import React from "react";
-import {
-  ScrollView,
-  View,
-  Text,
-  ActivityIndicator,
-  Dimensions,
-  TouchableOpacity,
-  Alert,
-} from "react-native";
-import { useLocalSearchParams, useRouter } from "expo-router";
-import { useSeller } from "../../mock/hooks/useSeller";
-import { useSellerProducts } from "../../mock/hooks/useSellerProducts";
-import { useSellerPortfolio } from "../../mock/hooks/useSellerPortfolio";
-import { useSellerReviews } from "../../mock/hooks/useSellerReviews";
-import { useCart } from "../../hooks/use-cart";
-import { SellerHeader } from "../../components/SellerHeader";
-import { HorizontalGrid } from "../../components/HorizontalGrid";
-import { ProductCard } from "../../components/ProductCard";
-import { PortfolioCard } from "../../components/PortfolioCard";
-import { CommentsCarousel } from "../../components/CommentsCarousel";
-import { ProductModal } from "../../components/ProductModal";
-import { PortfolioModal } from "../../components/PortfolioModal";
-import { Product, PortfolioItem, Review } from "../../mock/types/seller";
+import React, { useState, useMemo } from 'react';
+import { View, Text, ScrollView, TouchableOpacity, Image, FlatList, Dimensions } from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { SafeLayout } from '../../components/SafeLayout';
+import { ProductCard } from '../../components/ProductCard';
+import { ProductModal } from '../../components/ProductModal';
+import { StoreFilters, StoreFilter } from '../../components/StoreFilters';
+import { CommentsCarousel } from '../../components/CommentsCarousel';
+import { usePublicSellerAdapter } from '../../hooks/use-public-seller-adapter';
+import { PublicSellerProduct } from '../../hooks/use-public-seller-products';
 
-const screenWidth = Dimensions.get("window").width;
-const productWidth = Math.round(screenWidth * 0.28);
-const portfolioWidth = Math.round(screenWidth * 0.28);
-
-export default function SellerScreen() {
+export default function SellerStoreScreen() {
   const { sellerId } = useLocalSearchParams<{ sellerId: string }>();
   const router = useRouter();
+  const [filters, setFilters] = useState<StoreFilter>({});
+  const [selectedProduct, setSelectedProduct] = useState<PublicSellerProduct | null>(null);
+  const [modalVisible, setModalVisible] = useState(false);
+  
+  const { 
+    seller, 
+    products, 
+    portfolio, 
+    reviews, 
+    isLoading, 
+    error,
+    refetch
+  } = usePublicSellerAdapter(sellerId!);
 
-  const { data: seller, isLoading: loadingSeller } = useSeller(sellerId!);
-  const { data: prodPages, isLoading: loadingProducts } = useSellerProducts(
-    sellerId!
-  );
-  const { data: portPages, isLoading: loadingPort } = useSellerPortfolio(
-    sellerId!
-  );
-  const { data: revPages } = useSellerReviews(sellerId!);
-  const { addItem } = useCart();
+  // Função para abrir modal do produto
+  const handleProductPress = (product: PublicSellerProduct) => {
+    setSelectedProduct(product);
+    setModalVisible(true);
+  };
 
-  const products = (prodPages?.pages.flat() as Product[]) ?? [];
-  const portfolio = (portPages?.pages.flat() as PortfolioItem[]) ?? [];
-  const reviews = (revPages?.pages.flat() as Review[]) ?? [];
+  // Função para fechar modal
+  const handleCloseModal = () => {
+    setModalVisible(false);
+    setSelectedProduct(null);
+  };
 
-  const [selectedProduct, setSelectedProduct] = React.useState<Product | null>(
-    null
-  );
-  const [modalVisible, setModalVisible] = React.useState(false);
-  const [selectedPortfolioImage, setSelectedPortfolioImage] = React.useState<
-    string | undefined
-  >();
-  const [portfolioModalVisible, setPortfolioModalVisible] =
-    React.useState(false);
+  // Função para comprar produto (placeholder)
+  const handleBuyProduct = (product: PublicSellerProduct, options: { color?: string; size?: string }) => {
+    console.log('Comprar produto:', product.name, 'opções:', options);
+    // TODO: Implementar lógica de compra
+    handleCloseModal();
+  };
 
-  if (loadingSeller) {
+  // Calcular estatísticas para filtros
+  const { categories, genderCounts, filteredProducts } = useMemo(() => {
+    if (!products || products.length === 0) {
+      return { categories: [], genderCounts: { FEMININO: 0, MASCULINO: 0, UNISEX: 0 }, filteredProducts: [] };
+    }
+
+    // Contar produtos por gênero (incluindo unisex em cada categoria)
+    const genderCounts = {
+      FEMININO: 0,
+      MASCULINO: 0,
+      UNISEX: 0
+    };
+
+    products.forEach(product => {
+      const gender = product.gender || 'UNISEX';
+      
+      // Contar produtos específicos de cada gênero
+      if (gender === 'FEMININO') {
+        genderCounts.FEMININO++;
+      } else if (gender === 'MASCULINO') {
+        genderCounts.MASCULINO++;
+      } else if (gender === 'UNISEX') {
+        genderCounts.UNISEX++;
+      }
+      
+      // Produtos unisex também aparecem em masculino e feminino
+      if (gender === 'UNISEX') {
+        genderCounts.FEMININO++;
+        genderCounts.MASCULINO++;
+      }
+    });
+
+    // Contar produtos por categoria
+    const categoryCounts = products.reduce((acc, product) => {
+      const category = product.category?.name || 'outros';
+      acc[category] = (acc[category] || 0) + 1;
+      return acc;
+    }, {} as Record<string, number>);
+
+    // Criar array de categorias com contagem
+    const categories = Object.entries(categoryCounts).map(([category, count]) => ({
+      id: category,
+      name: category.charAt(0).toUpperCase() + category.slice(1),
+      slug: category,
+      productCount: count
+    }));
+
+    // Aplicar filtros
+    let filtered = products;
+    
+    if (filters.gender) {
+      filtered = filtered.filter(product => {
+        const productGender = product.gender || 'UNISEX';
+        
+        // Se o filtro for unisex, mostrar apenas produtos unisex
+        if (filters.gender === 'UNISEX') {
+          return productGender === 'UNISEX';
+        }
+        
+        // Se o filtro for masculino ou feminino, mostrar produtos específicos + unisex
+        return productGender === filters.gender || productGender === 'UNISEX';
+      });
+    }
+    
+    if (filters.category) {
+      filtered = filtered.filter(product => product.category?.name === filters.category);
+    }
+
+    return {
+      categories,
+      genderCounts,
+      filteredProducts: filtered
+    };
+  }, [products, filters]);
+
+  // Agrupar produtos por categoria
+  const productsByCategory = useMemo(() => {
+    if (!filteredProducts || filteredProducts.length === 0) return {};
+
+    return filteredProducts.reduce((acc, product) => {
+      const category = product.category?.name || 'outros';
+      if (!acc[category]) {
+        acc[category] = [];
+      }
+      acc[category].push(product);
+      return acc;
+    }, {} as Record<string, PublicSellerProduct[]>);
+  }, [filteredProducts]);
+
+  if (isLoading) {
     return (
-      <View className="flex-1 items-center justify-center">
-        <ActivityIndicator />
-      </View>
+      <SafeLayout>
+        <View className="flex-1 justify-center items-center">
+          <Text className="text-lg text-gray-600">Carregando loja...</Text>
+        </View>
+      </SafeLayout>
     );
   }
 
-  if (!seller) {
+  if (error || !seller) {
     return (
-      <View className="flex-1 items-center justify-center">
-        <Text>Vendedor não encontrado.</Text>
-      </View>
+      <SafeLayout>
+        <View className="flex-1 justify-center items-center px-4">
+          <Text className="text-lg text-red-600 text-center mb-4">
+            Erro ao carregar a loja
+          </Text>
+          <TouchableOpacity
+            onPress={() => refetch()}
+            className="bg-blue-500 px-4 py-2 rounded-lg"
+          >
+            <Text className="text-white font-medium">Tentar novamente</Text>
+          </TouchableOpacity>
+        </View>
+      </SafeLayout>
     );
   }
+
+  const numColumns = 2;
+  const width = Dimensions.get('window').width / numColumns;
 
   return (
-    <ScrollView className="flex-1 bg-background">
-      <SellerHeader
-        name={seller.name}
-        avatar={seller.avatar}
-        rating={seller.rating}
-        bio={seller.bio}
-      />
+    <SafeLayout>
+      <ScrollView className="flex-1 bg-gray-50">
+        {/* Hero Section com Foto de Capa */}
+        <View className="relative h-64">
+          {/* Foto de Capa */}
+          <Image
+            source={{ uri: seller.avatar }}
+            className="w-full h-full"
+            resizeMode="cover"
+          />
+          
+          {/* Overlay escuro para melhor legibilidade */}
+          <View className="absolute inset-0 bg-black/30" />
+          
+          {/* Botão Voltar */}
+          <TouchableOpacity
+            onPress={() => router.back()}
+            className="absolute top-12 left-4 w-10 h-10 bg-black/50 rounded-full items-center justify-center"
+          >
+            <Text className="text-white text-lg">←</Text>
+          </TouchableOpacity>
+          
+          {/* Logo/Nome da Loja sobreposto */}
+          <View className="absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl px-6 py-4">
+            <View className="flex-row items-center mb-3">
+              {/* Avatar pequeno */}
+              <Image
+                source={{ uri: seller.avatar }}
+                className="w-16 h-16 rounded-full mr-4"
+              />
+              <View className="flex-1">
+                <Text className="text-2xl font-bold text-gray-900 mb-1">
+                  {seller.name}
+                </Text>
+                <Text className="text-gray-600 mb-2" numberOfLines={2}>
+                  {seller.bio}
+                </Text>
+              </View>
+            </View>
+            
+            {/* Estatísticas da Loja */}
+            <View className="flex-row items-center justify-between">
+              <View className="flex-row items-center">
+                <Text className="text-yellow-500 text-lg">⭐</Text>
+                <Text className="text-lg font-semibold text-gray-900 ml-1">
+                  {seller.rating.toFixed(1)}
+                </Text>
+                <Text className="text-sm text-gray-500 ml-2">
+                  ({seller.reviewCount} avaliações)
+                </Text>
+              </View>
+              <View className="flex-row items-center">
+                <Text className="text-sm text-gray-500">
+                  {seller.sales} vendas
+                </Text>
+              </View>
+            </View>
+          </View>
+        </View>
 
-      {/* Produtos */}
-      <View className="mt-6 mb-3 px-4 flex-row justify-between items-center">
-        <Text className="text-lg font-semibold text-black">Produtos</Text>
-        <TouchableOpacity
-          onPress={() => router.push(`/seller/${sellerId}/products`)}
-        >
-          <Text className="text-sm font-medium text-secondary">Ver mais</Text>
-        </TouchableOpacity>
-      </View>
-      {loadingProducts ? (
-        <ActivityIndicator className="my-4" />
-      ) : (
-        <HorizontalGrid
-          data={products}
-          keyExtractor={(p) => p.id}
-          renderItem={({ item }) => (
-            <ProductCard
-              product={item}
-              width={productWidth}
-              onPress={() => {
-                setSelectedProduct(item);
-                setModalVisible(true);
-              }}
-            />
-          )}
+        {/* Filtros */}
+        <StoreFilters
+          filters={filters}
+          onFilterChange={setFilters}
+          categories={categories}
+          genderCounts={genderCounts}
         />
-      )}
-      <View className="mb-8" />
 
-      {/* Portfólio */}
-      <View className="mt-8 mb-3 px-4 flex-row justify-between items-center">
-        <Text className="text-lg font-semibold text-black">Portfólio</Text>
-        <TouchableOpacity
-          onPress={() => router.push(`/seller/${sellerId}/portfolio`)}
-        >
-          <Text className="text-sm font-medium text-secondary">Ver mais</Text>
-        </TouchableOpacity>
-      </View>
-      {loadingPort ? (
-        <ActivityIndicator className="my-4" />
-      ) : (
-        <HorizontalGrid
-          data={portfolio}
-          keyExtractor={(p) => p.id}
-          renderItem={({ item }) => (
-            <PortfolioCard
-              item={item}
-              width={portfolioWidth}
-              onPress={() => {
-                setSelectedPortfolioImage(item.image);
-                setPortfolioModalVisible(true);
-              }}
-            />
-          )}
-        />
-      )}
-      <View className="mb-10" />
+        {/* Catálogo Geral */}
+        <View className="px-4 py-6">
+          <Text className="text-xl font-bold text-gray-900 mb-4">
+            Catálogo Geral
+          </Text>
+          
+          {Object.entries(productsByCategory).map(([category, categoryProducts]) => (
+            <View key={category} className="mb-8">
+              <View className="flex-row items-center justify-between mb-3">
+                <Text className="text-lg font-semibold text-gray-800 capitalize">
+                  {category}
+                </Text>
+                <TouchableOpacity
+                  onPress={() => router.push(`/seller/${sellerId}/products?category=${category}`)}
+                  className="bg-blue-50 px-3 py-1 rounded-full"
+                >
+                  <Text className="text-sm text-blue-600 font-medium">
+                    Ver todos ({categoryProducts.length})
+                  </Text>
+                </TouchableOpacity>
+              </View>
+              
+              <FlatList
+                data={categoryProducts.slice(0, 4)} // Mostrar apenas 4 produtos por categoria
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                keyExtractor={(item) => item.id}
+                renderItem={({ item: product }) => (
+                  <View className="mr-4" style={{ width: width - 16 }}>
+                    <ProductCard
+                      product={product}
+                      width={width - 16}
+                      onPress={() => handleProductPress(product)}
+                    />
+                  </View>
+                )}
+                contentContainerStyle={{ paddingRight: 16 }}
+              />
+            </View>
+          ))}
+        </View>
 
-      {/* Carousel de comentários */}
-      <View className="mt-14">
-        <CommentsCarousel
-          data={reviews}
-          interval={7000}
-          onPress={() => router.push(`/seller/${sellerId}/reviews`)}
-        />
-      </View>
+        {/* Carousel de comentários */}
+        <View className="mt-14">
+          <CommentsCarousel
+            data={reviews.map(review => ({
+              id: review.id,
+              sellerId: sellerId!,
+              productId: '', // Placeholder já que não temos productId
+              author: review.user_name,
+              rating: review.rating,
+              comment: review.content,
+              image: '' // Sem imagem por enquanto
+            }))}
+            interval={7000}
+            onPress={() => router.push(`/seller/${sellerId}/reviews`)}
+          />
+        </View>
+      </ScrollView>
 
-      {/* Product Modal */}
+      {/* Modal do Produto */}
       <ProductModal
         visible={modalVisible}
         product={selectedProduct}
-        reviews={reviews.filter((r) => r.productId === selectedProduct?.id)}
-        recommendedProducts={products
-          .filter((p) => p.id !== selectedProduct?.id)
-          .slice(0, 5)}
-        onClose={() => setModalVisible(false)}
-        onBuy={(product, options) => {
-          if (!options?.size || (product.colors?.length && !options?.color)) {
-            Alert.alert("Selecione cor e tamanho");
-            return;
-          }
-          addItem({
-            id: product.id,
-            name: product.name,
-            price: product.price,
-            quantity: 1,
-            color: options.color,
-            size: options.size,
-            image: product.image,
-          });
-          Alert.alert("Produto adicionado ao carrinho!");
-          setModalVisible(false);
-        }}
+        reviews={reviews || []}
+        onClose={handleCloseModal}
+        onBuy={handleBuyProduct}
       />
-
-      {/* Portfolio Modal */}
-      <PortfolioModal
-        visible={portfolioModalVisible}
-        imageUri={selectedPortfolioImage}
-        onClose={() => setPortfolioModalVisible(false)}
-        onSeeAll={() => {
-          setPortfolioModalVisible(false);
-          router.push(`/seller/${sellerId}/portfolio`);
-        }}
-      />
-    </ScrollView>
+    </SafeLayout>
   );
 }

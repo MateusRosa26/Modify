@@ -8,21 +8,31 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useSellerReviews } from '../../../mock/hooks/useSellerReviews';
+import { usePublicSellerReviews } from '../../../hooks/use-public-seller-reviews';
 import { Review } from '../../../mock/types/seller';
 import { FontAwesome } from '@expo/vector-icons';
 
 export default function SellerReviewsScreen() {
   const { sellerId } = useLocalSearchParams<{ sellerId: string }>();
   const {
-    data,
+    reviews: rawReviews,
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
     isLoading,
-  } = useSellerReviews(sellerId!);
+    error,
+  } = usePublicSellerReviews(sellerId!);
 
-  const reviews = (data?.pages.flat() as Review[]) ?? [];
+  // Adaptar reviews para formato mock
+  const reviews: Review[] = rawReviews.map(review => ({
+    id: review.id,
+    sellerId: sellerId!, // Usar o sellerId da URL
+    productId: "", // Placeholder já que não temos product_id
+    author: review.user_name,
+    rating: review.rating,
+    comment: review.content || "",
+    image: "", // Sem imagem por enquanto
+  }));
   const router = useRouter();
 
   const renderItem = useCallback(({ item }: { item: Review }) => {
@@ -40,7 +50,13 @@ export default function SellerReviewsScreen() {
         </View>
         {/* Body */}
         <View className="flex-row items-start">
-          <Image source={{ uri: item.image }} className="w-20 h-20 rounded-lg mr-4" />
+          {item.image ? (
+            <Image source={{ uri: item.image }} className="w-20 h-20 rounded-lg mr-4" />
+          ) : (
+            <View className="w-20 h-20 rounded-lg mr-4 bg-gray-200 items-center justify-center">
+              <FontAwesome name="user" size={32} color="#9CA3AF" />
+            </View>
+          )}
           <Text className="flex-1 text-gray-700">{item.comment}</Text>
         </View>
       </View>
@@ -52,6 +68,15 @@ export default function SellerReviewsScreen() {
       fetchNextPage();
     }
   };
+
+  if (error) {
+    return (
+      <View className="flex-1 items-center justify-center p-4">
+        <Text className="text-red-500 text-center mb-2">Erro ao carregar avaliações</Text>
+        <Text className="text-gray-500 text-center text-sm">{error.message}</Text>
+      </View>
+    );
+  }
 
   if (isLoading) {
     return (

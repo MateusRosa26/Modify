@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, FlatList, Dimensions, ActivityIndicator, Image, TouchableOpacity, Text } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useSellerPortfolio } from '../../../mock/hooks/useSellerPortfolio';
+import { usePublicSellerPortfolio } from '../../../hooks/use-public-seller-portfolio';
 import { PortfolioItem } from '../../../mock/types/seller';
 import { PortfolioModal } from '../../../components/PortfolioModal';
 
@@ -9,9 +9,15 @@ export default function SellerPortfolioScreen() {
   const { sellerId } = useLocalSearchParams<{ sellerId: string }>();
   const router = useRouter();
 
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } = useSellerPortfolio(sellerId!);
+  const { portfolio: rawPortfolio, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading, error } = usePublicSellerPortfolio(sellerId!);
 
-  const items = data?.pages.flat() ?? [];
+  // Adaptar portfolio para formato mock
+  const items: PortfolioItem[] = rawPortfolio.map(item => ({
+    id: item.id,
+    sellerId: item.seller_id,
+    image: item.image_url,
+    description: item.description || "",
+  }));
   const numColumns = 2;
   const width = Dimensions.get('window').width / numColumns - 24;
 
@@ -34,7 +40,12 @@ export default function SellerPortfolioScreen() {
       <TouchableOpacity onPress={() => router.back()} className="mb-4">
         <Text className="text-black font-medium">Voltar</Text>
       </TouchableOpacity>
-      {isLoading ? (
+      {error ? (
+        <View className="flex-1 items-center justify-center p-4">
+          <Text className="text-red-500 text-center mb-2">Erro ao carregar portfolio</Text>
+          <Text className="text-gray-500 text-center text-sm">{error.message}</Text>
+        </View>
+      ) : isLoading ? (
         <ActivityIndicator />
       ) : (
         <FlatList
