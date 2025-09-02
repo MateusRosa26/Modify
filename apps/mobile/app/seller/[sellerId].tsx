@@ -164,13 +164,19 @@ export default function SellerStoreScreen() {
   }
 
   const numColumns = 2;
-  const width = Dimensions.get('window').width / numColumns;
+  const { width: screenWidth, height: screenHeight } = Dimensions.get('window');
+  const width = screenWidth / numColumns;
+  
+  // Dimensões responsivas
+  const heroHeight = screenHeight * 0.3; // 30% da altura da tela (diminuído)
+  const cardHeight = screenHeight * 0.25; // 25% da altura da tela
+  const cardStartPosition = heroHeight * 0.6; // Card começa aos 60% da foto
 
   return (
     <View className="flex-1 bg-gray-50">
       <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
         {/* Hero Section com Foto de Capa */}
-        <View className="relative h-64">
+        <View className="relative" style={{ height: heroHeight }}>
           {/* Foto de Capa */}
           <Image
             source={{ uri: seller.avatar }}
@@ -188,43 +194,52 @@ export default function SellerStoreScreen() {
             </TouchableOpacity>
           </View>
           
-          {/* Logo/Nome da Loja sobreposto */}
-          <View className="absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl px-6 py-4">
-            <View className="flex-row items-center mb-3">
-              {/* Avatar pequeno */}
-              <Image
-                source={{ uri: seller.avatar }}
-                className="w-16 h-16 rounded-full mr-4"
-              />
-              <View className="flex-1">
-                <Text className="text-2xl font-bold text-gray-900 mb-1">
-                  {seller.name}
-                </Text>
-                <Text className="text-gray-600 mb-2" numberOfLines={2}>
-                  {seller.bio}
-                </Text>
+                     {/* Card com informações da loja */}
+           <View 
+             className="absolute left-4 right-4 bg-white rounded-2xl shadow-lg"
+             style={{ 
+               top: cardStartPosition,
+               height: cardHeight,
+               paddingHorizontal: screenWidth * 0.04,
+               paddingVertical: screenHeight * 0.02
+             }}
+           >
+            {/* Avatar centralizado DENTRO do card */}
+            <View className="items-center -mt-8 mb-3">
+              <View className="w-16 h-16 bg-white rounded-full p-1 shadow-md">
+                <Image
+                  source={{ uri: seller.avatar }}
+                  className="w-full h-full rounded-full"
+                  resizeMode="cover"
+                />
               </View>
             </View>
             
-            {/* Estatísticas da Loja */}
-            <View className="flex-row items-center justify-between">
-              <View className="flex-row items-center">
-                <Text className="text-yellow-500 text-lg">⭐</Text>
-                <Text className="text-lg font-semibold text-gray-900 ml-1">
-                  {seller.rating.toFixed(1)}
-                </Text>
-                <Text className="text-sm text-gray-500 ml-2">
-                  ({seller.reviewCount} avaliações)
-                </Text>
-              </View>
-              <View className="flex-row items-center">
-                <Text className="text-sm text-gray-500">
-                  {seller.sales} vendas
-                </Text>
-              </View>
+            {/* Título da loja */}
+            <Text className="text-xl font-bold text-gray-900 text-center mb-2">
+              {seller.name}
+            </Text>
+            
+            {/* Rating */}
+            <View className="flex-row items-center justify-center mb-2">
+              <Text className="text-yellow-500">⭐</Text>
+              <Text className="text-base font-semibold text-gray-900 ml-1">
+                {seller.rating.toFixed(1)}
+              </Text>
+              <Text className="text-sm text-gray-500 ml-2">
+                ({seller.reviewCount} avaliações)
+              </Text>
             </View>
+            
+            {/* Descrição */}
+            <Text className="text-gray-600 text-center text-sm" numberOfLines={1}>
+              {seller.bio}
+            </Text>
           </View>
         </View>
+
+        {/* Espaçamento após o card - responsivo */}
+        <View style={{ height: screenHeight * 0.12 }} />
 
         {/* Filtros */}
         <StoreFilters
