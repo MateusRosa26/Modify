@@ -66,9 +66,6 @@ export default function SellerDashboardLayout() {
         <Stack.Screen name="products/[id]" />
         <Stack.Screen name="size-tables" />
       </Stack>
-      
-      {/* Navbar customizada */}
-      <CustomNavbar />
     </View>
   );
 } 
