@@ -6,7 +6,7 @@ import {
   TouchableOpacity,
   Image,
   ScrollView,
-  Alert
+  Modal,
 } from "react-native";
 import { useCart } from "../hooks/use-cart";
 import { useRouter } from "expo-router";
@@ -25,6 +25,9 @@ export default function CartScreen() {
   // Estados para o modal de produto
   const [selectedProduct, setSelectedProduct] = React.useState<Product | null>(null);
   const [modalVisible, setModalVisible] = React.useState(false);
+  
+  // Estado para o modal de checkout
+  const [checkoutModalVisible, setCheckoutModalVisible] = React.useState(false);
 
   const total = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
@@ -44,14 +47,16 @@ export default function CartScreen() {
   };
 
   const handleCheckout = () => {
-    Alert.alert(
-      "Finalizar Compra",
-      `Total: R$ ${total.toFixed(2)}\n\nDeseja prosseguir para o checkout?`,
-      [
-        { text: "Cancelar", style: "cancel" },
-        { text: "Continuar", onPress: () => router.push("/checkout") }
-      ]
-    );
+    setCheckoutModalVisible(true);
+  };
+
+  const handleConfirmCheckout = () => {
+    setCheckoutModalVisible(false);
+    router.push("/checkout");
+  };
+
+  const handleCancelCheckout = () => {
+    setCheckoutModalVisible(false);
   };
 
   if (items.length === 0) {
@@ -181,6 +186,77 @@ export default function CartScreen() {
           setSelectedProduct(null);
         }}
       />
+
+      {/* Checkout Confirmation Modal */}
+      <Modal
+        visible={checkoutModalVisible}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={handleCancelCheckout}
+      >
+        <View className="flex-1 bg-black/50 justify-center items-center px-6">
+          {/* Modal Card */}
+          <View className="bg-white rounded-3xl shadow-2xl w-full max-w-sm">
+            {/* Header */}
+            <View className="px-6 pt-6 pb-4">
+              <Text className="text-2xl font-bold text-text-primary text-center">
+                Finalizar Compra
+              </Text>
+            </View>
+
+            {/* Content */}
+            <View className="px-6 pb-6">
+              {/* Order Summary */}
+              <View className="bg-background-surface p-4 rounded-2xl mb-6">
+                <Text className="text-lg font-semibold text-text-primary mb-3">
+                  Resumo do Pedido
+                </Text>
+                                 <View className="flex-row justify-between items-center">
+                   <Text className="text-text-secondary">
+                     Total ({itemCount} {itemCount === 1 ? 'item' : 'itens'})
+                   </Text>
+                   <Text className="text-2xl font-bold text-text-primary">
+                     R$ {total.toFixed(2)}
+                   </Text>
+                 </View>
+              </View>
+
+              {/* Confirmation Question */}
+              <Text className="text-lg text-text-primary text-center mb-6">
+                Deseja prosseguir para o checkout?
+              </Text>
+
+              {/* Action Buttons */}
+              <View className="space-y-6">
+                                 <TouchableOpacity
+                   onPress={handleConfirmCheckout}
+                   className="bg-brand-400 py-4 rounded-2xl shadow-lg mb-4"
+                   style={{
+                     shadowColor: '#000',
+                     shadowOffset: { width: 0, height: 4 },
+                     shadowOpacity: 0.15,
+                     shadowRadius: 8,
+                     elevation: 8,
+                   }}
+                 >
+                  <Text className="text-cta-contrast text-center font-bold text-lg">
+                    Prosseguir para Checkout
+                  </Text>
+                </TouchableOpacity>
+
+                                 <TouchableOpacity
+                   onPress={handleCancelCheckout}
+                   className="bg-neutral-100 py-4 rounded-2xl border-2 border-neutral-200"
+                 >
+                  <Text className="text-text-primary text-center font-semibold text-lg">
+                    Continuar Comprando
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </SafeLayout>
   );
 }

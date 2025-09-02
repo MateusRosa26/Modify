@@ -67,6 +67,14 @@ module.exports = {
           contrast: "#FFFFFF",
         },
 
+        // Button variants for different purposes
+        button: {
+          primary: "#FFA368", // brand-400 (same as cta DEFAULT)
+          secondary: "#F8F9FA", // light gray for secondary actions
+          secondaryHover: "#E9ECEF", // slightly darker on hover
+          secondaryBorder: "#DEE2E6", // border color for secondary buttons
+        },
+
         // Notification / semantic status colors
         success: {
           50: "#ECFDF5",

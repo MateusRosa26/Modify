@@ -13,8 +13,6 @@ function CustomNavbar() {
     { name: 'index', title: 'Dashboard', icon: 'home-outline', path: '/seller-dashboard' },
     { name: 'products', title: 'Produtos', icon: 'cube-outline', path: '/seller-dashboard/products' },
     { name: 'pricing', title: 'Planos', icon: 'card-outline', path: '/seller-dashboard/pricing' },
-    { name: 'guide', title: 'Guia', icon: 'book-outline', path: '/seller-dashboard/guide' },
-    { name: 'analytics', title: 'Analytics', icon: 'analytics-outline', path: '/seller-dashboard/analytics' },
   ];
 
   return (
