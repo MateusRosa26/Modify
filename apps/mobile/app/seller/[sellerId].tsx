@@ -168,8 +168,8 @@ export default function SellerStoreScreen() {
   const width = screenWidth / numColumns;
   
   // Dimensões responsivas
-  const heroHeight = screenHeight * 0.3; // 30% da altura da tela (diminuído)
-  const cardHeight = screenHeight * 0.25; // 25% da altura da tela
+  const heroHeight = screenHeight * 0.25; // 25% da altura da tela (diminuído)
+  const cardHeight = screenHeight * 0.20; // 20% da altura da tela (diminuído)
   const cardStartPosition = heroHeight * 0.6; // Card começa aos 60% da foto
 
   return (
@@ -231,10 +231,10 @@ export default function SellerStoreScreen() {
               </Text>
             </View>
             
-            {/* Descrição */}
-            <Text className="text-gray-600 text-center text-sm" numberOfLines={1}>
-              {seller.bio}
-            </Text>
+                         {/* Descrição */}
+             <Text className="text-gray-600 text-center text-sm" numberOfLines={2}>
+               {seller.bio || 'Especialista em upcycling e moda sustentável. Transformando peças vintage em criações únicas e modernas.'}
+             </Text>
           </View>
         </View>
 
