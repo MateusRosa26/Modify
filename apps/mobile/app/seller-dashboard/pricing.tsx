@@ -84,7 +84,7 @@ export default function SellerPricingScreen() {
 
   return (
     <SafeLayout>
-      <View className="flex-1 bg-background-DEFAULT">
+      <ScrollView className="flex-1 bg-background-DEFAULT" showsVerticalScrollIndicator={false}>
         {/* Header */}
         <View className="bg-background-surface px-6 py-8">
           <Text className="text-3xl font-bold text-text-primary text-center mb-2">
@@ -263,7 +263,7 @@ export default function SellerPricingScreen() {
             Cancele a qualquer momento sem taxas.
           </Text>
         </View>
-      </View>
+      </ScrollView>
     </SafeLayout>
   );
 }
