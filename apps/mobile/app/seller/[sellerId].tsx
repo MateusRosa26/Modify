@@ -125,6 +125,14 @@ export default function SellerStoreScreen() {
     if (filters.category) {
       filtered = filtered.filter(product => product.category?.name === filters.category);
     }
+    
+    if (filters.searchText) {
+      const searchLower = filters.searchText.toLowerCase();
+      filtered = filtered.filter(product => 
+        product.name.toLowerCase().includes(searchLower) ||
+        (product.description && product.description.toLowerCase().includes(searchLower))
+      );
+    }
 
     return {
       categories,
