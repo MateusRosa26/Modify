@@ -8,6 +8,7 @@ import { StoreFilters, StoreFilter } from '../../components/StoreFilters';
 import { CommentsCarousel } from '../../components/CommentsCarousel';
 import { usePublicSellerAdapter } from '../../hooks/use-public-seller-adapter';
 import { PublicSellerProduct } from '../../hooks/use-public-seller-products';
+import { Ionicons } from '@expo/vector-icons';
 
 export default function SellerStoreScreen() {
   const { sellerId } = useLocalSearchParams<{ sellerId: string }>();
@@ -15,6 +16,7 @@ export default function SellerStoreScreen() {
   const [filters, setFilters] = useState<StoreFilter>({});
   const [selectedProduct, setSelectedProduct] = useState<PublicSellerProduct | null>(null);
   const [modalVisible, setModalVisible] = useState(false);
+  const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
   
   const { 
     seller, 
@@ -43,6 +45,17 @@ export default function SellerStoreScreen() {
     console.log('Comprar produto:', product.name, 'opções:', options);
     // TODO: Implementar lógica de compra
     handleCloseModal();
+  };
+
+  // Função para verificar se a descrição precisa de "ver mais"
+  const getDescriptionText = () => {
+    const bio = seller?.bio || 'Especialista em upcycling e moda sustentável. Transformando peças vintage em criações únicas e modernas.';
+    return bio;
+  };
+
+  // Função para verificar se a descrição é muito longa (aproximadamente mais de 2 linhas)
+  const isDescriptionLong = (text: string) => {
+    return text.length > 100; // Aproximadamente 2 linhas de texto
   };
 
   // Calcular estatísticas para filtros
@@ -112,6 +125,14 @@ export default function SellerStoreScreen() {
     if (filters.category) {
       filtered = filtered.filter(product => product.category?.name === filters.category);
     }
+    
+    if (filters.searchText) {
+      const searchLower = filters.searchText.toLowerCase();
+      filtered = filtered.filter(product => 
+        product.name.toLowerCase().includes(searchLower) ||
+        (product.description && product.description.toLowerCase().includes(searchLower))
+      );
+    }
 
     return {
       categories,
@@ -138,7 +159,7 @@ export default function SellerStoreScreen() {
     return (
       <SafeLayout>
         <View className="flex-1 justify-center items-center">
-          <Text className="text-lg text-gray-600">Carregando loja...</Text>
+          <Text className="text-lg text-text-secondary">Carregando loja...</Text>
         </View>
       </SafeLayout>
     );
@@ -148,14 +169,14 @@ export default function SellerStoreScreen() {
     return (
       <SafeLayout>
         <View className="flex-1 justify-center items-center px-4">
-          <Text className="text-lg text-red-600 text-center mb-4">
+          <Text className="text-lg text-error-600 text-center mb-4">
             Erro ao carregar a loja
           </Text>
           <TouchableOpacity
             onPress={() => refetch()}
-            className="bg-blue-500 px-4 py-2 rounded-lg"
+            className="bg-cta px-4 py-2 rounded-lg"
           >
-            <Text className="text-white font-medium">Tentar novamente</Text>
+            <Text className="text-text-inverted font-medium">Tentar novamente</Text>
           </TouchableOpacity>
         </View>
       </SafeLayout>
@@ -163,13 +184,19 @@ export default function SellerStoreScreen() {
   }
 
   const numColumns = 2;
-  const width = Dimensions.get('window').width / numColumns;
+  const { width: screenWidth, height: screenHeight } = Dimensions.get('window');
+  const width = screenWidth / numColumns;
+  
+  // Dimensões responsivas
+  const heroHeight = screenHeight * 0.20; // 20% da altura da tela (reduzido para ficar mais compacto)
+  const cardHeight = screenHeight * 0.18; // 18% da altura da tela (mais compacto)
+  const cardStartPosition = heroHeight * 0.7; // Card começa aos 70% da foto
 
   return (
-    <SafeLayout>
-      <ScrollView className="flex-1 bg-gray-50">
+    <View className="flex-1 bg-background">
+      <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
         {/* Hero Section com Foto de Capa */}
-        <View className="relative h-64">
+        <View className="relative" style={{ height: heroHeight }}>
           {/* Foto de Capa */}
           <Image
             source={{ uri: seller.avatar }}
@@ -177,54 +204,110 @@ export default function SellerStoreScreen() {
             resizeMode="cover"
           />
           
-          {/* Overlay escuro para melhor legibilidade */}
-          <View className="absolute inset-0 bg-black/30" />
-          
           {/* Botão Voltar */}
-          <TouchableOpacity
-            onPress={() => router.back()}
-            className="absolute top-12 left-4 w-10 h-10 bg-black/50 rounded-full items-center justify-center"
-          >
-            <Text className="text-white text-lg">←</Text>
-          </TouchableOpacity>
+          <View className="absolute top-12 left-4 w-10 h-10 bg-background-inverted/50 rounded-full items-center justify-center">
+            <TouchableOpacity
+              onPress={() => router.back()}
+              className="w-full h-full items-center justify-center"
+            >
+              <Ionicons name="arrow-back" size={18} color="white" />
+            </TouchableOpacity>
+          </View>
           
-          {/* Logo/Nome da Loja sobreposto */}
-          <View className="absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl px-6 py-4">
-            <View className="flex-row items-center mb-3">
-              {/* Avatar pequeno */}
-              <Image
-                source={{ uri: seller.avatar }}
-                className="w-16 h-16 rounded-full mr-4"
-              />
-              <View className="flex-1">
-                <Text className="text-2xl font-bold text-gray-900 mb-1">
-                  {seller.name}
-                </Text>
-                <Text className="text-gray-600 mb-2" numberOfLines={2}>
-                  {seller.bio}
-                </Text>
-              </View>
+                     {/* Card com informações da loja */}
+           <View 
+             className="absolute bg-cardBg-primary rounded-2xl shadow-lg z-10 justify-center"
+             style={{ 
+               left: screenWidth * 0.04,
+               right: screenWidth * 0.04,
+               top: cardStartPosition,
+               height: cardHeight,
+               paddingHorizontal: screenWidth * 0.04,
+               paddingTop: screenHeight * 0.06,
+               paddingBottom: screenHeight * 0.02
+             }}
+           >
+           
+           {/* Avatar SOBREPOSTO NA FRENTE do card */}
+           <View 
+             className="absolute z-30 items-center" 
+             style={{ 
+               left: 0,
+               right: 0,
+               top: -screenHeight * 0.055
+             }}
+           >
+             <View 
+               className="bg-background-surface rounded-full shadow-xl"
+               style={{ 
+                 width: screenWidth * 0.2, 
+                 height: screenWidth * 0.2,
+                 padding: screenWidth * 0.01
+               }}
+             >
+               <Image
+                 source={{ uri: seller.avatar }}
+                 className="w-full h-full rounded-full"
+                 resizeMode="cover"
+               />
+             </View>
+           </View>
+           
+            {/* Título da loja - DENTRO do card */}
+            <Text 
+              className="text-2xl font-bold text-text-primary text-center"
+              style={{ marginBottom: screenHeight * 0.012 }}
+            >
+              {seller.name}
+            </Text>
+            
+            {/* Linha separadora */}
+            <View className="h-px bg-neutral-300 mx-4" style={{ marginBottom: screenHeight * 0.012 }} />
+            
+            {/* Rating */}
+            <View 
+              className="flex-row items-center justify-center"
+              style={{ marginBottom: screenHeight * 0.012 }}
+            >
+              <Text className="text-rating">⭐</Text>
+              <Text 
+                className="text-base font-semibold text-text-primary"
+                style={{ marginLeft: screenWidth * 0.01 }}
+              >
+                {seller.rating.toFixed(1)}
+              </Text>
+              <Text 
+                className="text-sm text-text-muted"
+                style={{ marginLeft: screenWidth * 0.02 }}
+              >
+                ({seller.reviewCount} avaliações)
+              </Text>
             </View>
             
-            {/* Estatísticas da Loja */}
-            <View className="flex-row items-center justify-between">
-              <View className="flex-row items-center">
-                <Text className="text-yellow-500 text-lg">⭐</Text>
-                <Text className="text-lg font-semibold text-gray-900 ml-1">
-                  {seller.rating.toFixed(1)}
+            {/* Linha separadora */}
+            <View className="h-px bg-neutral-300 mx-4" style={{ marginBottom: screenHeight * 0.012 }} />
+            
+            {/* Descrição */}
+            <View style={{ paddingBottom: screenHeight * 0.015 }}>
+              <Text className="text-text-secondary text-center text-sm">
+                <Text numberOfLines={isDescriptionExpanded ? undefined : 2}>
+                  {getDescriptionText()}
                 </Text>
-                <Text className="text-sm text-gray-500 ml-2">
-                  ({seller.reviewCount} avaliações)
-                </Text>
-              </View>
-              <View className="flex-row items-center">
-                <Text className="text-sm text-gray-500">
-                  {seller.sales} vendas
-                </Text>
-              </View>
+                {isDescriptionLong(getDescriptionText()) && (
+                  <Text
+                    className="text-text-primary text-sm font-medium"
+                    onPress={() => setIsDescriptionExpanded(!isDescriptionExpanded)}
+                  >
+                    {isDescriptionExpanded ? ' Ver menos' : ' ...Ver mais'}
+                  </Text>
+                )}
+              </Text>
             </View>
           </View>
         </View>
+
+        {/* Espaçamento após o card - responsivo */}
+        <View style={{ height: screenHeight * 0.14 }} />
 
         {/* Filtros */}
         <StoreFilters
@@ -236,21 +319,21 @@ export default function SellerStoreScreen() {
 
         {/* Catálogo Geral */}
         <View className="px-4 py-6">
-          <Text className="text-xl font-bold text-gray-900 mb-4">
+          <Text className="text-xl font-bold text-text-primary mb-4">
             Catálogo Geral
           </Text>
           
           {Object.entries(productsByCategory).map(([category, categoryProducts]) => (
             <View key={category} className="mb-8">
               <View className="flex-row items-center justify-between mb-3">
-                <Text className="text-lg font-semibold text-gray-800 capitalize">
+                <Text className="text-lg font-semibold text-text-primary capitalize">
                   {category}
                 </Text>
                 <TouchableOpacity
                   onPress={() => router.push(`/seller/${sellerId}/products?category=${category}`)}
-                  className="bg-blue-50 px-3 py-1 rounded-full"
+                  className="bg-brand-50 px-3 py-1 rounded-full"
                 >
-                  <Text className="text-sm text-blue-600 font-medium">
+                  <Text className="text-sm text-brand-600 font-medium">
                     Ver todos ({categoryProducts.length})
                   </Text>
                 </TouchableOpacity>
@@ -302,6 +385,6 @@ export default function SellerStoreScreen() {
         onClose={handleCloseModal}
         onBuy={handleBuyProduct}
       />
-    </SafeLayout>
+    </View>
   );
 }
