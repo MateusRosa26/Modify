@@ -166,8 +166,8 @@ export default function SellerStoreScreen() {
   const width = Dimensions.get('window').width / numColumns;
 
   return (
-    <SafeLayout>
-      <ScrollView className="flex-1 bg-gray-50">
+    <View className="flex-1 bg-gray-50">
+      <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
         {/* Hero Section com Foto de Capa */}
         <View className="relative h-64">
           {/* Foto de Capa */}
@@ -176,9 +176,6 @@ export default function SellerStoreScreen() {
             className="w-full h-full"
             resizeMode="cover"
           />
-          
-          {/* Overlay escuro para melhor legibilidade */}
-          <View className="absolute inset-0 bg-black/30" />
           
           {/* Botão Voltar */}
           <TouchableOpacity
@@ -302,6 +299,6 @@ export default function SellerStoreScreen() {
         onClose={handleCloseModal}
         onBuy={handleBuyProduct}
       />
-    </SafeLayout>
+    </View>
   );
 }
