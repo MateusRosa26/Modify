@@ -168,9 +168,9 @@ export default function SellerStoreScreen() {
   const width = screenWidth / numColumns;
   
   // Dimensões responsivas
-  const heroHeight = screenHeight * 0.25; // 25% da altura da tela (diminuído)
-  const cardHeight = screenHeight * 0.20; // 20% da altura da tela (diminuído)
-  const cardStartPosition = heroHeight * 0.6; // Card começa aos 60% da foto
+  const heroHeight = screenHeight * 0.28; // 28% da altura da tela
+  const cardHeight = screenHeight * 0.18; // 18% da altura da tela (mais compacto)
+  const cardStartPosition = heroHeight * 0.7; // Card começa aos 70% da foto
 
   return (
     <View className="flex-1 bg-gray-50">
@@ -196,45 +196,83 @@ export default function SellerStoreScreen() {
           
                      {/* Card com informações da loja */}
            <View 
-             className="absolute left-4 right-4 bg-white rounded-2xl shadow-lg"
+             className="absolute bg-white rounded-2xl shadow-lg z-10 justify-center"
              style={{ 
+               left: screenWidth * 0.04,
+               right: screenWidth * 0.04,
                top: cardStartPosition,
                height: cardHeight,
                paddingHorizontal: screenWidth * 0.04,
                paddingVertical: screenHeight * 0.02
              }}
            >
-            {/* Avatar centralizado DENTRO do card */}
-            <View className="items-center -mt-8 mb-3">
-              <View className="w-16 h-16 bg-white rounded-full p-1 shadow-md">
-                <Image
-                  source={{ uri: seller.avatar }}
-                  className="w-full h-full rounded-full"
-                  resizeMode="cover"
-                />
-              </View>
-            </View>
-            
-            {/* Título da loja */}
-            <Text className="text-xl font-bold text-gray-900 text-center mb-2">
-              {seller.name}
-            </Text>
+           
+           {/* Avatar SOBREPOSTO NA FRENTE do card */}
+           <View 
+             className="absolute z-30 items-center" 
+             style={{ 
+               left: 0,
+               right: 0,
+               top: -screenHeight * 0.05
+             }}
+           >
+             <View 
+               className="bg-white rounded-full shadow-xl"
+               style={{ 
+                 width: screenWidth * 0.2, 
+                 height: screenWidth * 0.2,
+                 padding: screenWidth * 0.01
+               }}
+             >
+               <Image
+                 source={{ uri: seller.avatar }}
+                 className="w-full h-full rounded-full"
+                 resizeMode="cover"
+               />
+             </View>
+           </View>
+           
+           {/* Título da loja - ACIMA do avatar */}
+           <View 
+             className="absolute z-30 items-center" 
+             style={{ 
+               left: 0,
+               right: 0,
+               top: -screenHeight * 0.09
+             }}
+           >
+             <Text 
+               className="text-2xl font-bold text-white text-center shadow-lg"
+               style={{ textShadowColor: 'rgba(0,0,0,0.75)', textShadowOffset: {width: 1, height: 1}, textShadowRadius: 3 }}
+             >
+               {seller.name}
+             </Text>
+           </View>
             
             {/* Rating */}
-            <View className="flex-row items-center justify-center mb-2">
+            <View 
+              className="flex-row items-center justify-center"
+              style={{ marginBottom: screenHeight * 0.015 }}
+            >
               <Text className="text-yellow-500">⭐</Text>
-              <Text className="text-base font-semibold text-gray-900 ml-1">
+              <Text 
+                className="text-base font-semibold text-gray-900"
+                style={{ marginLeft: screenWidth * 0.01 }}
+              >
                 {seller.rating.toFixed(1)}
               </Text>
-              <Text className="text-sm text-gray-500 ml-2">
+              <Text 
+                className="text-sm text-gray-500"
+                style={{ marginLeft: screenWidth * 0.02 }}
+              >
                 ({seller.reviewCount} avaliações)
               </Text>
             </View>
             
-                         {/* Descrição */}
-             <Text className="text-gray-600 text-center text-sm" numberOfLines={2}>
-               {seller.bio || 'Especialista em upcycling e moda sustentável. Transformando peças vintage em criações únicas e modernas.'}
-             </Text>
+            {/* Descrição */}
+            <Text className="text-gray-600 text-center text-sm" numberOfLines={2}>
+              {seller.bio || 'Especialista em upcycling e moda sustentável. Transformando peças vintage em criações únicas e modernas.'}
+            </Text>
           </View>
         </View>
 
