@@ -57,6 +57,7 @@ module.exports = {
           subtle: "#FAFAFA", // neutral-50
           surface: "#FFFFFF",
           inverted: "#171717", // dark surface
+          overlay: "rgba(0, 0, 0, 0.5)", // dark overlay for buttons/modals
         },
 
         // CTA button colors (use brand shades by default)
@@ -65,6 +66,13 @@ module.exports = {
           hover: "#FF9552", // brand-500
           active: "#F87B2B", // brand-600
           contrast: "#FFFFFF",
+        },
+
+        // Rating colors (star ratings)
+        rating: {
+          DEFAULT: "#F59E0B", // warning-500 - main star color
+          background: "#FEF3C7", // warning-100 - star background
+          text: "#92400E", // warning-800 - rating text
         },
 
         // Notification / semantic status colors

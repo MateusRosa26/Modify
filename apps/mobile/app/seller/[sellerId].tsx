@@ -139,7 +139,7 @@ export default function SellerStoreScreen() {
     return (
       <SafeLayout>
         <View className="flex-1 justify-center items-center">
-          <Text className="text-lg text-gray-600">Carregando loja...</Text>
+          <Text className="text-lg text-text-secondary">Carregando loja...</Text>
         </View>
       </SafeLayout>
     );
@@ -149,14 +149,14 @@ export default function SellerStoreScreen() {
     return (
       <SafeLayout>
         <View className="flex-1 justify-center items-center px-4">
-          <Text className="text-lg text-red-600 text-center mb-4">
+          <Text className="text-lg text-error-600 text-center mb-4">
             Erro ao carregar a loja
           </Text>
           <TouchableOpacity
             onPress={() => refetch()}
-            className="bg-blue-500 px-4 py-2 rounded-lg"
+            className="bg-cta px-4 py-2 rounded-lg"
           >
-            <Text className="text-white font-medium">Tentar novamente</Text>
+            <Text className="text-text-inverted font-medium">Tentar novamente</Text>
           </TouchableOpacity>
         </View>
       </SafeLayout>
@@ -173,7 +173,7 @@ export default function SellerStoreScreen() {
   const cardStartPosition = heroHeight * 0.7; // Card começa aos 70% da foto
 
   return (
-    <View className="flex-1 bg-gray-50">
+    <View className="flex-1 bg-background">
       <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
         {/* Hero Section com Foto de Capa */}
         <View className="relative" style={{ height: heroHeight }}>
@@ -185,7 +185,7 @@ export default function SellerStoreScreen() {
           />
           
           {/* Botão Voltar */}
-          <View className="absolute top-12 left-4 w-10 h-10 bg-black/50 rounded-full items-center justify-center">
+          <View className="absolute top-12 left-4 w-10 h-10 bg-background-inverted/50 rounded-full items-center justify-center">
             <TouchableOpacity
               onPress={() => router.back()}
               className="w-full h-full items-center justify-center"
@@ -196,14 +196,15 @@ export default function SellerStoreScreen() {
           
                      {/* Card com informações da loja */}
            <View 
-             className="absolute bg-white rounded-2xl shadow-lg z-10 justify-center"
+             className="absolute bg-background-surface rounded-2xl shadow-lg z-10 justify-center"
              style={{ 
                left: screenWidth * 0.04,
                right: screenWidth * 0.04,
                top: cardStartPosition,
                height: cardHeight,
                paddingHorizontal: screenWidth * 0.04,
-               paddingVertical: screenHeight * 0.02
+               paddingTop: screenHeight * 0.06,
+               paddingBottom: screenHeight * 0.02
              }}
            >
            
@@ -217,7 +218,7 @@ export default function SellerStoreScreen() {
              }}
            >
              <View 
-               className="bg-white rounded-full shadow-xl"
+               className="bg-background-surface rounded-full shadow-xl"
                style={{ 
                  width: screenWidth * 0.2, 
                  height: screenWidth * 0.2,
@@ -232,45 +233,42 @@ export default function SellerStoreScreen() {
              </View>
            </View>
            
-           {/* Título da loja - ACIMA do avatar */}
-           <View 
-             className="absolute z-30 items-center" 
-             style={{ 
-               left: 0,
-               right: 0,
-               top: -screenHeight * 0.09
-             }}
-           >
-             <Text 
-               className="text-2xl font-bold text-white text-center shadow-lg"
-               style={{ textShadowColor: 'rgba(0,0,0,0.75)', textShadowOffset: {width: 1, height: 1}, textShadowRadius: 3 }}
-             >
-               {seller.name}
-             </Text>
-           </View>
+            {/* Título da loja - DENTRO do card */}
+            <Text 
+              className="text-2xl font-bold text-text-primary text-center"
+              style={{ marginBottom: screenHeight * 0.015 }}
+            >
+              {seller.name}
+            </Text>
+            
+            {/* Linha separadora */}
+            <View className="h-px bg-neutral-300 mx-4" style={{ marginBottom: screenHeight * 0.015 }} />
             
             {/* Rating */}
             <View 
               className="flex-row items-center justify-center"
               style={{ marginBottom: screenHeight * 0.015 }}
             >
-              <Text className="text-yellow-500">⭐</Text>
+              <Text className="text-rating">⭐</Text>
               <Text 
-                className="text-base font-semibold text-gray-900"
+                className="text-base font-semibold text-text-primary"
                 style={{ marginLeft: screenWidth * 0.01 }}
               >
                 {seller.rating.toFixed(1)}
               </Text>
               <Text 
-                className="text-sm text-gray-500"
+                className="text-sm text-text-muted"
                 style={{ marginLeft: screenWidth * 0.02 }}
               >
                 ({seller.reviewCount} avaliações)
               </Text>
             </View>
             
+            {/* Linha separadora */}
+            <View className="h-px bg-neutral-300 mx-4" style={{ marginBottom: screenHeight * 0.015 }} />
+            
             {/* Descrição */}
-            <Text className="text-gray-600 text-center text-sm" numberOfLines={2}>
+            <Text className="text-text-secondary text-center text-sm" numberOfLines={2}>
               {seller.bio || 'Especialista em upcycling e moda sustentável. Transformando peças vintage em criações únicas e modernas.'}
             </Text>
           </View>
@@ -289,21 +287,21 @@ export default function SellerStoreScreen() {
 
         {/* Catálogo Geral */}
         <View className="px-4 py-6">
-          <Text className="text-xl font-bold text-gray-900 mb-4">
+          <Text className="text-xl font-bold text-text-primary mb-4">
             Catálogo Geral
           </Text>
           
           {Object.entries(productsByCategory).map(([category, categoryProducts]) => (
             <View key={category} className="mb-8">
               <View className="flex-row items-center justify-between mb-3">
-                <Text className="text-lg font-semibold text-gray-800 capitalize">
+                <Text className="text-lg font-semibold text-text-primary capitalize">
                   {category}
                 </Text>
                 <TouchableOpacity
                   onPress={() => router.push(`/seller/${sellerId}/products?category=${category}`)}
-                  className="bg-blue-50 px-3 py-1 rounded-full"
+                  className="bg-brand-50 px-3 py-1 rounded-full"
                 >
-                  <Text className="text-sm text-blue-600 font-medium">
+                  <Text className="text-sm text-brand-600 font-medium">
                     Ver todos ({categoryProducts.length})
                   </Text>
                 </TouchableOpacity>
