@@ -166,8 +166,17 @@ export default function SellerPricingScreen() {
                                  {/* Badge Popular */}
                  {plan.is_popular && (
                    <View className="absolute -top-3 left-0 right-0 z-10">
-                     <View className="bg-brand-400 px-8 py-3 rounded-full shadow-lg mx-auto w-fit">
-                       <Text className="text-cta-contrast text-sm font-semibold text-center">
+                     <View 
+                       className="bg-brand-400 rounded-full shadow-lg mx-auto w-fit"
+                       style={{
+                         paddingHorizontal: screenWidth * 0.04, // 4% da largura da tela
+                         paddingVertical: screenWidth * 0.015   // 1.5% da largura da tela
+                       }}
+                     >
+                       <Text 
+                         className="text-cta-contrast font-semibold text-center"
+                         style={{ fontSize: screenWidth * 0.03 }} // 3% da largura da tela
+                       >
                          Mais Popular
                        </Text>
                      </View>
@@ -180,7 +189,13 @@ export default function SellerPricingScreen() {
                     {plan.name}
                   </Text>
                   <View className="flex-row items-baseline justify-center">
-                    <Text className="text-4xl font-bold text-text-primary">
+                    <Text 
+                      className="font-bold text-text-primary"
+                      style={{ 
+                        fontSize: screenWidth * 0.05, // 5% da largura da tela
+                        lineHeight: screenWidth * 0.06 
+                      }}
+                    >
                       R$ {(selectedPeriod === 'monthly' ? plan.price_monthly : plan.price_yearly).toFixed(2)}
                     </Text>
                     {plan.slug !== 'free' && (
