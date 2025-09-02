@@ -55,26 +55,25 @@ export default function SellerDashboardLayout() {
         }}
       />
 
-      {/* Ocultar TODAS as outras rotas */}
+      <Tabs.Screen
+        name="pricing"
+        options={{
+          title: 'Planos',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="card-outline" size={size} color={color} />
+          ),
+        }}
+      />
+
+      {/* Rotas ocultas (apenas as essenciais) */}
       <Tabs.Screen name="settings" options={{ href: null }} />
-      <Tabs.Screen name="settings/index" options={{ href: null }} />
       <Tabs.Screen name="analytics" options={{ href: null }} />
       <Tabs.Screen name="chat" options={{ href: null }} />
       <Tabs.Screen name="reviews" options={{ href: null }} />
       <Tabs.Screen name="orders" options={{ href: null }} />
-      <Tabs.Screen name="orders/index" options={{ href: null }} />
-      <Tabs.Screen name="orders/[id]" options={{ href: null }} />
       <Tabs.Screen name="products/add" options={{ href: null }} />
       <Tabs.Screen name="products/[id]" options={{ href: null }} />
-      <Tabs.Screen name="products/[id]/index" options={{ href: null }} />
-      <Tabs.Screen name="products/[id]/edit" options={{ href: null }} />
       <Tabs.Screen name="size-tables" options={{ href: null }} />
-      <Tabs.Screen name="size-tables/index" options={{ href: null }} />
-      <Tabs.Screen name="size-tables/add" options={{ href: null }} />
-      <Tabs.Screen name="size-tables/add/index" options={{ href: null }} />
-      <Tabs.Screen name="size-tables/[id]" options={{ href: null }} />
-      <Tabs.Screen name="size-tables/[id]/edit" options={{ href: null }} />
-      <Tabs.Screen name="size-tables/[id]/edit/index" options={{ href: null }} />
 
     </Tabs>
   );
