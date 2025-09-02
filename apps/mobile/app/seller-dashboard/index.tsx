@@ -366,7 +366,7 @@ export default function SellerDashboard() {
         </View>
 
         {/* Additional Actions */}
-        <View className="px-4 pb-8">
+        <View className="px-4 pb-20">
                      <Text className="text-lg font-semibold text-text-primary mb-3">
              Mais Ações
            </Text>
