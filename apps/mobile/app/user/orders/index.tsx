@@ -5,6 +5,7 @@ import { useRouter } from 'expo-router';
 import { OrderCard } from '../../../components/OrderCard';
 import { useOrders } from '../../../mock/hooks/useOrders';
 import { Order } from '../../../mock/types/user';
+import { SafeLayout } from '../../../components/SafeLayout';
 
 const statusFilters = [
   { key: 'all', label: 'Todos', icon: 'list-outline' },
@@ -75,7 +76,7 @@ export default function OrdersList() {
   );
 
   return (
-    <View className="flex-1 bg-background">
+    <SafeLayout className="flex-1 bg-background">
       {/* Header */}
       <View className="bg-background-surface px-5 py-6 border-b border-neutral-100">
         <View className="flex-row items-center justify-between">
@@ -165,6 +166,6 @@ export default function OrdersList() {
           </View>
         )}
       </View>
-    </View>
+    </SafeLayout>
   );
 } 

@@ -5,6 +5,7 @@ import { useRouter } from 'expo-router';
 import { WishlistCard } from '../../../components/WishlistCard';
 import { useWishlist } from '../../../mock/hooks/useWishlist';
 import { WishlistItem } from '../../../mock/types/user';
+import { SafeLayout } from '../../../components/SafeLayout';
 
 const sortOptions = [
   { key: 'recent', label: 'Mais Recentes', icon: 'time-outline' },
@@ -106,17 +107,17 @@ export default function WishlistPage() {
         }}
         className={`mr-3 px-4 py-3 rounded-full border flex-row items-center ${
           isSelected 
-            ? 'bg-primary border-primary' 
-            : 'bg-white border-gray-200'
+            ? 'bg-cta border-cta' 
+            : 'bg-background-surface border-neutral-200'
         }`}
       >
         <Ionicons 
           name={item.icon as any} 
           size={16} 
-          color={isSelected ? 'white' : '#7A8450'} 
+          color="currentColor" 
         />
         <Text className={`ml-2 font-medium ${
-          isSelected ? 'text-white' : 'text-black'
+          isSelected ? 'text-white' : 'text-text-primary'
         }`}>
           {item.label}
         </Text>
@@ -135,25 +136,25 @@ export default function WishlistPage() {
         onPress={() => setSelectedFilter(item.key)}
         className={`mr-3 px-4 py-3 rounded-full border flex-row items-center ${
           isSelected 
-            ? 'bg-secondary border-secondary' 
-            : 'bg-white border-gray-200'
+            ? 'bg-cta border-cta' 
+            : 'bg-background-surface border-neutral-200'
         }`}
       >
         <Ionicons 
           name={item.icon as any} 
           size={16} 
-          color={isSelected ? 'white' : '#E6A57E'} 
+          color="currentColor" 
         />
         <Text className={`ml-2 font-medium ${
-          isSelected ? 'text-white' : 'text-secondary'
+          isSelected ? 'text-white' : 'text-text-primary'
         }`}>
           {item.label}
         </Text>
         <View className={`ml-2 px-2 py-1 rounded-full ${
-          isSelected ? 'bg-white/20' : 'bg-gray-100'
+          isSelected ? 'bg-white/20' : 'bg-neutral-100'
         }`}>
           <Text className={`text-xs font-bold ${
-            isSelected ? 'text-white' : 'text-gray-600'
+            isSelected ? 'text-white' : 'text-text-muted'
           }`}>
             {count}
           </Text>
@@ -163,25 +164,25 @@ export default function WishlistPage() {
   };
 
   return (
-    <View className="flex-1 bg-background">
+    <SafeLayout className="flex-1 bg-background">
       {/* Header */}
-      <View className="bg-white px-5 py-6 border-b border-gray-100">
+      <View className="bg-background-surface px-5 py-6 border-b border-neutral-100">
         <View className="flex-row items-center justify-between">
           <View className="flex-row items-center">
             <TouchableOpacity 
               onPress={() => router.back()}
               className="mr-3"
             >
-              <Ionicons name="arrow-back" size={24} color="#7A8450" />
+              <Ionicons name="arrow-back" size={24} color="currentColor" />
             </TouchableOpacity>
-            <Text className="text-2xl font-bold text-black">Lista de Desejos</Text>
+            <Text className="text-2xl font-bold text-text-primary">Lista de Desejos</Text>
           </View>
           <View className="flex-row items-center">
             <TouchableOpacity 
               onPress={() => setShowFilters(!showFilters)}
               className="mr-3"
             >
-              <Ionicons name="options-outline" size={24} color="#7A8450" />
+              <Ionicons name="options-outline" size={24} color="currentColor" />
             </TouchableOpacity>
             {wishlistItems.length > 0 && (
               <TouchableOpacity onPress={handleClearWishlist}>
@@ -193,16 +194,16 @@ export default function WishlistPage() {
         
         {/* Estatísticas */}
         {wishlistItems.length > 0 && (
-          <View className="flex-row justify-around mt-6 bg-gray-50 rounded-xl p-4">
+          <View className="flex-row justify-around mt-6 bg-neutral-50 rounded-xl p-4">
             <View className="items-center">
-              <Text className="text-lg font-bold text-primary">{wishlistItems.length}</Text>
-              <Text className="text-gray-600 text-sm">Total</Text>
+              <Text className="text-lg font-bold text-cta">{wishlistItems.length}</Text>
+              <Text className="text-text-muted text-sm">Total</Text>
             </View>
             <View className="items-center">
-              <Text className="text-lg font-bold text-green-600">
+              <Text className="text-lg font-bold text-success-600">
                 {wishlistItems.filter(item => item.available).length}
               </Text>
-              <Text className="text-gray-600 text-sm">Disponíveis</Text>
+              <Text className="text-text-muted text-sm">Disponíveis</Text>
             </View>
           </View>
         )}
@@ -210,8 +211,8 @@ export default function WishlistPage() {
 
       {/* Filtros e Ordenação */}
       {showFilters && wishlistItems.length > 0 && (
-        <View className="bg-white px-5 py-4 border-b border-gray-100">
-          <Text className="text-base font-semibold text-primary mb-3">Filtros</Text>
+        <View className="bg-background-surface px-5 py-4 border-b border-neutral-100">
+          <Text className="text-base font-semibold text-text-primary mb-3">Filtros</Text>
           <FlatList
             data={filterOptions}
             renderItem={renderFilterOption}
@@ -221,7 +222,7 @@ export default function WishlistPage() {
             className="mb-4"
           />
           
-          <Text className="text-base font-semibold text-primary mb-3">Ordenar por</Text>
+          <Text className="text-base font-semibold text-text-primary mb-3">Ordenar por</Text>
           <FlatList
             data={sortOptions}
             renderItem={renderSortOption}
@@ -283,6 +284,6 @@ export default function WishlistPage() {
           </View>
         )}
       </View>
-    </View>
+    </SafeLayout>
   );
 } 
