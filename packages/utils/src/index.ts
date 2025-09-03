@@ -7,6 +7,9 @@ export { createVariants, type VariantProps } from './variants';
 // Type definitions
 export type { ClassValue } from 'clsx';
 
+// Security utilities
+export * from './password-validation';
+
 export * from './api-client';
 export * from './hooks/use-auth';
 export * from './hooks/use-backend-status';

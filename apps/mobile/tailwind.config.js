@@ -151,6 +151,20 @@ module.exports = {
         cardBg: {
           primary: "#F8FAFC", // default card background (ice white)
         },
+
+        // Sistema de cores para força de senha - Padrão da indústria
+        passwordStrength: {
+          veryWeak: "#ef4444",    // Vermelho - Muito fraco (Google, Apple, Microsoft)
+          weak: "#f97316",        // Laranja - Fraco (Google, Apple, Microsoft)
+          fair: "#eab308",        // Amarelo - Regular (Google, Apple, Microsoft)
+          good: "#22c55e",        // Verde - Bom (Google, Apple, Microsoft)
+          strong: "#10b981",      // Esmeralda - Forte (Google, Apple, Microsoft)
+          veryStrong: "#059669",  // Verde escuro - Muito forte (Google, Apple, Microsoft)
+          
+          // Estados neutros
+          empty: "#e5e7eb",       // Cinza - Vazio
+          disabled: "#d1d5db",    // Cinza - Desabilitado
+        },
       },
     },
   },

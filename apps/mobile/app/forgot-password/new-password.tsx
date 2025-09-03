@@ -13,6 +13,31 @@ import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { supabase } from "../../lib/supabase";
 
+// Função para validar senha forte
+const validatePassword = (password: string) => {
+  if (password.length < 8) {
+    return "Senha deve ter pelo menos 8 caracteres";
+  }
+  
+  if (!/[A-Z]/.test(password)) {
+    return "Senha deve conter pelo menos uma letra maiúscula";
+  }
+  
+  if (!/[a-z]/.test(password)) {
+    return "Senha deve conter pelo menos uma letra minúscula";
+  }
+  
+  if (!/\d/.test(password)) {
+    return "Senha deve conter pelo menos um número";
+  }
+  
+  if (!/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password)) {
+    return "Senha deve conter pelo menos um símbolo (!@#$%^&*...)";
+  }
+  
+  return "";
+};
+
 export default function NewPasswordScreen() {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -37,8 +62,9 @@ export default function NewPasswordScreen() {
       return;
     }
 
-    if (password.length < 6) {
-      setError("A senha deve ter pelo menos 6 caracteres");
+    const passwordError = validatePassword(password);
+    if (passwordError) {
+      setError(passwordError);
       return;
     }
 

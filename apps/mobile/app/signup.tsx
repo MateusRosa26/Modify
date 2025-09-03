@@ -70,6 +70,31 @@ const validateCPF = (cpf: string) => {
   return true;
 };
 
+// Função para validar senha forte
+const validatePassword = (password: string) => {
+  if (password.length < 8) {
+    return "Senha deve ter pelo menos 8 caracteres";
+  }
+  
+  if (!/[A-Z]/.test(password)) {
+    return "Senha deve conter pelo menos uma letra maiúscula";
+  }
+  
+  if (!/[a-z]/.test(password)) {
+    return "Senha deve conter pelo menos uma letra minúscula";
+  }
+  
+  if (!/\d/.test(password)) {
+    return "Senha deve conter pelo menos um número";
+  }
+  
+  if (!/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password)) {
+    return "Senha deve conter pelo menos um símbolo (!@#$%^&*...)";
+  }
+  
+  return "";
+};
+
 // Função para validar email
 const validateEmail = (email: string) => {
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -176,7 +201,8 @@ export default function SignUp() {
         break;
       case 'password':
         if (!value) return "Senha é obrigatória";
-        if (value.length < 6) return "Senha deve ter pelo menos 6 caracteres";
+        const passwordError = validatePassword(value);
+        if (passwordError) return passwordError;
         break;
       case 'confirmPassword':
         if (!value) return "Confirme sua senha";
@@ -436,13 +462,13 @@ export default function SignUp() {
               Senha <Text className="text-error-500">*</Text>
             </Text>
             <View className={`border rounded-lg px-4 py-3 flex-row items-center ${errors.password ? 'border-error-500' : 'border-neutral-300'}`}>
-              <TextInput
-                className="flex-1 text-base"
-                placeholder="Mínimo 6 caracteres"
-                secureTextEntry={!showPassword}
-                value={formData.password}
-                onChangeText={(value) => handleInputChange('password', value)}
-              />
+                             <TextInput
+                 className="flex-1 text-base"
+                 placeholder="Digite sua senha"
+                 secureTextEntry={!showPassword}
+                 value={formData.password}
+                 onChangeText={(value) => handleInputChange('password', value)}
+               />
               <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
                 <Text className="text-icon-neutral">
                   <Ionicons 
@@ -452,8 +478,94 @@ export default function SignUp() {
                   />
                 </Text>
               </TouchableOpacity>
-            </View>
-            {errors.password && <Text className="text-error-500 text-sm mt-1">{errors.password}</Text>}
+                         </View>
+             
+                           {/* Indicador de força da senha */}
+              {formData.password.length > 0 && (
+                <View className="mt-2">
+                  {/* Barra de força com cores corretas */}
+                  <View className="flex-row space-x-1 mb-2">
+                    {[1, 2, 3, 4, 5].map((segment) => {
+                      const length = formData.password.length;
+                      const hasUpperCase = /[A-Z]/.test(formData.password);
+                      const hasLowerCase = /[a-z]/.test(formData.password);
+                      const hasNumber = /\d/.test(formData.password);
+                      const hasSymbol = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(formData.password);
+                      
+                      // Calcular força real baseada em critérios
+                      let strength = 0;
+                      if (length >= 1) strength++;
+                      if (length >= 3) strength++;
+                      if (length >= 6) strength++;
+                      if (length >= 8) strength++;
+                      if (length >= 10) strength++;
+                      if (hasUpperCase) strength++;
+                      if (hasLowerCase) strength++;
+                      if (hasNumber) strength++;
+                      if (hasSymbol) strength++;
+                      
+                      // Limitar força máxima a 5
+                      strength = Math.min(strength, 5);
+                      
+                      // Cores baseadas na força usando as cores do Tailwind config
+                      let color = 'bg-neutral-200'; // Cinza visível padrão
+                      if (segment <= strength) {
+                        if (strength <= 2) color = 'bg-passwordStrength-veryWeak';      // Vermelho
+                        else if (strength <= 3) color = 'bg-passwordStrength-weak';    // Laranja
+                        else if (strength <= 4) color = 'bg-passwordStrength-fair';    // Amarelo
+                        else if (strength <= 5) color = 'bg-passwordStrength-good';    // Verde
+                        else color = 'bg-passwordStrength-strong';                     // Esmeralda
+                      }
+                      
+                      return (
+                        <View key={segment} className={`h-2 flex-1 rounded-full ${color}`} />
+                      );
+                    })}
+                  </View>
+                 
+                  {/* Texto descritivo da força */}
+                  <Text className="text-xs text-text-muted mb-1">
+                    {(() => {
+                      const length = formData.password.length;
+                      const hasUpperCase = /[A-Z]/.test(formData.password);
+                      const hasLowerCase = /[a-z]/.test(formData.password);
+                      const hasNumber = /\d/.test(formData.password);
+                      const hasSymbol = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(formData.password);
+                      
+                      let strength = 0;
+                      if (length >= 1) strength++;
+                      if (length >= 3) strength++;
+                      if (length >= 6) strength++;
+                      if (length >= 8) strength++;
+                      if (length >= 10) strength++;
+                      if (hasUpperCase) strength++;
+                      if (hasLowerCase) strength++;
+                      if (hasNumber) strength++;
+                      if (hasSymbol) strength++;
+                      strength = Math.min(strength, 5);
+                      
+                      if (strength <= 2) return "Muito fraca";
+                      if (strength <= 3) return "Fraca";
+                      if (strength <= 4) return "Média";
+                      if (strength === 5) return "Forte";
+                      return "Muito forte";
+                    })()}
+                  </Text>
+                 
+                  {/* Texto de requisitos específicos */}
+                  <Text className="text-xs text-text-muted">
+                    {formData.password.length < 8 ? "Mínimo 8 caracteres" :
+                     !/[A-Z]/.test(formData.password) ? "Adicione uma letra maiúscula" :
+                     !/[a-z]/.test(formData.password) ? "Adicione uma letra minúscula" :
+                     !/\d/.test(formData.password) ? "Adicione um número" :
+                     !/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(formData.password) ? "Adicione um símbolo" :
+                     formData.password.length < 12 ? "Adicione mais caracteres para maior segurança" :
+                     "Senha forte! ✅"}
+                  </Text>
+                </View>
+              )}
+             
+             {errors.password && <Text className="text-error-500 text-sm mt-1">{errors.password}</Text>}
           </View>
 
           {/* Confirmar Senha */}
