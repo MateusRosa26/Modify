@@ -1,0 +1,272 @@
+import React, { useState, useRef } from 'react';
+import { View, Text, ScrollView, TouchableOpacity, Alert, Dimensions, FlatList } from 'react-native';
+import { SafeLayout } from '../../components/SafeLayout';
+import { useRouter } from 'expo-router';
+import { FontAwesome } from '@expo/vector-icons';
+import { useSubscriptionPlans, SubscriptionPlan } from '../../hooks/use-subscription-plans';
+
+export default function SellerPricingScreen() {
+  const router = useRouter();
+  const [selectedPeriod, setSelectedPeriod] = useState<'monthly' | 'yearly'>('monthly');
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const { data: plans, isLoading, error } = useSubscriptionPlans();
+  
+  const { width: screenWidth } = Dimensions.get('window');
+  const cardWidth = screenWidth * 0.75; // 75% da largura da tela (mais fino)
+  const cardSpacing = 20;
+  const flatListRef = useRef<FlatList>(null);
+
+  // Debug: Log dos planos recebidos
+  React.useEffect(() => {
+    if (plans && plans.length > 0) {
+      console.log('🎯 Planos recebidos na tela:', plans);
+      plans.forEach(plan => {
+        console.log(`📱 ${plan.name}: Mensal R$ ${plan.price_monthly}, Anual R$ ${plan.price_yearly}`);
+      });
+    }
+  }, [plans]);
+
+  const handlePlanSelect = (plan: SubscriptionPlan) => {
+    if (plan.slug === 'free') {
+      Alert.alert('Plano Free', 'Você já está no plano gratuito!');
+      return;
+    }
+
+    router.push({
+      pathname: '/checkout',
+      params: {
+        planSlug: plan.slug,
+        period: selectedPeriod,
+        price: (selectedPeriod === 'monthly' ? plan.price_monthly : plan.price_yearly).toFixed(2)
+      }
+    });
+  };
+
+  const togglePeriod = () => {
+    setSelectedPeriod(prev => prev === 'monthly' ? 'yearly' : 'monthly');
+  };
+
+
+
+  const onViewableItemsChanged = useRef(({ viewableItems }: any) => {
+    if (viewableItems.length > 0) {
+      setCurrentIndex(viewableItems[0].index);
+    }
+  }).current;
+
+  if (isLoading) {
+    return (
+      <SafeLayout>
+        <View className="flex-1 justify-center items-center bg-background-DEFAULT">
+          <Text className="text-text-primary text-lg">Carregando planos...</Text>
+        </View>
+      </SafeLayout>
+    );
+  }
+
+  if (error) {
+    return (
+      <SafeLayout>
+        <View className="flex-1 justify-center items-center bg-background-DEFAULT px-4">
+          <Text className="text-error-500 text-lg text-center mb-4">
+            Erro ao carregar planos: {error.message}
+          </Text>
+          <TouchableOpacity
+            onPress={() => router.back()}
+            className="bg-brand-400 px-4 py-2 rounded-lg"
+          >
+            <Text className="text-cta-contrast font-medium">Voltar</Text>
+          </TouchableOpacity>
+        </View>
+      </SafeLayout>
+    );
+  }
+
+  return (
+    <SafeLayout>
+      <ScrollView className="flex-1 bg-background-DEFAULT" showsVerticalScrollIndicator={false}>
+        {/* Header */}
+        <View className="bg-background-surface px-6 py-8">
+          <Text className="text-3xl font-bold text-text-primary text-center mb-2">
+            Escolha seu Plano
+          </Text>
+          <Text className="text-lg text-text-secondary text-center mb-6">
+            Desbloqueie todo o potencial do Modify
+          </Text>
+
+          {/* Toggle Mensal/Anual */}
+          <View className="flex-row items-center justify-center mb-8">
+            <Text className={`text-lg ${selectedPeriod === 'monthly' ? 'text-text-primary' : 'text-text-muted'}`}>
+              Mensal
+            </Text>
+            <TouchableOpacity
+              onPress={togglePeriod}
+              className={`mx-4 rounded-full p-1 w-16 h-8 ${
+                selectedPeriod === 'yearly' ? 'bg-brand-400' : 'bg-neutral-200'
+              }`}
+            >
+              <View
+                className="w-6 h-6 bg-background-surface rounded-full shadow-sm"
+                style={{
+                  marginLeft: selectedPeriod === 'yearly' ? 28 : 0
+                }}
+              />
+            </TouchableOpacity>
+            <View className="flex-row items-center">
+              <Text className={`text-lg ${selectedPeriod === 'yearly' ? 'text-text-primary' : 'text-text-muted'}`}>
+                Anual
+              </Text>
+              {selectedPeriod === 'yearly' && (
+                <View className="ml-2 bg-success-100 px-2 py-1 rounded-full">
+                  <Text className="text-xs text-success-800 font-medium">
+                    -15%
+                  </Text>
+                </View>
+              )}
+            </View>
+          </View>
+        </View>
+
+
+
+        {/* Indicadores de Página */}
+        <View className="flex-row justify-center items-center mb-8">
+          {plans?.map((_, index) => (
+            <View
+              key={index}
+              className={`w-2 h-2 rounded-full mx-2 ${
+                index === currentIndex ? 'bg-brand-400' : 'bg-gray-200'
+              }`}
+            />
+          ))}
+        </View>
+
+                {/* Carrossel de Planos */}
+        <View className="flex-1 mb-12 pt-4">
+          <FlatList
+            ref={flatListRef}
+            data={plans}
+            horizontal
+            pagingEnabled
+            showsHorizontalScrollIndicator={false}
+            snapToInterval={cardWidth + cardSpacing}
+            decelerationRate="fast"
+            onViewableItemsChanged={onViewableItemsChanged}
+            viewabilityConfig={{ itemVisiblePercentThreshold: 50 }}
+            contentContainerStyle={{ paddingHorizontal: 20 }}
+            keyExtractor={(item) => item.id}
+            renderItem={({ item: plan }) => (
+            <View style={{ width: cardWidth, marginRight: cardSpacing }}>
+              <View className={`bg-background-surface rounded-2xl p-8 shadow-lg border-2 h-full ${
+                plan.is_popular ? 'border-brand-400' : 'border-neutral-100'
+              }`} style={{
+                shadowColor: '#000',
+                shadowOffset: { width: 0, height: 6 },
+                shadowOpacity: 0.12,
+                shadowRadius: 16,
+                elevation: 8,
+              }}>
+                                 {/* Badge Popular */}
+                 {plan.is_popular && (
+                   <View className="absolute -top-3 left-0 right-0 z-10">
+                     <View 
+                       className="bg-brand-400 rounded-full shadow-lg mx-auto w-fit"
+                       style={{
+                         paddingHorizontal: screenWidth * 0.04, // 4% da largura da tela
+                         paddingVertical: screenWidth * 0.015   // 1.5% da largura da tela
+                       }}
+                     >
+                       <Text 
+                         className="text-cta-contrast font-semibold text-center"
+                         style={{ fontSize: screenWidth * 0.03 }} // 3% da largura da tela
+                       >
+                         Mais Popular
+                       </Text>
+                     </View>
+                   </View>
+                 )}
+
+                {/* Header do Plano */}
+                <View className="text-center mb-6">
+                  <Text className="text-2xl font-bold text-text-primary mb-2">
+                    {plan.name}
+                  </Text>
+                  <View className="flex-row items-baseline justify-center">
+                    <Text 
+                      className="font-bold text-text-primary"
+                      style={{ 
+                        fontSize: screenWidth * 0.05, // 5% da largura da tela
+                        lineHeight: screenWidth * 0.06 
+                      }}
+                    >
+                      R$ {(selectedPeriod === 'monthly' ? plan.price_monthly : plan.price_yearly).toFixed(2)}
+                    </Text>
+                    {plan.slug !== 'free' && (
+                      <Text className="text-lg text-text-muted ml-1">
+                        /{selectedPeriod === 'monthly' ? 'mês' : 'ano'}
+                      </Text>
+                    )}
+                  </View>
+                  {/* Mostrar economia anual */}
+                  {selectedPeriod === 'yearly' && plan.slug !== 'free' && (
+                    <View className="mt-2">
+                      <Text className="text-sm text-success-600 font-medium">
+                        Economia de R$ {((plan.price_monthly * 12) - plan.price_yearly).toFixed(2)} por ano
+                      </Text>
+                    </View>
+                  )}
+                </View>
+
+                {/* Features */}
+                <View className="mb-6 flex-1">
+                  {plan.features.map((feature, index) => (
+                    <View key={index} className="flex-row items-center mb-3">
+                      <FontAwesome
+                        name="check"
+                        size={16}
+                        color="#10B981" // success-500
+                        className="mr-3"
+                      />
+                      <Text className="text-text-secondary flex-1">
+                        {feature}
+                      </Text>
+                    </View>
+                  ))}
+                </View>
+
+                {/* Botão */}
+                <TouchableOpacity
+                  onPress={() => handlePlanSelect(plan)}
+                  className={`py-4 rounded-xl ${
+                    plan.slug === 'free'
+                      ? 'bg-neutral-200'
+                      : 'bg-brand-400'
+                  }`}
+                  disabled={plan.slug === 'free'} // Disable if already on free plan
+                >
+                  <Text
+                    className={`text-center font-semibold text-lg ${
+                      plan.slug === 'free' ? 'text-text-muted' : 'text-cta-contrast'
+                    }`}
+                  >
+                    {plan.slug === 'free' ? 'Plano Atual' : 'Escolher Plano'}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          )}
+          />
+        </View>
+
+        {/* Footer */}
+        <View className="px-6 py-6 bg-background-surface">
+          <Text className="text-center text-text-muted text-sm">
+            Todos os planos incluem 7 dias de teste gratuito.{'\n'}
+            Plano anual com 15% de desconto sobre o valor total.{'\n'}
+            Cancele a qualquer momento sem taxas.
+          </Text>
+        </View>
+      </ScrollView>
+    </SafeLayout>
+  );
+}
