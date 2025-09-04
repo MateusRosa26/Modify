@@ -11,7 +11,7 @@ import { useRouter } from "expo-router";
 import { UserHeader } from "../../components/UserHeader";
 import { OrderCard } from "../../components/OrderCard";
 import { useProfile } from "../../hooks/use-profile";
-import { useOrders } from "../../mock/hooks/useOrders";
+import { useOrders } from "../../hooks/use-orders-supabase";
 import { useUnreadNotifications } from "../../mock/hooks/useNotifications";
 import { useChats } from "../../mock/hooks/useChats";
 import { User } from "../../mock/types/user";
@@ -178,24 +178,42 @@ export default function UserProfile() {
 
       <View className="px-5 py-6">
         {/* Pedidos Recentes */}
-        {recentOrders.length > 0 && (
-          <View className="mb-6">
-            <View className="flex-row items-center justify-between mb-4">
-              <Text className="text-xl font-bold text-text-primary">
-                Pedidos Recentes
+        <View className="mb-6">
+          <View className="flex-row items-center justify-between mb-4">
+            <Text className="text-xl font-bold text-text-primary">
+              Pedidos Recentes
+            </Text>
+            <TouchableOpacity onPress={() => router.push("/user/orders")}>
+              <Text className="text-text-secondary font-medium">
+                Ver Todos
               </Text>
-                             <TouchableOpacity onPress={() => router.push("/user/orders")}>
-                 <Text className="text-text-secondary font-medium">
-                   Ver Todos
-                 </Text>
-               </TouchableOpacity>
-            </View>
-
-            {recentOrders.map((order) => (
-              <OrderCard key={order.id} order={order} />
-            ))}
+            </TouchableOpacity>
           </View>
-        )}
+
+          {recentOrders.length > 0 ? (
+            recentOrders.map((order) => (
+              <OrderCard key={order.id} order={order} />
+            ))
+          ) : (
+            <View className="bg-neutral-50 rounded-xl p-6 items-center">
+              <View className="w-16 h-16 bg-neutral-200 rounded-full items-center justify-center mb-4">
+                <Ionicons name="bag-outline" size={32} color="#737373" />
+              </View>
+              <Text className="text-lg font-semibold text-text-primary mb-2">
+                Nenhum pedido encontrado
+              </Text>
+              <Text className="text-text-muted text-center mb-4">
+                Você ainda não fez nenhum pedido.
+              </Text>
+              <TouchableOpacity 
+                onPress={() => router.push("/")}
+                className="bg-cta px-6 py-3 rounded-full"
+              >
+                <Text className="text-white font-medium">Começar a Comprar</Text>
+              </TouchableOpacity>
+            </View>
+          )}
+        </View>
 
         {/* Ações Rápidas */}
         <View className="mb-6">

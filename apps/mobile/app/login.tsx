@@ -14,24 +14,57 @@ import { useQueryClient } from "@tanstack/react-query";
 import { SafeLayout } from "../components/SafeLayout";
 
 import { supabase } from "../lib/supabase";
+import { validateEmailForLogin, validatePasswordForLogin, useValidation } from "../utils/validation";
 
 export default function Login() {
   const router = useRouter();
   const { t } = useTranslation();
+  const { validateForm } = useValidation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loginError, setLoginError] = useState<any>(null);
   const [isLoginLoading, setIsLoginLoading] = useState(false);
+  const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const queryClient = useQueryClient();
 
+  // Funções para limpar erros quando o usuário digita
+  const handleEmailChange = (value: string) => {
+    setEmail(value);
+    // Limpar erro apenas se existir
+    if (formErrors.email) {
+      setFormErrors(prev => ({ ...prev, email: '' }));
+    }
+  };
 
+  const handlePasswordChange = (value: string) => {
+    setPassword(value);
+    // Limpar erro apenas se existir
+    if (formErrors.password) {
+      setFormErrors(prev => ({ ...prev, password: '' }));
+    }
+  };
 
   const handleLogin = async () => {
     setLoginError(null);
+    setFormErrors({});
+
+    // Validação dos campos
+    const validationFields = {
+      email: { value: email, validator: validateEmailForLogin },
+      password: { value: password, validator: validatePasswordForLogin },
+    };
+
+    const { isValid, errors } = validateForm(validationFields);
+    
+    if (!isValid) {
+      setFormErrors(errors);
+      return;
+    }
+
     setIsLoginLoading(true);
     try {
       const { error, data } = await supabase.auth.signInWithPassword({
-        email,
+        email: email.trim(),
         password,
       });
       if (error) {
@@ -92,21 +125,36 @@ export default function Login() {
           "Modify"
         )}
       </Text>
-             <TextInput
-         className="w-full max-w-md h-14 border-2 border-neutral-200 rounded-xl px-5 mb-5 bg-background-surface text-base"
-         placeholder={t("login.email")}
-         keyboardType="email-address"
-         autoCapitalize="none"
-         value={email}
-         onChangeText={setEmail}
-       />
-       <TextInput
-         className="w-full max-w-md h-14 border-2 border-neutral-200 rounded-xl px-5 mb-5 bg-background-surface text-base"
-         placeholder={t("login.password")}
-         secureTextEntry
-         value={password}
-         onChangeText={setPassword}
-       />
+             <View className="w-full max-w-md mb-5">
+         <TextInput
+           className={`w-full h-14 border-2 rounded-xl px-5 bg-background-surface text-base ${
+             formErrors.email ? 'border-error-500' : 'border-neutral-200'
+           }`}
+           placeholder={t("login.email")}
+           keyboardType="email-address"
+           autoCapitalize="none"
+           value={email}
+           onChangeText={handleEmailChange}
+         />
+         {formErrors.email && (
+           <Text className="text-error-500 text-sm mt-1 ml-1">{formErrors.email}</Text>
+         )}
+       </View>
+       
+       <View className="w-full max-w-md mb-5">
+         <TextInput
+           className={`w-full h-14 border-2 rounded-xl px-5 bg-background-surface text-base ${
+             formErrors.password ? 'border-error-500' : 'border-neutral-200'
+           }`}
+           placeholder={t("login.password")}
+           secureTextEntry
+           value={password}
+           onChangeText={handlePasswordChange}
+         />
+         {formErrors.password && (
+           <Text className="text-error-500 text-sm mt-1 ml-1">{formErrors.password}</Text>
+         )}
+       </View>
       {loginError && (
         <Text style={{ color: "red", marginBottom: 8 }}>
           {loginError instanceof Error ? loginError.message : "Login failed"}
@@ -118,7 +166,11 @@ export default function Login() {
         </TouchableOpacity>
       </View>
                     <TouchableOpacity
-         className="w-full max-w-md bg-cta hover:bg-cta-hover active:bg-cta-active py-4 px-8 rounded-xl items-center mb-8"
+         className={`w-full max-w-md py-4 px-8 rounded-xl items-center mb-8 ${
+           !email || !password || isLoginLoading
+             ? 'bg-neutral-300' 
+             : 'bg-cta'
+         }`}
          onPress={handleLogin}
          disabled={!email || !password || isLoginLoading}
        >

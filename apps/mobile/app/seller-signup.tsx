@@ -15,110 +15,29 @@ import React, { useState } from "react";
 import { supabase } from "../lib/supabase";
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
+import {
+  validateEmail,
+  validateFullName,
+  validatePhone,
+  validateCNPJCPF,
+  validateRazaoSocial,
+  validateStoreName,
+  validateStrongPassword,
+  validatePasswordConfirmation,
+  validateAddress,
+  formatPhone,
+  formatCNPJCPF,
+  useValidation
+} from "../utils/validation";
 
-// Função para aplicar máscara de CNPJ/CPF
+// Função para aplicar máscara de CNPJ/CPF (mantida para compatibilidade)
 const applyCNPJCPFMask = (value: string) => {
-  const numbers = value.replace(/\D/g, '');
-  if (numbers.length <= 11) {
-    // CPF
-    return numbers.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
-  } else {
-    // CNPJ
-    return numbers.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, '$1.$2.$3/$4-$5');
-  }
+  return formatCNPJCPF(value);
 };
 
-// Função para aplicar máscara de telefone
+// Função para aplicar máscara de telefone (mantida para compatibilidade)
 const applyPhoneMask = (value: string) => {
-  const numbers = value.replace(/\D/g, '');
-  if (numbers.length <= 11) {
-    return numbers.replace(/(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
-  }
-  return value;
-};
-
-// Função para validar CNPJ/CPF
-const validateCNPJCPF = (value: string) => {
-  const numbers = value.replace(/\D/g, '');
-  if (numbers.length === 11) {
-    // Validar CPF
-    if (/^(\d)\1{10}$/.test(numbers)) return false;
-    
-    let sum = 0;
-    for (let i = 0; i < 9; i++) {
-      sum += parseInt(numbers[i]) * (10 - i);
-    }
-    let remainder = (sum * 10) % 11;
-    if (remainder === 10 || remainder === 11) remainder = 0;
-    if (remainder !== parseInt(numbers[9])) return false;
-    
-    sum = 0;
-    for (let i = 0; i < 10; i++) {
-      sum += parseInt(numbers[i]) * (11 - i);
-    }
-    remainder = (sum * 10) % 11;
-    if (remainder === 10 || remainder === 11) remainder = 0;
-    if (remainder !== parseInt(numbers[10])) return false;
-    
-    return true;
-  } else if (numbers.length === 14) {
-    // Validar CNPJ
-    if (/^(\d)\1{13}$/.test(numbers)) return false;
-    
-    let sum = 0;
-    let weight = 2;
-    for (let i = 11; i >= 0; i--) {
-      sum += parseInt(numbers[i]) * weight;
-      weight = weight === 9 ? 2 : weight + 1;
-    }
-    let remainder = sum % 11;
-    let digit1 = remainder < 2 ? 0 : 11 - remainder;
-    
-    if (parseInt(numbers[12]) !== digit1) return false;
-    
-    sum = 0;
-    weight = 2;
-    for (let i = 12; i >= 0; i--) {
-      sum += parseInt(numbers[i]) * weight;
-      weight = weight === 9 ? 2 : weight + 1;
-    }
-    remainder = sum % 11;
-    let digit2 = remainder < 2 ? 0 : 11 - remainder;
-    
-    return parseInt(numbers[13]) === digit2;
-  }
-  return false;
-};
-
-// Função para validar senha forte
-const validatePassword = (password: string) => {
-  if (password.length < 8) {
-    return "Senha deve ter pelo menos 8 caracteres";
-  }
-  
-  if (!/[A-Z]/.test(password)) {
-    return "Senha deve conter pelo menos uma letra maiúscula";
-  }
-  
-  if (!/[a-z]/.test(password)) {
-    return "Senha deve conter pelo menos uma letra minúscula";
-  }
-  
-  if (!/\d/.test(password)) {
-    return "Senha deve conter pelo menos um número";
-  }
-  
-  if (!/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password)) {
-    return "Senha deve conter pelo menos um símbolo (!@#$%^&*...)";
-  }
-  
-  return "";
-};
-
-// Função para validar email
-const validateEmail = (email: string) => {
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  return emailRegex.test(email);
+  return formatPhone(value);
 };
 
 // Opções de estilo para tags
@@ -129,6 +48,7 @@ const STYLE_TAGS = [
 
 export default function SellerSignUp() {
   const router = useRouter();
+  const { validateForm } = useValidation();
   
   // Estados do formulário
   const [currentStep, setCurrentStep] = useState(1);
@@ -211,44 +131,44 @@ export default function SellerSignUp() {
 
   // Função para validar campos da etapa atual
   const validateCurrentStep = () => {
-    const newErrors: Record<string, string> = {};
+    let validationFields: Record<string, { value: string; validator: (value: string) => any }> = {};
     
     switch (currentStep) {
       case 1:
-        if (!formData.email) newErrors.email = "E-mail é obrigatório";
-        else if (!validateEmail(formData.email)) newErrors.email = "E-mail inválido";
-        
-        if (!formData.fullName) newErrors.fullName = "Nome completo é obrigatório";
-        if (!formData.phone) newErrors.phone = "Telefone é obrigatório";
-        if (!formData.address) newErrors.address = "Endereço é obrigatório";
+        validationFields = {
+          email: { value: formData.email, validator: validateEmail },
+          fullName: { value: formData.fullName, validator: validateFullName },
+          phone: { value: formData.phone, validator: validatePhone },
+          address: { value: formData.address, validator: validateAddress },
+        };
         break;
         
       case 2:
-        if (!formData.cnpjCpf) newErrors.cnpjCpf = "CNPJ/CPF é obrigatório";
-        else if (!validateCNPJCPF(formData.cnpjCpf)) newErrors.cnpjCpf = "CNPJ/CPF inválido";
-        
-        if (!formData.razaoSocial) newErrors.razaoSocial = "Razão social é obrigatória";
-        if (!formData.storeName) newErrors.storeName = "Nome da loja é obrigatório";
+        validationFields = {
+          cnpjCpf: { value: formData.cnpjCpf, validator: validateCNPJCPF },
+          razaoSocial: { value: formData.razaoSocial, validator: validateRazaoSocial },
+          storeName: { value: formData.storeName, validator: validateStoreName },
+        };
         break;
         
-             case 3:
-         // Instagram é opcional, não precisa validar
-         break;
+      case 3:
+        // Instagram é opcional, não precisa validar
+        return true;
         
       case 4:
-        if (!formData.password) newErrors.password = "Senha é obrigatória";
-        else {
-          const passwordError = validatePassword(formData.password);
-          if (passwordError) newErrors.password = passwordError;
-        }
-        
-        if (!formData.confirmPassword) newErrors.confirmPassword = "Confirme sua senha";
-        else if (formData.confirmPassword !== formData.password) newErrors.confirmPassword = "Senhas não coincidem";
+        validationFields = {
+          password: { value: formData.password, validator: validateStrongPassword },
+          confirmPassword: { 
+            value: formData.confirmPassword, 
+            validator: (value: string) => validatePasswordConfirmation(formData.password, value)
+          },
+        };
         break;
     }
 
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
+    const { isValid, errors } = validateForm(validationFields);
+    setErrors(errors);
+    return isValid;
   };
 
   // Função para próxima etapa

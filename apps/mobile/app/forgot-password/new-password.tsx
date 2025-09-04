@@ -12,31 +12,11 @@ import {
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { supabase } from "../../lib/supabase";
-
-// Função para validar senha forte
-const validatePassword = (password: string) => {
-  if (password.length < 8) {
-    return "Senha deve ter pelo menos 8 caracteres";
-  }
-  
-  if (!/[A-Z]/.test(password)) {
-    return "Senha deve conter pelo menos uma letra maiúscula";
-  }
-  
-  if (!/[a-z]/.test(password)) {
-    return "Senha deve conter pelo menos uma letra minúscula";
-  }
-  
-  if (!/\d/.test(password)) {
-    return "Senha deve conter pelo menos um número";
-  }
-  
-  if (!/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password)) {
-    return "Senha deve conter pelo menos um símbolo (!@#$%^&*...)";
-  }
-  
-  return "";
-};
+import {
+  validateStrongPassword,
+  validatePasswordConfirmation,
+  useValidation
+} from "../../utils/validation";
 
 export default function NewPasswordScreen() {
   const [password, setPassword] = useState("");
@@ -45,26 +25,43 @@ export default function NewPasswordScreen() {
   const [showConfirm, setShowConfirm] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const router = useRouter();
   const { t } = useTranslation();
+  const { validateForm } = useValidation();
+
+  // Funções para limpar erros quando o usuário digita
+  const handlePasswordChange = (value: string) => {
+    setPassword(value);
+    if (formErrors.password) {
+      setFormErrors(prev => ({ ...prev, password: '' }));
+    }
+  };
+
+  const handleConfirmChange = (value: string) => {
+    setConfirm(value);
+    if (formErrors.confirmPassword) {
+      setFormErrors(prev => ({ ...prev, confirmPassword: '' }));
+    }
+  };
 
   const handleConfirm = async () => {
     setError(null);
+    setFormErrors({});
 
-    // Validações
-    if (!password || !confirm) {
-      setError("Por favor, preencha todos os campos");
-      return;
-    }
+    // Validação usando o sistema centralizado
+    const validationFields = {
+      password: { value: password, validator: validateStrongPassword },
+      confirmPassword: { 
+        value: confirm, 
+        validator: (value: string) => validatePasswordConfirmation(password, value)
+      },
+    };
 
-    if (password !== confirm) {
-      setError("As senhas não coincidem");
-      return;
-    }
-
-    const passwordError = validatePassword(password);
-    if (passwordError) {
-      setError(passwordError);
+    const { isValid, errors } = validateForm(validationFields);
+    
+    if (!isValid) {
+      setFormErrors(errors);
       return;
     }
 
@@ -116,13 +113,15 @@ export default function NewPasswordScreen() {
         </Text>
         <View className="mb-5">
           <TextInput
-            className="border border-neutral-200 rounded-lg px-3 h-12 mb-2"
+            className={`border rounded-lg px-3 h-12 mb-2 ${
+              formErrors.password ? 'border-error-500' : 'border-neutral-200'
+            }`}
             placeholder={
               t("forgotPassword.passwordPlaceholder") || "Nova senha"
             }
             secureTextEntry={!showPassword}
             value={password}
-            onChangeText={setPassword}
+            onChangeText={handlePasswordChange}
           />
           <TouchableOpacity
             className="absolute right-4 top-3"
@@ -130,17 +129,23 @@ export default function NewPasswordScreen() {
           >
             <Text className="text-icon-neutral">{showPassword ? "🙈" : "👁️"}</Text>
           </TouchableOpacity>
+          {formErrors.password && (
+            <Text className="text-error-500 text-sm mt-1">{formErrors.password}</Text>
+          )}
         </View>
-                <View className="mb-8">
+        
+        <View className="mb-8">
           <TextInput
-            className="border border-neutral-200 rounded-lg px-3 h-12 mb-2"
+            className={`border rounded-lg px-3 h-12 mb-2 ${
+              formErrors.confirmPassword ? 'border-error-500' : 'border-neutral-200'
+            }`}
             placeholder={
               t("forgotPassword.confirmPasswordPlaceholder") ||
                 "Confirmar senha"
             }
             secureTextEntry={!showConfirm}
             value={confirm}
-            onChangeText={setConfirm}
+            onChangeText={handleConfirmChange}
           />
           <TouchableOpacity
             className="absolute right-4 top-3"
@@ -148,6 +153,9 @@ export default function NewPasswordScreen() {
           >
             <Text className="text-icon-neutral">{showConfirm ? "🙈" : "👁️"}</Text>
           </TouchableOpacity>
+          {formErrors.confirmPassword && (
+            <Text className="text-error-500 text-sm mt-1">{formErrors.confirmPassword}</Text>
+          )}
         </View>
         {error && (
           <Text className="text-error-500 mb-4 text-center">
@@ -156,10 +164,12 @@ export default function NewPasswordScreen() {
         )}
         <TouchableOpacity
           className={`rounded-3xl py-3.5 items-center ${
-            isLoading ? 'bg-neutral-400' : 'bg-cta'
+            !password || !confirm || isLoading || Object.keys(formErrors).length > 0
+              ? 'bg-neutral-400' 
+              : 'bg-cta'
           }`}
           onPress={handleConfirm}
-          disabled={!password || !confirm || password !== confirm || isLoading}
+          disabled={!password || !confirm || isLoading || Object.keys(formErrors).length > 0}
         >
           {isLoading ? (
             <ActivityIndicator color="#fff" />

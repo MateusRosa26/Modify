@@ -13,6 +13,14 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useProfile } from "../../../hooks/use-profile";
 import { SafeLayout } from "../../../components/SafeLayout";
+import { 
+  validateName, 
+  validateUsername, 
+  validatePhone, 
+  validateBirthDate,
+  formatPhone,
+  useValidation
+} from "../../../utils/validation";
 
 // Types matching backend model (simplified)
 interface ProfileForm {
@@ -30,8 +38,10 @@ export default function EditProfile() {
   const router = useRouter();
   const { profile, isLoading, updateProfile, isUpdating, updateError } =
     useProfile();
+  const { validateForm } = useValidation();
 
   const [form, setForm] = useState<ProfileForm | null>(null);
+  const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
   useEffect(() => {
     console.log("📱 Profile data changed:", profile);
@@ -52,27 +62,51 @@ export default function EditProfile() {
     }
   }, [profile]);
 
-  const handleChange = (key: keyof ProfileForm, value: any) =>
+  const handleChange = (key: keyof ProfileForm, value: any) => {
     setForm((prev) => ({ ...(prev as ProfileForm), [key]: value }));
+    
+    // Limpar erro do campo quando o usuário começar a digitar
+    if (formErrors[key]) {
+      setFormErrors(prev => ({ ...prev, [key]: '' }));
+    }
+  };
 
   const handleSave = async () => {
     if (!form) return;
 
+    // Validação completa do formulário
+    const validationFields = {
+      first_name: { value: form.first_name, validator: (v: string) => validateName(v, 'Nome') },
+      last_name: { value: form.last_name, validator: (v: string) => validateName(v, 'Sobrenome') },
+      username: { value: form.username, validator: validateUsername },
+      phone: { value: form.phone, validator: validatePhone },
+      birth_date: { value: form.birth_date, validator: validateBirthDate },
+    };
+
+    const { isValid, errors } = validateForm(validationFields);
+    
+    if (!isValid) {
+      setFormErrors(errors);
+      Alert.alert("Erro de Validação", "Por favor, corrija os campos destacados antes de continuar.");
+      return;
+    }
+
     try {
       await updateProfile({
-        first_name: form.first_name,
-        last_name: form.last_name,
-        username: form.username,
-        phone: form.phone,
+        first_name: form.first_name.trim(),
+        last_name: form.last_name.trim(),
+        username: form.username.trim(),
+        phone: form.phone.trim(),
         birth_date: form.birth_date,
         preferred_language: form.preferred_language,
         marketing_emails: form.marketing_emails,
       });
 
-      Alert.alert("Sucesso", "Dados atualizados.");
+      Alert.alert("Sucesso", "Dados atualizados com sucesso!");
       router.back();
     } catch (error) {
-      Alert.alert("Erro", "Não foi possível atualizar seus dados.");
+      console.error('Erro ao atualizar perfil:', error);
+      Alert.alert("Erro", "Não foi possível atualizar seus dados. Tente novamente.");
     }
   };
 
@@ -123,64 +157,114 @@ export default function EditProfile() {
               </Text>
             </View>
 
-            {/* Nome completo */}
-            <Text className="text-xs uppercase tracking-wide text-text-muted mb-1">
-              Nome completo
-            </Text>
-            <TextInput
-              className="px-0 py-3 mb-4 border-0 border-b border-neutral-200 focus:border-text-primary"
-              value={`${form.first_name} ${form.last_name}`}
-              onChangeText={(text) => {
-                const parts = text.trim().split(" ");
-                handleChange("first_name", parts[0]);
-                handleChange("last_name", parts.slice(1).join(" "));
-              }}
-              placeholder="Seu nome"
-            />
+            {/* Nome */}
+            <View className="mb-4">
+              <Text className="text-xs uppercase tracking-wide text-text-muted mb-1">
+                Nome <Text className="text-error-500">*</Text>
+              </Text>
+              <TextInput
+                className={`px-0 py-3 border-0 border-b ${
+                  formErrors.first_name ? 'border-error-500' : 'border-neutral-200'
+                } focus:border-text-primary`}
+                value={form.first_name}
+                onChangeText={(v) => handleChange("first_name", v)}
+                placeholder="Seu nome"
+              />
+              {formErrors.first_name && (
+                <Text className="text-error-500 text-xs mt-1">{formErrors.first_name}</Text>
+              )}
+            </View>
+
+            {/* Sobrenome */}
+            <View className="mb-4">
+              <Text className="text-xs uppercase tracking-wide text-text-muted mb-1">
+                Sobrenome <Text className="text-error-500">*</Text>
+              </Text>
+              <TextInput
+                className={`px-0 py-3 border-0 border-b ${
+                  formErrors.last_name ? 'border-error-500' : 'border-neutral-200'
+                } focus:border-text-primary`}
+                value={form.last_name}
+                onChangeText={(v) => handleChange("last_name", v)}
+                placeholder="Seu sobrenome"
+              />
+              {formErrors.last_name && (
+                <Text className="text-error-500 text-xs mt-1">{formErrors.last_name}</Text>
+              )}
+            </View>
 
             {/* Username */}
-            <Text className="text-xs uppercase tracking-wide text-text-muted mb-1">
-              Usuário
-            </Text>
-            <TextInput
-              className="px-0 py-3 mb-4 border-0 border-b border-neutral-200 focus:border-text-primary"
-              value={form.username}
-              onChangeText={(v) => handleChange("username", v)}
-              placeholder="@usuario"
-            />
+            <View className="mb-4">
+              <Text className="text-xs uppercase tracking-wide text-text-muted mb-1">
+                Username <Text className="text-error-500">*</Text>
+              </Text>
+              <TextInput
+                className={`px-0 py-3 border-0 border-b ${
+                  formErrors.username ? 'border-error-500' : 'border-neutral-200'
+                } focus:border-text-primary`}
+                value={form.username}
+                onChangeText={(v) => handleChange("username", v)}
+                placeholder="@usuario"
+                autoCapitalize="none"
+              />
+              {formErrors.username && (
+                <Text className="text-error-500 text-xs mt-1">{formErrors.username}</Text>
+              )}
+            </View>
 
-            {/* Email */}
-            <Text className="text-xs uppercase tracking-wide text-text-muted mb-1">
-              E-mail
-            </Text>
-            <View className="px-0 py-3 mb-4 border-0 border-b border-neutral-100">
-              <Text className="text-text-muted">{form.email}</Text>
+            {/* Email (readonly) */}
+            <View className="mb-4">
+              <Text className="text-xs uppercase tracking-wide text-text-muted mb-1">
+                E-mail
+              </Text>
+              <View className="px-0 py-3 border-0 border-b border-neutral-100">
+                <Text className="text-text-muted">{form.email}</Text>
+              </View>
+              <Text className="text-text-muted text-xs mt-1">
+                Para alterar o e-mail, entre em contato com o suporte
+              </Text>
             </View>
 
             {/* Telefone */}
-            <Text className="text-xs uppercase tracking-wide text-text-muted mb-1">
-              Telefone
-            </Text>
-            <TextInput
-              keyboardType="phone-pad"
-              className="px-0 py-3 mb-4 border-0 border-b border-neutral-200 focus:border-text-primary"
-              value={form.phone}
-              onChangeText={(v) =>
-                handleChange("phone", v.replace(/[^0-9+\- ]/g, ""))
-              }
-              placeholder="+55 11 91234-5678"
-            />
+            <View className="mb-4">
+              <Text className="text-xs uppercase tracking-wide text-text-muted mb-1">
+                Telefone <Text className="text-error-500">*</Text>
+              </Text>
+              <TextInput
+                keyboardType="phone-pad"
+                className={`px-0 py-3 border-0 border-b ${
+                  formErrors.phone ? 'border-error-500' : 'border-neutral-200'
+                } focus:border-text-primary`}
+                value={form.phone}
+                onChangeText={(v) => {
+                  const formatted = formatPhone(v);
+                  handleChange("phone", formatted);
+                }}
+                placeholder="(11) 91234-5678"
+              />
+              {formErrors.phone && (
+                <Text className="text-error-500 text-xs mt-1">{formErrors.phone}</Text>
+              )}
+            </View>
 
             {/* Data nascimento */}
-            <Text className="text-xs uppercase tracking-wide text-text-muted mb-1">
-              Data de nascimento
-            </Text>
-            <TextInput
-              className="px-0 py-3 mb-4 border-0 border-b border-neutral-200 focus:border-text-primary"
-              value={form.birth_date}
-              placeholder="YYYY-MM-DD"
-              onChangeText={(v) => handleChange("birth_date", v)}
-            />
+            <View className="mb-4">
+              <Text className="text-xs uppercase tracking-wide text-text-muted mb-1">
+                Data de nascimento <Text className="text-error-500">*</Text>
+              </Text>
+              <TextInput
+                className={`px-0 py-3 border-0 border-b ${
+                  formErrors.birth_date ? 'border-error-500' : 'border-neutral-200'
+                } focus:border-text-primary`}
+                value={form.birth_date}
+                placeholder="YYYY-MM-DD"
+                onChangeText={(v) => handleChange("birth_date", v)}
+                keyboardType="numeric"
+              />
+              {formErrors.birth_date && (
+                <Text className="text-error-500 text-xs mt-1">{formErrors.birth_date}</Text>
+              )}
+            </View>
           </View>
 
           {/* PREFERÊNCIAS */}
@@ -232,8 +316,12 @@ export default function EditProfile() {
           {/* SAVE BUTTON */}
           <TouchableOpacity
             onPress={handleSave}
-            disabled={isUpdating}
-            className={`py-4 rounded-full items-center mx-auto w-full max-w-[340px] mb-10 ${isUpdating ? "bg-cta/60" : "bg-cta"}`}
+            disabled={isUpdating || Object.keys(formErrors).length > 0}
+            className={`py-4 rounded-full items-center mx-auto w-full max-w-[340px] mb-10 ${
+              isUpdating || Object.keys(formErrors).length > 0 
+                ? "bg-neutral-300" 
+                : "bg-cta"
+            }`}
           >
             <Text className="text-white font-bold">
               {isUpdating ? "Salvando..." : "Salvar Alterações"}

@@ -16,122 +16,30 @@ import React, { useState, useEffect } from "react";
 import { supabase } from "../lib/supabase";
 import { Ionicons } from "@expo/vector-icons";
 import { SafeLayout } from "../components/SafeLayout";
+import {
+  validateEmail,
+  validateFullName,
+  validatePhone,
+  validateCPF,
+  validateBirthDateDDMMYYYY,
+  validateStrongPassword,
+  validatePasswordConfirmation,
+  formatPhone,
+  formatCPF,
+  formatDateDDMMYYYY,
+  useValidation
+} from "../utils/validation";
 
-// Função para aplicar máscara de CPF
-const applyCPFMask = (value: string) => {
-  const numbers = value.replace(/\D/g, '');
-  return numbers.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
-};
-
-// Função para aplicar máscara de telefone
-const applyPhoneMask = (value: string) => {
-  const numbers = value.replace(/\D/g, '');
-  if (numbers.length <= 11) {
-    return numbers.replace(/(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
-  }
-  return value;
-};
-
-// Função para aplicar máscara de data
-const applyDateMask = (value: string) => {
-  const numbers = value.replace(/\D/g, '');
-  if (numbers.length <= 8) {
-    return numbers.replace(/(\d{2})(\d{2})(\d{4})/, '$1/$2/$3');
-  }
-  return value;
-};
-
-// Função para validar CPF
-const validateCPF = (cpf: string) => {
-  const numbers = cpf.replace(/\D/g, '');
-  if (numbers.length !== 11) return false;
-  
-  // Verificar se todos os dígitos são iguais
-  if (/^(\d)\1{10}$/.test(numbers)) return false;
-  
-  // Validar primeiro dígito verificador
-  let sum = 0;
-  for (let i = 0; i < 9; i++) {
-    sum += parseInt(numbers[i]) * (10 - i);
-  }
-  let remainder = (sum * 10) % 11;
-  if (remainder === 10 || remainder === 11) remainder = 0;
-  if (remainder !== parseInt(numbers[9])) return false;
-  
-  // Validar segundo dígito verificador
-  sum = 0;
-  for (let i = 0; i < 10; i++) {
-    sum += parseInt(numbers[i]) * (11 - i);
-  }
-  remainder = (sum * 10) % 11;
-  if (remainder === 10 || remainder === 11) remainder = 0;
-  if (remainder !== parseInt(numbers[10])) return false;
-  
-  return true;
-};
-
-// Função para validar senha forte
-const validatePassword = (password: string) => {
-  if (password.length < 8) {
-    return "Senha deve ter pelo menos 8 caracteres";
-  }
-  
-  if (!/[A-Z]/.test(password)) {
-    return "Senha deve conter pelo menos uma letra maiúscula";
-  }
-  
-  if (!/[a-z]/.test(password)) {
-    return "Senha deve conter pelo menos uma letra minúscula";
-  }
-  
-  if (!/\d/.test(password)) {
-    return "Senha deve conter pelo menos um número";
-  }
-  
-  if (!/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password)) {
-    return "Senha deve conter pelo menos um símbolo (!@#$%^&*...)";
-  }
-  
-  return "";
-};
-
-// Função para validar email
-const validateEmail = (email: string) => {
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  return emailRegex.test(email);
-};
-
-// Função para validar data de nascimento
-const validateBirthDate = (date: string) => {
-  // Converter formato DD/MM/AAAA para AAAA-MM-DD
-  const parts = date.split('/');
-  if (parts.length !== 3) return 0;
-  
-  const day = parseInt(parts[0]);
-  const month = parseInt(parts[1]) - 1; // Mês começa em 0
-  const year = parseInt(parts[2]);
-  
-  const birthDate = new Date(year, month, day);
-  const today = new Date();
-  
-  // Verificar se a data é válida
-  if (birthDate.getDate() !== day || birthDate.getMonth() !== month || birthDate.getFullYear() !== year) {
-    return 0;
-  }
-  
-  const age = today.getFullYear() - birthDate.getFullYear();
-  const monthDiff = today.getMonth() - birthDate.getMonth();
-  
-  if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
-    return age - 1;
-  }
-  return age;
-};
+// Funções de formatação (mantidas para compatibilidade)
+const applyCPFMask = (value: string) => formatCPF(value);
+const applyPhoneMask = (value: string) => formatPhone(value);
+const applyDateMask = (value: string) => formatDateDDMMYYYY(value);
 
 export default function SignUp() {
   const router = useRouter();
   const { t } = useTranslation();
   const params = useLocalSearchParams();
+  const { validateForm } = useValidation();
 
   // Estados do formulário
   const [formData, setFormData] = useState({
@@ -173,62 +81,29 @@ export default function SignUp() {
     }
   };
 
-  // Função para validar campos
-  const validateField = (field: string, value: string) => {
-    switch (field) {
-      case 'email':
-        if (!value) return "E-mail é obrigatório";
-        if (!validateEmail(value)) return "E-mail inválido";
-        break;
-      case 'fullName':
-        if (!value) return "Nome completo é obrigatório";
-        if (value.trim().split(' ').length < 2) return "Digite nome e sobrenome";
-        break;
-      case 'whatsapp':
-        if (!value) return "WhatsApp é obrigatório";
-        if (value.replace(/\D/g, '').length < 11) return "WhatsApp inválido";
-        break;
-      case 'cpf':
-        if (!value) return "CPF é obrigatório";
-        if (!validateCPF(value)) return "CPF inválido";
-        break;
-      case 'birthDate':
-        if (!value) return "Data de nascimento é obrigatória";
-        if (value.length < 10) return "Data de nascimento incompleta";
-        const age = validateBirthDate(value);
-        if (age < 18) return "Você deve ter pelo menos 18 anos";
-        if (age > 120) return "Data de nascimento inválida";
-        break;
-      case 'password':
-        if (!value) return "Senha é obrigatória";
-        const passwordError = validatePassword(value);
-        if (passwordError) return passwordError;
-        break;
-      case 'confirmPassword':
-        if (!value) return "Confirme sua senha";
-        if (value !== formData.password) return "Senhas não coincidem";
-        break;
-    }
-    return "";
-  };
 
   // Função para validar todo o formulário
-  const validateForm = () => {
-    const newErrors: Record<string, string> = {};
-    
-    Object.keys(formData).forEach(field => {
-      const error = validateField(field, formData[field as keyof typeof formData]);
-      if (error) {
-        newErrors[field] = error;
-      }
-    });
+  const validateSignupForm = () => {
+    const validationFields = {
+      email: { value: formData.email, validator: validateEmail },
+      fullName: { value: formData.fullName, validator: validateFullName },
+      whatsapp: { value: formData.whatsapp, validator: validatePhone },
+      cpf: { value: formData.cpf, validator: validateCPF },
+      birthDate: { value: formData.birthDate, validator: validateBirthDateDDMMYYYY },
+      password: { value: formData.password, validator: validateStrongPassword },
+      confirmPassword: { 
+        value: formData.confirmPassword, 
+        validator: (value: string) => validatePasswordConfirmation(formData.password, value)
+      },
+    };
 
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
+    const { isValid, errors } = validateForm(validationFields);
+    setErrors(errors);
+    return isValid;
   };
 
   const handleRegister = async () => {
-    if (!validateForm()) {
+    if (!validateSignupForm()) {
       Alert.alert("Erro", "Por favor, corrija os erros no formulário");
       return;
     }
