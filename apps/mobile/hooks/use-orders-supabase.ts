@@ -72,7 +72,7 @@ export const useOrders = () => {
     queryKey: ['orders', user?.id],
     queryFn: async () => {
       if (!user?.id) {
-        throw new Error('Usuário não autenticado');
+        return []; // Retorna array vazio para usuários não autenticados
       }
 
       console.log('🔍 Buscando pedidos do usuário:', user.id);
@@ -164,7 +164,7 @@ export const useOrders = () => {
     },
     enabled: !!user?.id,
     staleTime: 5 * 60 * 1000, // 5 minutos
-    retry: 3
+    retry: false // Não tentar novamente se usuário não estiver autenticado
   });
 };
 
@@ -176,7 +176,7 @@ export const useOrder = (orderId: string) => {
     queryKey: ['order', orderId, user?.id],
     queryFn: async () => {
       if (!user?.id || !orderId) {
-        throw new Error('Usuário não autenticado ou ID do pedido inválido');
+        return null; // Retorna null para usuários não autenticados
       }
 
       const { data, error } = await supabase
@@ -262,7 +262,7 @@ export const useOrder = (orderId: string) => {
     },
     enabled: !!user?.id && !!orderId,
     staleTime: 5 * 60 * 1000,
-    retry: 3
+    retry: false // Não tentar novamente se usuário não estiver autenticado
   });
 };
 

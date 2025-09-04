@@ -221,6 +221,18 @@ export default function Login() {
            </Text>
          </TouchableOpacity>
        </View>
+
+       {/* Botão para continuar sem login */}
+       <View className="mt-6">
+         <TouchableOpacity
+           onPress={() => router.push("/home")}
+           className="py-3 items-center"
+         >
+           <Text className="text-text-muted font-medium text-base">
+             Continuar sem login
+           </Text>
+         </TouchableOpacity>
+       </View>
       </View>
     </SafeLayout>
   );

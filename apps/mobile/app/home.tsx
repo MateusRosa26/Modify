@@ -12,10 +12,12 @@ import { useRouter } from "expo-router";
 import { useCart } from "../hooks/use-cart";
 import { useWishlist } from "../hooks/use-wishlist";
 import { useSearch } from "../hooks/use-search";
+import { useAuthNavigation } from "../hooks/use-auth-navigation";
 import { Product } from "../mock/types/seller";
 import { ProductCard } from "../components/ProductCard";
 import { ProductModal } from "../components/ProductModal";
 import { SearchBar } from "../components/SearchBar";
+import { AuthRequiredModal } from "../components/AuthRequiredModal";
 import { CategoryType } from "../types/search";
 import { SafeLayout, ScreenContainer } from "../components/SafeLayout";
 
@@ -24,6 +26,14 @@ export default function Home() {
   const { items, addItem } = useCart();
   const { items: wishlistItems } = useWishlist();
   const { allProducts, trendingProducts, search, searchByCategory, filters, results, hasSearched } = useSearch();
+  const { 
+    showAuthModal, 
+    handleAuthModalClose, 
+    navigateToCart, 
+    navigateToWishlist,
+    navigateToProfile
+  } = useAuthNavigation();
+  
   const cartCount = items.reduce((sum, item) => sum + item.quantity, 0);
   const wishlistCount = wishlistItems.length;
 
@@ -78,7 +88,7 @@ export default function Home() {
           </TouchableOpacity>
           <TouchableOpacity
             style={{ marginRight: 12 }}
-            onPress={() => router.push("/wishlist")}
+            onPress={navigateToWishlist}
           >
             <View>
               <Text className="text-icon-primary"><Ionicons name="heart-outline" size={26} color="currentColor" /></Text>
@@ -93,7 +103,7 @@ export default function Home() {
                )}
             </View>
           </TouchableOpacity>
-          <TouchableOpacity onPress={() => router.push("/cart")}>
+          <TouchableOpacity onPress={navigateToCart}>
             <View>
               <Text className="text-icon-primary"><Ionicons name="cart-outline" size={26} color="currentColor" /></Text>
                              {cartCount > 0 && (
@@ -279,7 +289,7 @@ export default function Home() {
         </TouchableOpacity>
         <TouchableOpacity
           className="items-center flex-1"
-          onPress={() => router.push("/cart")}
+          onPress={navigateToCart}
         >
           <View>
             <Text className="text-icon-secondary"><Ionicons name="cart-outline" size={26} color="currentColor" /></Text>
@@ -297,7 +307,7 @@ export default function Home() {
         </TouchableOpacity>
         <TouchableOpacity
           className="items-center flex-1"
-          onPress={() => router.push("/user")}
+          onPress={navigateToProfile}
         >
           <Text className="text-icon-secondary"><Ionicons name="person-outline" size={26} color="currentColor" /></Text>
           <Text className="text-[11px] text-text-secondary mt-[2px]">
@@ -334,6 +344,14 @@ export default function Home() {
           setModalVisible(false);
           setSelectedProduct(null);
         }}
+      />
+
+      {/* Modal de autenticação obrigatória */}
+      <AuthRequiredModal
+        visible={showAuthModal}
+        onClose={handleAuthModalClose}
+        title="Login Necessário"
+        message="Para acessar seu perfil, carrinho ou lista de desejos, você precisa fazer login ou criar uma conta."
       />
     </SafeLayout>
   );

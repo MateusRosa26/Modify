@@ -10,10 +10,12 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { UserHeader } from "../../components/UserHeader";
 import { OrderCard } from "../../components/OrderCard";
+import { AuthRequiredModal } from "../../components/AuthRequiredModal";
 import { useProfile } from "../../hooks/use-profile";
 import { useOrders } from "../../hooks/use-orders-supabase";
 import { useUnreadNotifications } from "../../mock/hooks/useNotifications";
 import { useChats } from "../../mock/hooks/useChats";
+import { useAuthNavigation } from "../../hooks/use-auth-navigation";
 import { User } from "../../mock/types/user";
 
 const navigationItems = [
@@ -121,15 +123,90 @@ const adaptProfileToUser = (profile: any): User => {
 
 export default function UserProfile() {
   const router = useRouter();
+  const { 
+    isAuthenticated, 
+    showAuthModal, 
+    setShowAuthModal, 
+    handleAuthModalClose,
+    navigateToOrders,
+    navigateToWishlist,
+    navigateToChats,
+    navigateToAddresses
+  } = useAuthNavigation();
+  
   const { profile, isLoading } = useProfile();
   const { data: orders } = useOrders();
   const { data: unreadNotifications } = useUnreadNotifications();
   const { data: chats = [] } = useChats();
 
-  if (isLoading || !profile) {
+  // Se não está autenticado, mostrar tela de login
+  if (!isAuthenticated) {
+    return (
+      <View className="flex-1 bg-background items-center justify-center px-6">
+        <View className="items-center">
+          <View className="w-20 h-20 bg-brand-50 rounded-full items-center justify-center mb-6">
+            <Ionicons name="person-outline" size={40} color="#7A8450" />
+          </View>
+          <Text className="text-2xl font-bold text-text-primary text-center mb-3">
+            Faça login para acessar seu perfil
+          </Text>
+          <Text className="text-text-muted text-center mb-8 leading-5">
+            Entre com sua conta para ver seus pedidos, lista de desejos e muito mais.
+          </Text>
+          
+          <View className="w-full space-y-3">
+            <TouchableOpacity
+              onPress={() => router.push('/login')}
+              className="bg-brand-500 py-4 rounded-xl items-center"
+            >
+              <Text className="text-white font-semibold text-base">
+                Fazer Login
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={() => router.push('/signup-type')}
+              className="border border-brand-500 py-4 rounded-xl items-center"
+            >
+              <Text className="text-brand-500 font-semibold text-base">
+                Criar Conta
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={() => router.push('/home')}
+              className="py-3 items-center"
+            >
+              <Text className="text-text-muted font-medium text-base">
+                Voltar para Home
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </View>
+    );
+  }
+
+  if (isLoading) {
     return (
       <View className="flex-1 bg-background items-center justify-center">
         <Text className="text-text-muted">Carregando...</Text>
+      </View>
+    );
+  }
+
+  if (!profile) {
+    return (
+      <View className="flex-1 bg-background items-center justify-center px-6">
+        <Text className="text-text-muted text-center">
+          Erro ao carregar perfil. Tente novamente.
+        </Text>
+        <TouchableOpacity
+          onPress={() => router.push('/home')}
+          className="mt-4 bg-brand-500 px-6 py-3 rounded-xl"
+        >
+          <Text className="text-white font-medium">Voltar para Home</Text>
+        </TouchableOpacity>
       </View>
     );
   }
@@ -139,13 +216,35 @@ export default function UserProfile() {
   const unreadChatCount = chats.filter((c) => c.unreadCount > 0).length;
   const unreadCount = (unreadNotifications?.length || 0) + unreadChatCount;
 
+  const handleNavigationItemPress = (item: (typeof navigationItems)[0]) => {
+    switch (item.id) {
+      case 'orders':
+        navigateToOrders();
+        break;
+      case 'wishlist':
+        navigateToWishlist();
+        break;
+      case 'chats':
+        navigateToChats();
+        break;
+      case 'addresses':
+        navigateToAddresses();
+        break;
+      case 'profile':
+        router.push(item.route as any);
+        break;
+      default:
+        router.push(item.route as any);
+    }
+  };
+
   const renderNavigationItem = ({
     item,
   }: {
     item: (typeof navigationItems)[0];
   }) => (
     <TouchableOpacity
-      onPress={() => router.push(item.route as any)}
+      onPress={() => handleNavigationItemPress(item)}
       className="bg-cardBg-primary rounded-xl p-4 mb-3 shadow-sm border border-neutral-100 flex-row items-center"
     >
       <View
@@ -169,10 +268,11 @@ export default function UserProfile() {
   );
 
   return (
-    <ScrollView
-      className="flex-1 bg-background"
-      showsVerticalScrollIndicator={false}
-    >
+    <>
+      <ScrollView
+        className="flex-1 bg-background"
+        showsVerticalScrollIndicator={false}
+      >
       {/* Header do usuário */}
       <UserHeader user={user} notificationCount={unreadCount} />
 
@@ -183,7 +283,7 @@ export default function UserProfile() {
             <Text className="text-xl font-bold text-text-primary">
               Pedidos Recentes
             </Text>
-            <TouchableOpacity onPress={() => router.push("/user/orders")}>
+            <TouchableOpacity onPress={navigateToOrders}>
               <Text className="text-text-secondary font-medium">
                 Ver Todos
               </Text>
@@ -223,7 +323,7 @@ export default function UserProfile() {
 
           <View className="flex-row gap-3 mb-4">
             <TouchableOpacity
-              onPress={() => router.push("/user/chats")}
+              onPress={navigateToChats}
               className="flex-1 bg-cardBg-primary rounded-xl p-4 shadow-sm border border-neutral-100 items-center"
             >
               <View className="w-14 h-14 bg-cta rounded-full items-center justify-center mb-3">
@@ -235,7 +335,7 @@ export default function UserProfile() {
             </TouchableOpacity>
 
             <TouchableOpacity
-              onPress={() => router.push("/user/wishlist")}
+              onPress={navigateToWishlist}
               className="flex-1 bg-cardBg-primary rounded-xl p-4 shadow-sm border border-neutral-100 items-center"
             >
               <View className="w-12 h-12 bg-error-50 rounded-full items-center justify-center mb-3">
@@ -320,6 +420,15 @@ export default function UserProfile() {
           </TouchableOpacity>
         </View>
       </View>
-    </ScrollView>
+      </ScrollView>
+
+      {/* Modal de autenticação obrigatória */}
+      <AuthRequiredModal
+        visible={showAuthModal}
+        onClose={handleAuthModalClose}
+        title="Login Necessário"
+        message="Para acessar esta funcionalidade, você precisa fazer login ou criar uma conta."
+      />
+    </>
   );
 }

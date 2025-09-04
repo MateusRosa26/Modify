@@ -41,7 +41,7 @@ export const useProfile = () => {
       } = await supabase.auth.getUser();
       if (!user) {
         console.log("❌ Usuário não autenticado");
-        throw new Error("Usuário não autenticado");
+        return null; // Retorna null ao invés de erro para usuários não autenticados
       }
 
       console.log("👤 Usuário autenticado:", user.id);
@@ -60,6 +60,7 @@ export const useProfile = () => {
       console.log("✅ Perfil encontrado:", data);
       return data as UserProfile;
     },
+    retry: false, // Não tentar novamente se usuário não estiver autenticado
   });
 
   // Atualizar perfil
