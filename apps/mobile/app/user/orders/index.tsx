@@ -3,7 +3,7 @@ import { View, Text, FlatList, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { OrderCard } from '../../../components/OrderCard';
-import { useOrders } from '../../../mock/hooks/useOrders';
+import { useOrders } from '../../../hooks/use-orders-supabase';
 import { Order } from '../../../mock/types/user';
 import { SafeLayout } from '../../../components/SafeLayout';
 
@@ -18,7 +18,7 @@ const statusFilters = [
 
 export default function OrdersList() {
   const router = useRouter();
-  const { data: orders = [] } = useOrders();
+  const { data: orders = [], isLoading, error, refetch } = useOrders();
   const [selectedFilter, setSelectedFilter] = useState('all');
 
   const filteredOrders = useMemo(() => {
@@ -79,48 +79,41 @@ export default function OrdersList() {
     <SafeLayout className="flex-1 bg-background">
       {/* Header */}
       <View className="bg-background-surface px-5 py-6 border-b border-neutral-100">
-        <View className="flex-row items-center justify-between">
-          <View className="flex-row items-center">
-            <TouchableOpacity 
-              onPress={() => router.back()}
-              className="mr-3"
-            >
-              <Text className="text-icon-primary">
-                <Ionicons name="arrow-back" size={24} color="currentColor" />
-              </Text>
-            </TouchableOpacity>
-            <Text className="text-2xl font-bold text-text-primary">Meus Pedidos</Text>
-          </View>
-          <TouchableOpacity>
+        <View className="flex-row items-center justify-center relative">
+          <TouchableOpacity 
+            onPress={() => router.back()}
+            className="absolute left-0"
+          >
             <Text className="text-icon-primary">
-              <Ionicons name="search-outline" size={24} color="currentColor" />
+              <Ionicons name="arrow-back" size={24} color="currentColor" />
             </Text>
           </TouchableOpacity>
+          <Text className="text-xl sm:text-2xl font-bold text-text-primary">Meus Pedidos</Text>
         </View>
         
         {/* Estatísticas rápidas */}
-        <View className="flex-row justify-around mt-6 bg-neutral-50 rounded-xl p-4">
-          <View className="items-center">
-            <Text className="text-lg font-bold text-brand-500">{orders.length}</Text>
-            <Text className="text-text-muted text-sm">Total</Text>
+        <View className="flex-row justify-evenly mt-4 sm:mt-6 bg-neutral-50 rounded-xl p-4 sm:p-5">
+          <View className="items-center flex-1">
+            <Text className="text-xl sm:text-2xl font-bold text-text-primary mb-1">{orders.length}</Text>
+            <Text className="text-text-muted text-base sm:text-lg">Total</Text>
           </View>
-          <View className="items-center">
-            <Text className="text-lg font-bold text-success-600">
+          <View className="items-center flex-1">
+            <Text className="text-xl sm:text-2xl font-bold text-text-primary mb-1">
               {orders.filter(o => o.status === 'delivered').length}
             </Text>
-            <Text className="text-text-muted text-sm">Entregues</Text>
+            <Text className="text-text-muted text-base sm:text-lg">Entregues</Text>
           </View>
-          <View className="items-center">
-            <Text className="text-lg font-bold text-info-600">
+          <View className="items-center flex-1">
+            <Text className="text-xl sm:text-2xl font-bold text-text-primary mb-1">
               {orders.filter(o => ['pending', 'processing', 'shipped'].includes(o.status)).length}
             </Text>
-            <Text className="text-text-muted text-sm">Em Andamento</Text>
+            <Text className="text-text-muted text-base sm:text-lg">Em Andamento</Text>
           </View>
         </View>
       </View>
 
       {/* Filtros */}
-      <View className="px-5 py-4">
+      <View className="px-4 sm:px-5 py-3 sm:py-4">
         <FlatList
           data={statusFilters}
           renderItem={renderFilterItem}
@@ -133,7 +126,41 @@ export default function OrdersList() {
 
       {/* Lista de pedidos */}
       <View className="flex-1 px-5">
-        {filteredOrders.length > 0 ? (
+        {isLoading ? (
+          <View className="flex-1 items-center justify-center">
+            <View className="w-20 h-20 bg-neutral-100 rounded-full items-center justify-center mb-4">
+              <Text className="text-icon-secondary">
+                <Ionicons name="hourglass-outline" size={32} color="currentColor" />
+              </Text>
+            </View>
+            <Text className="text-xl font-semibold text-text-primary mb-2">
+              Carregando pedidos...
+            </Text>
+            <Text className="text-text-muted text-center">
+              Buscando seus pedidos no banco de dados
+            </Text>
+          </View>
+        ) : error ? (
+          <View className="flex-1 items-center justify-center">
+            <View className="w-20 h-20 bg-red-100 rounded-full items-center justify-center mb-4">
+              <Text className="text-red-500">
+                <Ionicons name="alert-circle-outline" size={32} color="currentColor" />
+              </Text>
+            </View>
+            <Text className="text-xl font-semibold text-text-primary mb-2">
+              Erro ao carregar pedidos
+            </Text>
+            <Text className="text-text-muted text-center mb-6">
+              Não foi possível buscar seus pedidos. Tente novamente.
+            </Text>
+            <TouchableOpacity 
+              onPress={() => refetch()}
+              className="bg-cta px-6 py-3 rounded-full"
+            >
+              <Text className="text-white font-medium">Tentar Novamente</Text>
+            </TouchableOpacity>
+          </View>
+        ) : filteredOrders.length > 0 ? (
           <FlatList
             data={filteredOrders}
             renderItem={renderOrderItem}
