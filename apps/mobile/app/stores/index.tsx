@@ -103,7 +103,7 @@ export default function StoresScreen() {
 
   return (
     <SafeLayout>
-      <View className="flex-1 bg-gray-50">
+      <View className="flex-1 bg-background-subtle">
         <View className="bg-white px-4 py-6 border-b border-gray-200">
           <Text className="text-2xl font-bold text-gray-900">
             Lojas

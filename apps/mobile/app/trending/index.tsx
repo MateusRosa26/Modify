@@ -14,6 +14,7 @@ import { ProductCard } from '../../components/ProductCard';
 import { ProductModal } from '../../components/ProductModal';
 import { useCart } from '../../hooks/use-cart';
 import { Product } from '../../mock/types/seller';
+import { SafeLayout } from '../../components/SafeLayout';
 
 export default function TrendingProductsPage() {
   const { data: products = [] } = useTrendingProducts();
@@ -64,9 +65,9 @@ export default function TrendingProductsPage() {
   );
 
   return (
-    <View className="flex-1 bg-gray-50">
+    <SafeLayout>
       {/* Header */}
-      <View className="bg-white px-4 py-6 border-b border-gray-200">
+      <View className="bg-background-surface px-4 py-6 border-b border-gray-200">
         <View className="flex-row items-center justify-between">
           <TouchableOpacity onPress={() => router.back()}>
             <Ionicons name="arrow-back" size={24} color="#374151" />
@@ -80,7 +81,7 @@ export default function TrendingProductsPage() {
       </View>
 
       {/* Filtros */}
-      <View className="bg-white px-4 py-3 border-b border-gray-200">
+      <View className="bg-background-surface px-4 py-3 border-b border-gray-200">
         <View className="flex-row items-center justify-between">
           <Text className="text-sm font-medium text-gray-700">
             {products.length} produtos encontrados
@@ -140,6 +141,6 @@ export default function TrendingProductsPage() {
           setSelectedProduct(null);
         }}
       />
-    </View>
+    </SafeLayout>
   );
 } 

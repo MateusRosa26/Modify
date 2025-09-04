@@ -27,7 +27,7 @@ export default function SellersList() {
   // Loading state
   if (isLoading) {
     return (
-      <View className="flex-1 bg-white items-center justify-center">
+      <View className="flex-1 bg-background items-center justify-center">
         <ActivityIndicator size="large" color="#3b82f6" />
         <Text className="text-gray-600 mt-4">Carregando vendedores...</Text>
       </View>
@@ -37,7 +37,7 @@ export default function SellersList() {
   // Error state
   if (error) {
     return (
-      <View className="flex-1 bg-white items-center justify-center p-4">
+      <View className="flex-1 bg-background items-center justify-center p-4">
         <Text className="text-red-500 text-center mb-2">Erro ao carregar vendedores</Text>
         <Text className="text-gray-500 text-center text-sm">{error.message}</Text>
         <TouchableOpacity 
@@ -53,7 +53,7 @@ export default function SellersList() {
   // Empty state
   if (!sellers || sellers.length === 0) {
     return (
-      <View className="flex-1 bg-white items-center justify-center p-4">
+      <View className="flex-1 bg-background items-center justify-center p-4">
         <Text className="text-gray-600 text-center mb-2">Nenhum vendedor encontrado</Text>
         <Text className="text-gray-500 text-center text-sm">Tente novamente mais tarde</Text>
         <TouchableOpacity 
@@ -73,7 +73,7 @@ export default function SellersList() {
         key={cat.key}
         onPress={() => setSelected(active ? null : cat.key)}
         className={`w-20 h-20 rounded-full items-center justify-center mx-2 ${
-          active ? 'bg-secondary' : 'bg-white border border-gray-300'
+          active ? 'bg-secondary' : 'bg-background-surface border border-gray-300'
         }`}
         style={{ elevation: active ? 3 : 0 }}
       >
@@ -87,7 +87,7 @@ export default function SellersList() {
 
   const renderSeller = ({ item }: any) => (
     <TouchableOpacity
-      className="flex-row items-center mb-5 mx-4 bg-white rounded-xl p-5 shadow"
+      className="flex-row items-center mb-5 mx-4 bg-background-surface rounded-xl p-5 shadow"
       onPress={() => router.push(`/seller/${item.id}`)}
       style={{ elevation: 3 }}
     >
@@ -118,9 +118,9 @@ export default function SellersList() {
   );
 
   return (
-    <View className="flex-1 bg-white">
+    <View className="flex-1 bg-background">
       {/* Header com título */}
-      <View className="bg-white px-4 py-4 border-b border-gray-200">
+      <View className="bg-background-surface px-4 py-4 border-b border-gray-200">
         <Text className="text-2xl font-bold text-gray-900 text-center">Lojas & Designers</Text>
         <Text className="text-gray-600 text-center mt-1">Descubra estilos únicos</Text>
         {/* Debug info */}
@@ -130,7 +130,7 @@ export default function SellersList() {
       </View>
 
       {/* Banner com cilindros de filtro - Ajustado o espaçamento */}
-      <View className="bg-gray-50 py-6">
+      <View className="bg-background-subtle py-6">
         <ScrollView 
           horizontal 
           showsHorizontalScrollIndicator={false}
