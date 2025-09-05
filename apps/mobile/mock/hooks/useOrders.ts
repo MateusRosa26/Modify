@@ -11,6 +11,9 @@ export const useOrders = () =>
 export const useOrder = (orderId: string) =>
   useQuery<Order | undefined>({
     queryKey: ['orders', orderId],
-    queryFn: async () => orders.find(order => order.id === orderId),
+    queryFn: async () => {
+      const order = orders.find(order => order.id === orderId);
+      return order || undefined;
+    },
     enabled: !!orderId,
   }); 

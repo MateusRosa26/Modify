@@ -58,19 +58,19 @@ export const OrderCard: React.FC<OrderCardProps> = ({
   };
 
   const handleViewOrder = () => {
-    router.push(`/orders/${order.id}`);
+    router.push(`/user/orders/${order.id}`);
   };
 
-  const handleReorder = () => {
-    // Implementar lógica de recompra
-    console.log('Reordering:', order.id);
+  const handleVisitStore = () => {
+    // Navegar para a loja do vendedor
+    const sellerId = order.items[0]?.sellerId;
+    if (sellerId) {
+      router.push(`/seller/${sellerId}`);
+    }
   };
 
   return (
-    <TouchableOpacity
-      onPress={handleViewOrder}
-      className="bg-cardBg-primary rounded-xl p-4 mb-4 shadow-sm border border-neutral-100"
-    >
+    <View className="bg-cardBg-primary rounded-xl p-4 mb-4 shadow-sm border border-neutral-100">
       {/* Header do pedido */}
       <View className="flex-row items-center justify-between mb-3">
         <View className="flex-row items-center">
@@ -129,13 +129,33 @@ export const OrderCard: React.FC<OrderCardProps> = ({
           <Text className="text-text-secondary text-sm font-medium ml-2">Ver Detalhes</Text>
         </TouchableOpacity>
         
+        {/* Botão de Avaliação - DESTAQUE MÁXIMO */}
+        {order.status === 'delivered' && (
+          <TouchableOpacity
+            onPress={handleViewOrder}
+            className="flex-row items-center bg-brand-500 px-5 py-3 rounded-xl shadow-lg"
+            style={{
+              shadowColor: '#FFA368',
+              shadowOffset: { width: 0, height: 3 },
+              shadowOpacity: 0.4,
+              shadowRadius: 6,
+              elevation: 6,
+            }}
+          >
+            <Ionicons name="star" size={18} color="white" />
+            <Text className="text-white text-base font-bold ml-2">Avaliar</Text>
+          </TouchableOpacity>
+        )}
+        
         {showReorderButton && order.status === 'delivered' && (
           <TouchableOpacity
-            onPress={handleReorder}
-            className="flex-row items-center bg-cta px-4 py-2 rounded-full"
+            onPress={handleVisitStore}
+            className="flex-row items-center bg-brand-100 px-4 py-2 rounded-lg border border-brand-200"
           >
-            <Ionicons name="refresh-outline" size={16} color="white" />
-            <Text className="text-white text-sm font-medium ml-2">Recomprar</Text>
+            <Text className="text-brand-500">
+              <Ionicons name="storefront-outline" size={16} color="currentColor" />
+            </Text>
+            <Text className="text-brand-600 text-sm font-semibold ml-2">Visitar Loja</Text>
           </TouchableOpacity>
         )}
 
@@ -148,6 +168,6 @@ export const OrderCard: React.FC<OrderCardProps> = ({
           </TouchableOpacity>
         )}
       </View>
-    </TouchableOpacity>
+    </View>
   );
 }; 

@@ -172,9 +172,9 @@ export const useOrders = () => {
 export const useOrder = (orderId: string) => {
   const { user } = useAuthSupabase();
   
-  return useQuery({
+  return useQuery<Order | null>({
     queryKey: ['order', orderId, user?.id],
-    queryFn: async () => {
+    queryFn: async (): Promise<Order | null> => {
       if (!user?.id || !orderId) {
         return null; // Retorna null para usuários não autenticados
       }
@@ -258,7 +258,13 @@ export const useOrder = (orderId: string) => {
         throw error;
       }
 
-      return mapSupabaseOrderToMock(data);
+      if (!data) {
+        console.log('⚠️ Pedido não encontrado:', orderId);
+        return null;
+      }
+
+      const mappedOrder = mapSupabaseOrderToMock(data);
+      return mappedOrder;
     },
     enabled: !!user?.id && !!orderId,
     staleTime: 5 * 60 * 1000,
