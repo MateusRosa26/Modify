@@ -56,26 +56,10 @@ export const useAuthNavigation = () => {
 
   // Funções específicas para funcionalidades que requerem autenticação
   const navigateToProfile = async () => {
-    console.log("🎯 navigateToProfile chamado - forçando verificação de auth...");
-    
-    // Forçar verificação de autenticação antes de decidir
-    await forceAuthCheck();
-    
-    // Aguardar um pouco para o estado atualizar
-    await new Promise(resolve => setTimeout(resolve, 100));
-    
-    console.log("🎯 Estado após verificação:", {
-      isAuthenticated,
-      user: user ? `ID: ${user.id}, Email: ${user.email}` : "null"
-    });
-
     if (!isAuthenticated) {
-      console.log("❌ Usuário não autenticado - mostrando modal");
       setShowAuthModal(true);
       return;
     }
-
-    console.log("✅ Usuário autenticado - verificando tipo de usuário");
 
     // Se está autenticado, verificar o tipo de usuário
     try {
@@ -85,25 +69,18 @@ export const useAuthNavigation = () => {
         .eq("id", user?.id)
         .single();
 
-      console.log("📊 Dados do perfil:", { userProfile, error });
-
       if (error) {
-        console.log("❌ Erro ao buscar tipo de usuário:", error);
-        // Se não conseguir buscar o perfil, redireciona para home
         router.push("/home");
         return;
       }
 
       // Redirecionar baseado no tipo de usuário
       if (userProfile?.user_type === "SELLER") {
-        console.log("🛍️ Redirecionando para seller-dashboard");
         router.push("/seller-dashboard");
       } else {
-        console.log("👤 Redirecionando para user profile");
         router.push("/user");
       }
     } catch (error) {
-      console.log("❌ Erro ao verificar tipo de usuário:", error);
       router.push("/user");
     }
   };
@@ -134,7 +111,6 @@ export const useAuthNavigation = () => {
 
   // Função para navegar sem login (limpa cache de autenticação)
   const navigateWithoutLogin = async (route: string) => {
-    console.log("🚀 Navegando sem login para:", route);
     await clearAuthCache();
     router.push(route as any);
   };

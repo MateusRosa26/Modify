@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
+import { useAuthSupabase } from '../../hooks/use-auth-supabase';
 import { 
   ScrollView, 
   View, 
@@ -6,12 +7,21 @@ import {
   TouchableOpacity, 
   TextInput, 
   Alert,
-  Modal
+  Modal,
+  ActivityIndicator
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { SafeLayout } from '../../components/SafeLayout';
-import { useAuth } from '../../hooks/use-auth';
+// Removido useAuth - usando apenas Supabase
+import { 
+  useSupportTickets, 
+  useSupportCategories, 
+  useCreateSupportTicket,
+  SupportTicket,
+  SupportCategory
+} from '../../hooks/use-support-tickets';
+import { useOrders } from '../../hooks/use-orders-support';
 
 // Dados do FAQ
 const faqCategories = [
@@ -204,7 +214,7 @@ const ticketCategories = [
 
 export default function SupportPage() {
   const router = useRouter();
-  const { user } = useAuth();
+  const { user } = useAuthSupabase();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [expandedQuestion, setExpandedQuestion] = useState<string | null>(null);
@@ -215,6 +225,12 @@ export default function SupportPage() {
     description: '',
     orderId: ''
   });
+
+  // Hooks do Supabase
+  const { data: tickets = [], isLoading: ticketsLoading, error: ticketsError } = useSupportTickets();
+  const { data: categories = [], isLoading: categoriesLoading } = useSupportCategories();
+  const { data: orders = [], isLoading: ordersLoading } = useOrders();
+  const createTicketMutation = useCreateSupportTicket();
 
   // Filtrar perguntas baseado na busca
   const filteredQuestions = faqCategories.flatMap(category => 
@@ -232,23 +248,33 @@ export default function SupportPage() {
     recentOrders: [] // Será preenchido com dados reais quando implementarmos
   };
 
-  const handleCreateTicket = () => {
+  const handleCreateTicket = async () => {
     if (!ticketData.category || !ticketData.subject || !ticketData.description) {
       Alert.alert('Erro', 'Por favor, preencha todos os campos obrigatórios.');
       return;
     }
 
-    // TODO: Implementar criação de ticket
-    console.log('Creating ticket:', {
-      ...ticketData,
-      user: userData
-    });
+    try {
+      await createTicketMutation.mutateAsync({
+        category_id: ticketData.category,
+        subject: ticketData.subject,
+        description: ticketData.description,
+        order_id: ticketData.orderId || undefined,
+        priority: 'medium'
+      });
 
-    Alert.alert(
-      'Ticket Criado',
-      'Seu ticket foi criado com sucesso! Você receberá uma confirmação por email.',
-      [{ text: 'OK', onPress: () => setShowTicketModal(false) }]
-    );
+      Alert.alert(
+        'Ticket Criado',
+        'Seu ticket foi criado com sucesso! Você receberá uma confirmação por email.',
+        [{ text: 'OK', onPress: () => {
+          setShowTicketModal(false);
+          setTicketData({ category: '', subject: '', description: '', orderId: '' });
+        }}]
+      );
+    } catch (error) {
+      console.error('Erro ao criar ticket:', error);
+      Alert.alert('Erro', 'Não foi possível criar o ticket. Tente novamente.');
+    }
   };
 
   return (
@@ -392,75 +418,96 @@ export default function SupportPage() {
 
         {/* Meus Tickets Section */}
         <View className="px-5 mb-6">
-          <View className="flex-row items-center justify-between mb-4">
-            <Text className="text-lg font-semibold text-text-primary">
-              Meus Tickets
-            </Text>
-            <TouchableOpacity
-              onPress={() => setShowTicketModal(true)}
-              className="bg-cta px-4 py-2 rounded-full flex-row items-center"
-            >
-              <Ionicons name="add" size={16} color="white" />
-              <Text className="text-white font-medium ml-1 text-sm">
-                Novo
-              </Text>
-            </TouchableOpacity>
-          </View>
-
-          {/* Estado vazio - sem tickets */}
-          <View className="bg-neutral-50 rounded-xl p-6 items-center">
-            <View className="w-16 h-16 bg-neutral-200 rounded-full items-center justify-center mb-4">
-              <Ionicons name="ticket-outline" size={32} color="#737373" />
-            </View>
-            <Text className="text-lg font-semibold text-text-primary mb-2">
-              Nenhum ticket encontrado
-            </Text>
-            <Text className="text-text-muted text-center mb-4">
-              Você ainda não criou nenhum ticket de suporte.
-            </Text>
-            <TouchableOpacity 
-              onPress={() => setShowTicketModal(true)}
-              className="bg-cta px-6 py-3 rounded-full"
-            >
-              <Text className="text-white font-medium">
-                Criar Primeiro Ticket
-              </Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-
-        {/* Criar Novo Ticket Section */}
-        <View className="px-5 mb-8">
           <Text className="text-lg font-semibold text-text-primary mb-4">
-            Ainda precisa de ajuda?
+            Meus Tickets
           </Text>
-          
-          <View className="bg-brand-50 rounded-xl p-6 border border-brand-100">
-            <View className="items-center">
-              <View className="w-16 h-16 bg-brand-100 rounded-full items-center justify-center mb-4">
-                <Ionicons name="chatbubbles-outline" size={32} color="#E6A57E" />
+
+          {ticketsLoading ? (
+            <View className="bg-neutral-50 rounded-xl p-6 items-center">
+              <ActivityIndicator size="large" color="#E6A57E" />
+              <Text className="text-text-muted mt-2">Carregando tickets...</Text>
+            </View>
+          ) : ticketsError ? (
+            <View className="bg-red-50 rounded-xl p-6 items-center">
+              <Ionicons name="alert-circle-outline" size={32} color="#EF4444" />
+              <Text className="text-red-600 font-medium mt-2">Erro ao carregar tickets</Text>
+              <Text className="text-red-500 text-sm text-center mt-1">
+                Tente novamente mais tarde
+              </Text>
+            </View>
+          ) : tickets.length === 0 ? (
+            <View className="bg-neutral-50 rounded-xl p-6 items-center">
+              <View className="w-16 h-16 bg-neutral-200 rounded-full items-center justify-center mb-4">
+                <Ionicons name="ticket-outline" size={32} color="#737373" />
               </View>
-              
-              <Text className="text-xl font-bold text-brand-500 mb-2">
-                Não encontrou sua resposta?
+              <Text className="text-lg font-semibold text-text-primary mb-2">
+                Nenhum ticket encontrado
               </Text>
-              
-              <Text className="text-text-muted text-center mb-6">
-                Nossa equipe de suporte está pronta para ajudar você
+              <Text className="text-text-muted text-center mb-4">
+                Você ainda não criou nenhum ticket de suporte.
               </Text>
-              
-              <TouchableOpacity
+              <TouchableOpacity 
                 onPress={() => setShowTicketModal(true)}
-                className="bg-cta px-8 py-3 rounded-full flex-row items-center"
+                className="bg-cta px-6 py-3 rounded-full"
               >
-                <Ionicons name="add-circle-outline" size={20} color="white" />
-                <Text className="text-white font-medium ml-2">
+                <Text className="text-white font-medium">
                   Criar Novo Ticket
                 </Text>
               </TouchableOpacity>
             </View>
-          </View>
+          ) : (
+            <View className="space-y-3">
+              {tickets.map((ticket) => (
+                <TouchableOpacity
+                  key={ticket.id}
+                  className="bg-background-surface rounded-xl p-4 border border-neutral-200"
+                >
+                  <View className="flex-row items-center justify-between mb-2">
+                    <Text className="text-text-primary font-medium flex-1">
+                      {ticket.subject}
+                    </Text>
+                    <View className={`px-2 py-1 rounded-full ${
+                      ticket.status === 'open' ? 'bg-blue-100' :
+                      ticket.status === 'in_progress' ? 'bg-yellow-100' :
+                      ticket.status === 'resolved' ? 'bg-green-100' :
+                      'bg-gray-100'
+                    }`}>
+                      <Text className={`text-xs font-medium ${
+                        ticket.status === 'open' ? 'text-blue-600' :
+                        ticket.status === 'in_progress' ? 'text-yellow-600' :
+                        ticket.status === 'resolved' ? 'text-green-600' :
+                        'text-gray-600'
+                      }`}>
+                        {ticket.status === 'open' ? 'Aberto' :
+                         ticket.status === 'in_progress' ? 'Em Andamento' :
+                         ticket.status === 'resolved' ? 'Resolvido' :
+                         ticket.status === 'closed' ? 'Fechado' : 'Aguardando'}
+                      </Text>
+                    </View>
+                  </View>
+                  
+                  <Text className="text-text-secondary text-sm mb-2">
+                    #{ticket.ticket_number}
+                  </Text>
+                  
+                  <Text className="text-text-muted text-xs">
+                    {new Date(ticket.created_at).toLocaleDateString('pt-BR')}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+              
+              <TouchableOpacity 
+                onPress={() => setShowTicketModal(true)}
+                className="bg-cta px-6 py-3 rounded-full items-center mt-4"
+              >
+                <Text className="text-white font-medium">
+                  Criar Novo Ticket
+                </Text>
+              </TouchableOpacity>
+            </View>
+          )}
         </View>
+
       </ScrollView>
 
       {/* Modal de Criação de Ticket */}
@@ -496,32 +543,39 @@ export default function SupportPage() {
               <Text className="text-text-primary font-medium mb-3">
                 Categoria *
               </Text>
-              <View className="flex-row flex-wrap">
-                {ticketCategories.map((category) => (
-                  <TouchableOpacity
-                    key={category.id}
-                    onPress={() => setTicketData({...ticketData, category: category.id})}
-                    className={`flex-row items-center px-4 py-2 rounded-full mr-2 mb-2 border ${
-                      ticketData.category === category.id 
-                        ? 'bg-brand-100 border-brand-300' 
-                        : 'bg-background-surface border-neutral-200'
-                    }`}
-                  >
-                    <Ionicons 
-                      name={category.icon as any} 
-                      size={16} 
-                      color={ticketData.category === category.id ? '#E6A57E' : '#6B7280'} 
-                    />
-                    <Text className={`ml-2 text-sm ${
-                      ticketData.category === category.id 
-                        ? 'text-brand-600 font-medium' 
-                        : 'text-text-secondary'
-                    }`}>
-                      {category.title}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
+              {categoriesLoading ? (
+                <View className="flex-row items-center justify-center py-4">
+                  <ActivityIndicator size="small" color="#E6A57E" />
+                  <Text className="text-text-muted ml-2">Carregando categorias...</Text>
+                </View>
+              ) : (
+                <View className="flex-row flex-wrap">
+                  {categories.map((category) => (
+                    <TouchableOpacity
+                      key={category.id}
+                      onPress={() => setTicketData({...ticketData, category: category.id})}
+                      className={`flex-row items-center px-4 py-2 rounded-full mr-2 mb-2 border ${
+                        ticketData.category === category.id 
+                          ? 'bg-brand-100 border-brand-300' 
+                          : 'bg-background-surface border-neutral-200'
+                      }`}
+                    >
+                      <Ionicons 
+                        name={category.icon as any} 
+                        size={16} 
+                        color={ticketData.category === category.id ? '#E6A57E' : '#6B7280'} 
+                      />
+                      <Text className={`ml-2 text-sm ${
+                        ticketData.category === category.id 
+                          ? 'text-brand-600 font-medium' 
+                          : 'text-text-secondary'
+                      }`}>
+                        {category.name}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              )}
             </View>
 
             {/* Pedido Relacionado (Opcional) */}
@@ -529,17 +583,58 @@ export default function SupportPage() {
               <Text className="text-text-primary font-medium mb-3">
                 Pedido relacionado (opcional)
               </Text>
-              <View className="bg-background-surface rounded-xl border border-neutral-200">
-                <View className="p-4 items-center">
-                  <Ionicons name="bag-outline" size={32} color="#9CA3AF" />
-                  <Text className="text-text-muted text-center mt-2">
-                    Nenhum pedido encontrado
-                  </Text>
-                  <Text className="text-text-muted text-sm text-center">
-                    Esta funcionalidade será implementada em breve
-                  </Text>
+              {ordersLoading ? (
+                <View className="bg-background-surface rounded-xl border border-neutral-200 p-4 items-center">
+                  <ActivityIndicator size="small" color="#E6A57E" />
+                  <Text className="text-text-muted mt-2">Carregando pedidos...</Text>
                 </View>
-              </View>
+              ) : orders.length === 0 ? (
+                <View className="bg-background-surface rounded-xl border border-neutral-200">
+                  <View className="p-4 items-center">
+                    <Ionicons name="bag-outline" size={32} color="#9CA3AF" />
+                    <Text className="text-text-muted text-center mt-2">
+                      Nenhum pedido encontrado
+                    </Text>
+                    <Text className="text-text-muted text-sm text-center">
+                      Você ainda não fez nenhum pedido
+                    </Text>
+                  </View>
+                </View>
+              ) : (
+                <View className="bg-background-surface rounded-xl border border-neutral-200">
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} className="p-2">
+                    <View className="flex-row space-x-2">
+                      {orders.map((order) => (
+                        <TouchableOpacity
+                          key={order.id}
+                          onPress={() => setTicketData({...ticketData, orderId: order.id})}
+                          className={`p-3 rounded-lg border min-w-[120px] ${
+                            ticketData.orderId === order.id 
+                              ? 'bg-brand-100 border-brand-300' 
+                              : 'bg-white border-neutral-200'
+                          }`}
+                        >
+                          <Text className={`text-sm font-medium ${
+                            ticketData.orderId === order.id ? 'text-brand-600' : 'text-text-primary'
+                          }`}>
+                            #{order.order_number || order.id.slice(0, 8)}
+                          </Text>
+                          <Text className={`text-xs mt-1 ${
+                            ticketData.orderId === order.id ? 'text-brand-500' : 'text-text-secondary'
+                          }`}>
+                            {new Date(order.created_at).toLocaleDateString('pt-BR')}
+                          </Text>
+                          <Text className={`text-xs mt-1 ${
+                            ticketData.orderId === order.id ? 'text-brand-500' : 'text-text-muted'
+                          }`}>
+                            R$ {order.total_amount?.toFixed(2) || '0,00'}
+                          </Text>
+                        </TouchableOpacity>
+                      ))}
+                    </View>
+                  </ScrollView>
+                </View>
+              )}
             </View>
 
             {/* Assunto */}
@@ -575,11 +670,23 @@ export default function SupportPage() {
             {/* Botão de Envio */}
             <TouchableOpacity
               onPress={handleCreateTicket}
-              className="bg-cta py-4 rounded-xl items-center"
+              disabled={createTicketMutation.isPending}
+              className={`py-4 rounded-xl items-center ${
+                createTicketMutation.isPending ? 'bg-gray-400' : 'bg-cta'
+              }`}
             >
-              <Text className="text-white font-semibold text-lg">
-                Enviar Ticket
-              </Text>
+              {createTicketMutation.isPending ? (
+                <View className="flex-row items-center">
+                  <ActivityIndicator size="small" color="white" />
+                  <Text className="text-white font-semibold text-lg ml-2">
+                    Enviando...
+                  </Text>
+                </View>
+              ) : (
+                <Text className="text-white font-semibold text-lg">
+                  Enviar Ticket
+                </Text>
+              )}
             </TouchableOpacity>
           </ScrollView>
         </SafeLayout>

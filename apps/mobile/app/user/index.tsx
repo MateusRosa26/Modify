@@ -59,18 +59,10 @@ const navigationItems = [
   {
     id: "support",
     title: "Suporte",
-    subtitle: "Central de ajuda e chat",
+    subtitle: "Central de ajuda e tickets",
     icon: "headset-outline",
     route: "/user/support",
     color: "#F59E0B",
-  },
-  {
-    id: "tickets",
-    title: "Meus Tickets",
-    subtitle: "Acompanhe seus tickets de suporte",
-    icon: "ticket-outline",
-    route: "/user/support",
-    color: "#10B981",
   },
   {
     id: "legal",
@@ -249,8 +241,8 @@ export default function UserProfile() {
           joinedDate: profile.created_at,
           verified: profile.is_verified,
           preferences: {
-            language: profile.preferred_language || "pt",
-            currency: profile.preferred_currency || "BRL",
+            language: (profile.preferred_language as "es" | "pt" | "en") || "pt",
+            currency: (profile.preferred_currency as "BRL" | "USD" | "EUR") || "BRL",
             notifications: {
               email: profile.email_notifications || true,
               push: true,

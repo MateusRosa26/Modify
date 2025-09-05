@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "../lib/supabase";
+import { useAuthSupabase } from "./use-auth-supabase";
 
 export interface SellerDashboardReview {
   id: string;
@@ -21,18 +22,18 @@ export interface SellerDashboardReview {
 }
 
 export function useSellerDashboardReviews() {
+  const { user } = useAuthSupabase();
+
   const {
     data: reviews,
     isLoading,
     error,
     refetch,
   } = useQuery({
-    queryKey: ["seller-dashboard-reviews"],
+    queryKey: ["seller-dashboard-reviews", user?.id],
     queryFn: async (): Promise<SellerDashboardReview[]> => {
       console.log("📊 Buscando avaliações para dashboard do vendedor");
 
-      // Buscar o ID do vendedor logado
-      const { data: { user } } = await supabase.auth.getUser();
       if (!user) {
         throw new Error("Usuário não autenticado");
       }
@@ -110,6 +111,7 @@ export function useSellerDashboardReviews() {
       console.log(`✅ ${dashboardReviews.length} avaliações encontradas para o dashboard`);
       return dashboardReviews;
     },
+    enabled: !!user,
     staleTime: 2 * 60 * 1000, // 2 minutos
     gcTime: 10 * 60 * 1000, // 10 minutos
     retry: 2,

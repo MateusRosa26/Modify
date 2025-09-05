@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "../lib/supabase";
+import { useAuthSupabase } from "./use-auth-supabase";
 
 export interface SellerStats {
   totalSales: number;
@@ -42,6 +43,7 @@ export interface SellerProduct {
 
 export const useSellerDashboard = () => {
   const queryClient = useQueryClient();
+  const { user } = useAuthSupabase();
 
   // Buscar estatísticas do vendedor
   const {
@@ -49,13 +51,10 @@ export const useSellerDashboard = () => {
     isLoading: isLoadingStats,
     error: statsError,
   } = useQuery({
-    queryKey: ["seller", "stats"],
+    queryKey: ["seller", "stats", user?.id],
     queryFn: async (): Promise<SellerStats> => {
       console.log("📊 Buscando estatísticas do vendedor...");
 
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
       if (!user) {
         throw new Error("Usuário não autenticado");
       }
@@ -130,6 +129,7 @@ export const useSellerDashboard = () => {
         };
       }
     },
+    enabled: !!user,
   });
 
   // Buscar pedidos recentes
@@ -138,13 +138,10 @@ export const useSellerDashboard = () => {
     isLoading: isLoadingOrders,
     error: ordersError,
   } = useQuery({
-    queryKey: ["seller", "recent-orders"],
+    queryKey: ["seller", "recent-orders", user?.id],
     queryFn: async (): Promise<SellerOrder[]> => {
       console.log("📦 Buscando pedidos recentes...");
 
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
       if (!user) {
         throw new Error("Usuário não autenticado");
       }
@@ -226,6 +223,7 @@ export const useSellerDashboard = () => {
         ];
       }
     },
+    enabled: !!user,
   });
 
   // Buscar produtos do vendedor
@@ -234,13 +232,10 @@ export const useSellerDashboard = () => {
     isLoading: isLoadingProducts,
     error: productsError,
   } = useQuery({
-    queryKey: ["seller", "products"],
+    queryKey: ["seller", "products", user?.id],
     queryFn: async (): Promise<SellerProduct[]> => {
       console.log("🛍️ Buscando produtos do vendedor...");
 
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
       if (!user) {
         throw new Error("Usuário não autenticado");
       }
@@ -280,9 +275,6 @@ export const useSellerDashboard = () => {
     mutationFn: async () => {
       console.log("🔄 Atualizando usuário para vendedor...");
 
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
       if (!user) {
         throw new Error("Usuário não autenticado");
       }

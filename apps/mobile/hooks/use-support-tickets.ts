@@ -1,0 +1,219 @@
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { supabase } from '../lib/supabase';
+
+export interface SupportCategory {
+  id: string;
+  name: string;
+  description?: string;
+  icon?: string;
+  color?: string;
+  is_active: boolean;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SupportTicket {
+  id: string;
+  ticket_number: string;
+  user_id: string;
+  category_id?: string;
+  subject: string;
+  description: string;
+  status: 'open' | 'in_progress' | 'waiting_user' | 'resolved' | 'closed';
+  priority: 'low' | 'medium' | 'high' | 'urgent';
+  order_id?: string;
+  assigned_to?: string;
+  resolution?: string;
+  resolved_at?: string;
+  closed_at?: string;
+  created_at: string;
+  updated_at: string;
+  category?: SupportCategory;
+  messages_count?: number;
+  last_message_at?: string;
+}
+
+export interface SupportMessage {
+  id: string;
+  ticket_id: string;
+  sender_id: string;
+  sender_type: 'user' | 'support';
+  message: string;
+  is_internal: boolean;
+  attachments: any[];
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CreateTicketData {
+  category_id: string;
+  subject: string;
+  description: string;
+  order_id?: string;
+  priority?: 'low' | 'medium' | 'high' | 'urgent';
+}
+
+export interface CreateMessageData {
+  ticket_id: string;
+  message: string;
+  attachments?: any[];
+}
+
+// Hook para buscar categorias de suporte
+export function useSupportCategories() {
+  return useQuery({
+    queryKey: ['support-categories'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('support_categories')
+        .select('*')
+        .eq('is_active', true)
+        .order('sort_order', { ascending: true });
+
+      if (error) throw error;
+      return data as SupportCategory[];
+    },
+  });
+}
+
+// Hook para buscar tickets do usuário
+export function useSupportTickets() {
+  return useQuery({
+    queryKey: ['support-tickets'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('support_tickets')
+        .select(`
+          *,
+          category:support_categories(*)
+        `)
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+      return data as SupportTicket[];
+    },
+  });
+}
+
+// Hook para buscar um ticket específico
+export function useSupportTicket(ticketId: string) {
+  return useQuery({
+    queryKey: ['support-ticket', ticketId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('support_tickets')
+        .select(`
+          *,
+          category:support_categories(*)
+        `)
+        .eq('id', ticketId)
+        .single();
+
+      if (error) throw error;
+      return data as SupportTicket;
+    },
+    enabled: !!ticketId,
+  });
+}
+
+// Hook para buscar mensagens de um ticket
+export function useSupportMessages(ticketId: string) {
+  return useQuery({
+    queryKey: ['support-messages', ticketId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('support_messages')
+        .select('*')
+        .eq('ticket_id', ticketId)
+        .order('created_at', { ascending: true });
+
+      if (error) throw error;
+      return data as SupportMessage[];
+    },
+    enabled: !!ticketId,
+  });
+}
+
+// Hook para criar um novo ticket
+export function useCreateSupportTicket() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (ticketData: CreateTicketData) => {
+      const { data, error } = await supabase
+        .from('support_tickets')
+        .insert([ticketData])
+        .select()
+        .single();
+
+      if (error) throw error;
+      return data as SupportTicket;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['support-tickets'] });
+    },
+  });
+}
+
+// Hook para criar uma nova mensagem
+export function useCreateSupportMessage() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (messageData: CreateMessageData) => {
+      const { data, error } = await supabase
+        .from('support_messages')
+        .insert([{
+          ...messageData,
+          sender_type: 'user',
+          is_internal: false,
+        }])
+        .select()
+        .single();
+
+      if (error) throw error;
+      return data as SupportMessage;
+    },
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['support-messages', variables.ticket_id] });
+      queryClient.invalidateQueries({ queryKey: ['support-tickets'] });
+    },
+  });
+}
+
+// Hook para atualizar status do ticket
+export function useUpdateTicketStatus() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ 
+      ticketId, 
+      status 
+    }: { 
+      ticketId: string; 
+      status: SupportTicket['status'] 
+    }) => {
+      const updateData: any = { status };
+      
+      if (status === 'resolved') {
+        updateData.resolved_at = new Date().toISOString();
+      } else if (status === 'closed') {
+        updateData.closed_at = new Date().toISOString();
+      }
+
+      const { data, error } = await supabase
+        .from('support_tickets')
+        .update(updateData)
+        .eq('id', ticketId)
+        .select()
+        .single();
+
+      if (error) throw error;
+      return data as SupportTicket;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['support-tickets'] });
+    },
+  });
+}

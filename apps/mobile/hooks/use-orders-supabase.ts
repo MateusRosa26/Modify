@@ -303,8 +303,8 @@ export const useCancelOrder = () => {
       console.log('✅ Pedido cancelado:', orderId);
       
       // Invalidar queries relacionadas
-      queryClient.invalidateQueries({ queryKey: ['orders', user?.id] });
-      queryClient.invalidateQueries({ queryKey: ['order', orderId, user?.id] });
+      queryClient.invalidateQueries({ queryKey: ['orders'] });
+      queryClient.invalidateQueries({ queryKey: ['order', orderId] });
     },
     onError: (error) => {
       console.error('❌ Erro ao cancelar pedido:', error);
@@ -325,7 +325,7 @@ export const useUpdateOrderStatus = () => {
       orderId: string; 
       status: string; 
     }) => {
-      if (!user?.id) {
+      if (!user) {
         throw new Error('Usuário não autenticado');
       }
 
@@ -348,8 +348,8 @@ export const useUpdateOrderStatus = () => {
       console.log('✅ Status do pedido atualizado:', orderId);
       
       // Invalidar queries relacionadas
-      queryClient.invalidateQueries({ queryKey: ['orders', user?.id] });
-      queryClient.invalidateQueries({ queryKey: ['order', orderId, user?.id] });
+      queryClient.invalidateQueries({ queryKey: ['orders'] });
+      queryClient.invalidateQueries({ queryKey: ['order', orderId] });
     },
     onError: (error) => {
       console.error('❌ Erro ao atualizar status do pedido:', error);

@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "../lib/supabase";
+import { useAuthSupabase } from "./use-auth-supabase";
 
 export interface UserProfile {
   id: string;
@@ -25,6 +26,7 @@ export interface UserProfile {
 
 export const useProfile = () => {
   const queryClient = useQueryClient();
+  const { user } = useAuthSupabase();
 
   // Buscar perfil do usuário atual
   const {
@@ -32,13 +34,10 @@ export const useProfile = () => {
     isLoading,
     error,
   } = useQuery({
-    queryKey: ["profile"],
+    queryKey: ["profile", user?.id],
     queryFn: async () => {
       console.log("🔍 Buscando perfil do usuário...");
 
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
       if (!user) {
         console.log("❌ Usuário não autenticado");
         return null; // Retorna null ao invés de erro para usuários não autenticados
@@ -60,6 +59,7 @@ export const useProfile = () => {
       console.log("✅ Perfil encontrado:", data);
       return data as UserProfile;
     },
+    enabled: !!user,
     retry: false, // Não tentar novamente se usuário não estiver autenticado
   });
 
@@ -68,9 +68,6 @@ export const useProfile = () => {
     mutationFn: async (updates: Partial<UserProfile>) => {
       console.log("🔄 Atualizando perfil com:", updates);
 
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
       if (!user) throw new Error("Usuário não autenticado");
 
       const { data, error } = await supabase

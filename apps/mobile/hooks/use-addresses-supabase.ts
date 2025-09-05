@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "../lib/supabase";
+import { useAuthSupabase } from "./use-auth-supabase";
 
 // Interface baseada na estrutura REAL do Supabase
 export interface Address {
@@ -39,6 +40,7 @@ export interface UpdateAddressData extends Partial<CreateAddressData> {}
 
 export function useAddresses() {
   const queryClient = useQueryClient();
+  const { user } = useAuthSupabase();
 
   // 1. READ - Buscar endereços do usuário
   const {
@@ -47,13 +49,10 @@ export function useAddresses() {
     error,
     refetch,
   } = useQuery({
-    queryKey: ["addresses"],
+    queryKey: ["addresses", user?.id],
     queryFn: async (): Promise<Address[]> => {
       console.log("🔍 Buscando endereços do usuário...");
 
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
       if (!user) {
         throw new Error("Usuário não autenticado");
       }
@@ -73,6 +72,7 @@ export function useAddresses() {
       console.log(`✅ ${data?.length || 0} endereços encontrados`);
       return data || [];
     },
+    enabled: !!user,
   });
 
   // 2. CREATE - Criar novo endereço
@@ -80,9 +80,6 @@ export function useAddresses() {
     mutationFn: async (addressData: CreateAddressData): Promise<Address> => {
       console.log("🔄 Criando novo endereço...", addressData);
 
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
       if (!user) {
         throw new Error("Usuário não autenticado");
       }
@@ -139,9 +136,6 @@ export function useAddresses() {
     }): Promise<Address> => {
       console.log("🔄 Atualizando endereço...", addressId, updates);
 
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
       if (!user) {
         throw new Error("Usuário não autenticado");
       }
@@ -185,9 +179,6 @@ export function useAddresses() {
     mutationFn: async (addressId: string): Promise<void> => {
       console.log("🗑️ Deletando endereço...", addressId);
 
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
       if (!user) {
         throw new Error("Usuário não autenticado");
       }
