@@ -429,7 +429,15 @@ export default function SellerDashboard() {
                <Text className="text-text-secondary font-medium mt-1">Avaliações</Text>
              </TouchableOpacity>
 
-            <View className="flex-1" />
+             <TouchableOpacity
+               className="bg-cardBg-primary border border-warning-300 rounded-xl p-4 flex-1 items-center"
+               onPress={() => router.push("/seller-dashboard/support")}
+             >
+               <Text className="text-warning-600">
+                 <Ionicons name="headset-outline" size={24} color="currentColor" />
+               </Text>
+               <Text className="text-warning-700 font-medium mt-1">Suporte</Text>
+             </TouchableOpacity>
           </View>
         </View>
       </ScrollView>
