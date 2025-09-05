@@ -24,24 +24,35 @@ Este documento compara nossa estratégia de analytics com as grandes marcas do m
 - **Vendas realizadas** → Quantos produtos foram vendidos
 - **Receita total** → Valor total das vendas
 - **Taxa de conversão** → % de visitas que viraram vendas
-- **Período**: Últimos 7/30 dias
+- **Ticket Medio** → valor medio por pedido
+- **Avaliação Media dos Clientes** → nota media dos reviews (geral todos os produtos da loja/loja) ultimos 90 dias
+- **Saldo a Receber** → valores de vendas ja aprovadas e pendentes de repasse. (exemplo: compras no credito)
+- **Período**: Últimos 7/30/60 dias
 
 ### **💎 PLANO PRO - COMPARATIVO**
 
 #### **Grandes Marcas:**
 - **Analytics avançadas** → Métricas detalhadas
-- **Períodos múltiplos** → 1/7/30/60/90 dias
+- **Períodos múltiplos** → 1/7/30/60/90 dias e periodo customizado limitado a 2 anos
 - **Insights automáticos** → Recomendações
 - **Comparativos** → Performance vs mercado
 - **Exportação** → Dados para análise externa
 
-#### **Modify (Nossa Estratégia Proposta):**
+#### **Modify (Nossa Estratégia Proposta):** (implementar na V2 do aplicativo)
 - **Tudo do Free** → Todas as métricas básicas
-- **Analytics avançadas** → Cart abandonment, repeat customers
-- **Períodos múltiplos** → 1/7/30/60/90 dias
-- **Insights automáticos** → Recomendações personalizadas
-- **Produtos top** → Performance individual
+- **Analytics avançadas** → Cart abandonment, repeat customers, churn (% de clientes que nao voltaram a comprar apos x tempo)
+- **Períodos múltiplos** → 1/7/30/60/90 dias e periodo customizado limitado a 2 anos
+- **Insights automáticos** → Recomendações personalizadas V2 estudar como fazer isso algoritimos leitura de avaliações etc.
+- **Produtos top** → Performance individual rankeada do melhor ao pior produto (algoritimo volume de vendas x volume financeiro)
+- **Taxa de Conversão por Produto** → Identificar quais itens tem melhor perfomance Vizualização x Vendas.
 - **Horários de pico** → Otimização temporal
+- **Funil de Vendas Completo** → Jornada do cliente, analise em % e numeros absolutos da jornada do cliente. Visitas a loja, visualização de item (Clicou em algum card de item), adição de itens no carrinho, revisão de pedidos (confirmação de dados dentro do carrinho antes de realizar o pagamento), pedidos concluidos (pedidos pagos). Neste funil da jornada do cliente é bom trazer um comparativo entre periodos, com os periodos podendo ser filtrados entre 7, 30, 60 e 90 dias. Analisando cada etapa da jornada do cliente e comparando com as métricas de um período anterior. Por exemplo : No mês atual teve 4% acima de pedidos concluidos do periodo anterior
+- **Analise de Ticket Medio por Categoria** → Entender onde ha maior potencial de upsell
+- **Retorno sobre Promoções** → Medir impacto de cupons e descontos aplicados (implementar em versões futuras V3 pra frente)
+- **Receita recorrente de Clientes Fieis** → % da receita vinda de clientes que ja compraram antes
+- **Comparativo de periodos** → Conseguir comparar evolução ou retrocesso atraves do camparativo de diferentes periodos (mes a mes ou semana a semana)
+- **% de Devoluções/troca** → Identificar quais produtos estão gerando mais devoluções/troca ordenado de mais problematico para menos
+
 
 ---
 
