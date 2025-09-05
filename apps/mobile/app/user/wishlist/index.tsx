@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { WishlistCard } from '../../../components/WishlistCard';
 import { useWishlist } from '../../../hooks/use-wishlist';
-// import { WishlistItem } from '../../../mock/types/user';
+// Tipo mockado removido - implementar com dados reais
 import { SafeLayout } from '../../../components/SafeLayout';
 
 const sortOptions = [

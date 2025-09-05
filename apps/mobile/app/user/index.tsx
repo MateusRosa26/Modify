@@ -93,7 +93,7 @@ export default function UserProfile() {
     handleAuthModalClose,
     navigateToOrders,
     navigateToWishlist,
-    navigateToChats,
+    // navigateToChats,
     navigateToAddresses
   } = useAuthNavigation();
   
@@ -188,9 +188,9 @@ export default function UserProfile() {
       case 'wishlist':
         navigateToWishlist();
         break;
-      case 'chats':
-        navigateToChats();
-        break;
+      // case 'chats':
+      //   navigateToChats();
+      //   break;
       case 'addresses':
         navigateToAddresses();
         break;
@@ -321,8 +321,8 @@ export default function UserProfile() {
 
           <View className="flex-row gap-3 mb-4">
             <TouchableOpacity
-              onPress={navigateToChats}
-              className="flex-1 bg-cardBg-primary rounded-xl p-4 shadow-sm border border-neutral-100 items-center"
+              onPress={() => {}}
+              className="flex-1 bg-cardBg-primary rounded-xl p-4 shadow-sm border border-neutral-100 items-center opacity-50"
             >
               <View className="w-14 h-14 bg-cta rounded-full items-center justify-center mb-3">
                 <Ionicons name="chatbubble-outline" size={28} color="white" />
