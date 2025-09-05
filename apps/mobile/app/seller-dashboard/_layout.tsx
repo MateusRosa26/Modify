@@ -18,7 +18,7 @@ function CustomNavbar() {
   ];
 
   return (
-    <View className="absolute bottom-0 left-0 right-0 bg-white border-t border-neutral-200 px-4 py-2">
+    <View className="absolute bottom-0 left-0 right-0 bg-background-surface px-4 py-3">
       <View className="flex-row justify-around items-center">
         {tabs.map((tab) => {
           const isActive = pathname === tab.path;
@@ -28,18 +28,23 @@ function CustomNavbar() {
               onPress={() => router.push(tab.path)}
               className="items-center py-2"
             >
-              <Ionicons
-                name={tab.icon as any}
-                size={24}
-                color={isActive ? '#E6A57E' : '#6B7280'}
-              />
+              <Text className={isActive ? 'text-brand-500' : 'text-neutral-500'}>
+                <Ionicons
+                  name={tab.icon as any}
+                  size={22}
+                  color="currentColor"
+                />
+              </Text>
               <Text
                 className={`text-xs font-medium mt-1 ${
-                  isActive ? 'text-brand-400' : 'text-neutral-500'
+                  isActive ? 'text-brand-500' : 'text-neutral-500'
                 }`}
               >
                 {tab.title}
               </Text>
+              {isActive && (
+                <View className="w-1 h-1 bg-brand-500 rounded-full mt-1" />
+              )}
             </TouchableOpacity>
           );
         })}

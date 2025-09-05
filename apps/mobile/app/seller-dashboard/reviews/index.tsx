@@ -9,6 +9,7 @@ import {
 import { useRouter } from 'expo-router';
 import { useSellerDashboardReviews } from '../../../hooks/use-seller-dashboard-reviews';
 import { SellerDashboardReviewCard } from '../../../components/SellerDashboardReviewCard';
+import { SafeLayout } from '../../../components/SafeLayout';
 import { Ionicons } from '@expo/vector-icons';
 
 export default function SellerDashboardReviewsScreen() {
@@ -28,7 +29,7 @@ export default function SellerDashboardReviewsScreen() {
   // Estado vazio quando não há avaliações
   if (!isLoading && reviews.length === 0) {
     return (
-      <View className="flex-1 bg-background">
+      <SafeLayout className="flex-1 bg-background">
         {/* Header */}
         <View className="bg-background-surface px-4 py-6 border-b border-neutral-100">
           <View className="flex-row items-center justify-between">
@@ -55,13 +56,13 @@ export default function SellerDashboardReviewsScreen() {
             Quando os clientes avaliarem seus produtos, elas aparecerão aqui.
           </Text>
         </View>
-      </View>
+      </SafeLayout>
     );
   }
 
   if (error) {
     return (
-      <View className="flex-1 bg-background items-center justify-center p-4">
+      <SafeLayout className="flex-1 bg-background items-center justify-center p-4">
         <View className="w-20 h-20 bg-error-100 rounded-full items-center justify-center mb-6">
           <Text className="text-error-500">
             <Ionicons name="alert-circle-outline" size={40} color="currentColor" />
@@ -75,13 +76,13 @@ export default function SellerDashboardReviewsScreen() {
         >
           <Text className="text-white font-medium">Tentar Novamente</Text>
         </TouchableOpacity>
-      </View>
+      </SafeLayout>
     );
   }
 
   if (isLoading) {
     return (
-      <View className="flex-1 bg-background">
+      <SafeLayout className="flex-1 bg-background">
         {/* Header */}
         <View className="bg-background-surface px-4 py-6 border-b border-neutral-100">
           <View className="flex-row items-center justify-between">
@@ -103,12 +104,12 @@ export default function SellerDashboardReviewsScreen() {
           </View>
           <Text className="text-text-primary font-medium">Carregando avaliações...</Text>
         </View>
-      </View>
+      </SafeLayout>
     );
   }
 
   return (
-    <View className="flex-1 bg-background">
+    <SafeLayout className="flex-1 bg-background">
       {/* Header */}
       <View className="bg-background-surface px-4 py-6 border-b border-neutral-100">
         <View className="flex-row items-center justify-between">
@@ -150,6 +151,6 @@ export default function SellerDashboardReviewsScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ padding: 16, paddingBottom: 100 }}
       />
-    </View>
+    </SafeLayout>
   );
 }

@@ -434,48 +434,6 @@ export default function SellerDashboard() {
         </View>
       </ScrollView>
       
-      {/* Navbar customizada - Integrada ao SafeLayout */}
-      <View className="h-[68px] bg-background-surface flex-row items-center justify-around border-t border-neutral-200 shadow-lg">
-        <TouchableOpacity
-          className="items-center flex-1 py-2"
-          onPress={() => router.push("/seller-dashboard")}
-        >
-          <Ionicons name="home-outline" size={24} color="#E6A57E" />
-          <Text className="text-xs font-medium mt-1 text-brand-400">Dashboard</Text>
-        </TouchableOpacity>
-        
-        <TouchableOpacity
-          className="items-center flex-1 py-2"
-          onPress={() => router.push("/seller-dashboard/products")}
-        >
-          <Ionicons name="cube-outline" size={24} color="#6B7280" />
-          <Text className="text-xs font-medium mt-1 text-neutral-500">Produtos</Text>
-        </TouchableOpacity>
-        
-        <TouchableOpacity
-          className="items-center flex-1 py-2"
-          onPress={() => router.push("/seller-dashboard/pricing")}
-        >
-          <Ionicons name="card-outline" size={24} color="#6B7280" />
-          <Text className="text-xs font-medium mt-1 text-neutral-500">Planos</Text>
-        </TouchableOpacity>
-        
-        <TouchableOpacity
-          className="items-center flex-1 py-2"
-          onPress={() => router.push("/seller-dashboard/guide")}
-        >
-          <Ionicons name="book-outline" size={24} color="#6B7280" />
-          <Text className="text-xs font-medium mt-1 text-neutral-500">Guia</Text>
-        </TouchableOpacity>
-        
-        <TouchableOpacity
-          className="items-center flex-1 py-2"
-          onPress={() => router.push("/seller-dashboard/analytics")}
-        >
-          <Ionicons name="analytics-outline" size={24} color="#6B7280" />
-          <Text className="text-xs font-medium mt-1 text-neutral-500">Analytics</Text>
-        </TouchableOpacity>
-      </View>
     </SafeLayout>
   );
 }
