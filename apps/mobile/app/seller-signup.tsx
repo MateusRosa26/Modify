@@ -52,25 +52,25 @@ export default function SellerSignUp() {
   
   // Estados do formulário
   const [currentStep, setCurrentStep] = useState(1);
+  const [tipoVendedor, setTipoVendedor] = useState<'PESSOA_FISICA' | 'PESSOA_JURIDICA'>('PESSOA_FISICA');
   const [formData, setFormData] = useState({
-    // Etapa 1: Dados Pessoais
+    // Etapa 1: Dados Pessoais/Empresa
     email: "",
     fullName: "",
     phone: "",
     address: "",
     
-    // Etapa 2: Dados Empresariais
-    cnpjCpf: "",
+    // Documentos (condicionais)
+    cpf: "",
+    cnpj: "",
     razaoSocial: "",
     nomeFantasia: "",
-    storeName: "",
     
-    // Etapa 3: Dados da Loja
-    storePhoto: null,
-    coverPhoto: null,
-    storeDescription: "",
-    styleTags: [] as string[],
-    minimumOrder: "",
+    // Endereço (obrigatório)
+    endereco_completo: "",
+    cep: "",
+    
+    // Instagram (opcional - uso interno)
     instagram: "",
     
     // Senha
@@ -88,10 +88,13 @@ export default function SellerSignUp() {
     let processedValue = value;
 
     // Aplicar máscaras
-    if (field === 'cnpjCpf') {
+    if (field === 'cpf' || field === 'cnpj') {
       processedValue = applyCNPJCPFMask(value);
     } else if (field === 'phone') {
       processedValue = applyPhoneMask(value);
+    } else if (field === 'cep') {
+      // Máscara de CEP
+      processedValue = value.replace(/\D/g, '').replace(/(\d{5})(\d)/, '$1-$2');
     }
 
     setFormData(prev => ({ ...prev, [field]: processedValue }));
@@ -99,6 +102,30 @@ export default function SellerSignUp() {
     // Limpar erro do campo quando usuário começa a digitar
     if (errors[field]) {
       setErrors(prev => ({ ...prev, [field]: "" }));
+    }
+  };
+
+  // Função para buscar CEP
+  const fetchCEP = async (cep: string) => {
+    const cleanCEP = cep.replace(/\D/g, '');
+    if (cleanCEP.length !== 8) return;
+    
+    try {
+      const response = await fetch(`https://viacep.com.br/ws/${cleanCEP}/json/`);
+      const data = await response.json();
+      
+      if (data.erro) {
+        Alert.alert('Erro', 'CEP não encontrado');
+        return;
+      }
+      
+      setFormData(prev => ({
+        ...prev,
+        endereco_completo: `${data.logradouro}, ${data.bairro}, ${data.localidade} - ${data.uf}`,
+        cep: data.cep
+      }));
+    } catch (error) {
+      Alert.alert('Erro', 'Erro ao buscar CEP');
     }
   };
 
@@ -139,23 +166,22 @@ export default function SellerSignUp() {
           email: { value: formData.email, validator: validateEmail },
           fullName: { value: formData.fullName, validator: validateFullName },
           phone: { value: formData.phone, validator: validatePhone },
-          address: { value: formData.address, validator: validateAddress },
+          cep: { value: formData.cep, validator: (value: string) => value.length >= 8 ? null : "CEP deve ter 8 dígitos" },
+          endereco_completo: { value: formData.endereco_completo, validator: validateAddress },
         };
+        
+        // Adicionar validação específica para CPF ou CNPJ
+        if (tipoVendedor === 'PESSOA_FISICA') {
+          validationFields.cpf = { value: formData.cpf, validator: validateCNPJCPF };
+        } else {
+          validationFields.cnpj = { value: formData.cnpj, validator: validateCNPJCPF };
+          if (formData.nomeFantasia) {
+            validationFields.nomeFantasia = { value: formData.nomeFantasia, validator: validateRazaoSocial };
+          }
+        }
         break;
         
       case 2:
-        validationFields = {
-          cnpjCpf: { value: formData.cnpjCpf, validator: validateCNPJCPF },
-          razaoSocial: { value: formData.razaoSocial, validator: validateRazaoSocial },
-          storeName: { value: formData.storeName, validator: validateStoreName },
-        };
-        break;
-        
-      case 3:
-        // Instagram é opcional, não precisa validar
-        return true;
-        
-      case 4:
         validationFields = {
           password: { value: formData.password, validator: validateStrongPassword },
           confirmPassword: { 
@@ -174,7 +200,7 @@ export default function SellerSignUp() {
   // Função para próxima etapa
   const nextStep = () => {
     if (validateCurrentStep()) {
-      setCurrentStep(prev => Math.min(prev + 1, 4));
+      setCurrentStep(prev => Math.min(prev + 1, 2));
     }
   };
 
@@ -261,19 +287,23 @@ export default function SellerSignUp() {
            .insert([
              {
                user_id: id,
-               brand_name: formData.storeName,
-               razao_social: formData.razaoSocial,
+               brand_name: formData.nomeFantasia || formData.fullName,
+               razao_social: formData.fullName,
                nome_fantasia: formData.nomeFantasia,
-               store_address: formData.address,
-               bio: formData.storeDescription,
-               specializations: formData.styleTags,
+               store_address: formData.endereco_completo,
+               bio: "",
+               specializations: [],
                experience_level: "BEGINNER",
-               business_registration: formData.cnpjCpf,
+               tipo_vendedor: tipoVendedor,
+               cpf: tipoVendedor === 'PESSOA_FISICA' ? formData.cpf : null,
+               cnpj: tipoVendedor === 'PESSOA_JURIDICA' ? formData.cnpj : null,
+               endereco_completo: formData.endereco_completo,
+               cep: formData.cep,
                instagram_handle: formData.instagram,
-               profile_image: formData.storePhoto?.uri,
-               cover_image: formData.coverPhoto?.uri,
-               portfolio_images: formData.coverPhoto ? [formData.coverPhoto.uri] : [],
-               min_price_range: formData.minimumOrder ? parseFloat(formData.minimumOrder) : null,
+               profile_image: null,
+               cover_image: null,
+               portfolio_images: [],
+               min_price_range: null,
                is_verified: false,
                is_active: true,
                created_at: new Date().toISOString(),
@@ -315,7 +345,30 @@ export default function SellerSignUp() {
         return (
           <View className="space-y-4">
             <Text className="text-lg font-bold text-text-primary mb-4">
-              Dados Pessoais
+              Tipo de Vendedor
+            </Text>
+            
+            {/* Seleção de Tipo */}
+            <View className="space-y-3">
+              <TouchableOpacity 
+                onPress={() => setTipoVendedor('PESSOA_FISICA')}
+                className={`p-4 border rounded-lg ${tipoVendedor === 'PESSOA_FISICA' ? 'border-primary-500 bg-primary-50' : 'border-neutral-300'}`}
+              >
+                <Text className="font-medium text-base">Pessoa Física (CPF)</Text>
+                <Text className="text-sm text-neutral-600 mt-1">Vendedor individual</Text>
+              </TouchableOpacity>
+              
+              <TouchableOpacity 
+                onPress={() => setTipoVendedor('PESSOA_JURIDICA')}
+                className={`p-4 border rounded-lg ${tipoVendedor === 'PESSOA_JURIDICA' ? 'border-primary-500 bg-primary-50' : 'border-neutral-300'}`}
+              >
+                <Text className="font-medium text-base">Pessoa Jurídica (CNPJ)</Text>
+                <Text className="text-sm text-neutral-600 mt-1">Empresa ou MEI</Text>
+              </TouchableOpacity>
+            </View>
+
+            <Text className="text-lg font-bold text-text-primary mb-4 mt-6">
+              Dados {tipoVendedor === 'PESSOA_FISICA' ? 'Pessoais' : 'Empresariais'}
             </Text>
             
             {/* E-mail */}
@@ -336,15 +389,15 @@ export default function SellerSignUp() {
               {errors.email && <Text className="text-error-500 text-sm mt-1">{errors.email}</Text>}
             </View>
 
-            {/* Nome Completo */}
+            {/* Nome Completo / Razão Social */}
             <View>
               <Text className="text-sm font-medium text-text-secondary mb-2">
-                Nome Completo <Text className="text-error-500">*</Text>
+                {tipoVendedor === 'PESSOA_FISICA' ? 'Nome Completo' : 'Razão Social'} <Text className="text-error-500">*</Text>
               </Text>
               <View className={`border rounded-lg px-4 py-3 ${errors.fullName ? 'border-error-500' : 'border-neutral-300'}`}>
                 <TextInput
                   className="text-base"
-                  placeholder="Nome e sobrenome"
+                  placeholder={tipoVendedor === 'PESSOA_FISICA' ? 'Nome e sobrenome' : 'Razão social da empresa'}
                   autoCapitalize="words"
                   value={formData.fullName}
                   onChangeText={(value) => handleInputChange('fullName', value)}
@@ -352,6 +405,41 @@ export default function SellerSignUp() {
               </View>
               {errors.fullName && <Text className="text-error-500 text-sm mt-1">{errors.fullName}</Text>}
             </View>
+
+            {/* CPF / CNPJ */}
+            <View>
+              <Text className="text-sm font-medium text-text-secondary mb-2">
+                {tipoVendedor === 'PESSOA_FISICA' ? 'CPF' : 'CNPJ'} <Text className="text-error-500">*</Text>
+              </Text>
+              <View className={`border rounded-lg px-4 py-3 ${errors.cpf || errors.cnpj ? 'border-error-500' : 'border-neutral-300'}`}>
+                <TextInput
+                  className="text-base"
+                  placeholder={tipoVendedor === 'PESSOA_FISICA' ? '000.000.000-00' : '00.000.000/0000-00'}
+                  keyboardType="numeric"
+                  value={tipoVendedor === 'PESSOA_FISICA' ? formData.cpf : formData.cnpj}
+                  onChangeText={(value) => handleInputChange(tipoVendedor === 'PESSOA_FISICA' ? 'cpf' : 'cnpj', value)}
+                />
+              </View>
+              {(errors.cpf || errors.cnpj) && <Text className="text-error-500 text-sm mt-1">{errors.cpf || errors.cnpj}</Text>}
+            </View>
+
+            {/* Nome Fantasia (só para PJ) */}
+            {tipoVendedor === 'PESSOA_JURIDICA' && (
+              <View>
+                <Text className="text-sm font-medium text-text-secondary mb-2">
+                  Nome Fantasia <Text className="text-text-muted">(Opcional)</Text>
+                </Text>
+                <View className="border border-neutral-300 rounded-lg px-4 py-3">
+                  <TextInput
+                    className="text-base"
+                    placeholder="Nome fantasia da empresa"
+                    autoCapitalize="words"
+                    value={formData.nomeFantasia}
+                    onChangeText={(value) => handleInputChange('nomeFantasia', value)}
+                  />
+                </View>
+              </View>
+            )}
 
             {/* Telefone */}
             <View>
@@ -370,21 +458,62 @@ export default function SellerSignUp() {
               {errors.phone && <Text className="text-error-500 text-sm mt-1">{errors.phone}</Text>}
             </View>
 
-            {/* Endereço */}
+            {/* CEP */}
             <View>
               <Text className="text-sm font-medium text-text-secondary mb-2">
-                Endereço <Text className="text-error-500">*</Text>
+                CEP <Text className="text-error-500">*</Text>
               </Text>
-              <View className={`border rounded-lg px-4 py-3 ${errors.address ? 'border-error-500' : 'border-neutral-300'}`}>
+              <View className="flex-row space-x-2">
+                <View className={`flex-1 border rounded-lg px-4 py-3 ${errors.cep ? 'border-error-500' : 'border-neutral-300'}`}>
+                  <TextInput
+                    className="text-base"
+                    placeholder="00000-000"
+                    keyboardType="numeric"
+                    value={formData.cep}
+                    onChangeText={(value) => handleInputChange('cep', value)}
+                  />
+                </View>
+                <TouchableOpacity 
+                  onPress={() => fetchCEP(formData.cep)}
+                  className="px-4 py-3 bg-primary-500 rounded-lg"
+                >
+                  <Text className="text-white font-medium">Buscar</Text>
+                </TouchableOpacity>
+              </View>
+              {errors.cep && <Text className="text-error-500 text-sm mt-1">{errors.cep}</Text>}
+            </View>
+
+            {/* Endereço Completo */}
+            <View>
+              <Text className="text-sm font-medium text-text-secondary mb-2">
+                Endereço Completo <Text className="text-error-500">*</Text>
+              </Text>
+              <View className={`border rounded-lg px-4 py-3 ${errors.endereco_completo ? 'border-error-500' : 'border-neutral-300'}`}>
                 <TextInput
                   className="text-base"
                   placeholder="Endereço completo"
                   autoCapitalize="words"
-                  value={formData.address}
-                  onChangeText={(value) => handleInputChange('address', value)}
+                  value={formData.endereco_completo}
+                  onChangeText={(value) => handleInputChange('endereco_completo', value)}
                 />
               </View>
-              {errors.address && <Text className="text-error-500 text-sm mt-1">{errors.address}</Text>}
+              {errors.endereco_completo && <Text className="text-error-500 text-sm mt-1">{errors.endereco_completo}</Text>}
+            </View>
+
+            {/* Instagram (opcional) */}
+            <View>
+              <Text className="text-sm font-medium text-text-secondary mb-2">
+                Instagram <Text className="text-text-muted">(Opcional - uso interno)</Text>
+              </Text>
+              <View className="border border-neutral-300 rounded-lg px-4 py-3">
+                <TextInput
+                  className="text-base"
+                  placeholder="@seuusuario"
+                  autoCapitalize="none"
+                  value={formData.instagram}
+                  onChangeText={(value) => handleInputChange('instagram', value)}
+                />
+              </View>
             </View>
           </View>
         );
@@ -393,74 +522,41 @@ export default function SellerSignUp() {
         return (
           <View className="space-y-4">
             <Text className="text-lg font-bold text-text-primary mb-4">
-              Dados Empresariais
+              Criar Senha
             </Text>
             
-            {/* CNPJ/CPF */}
+            {/* Senha */}
             <View>
               <Text className="text-sm font-medium text-text-secondary mb-2">
-                CNPJ / CPF <Text className="text-error-500">*</Text>
+                Senha <Text className="text-error-500">*</Text>
               </Text>
-              <View className={`border rounded-lg px-4 py-3 ${errors.cnpjCpf ? 'border-error-500' : 'border-neutral-300'}`}>
+              <View className={`border rounded-lg px-4 py-3 ${errors.password ? 'border-error-500' : 'border-neutral-300'}`}>
                 <TextInput
                   className="text-base"
-                  placeholder="000.000.000-00 ou 00.000.000/0000-00"
-                  keyboardType="numeric"
-                  value={formData.cnpjCpf}
-                  onChangeText={(value) => handleInputChange('cnpjCpf', value)}
+                  placeholder="Mínimo 8 caracteres"
+                  secureTextEntry={!showPassword}
+                  value={formData.password}
+                  onChangeText={(value) => handleInputChange('password', value)}
                 />
               </View>
-              {errors.cnpjCpf && <Text className="text-error-500 text-sm mt-1">{errors.cnpjCpf}</Text>}
+              {errors.password && <Text className="text-error-500 text-sm mt-1">{errors.password}</Text>}
             </View>
 
-            {/* Razão Social */}
+            {/* Confirmar Senha */}
             <View>
               <Text className="text-sm font-medium text-text-secondary mb-2">
-                Razão Social <Text className="text-error-500">*</Text>
+                Confirmar Senha <Text className="text-error-500">*</Text>
               </Text>
-              <View className={`border rounded-lg px-4 py-3 ${errors.razaoSocial ? 'border-error-500' : 'border-neutral-300'}`}>
+              <View className={`border rounded-lg px-4 py-3 ${errors.confirmPassword ? 'border-error-500' : 'border-neutral-300'}`}>
                 <TextInput
                   className="text-base"
-                  placeholder="Razão social da empresa"
-                  autoCapitalize="words"
-                  value={formData.razaoSocial}
-                  onChangeText={(value) => handleInputChange('razaoSocial', value)}
+                  placeholder="Digite a senha novamente"
+                  secureTextEntry={!showConfirmPassword}
+                  value={formData.confirmPassword}
+                  onChangeText={(value) => handleInputChange('confirmPassword', value)}
                 />
               </View>
-              {errors.razaoSocial && <Text className="text-error-500 text-sm mt-1">{errors.razaoSocial}</Text>}
-            </View>
-
-            {/* Nome Fantasia */}
-            <View>
-              <Text className="text-sm font-medium text-text-secondary mb-2">
-                Nome Fantasia <Text className="text-text-muted">(Opcional)</Text>
-              </Text>
-              <View className="border border-neutral-300 rounded-lg px-4 py-3">
-                <TextInput
-                  className="text-base"
-                  placeholder="Nome fantasia da empresa"
-                  autoCapitalize="words"
-                  value={formData.nomeFantasia}
-                  onChangeText={(value) => handleInputChange('nomeFantasia', value)}
-                />
-              </View>
-            </View>
-
-            {/* Nome da Loja */}
-            <View>
-              <Text className="text-sm font-medium text-text-secondary mb-2">
-                Nome da Loja <Text className="text-error-500">*</Text>
-              </Text>
-              <View className={`border rounded-lg px-4 py-3 ${errors.storeName ? 'border-error-500' : 'border-neutral-300'}`}>
-                <TextInput
-                  className="text-base"
-                  placeholder="Nome da sua loja"
-                  autoCapitalize="words"
-                  value={formData.storeName}
-                  onChangeText={(value) => handleInputChange('storeName', value)}
-                />
-              </View>
-              {errors.storeName && <Text className="text-error-500 text-sm mt-1">{errors.storeName}</Text>}
+              {errors.confirmPassword && <Text className="text-error-500 text-sm mt-1">{errors.confirmPassword}</Text>}
             </View>
           </View>
         );
@@ -767,13 +863,13 @@ export default function SellerSignUp() {
             Criar Conta de Vendedor
           </Text>
           <Text className="text-sm text-text-muted text-center mt-2">
-            Etapa {currentStep} de 4
+            Etapa {currentStep} de 2
           </Text>
         </View>
 
         {/* Indicador de Progresso */}
         <View className="flex-row mb-8">
-          {[1, 2, 3, 4].map((step) => (
+          {[1, 2].map((step) => (
             <View key={step} className="flex-1 flex-row items-center">
               <View
                 className={`w-8 h-8 rounded-full items-center justify-center ${
@@ -789,7 +885,7 @@ export default function SellerSignUp() {
                   {step}
                 </Text>
               </View>
-              {step < 4 && (
+              {step < 2 && (
                 <View
                   className={`flex-1 h-1 mx-2 ${
                     step < currentStep ? 'bg-brand-500' : 'bg-neutral-300'
@@ -814,7 +910,7 @@ export default function SellerSignUp() {
             </TouchableOpacity>
           )}
           
-          {currentStep < 4 ? (
+          {currentStep < 2 ? (
             <TouchableOpacity
               onPress={nextStep}
               className="px-6 py-3 bg-cta rounded-lg ml-auto"
