@@ -83,15 +83,15 @@ export const UserHeader: React.FC<UserHeaderProps> = ({
       {/* Stats */}
       <View className="flex-row justify-around bg-neutral-50 rounded-xl p-4">
         <View className="items-center">
-          <Text className="text-xl font-bold text-primary">{user.stats.totalOrders}</Text>
+          <Text className="text-xl font-bold text-black">{user.stats.totalOrders}</Text>
           <Text className="text-text-secondary text-sm">Pedidos</Text>
         </View>
         <View className="items-center">
-          <Text className="text-xl font-bold text-primary">{user.stats.wishlistItems}</Text>
+          <Text className="text-xl font-bold text-black">{user.stats.wishlistItems}</Text>
           <Text className="text-text-secondary text-sm">Favoritos</Text>
         </View>
         <View className="items-center">
-          <Text className="text-xl font-bold text-primary">{user.stats.loyaltyPoints}</Text>
+          <Text className="text-xl font-bold text-black">{user.stats.loyaltyPoints}</Text>
           <Text className="text-text-secondary text-sm">Pontos</Text>
         </View>
       </View>

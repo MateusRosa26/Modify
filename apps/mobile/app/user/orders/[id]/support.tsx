@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { ScrollView, View, Text, TouchableOpacity, TextInput, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import { useOrder } from '../../../../mock/hooks/useOrders';
+import { useOrder } from '../../../../hooks/use-orders-supabase';
 
 const supportCategories = [
   {

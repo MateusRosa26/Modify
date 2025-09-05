@@ -65,7 +65,7 @@ export default function RootLayout() {
                 name="notifications"
                 options={{ headerShown: false }}
               />
-              <Stack.Screen name="faq" options={{ headerShown: false }} />
+              <Stack.Screen name="user/support" options={{ headerShown: false }} />
               <Stack.Screen name="wishlist" options={{ headerShown: false }} />
               <Stack.Screen name="guide" options={{ headerShown: false }} />
               <Stack.Screen name="guide/storytelling" options={{ headerShown: false }} />

@@ -3,7 +3,7 @@ import { ScrollView, View, Text, TouchableOpacity, Alert, RefreshControl } from 
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { OrderStatusTimeline } from '../../../../components/OrderStatusTimeline';
-import { useOrder } from '../../../../mock/hooks/useOrders';
+import { useOrder } from '../../../../hooks/use-orders-supabase';
 
 export default function OrderStatus() {
   const router = useRouter();

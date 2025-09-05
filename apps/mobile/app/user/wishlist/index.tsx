@@ -3,8 +3,8 @@ import { View, Text, FlatList, TouchableOpacity, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { WishlistCard } from '../../../components/WishlistCard';
-import { useWishlist } from '../../../mock/hooks/useWishlist';
-import { WishlistItem } from '../../../mock/types/user';
+import { useWishlist } from '../../../hooks/use-wishlist';
+// import { WishlistItem } from '../../../mock/types/user';
 import { SafeLayout } from '../../../components/SafeLayout';
 
 const sortOptions = [

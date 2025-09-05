@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { OrderCard } from '../../../components/OrderCard';
 import { useOrders } from '../../../hooks/use-orders-supabase';
-import { Order } from '../../../mock/types/user';
+// import { Order } from '../../../mock/types/user';
 import { SafeLayout } from '../../../components/SafeLayout';
 
 const statusFilters = [

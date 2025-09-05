@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import {
   ScrollView,
   View,
@@ -9,14 +9,11 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { UserHeader } from "../../components/UserHeader";
-import { OrderCard } from "../../components/OrderCard";
 import { AuthRequiredModal } from "../../components/AuthRequiredModal";
 import { useProfile } from "../../hooks/use-profile";
-import { useOrders } from "../../hooks/use-orders-supabase";
-import { useUnreadNotifications } from "../../mock/hooks/useNotifications";
-import { useChats } from "../../mock/hooks/useChats";
 import { useAuthNavigation } from "../../hooks/use-auth-navigation";
-import { User } from "../../mock/types/user";
+import { useOrders } from "../../hooks/use-orders-supabase";
+import { OrderCard } from "../../components/OrderCard";
 
 const navigationItems = [
   {
@@ -43,14 +40,14 @@ const navigationItems = [
     route: "/user/wishlist",
     color: "#EF4444",
   },
-  {
-    id: "chats",
-    title: "Chats",
-    subtitle: "Converse com vendedores",
-    icon: "chatbubble-outline",
-    route: "/user/chats",
-    color: "#7A8450",
-  },
+  // {
+  //   id: "chats",
+  //   title: "Chats",
+  //   subtitle: "Converse com vendedores",
+  //   icon: "chatbubble-outline",
+  //   route: "/user/chats",
+  //   color: "#7A8450",
+  // },
   {
     id: "profile",
     title: "Dados Pessoais",
@@ -68,11 +65,11 @@ const navigationItems = [
     color: "#F59E0B",
   },
   {
-    id: "faq",
-    title: "FAQ",
-    subtitle: "Perguntas frequentes",
-    icon: "help-circle-outline",
-    route: "/faq",
+    id: "tickets",
+    title: "Meus Tickets",
+    subtitle: "Acompanhe seus tickets de suporte",
+    icon: "ticket-outline",
+    route: "/user/support",
     color: "#10B981",
   },
   {
@@ -85,41 +82,7 @@ const navigationItems = [
   },
 ];
 
-// Função para adaptar UserProfile para User (mock)
-const adaptProfileToUser = (profile: any): User => {
-  return {
-    id: profile.id,
-    name: `${profile.first_name} ${profile.last_name}`.trim(),
-    email: profile.email,
-    avatar: "https://via.placeholder.com/150", // Placeholder por enquanto
-    phone: profile.phone || "",
-    dateOfBirth: profile.birth_date || "",
-    joinedDate: profile.created_at,
-    verified: profile.is_verified,
-    preferences: {
-      language: profile.preferred_language || "pt",
-      currency: profile.preferred_currency || "BRL",
-      notifications: {
-        email: profile.email_notifications || true,
-        push: true,
-        sms: profile.sms_notifications || false,
-        marketing: profile.marketing_emails || true,
-      },
-      privacy: {
-        showEmail: true,
-        showPhone: false,
-        showProfile: true,
-      },
-    },
-    stats: {
-      totalOrders: 0, // Mock por enquanto
-      wishlistItems: 0, // Mock por enquanto
-      loyaltyPoints: 0, // Mock por enquanto
-      totalSpent: 0, // Mock por enquanto
-      reviewsGiven: 0, // Mock por enquanto
-    },
-  };
-};
+// Função adapter removida - usando dados diretos do Supabase
 
 export default function UserProfile() {
   const router = useRouter();
@@ -135,9 +98,9 @@ export default function UserProfile() {
   } = useAuthNavigation();
   
   const { profile, isLoading } = useProfile();
+  // const { data: unreadNotifications } = useUnreadNotifications();
+  // const { data: chats = [] } = useChats();
   const { data: orders } = useOrders();
-  const { data: unreadNotifications } = useUnreadNotifications();
-  const { data: chats = [] } = useChats();
 
   // Se não está autenticado, mostrar tela de login
   if (!isAuthenticated) {
@@ -211,10 +174,11 @@ export default function UserProfile() {
     );
   }
 
-  const user = adaptProfileToUser(profile);
+  // Usando dados diretos do Supabase
   const recentOrders = orders?.slice(0, 3) || [];
-  const unreadChatCount = chats.filter((c) => c.unreadCount > 0).length;
-  const unreadCount = (unreadNotifications?.length || 0) + unreadChatCount;
+  // const unreadChatCount = chats.filter((c) => c.unreadCount > 0).length;
+  // const unreadCount = (unreadNotifications?.length || 0) + unreadChatCount;
+  const unreadCount = 0; // Temporário até implementar notificações reais
 
   const handleNavigationItemPress = (item: (typeof navigationItems)[0]) => {
     switch (item.id) {
@@ -274,7 +238,41 @@ export default function UserProfile() {
         showsVerticalScrollIndicator={false}
       >
       {/* Header do usuário */}
-      <UserHeader user={user} notificationCount={unreadCount} />
+      <UserHeader 
+        user={{
+          id: profile.id,
+          name: `${profile.first_name} ${profile.last_name}`.trim(),
+          email: profile.email,
+          avatar: "https://via.placeholder.com/150",
+          phone: profile.phone || "",
+          dateOfBirth: profile.birth_date || "",
+          joinedDate: profile.created_at,
+          verified: profile.is_verified,
+          preferences: {
+            language: profile.preferred_language || "pt",
+            currency: profile.preferred_currency || "BRL",
+            notifications: {
+              email: profile.email_notifications || true,
+              push: true,
+              sms: profile.sms_notifications || false,
+              marketing: profile.marketing_emails || true,
+            },
+            privacy: {
+              showEmail: true,
+              showPhone: false,
+              showProfile: true,
+            },
+          },
+          stats: {
+            totalOrders: orders?.length || 0,
+            wishlistItems: 0,
+            loyaltyPoints: 0,
+            totalSpent: 0,
+            reviewsGiven: 0,
+          },
+        }} 
+        notificationCount={unreadCount} 
+      />
 
       <View className="px-5 py-6">
         {/* Pedidos Recentes */}
@@ -306,7 +304,7 @@ export default function UserProfile() {
                 Você ainda não fez nenhum pedido.
               </Text>
               <TouchableOpacity 
-                onPress={() => router.push("/")}
+                onPress={() => router.push("/home")}
                 className="bg-cta px-6 py-3 rounded-full"
               >
                 <Text className="text-white font-medium">Começar a Comprar</Text>
@@ -348,23 +346,6 @@ export default function UserProfile() {
                </Text>
             </TouchableOpacity>
 
-            <TouchableOpacity
-              onPress={() => router.push("/faq")}
-              className="flex-1 bg-cardBg-primary rounded-xl p-4 shadow-sm border border-neutral-100 items-center"
-            >
-              <View className="w-12 h-12 bg-success-50 rounded-full items-center justify-center mb-3">
-                <Text className="text-success-500">
-                  <Ionicons
-                    name="help-circle-outline"
-                    size={24}
-                    color="currentColor"
-                  />
-                </Text>
-              </View>
-                             <Text className="text-text-primary font-medium text-sm text-center">
-                 FAQ
-               </Text>
-            </TouchableOpacity>
           </View>
         </View>
 
@@ -380,26 +361,7 @@ export default function UserProfile() {
           />
         </View>
 
-        {/* Programa de Fidelidade */}
-        <View className="bg-gradient-to-r from-brand-50 to-brand-100 rounded-xl p-4 mb-6">
-          <View className="flex-row items-center justify-between mb-3">
-            <Text className="text-text-primary font-bold text-lg">
-              Programa de Fidelidade
-            </Text>
-            <Text className="text-brand-500">
-              <Ionicons name="star" size={24} color="currentColor" />
-            </Text>
-          </View>
-          <Text className="text-text-muted mb-3">
-            Você tem{" "}
-            <Text className="font-bold text-brand-500">
-              {user.stats.loyaltyPoints} pontos
-            </Text>
-          </Text>
-          <TouchableOpacity className="bg-cta px-4 py-2 rounded-full self-start">
-            <Text className="text-white font-medium">Ver Benefícios</Text>
-          </TouchableOpacity>
-        </View>
+        {/* Programa de Fidelidade - REMOVIDO (não existe no banco ainda) */}
 
         {/* Footer com configurações */}
         <View className="border-t border-neutral-200 pt-6">
