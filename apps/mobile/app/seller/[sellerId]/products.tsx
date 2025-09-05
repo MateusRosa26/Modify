@@ -3,7 +3,6 @@ import { View, FlatList, Dimensions, ActivityIndicator, Text, TouchableOpacity }
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ProductCard } from '../../../components/ProductCard';
 import { usePublicSellerProducts } from '../../../hooks/use-public-seller-products';
-import { usePublicSellerReviews } from '../../../hooks/use-public-seller-reviews';
 import { Product } from '../../../mock/types/seller';
 import { ProductModal } from '../../../components/ProductModal';
 
@@ -12,7 +11,6 @@ export default function SellerProductsScreen() {
   const router = useRouter();
 
   const { products: rawProducts, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading, error } = usePublicSellerProducts(sellerId!);
-  const { reviews: rawReviews } = usePublicSellerReviews(sellerId!);
   
   // Adaptar produtos para formato mock
   const products: Product[] = rawProducts.map(product => ({
@@ -32,16 +30,6 @@ export default function SellerProductsScreen() {
     tags: [],
   }));
 
-  // Adaptar reviews para formato mock
-  const reviews = rawReviews.map(review => ({
-    id: review.id,
-    sellerId: sellerId!, // Usar o sellerId da URL
-    productId: "", // Placeholder já que não temos product_id
-    author: review.user_name,
-    rating: review.rating,
-    comment: review.content || "",
-    image: "https://picsum.photos/seed/default/400", // Placeholder
-  }));
 
   const numColumns = 2;
   const width = Dimensions.get('window').width / numColumns - 24;
@@ -90,7 +78,7 @@ export default function SellerProductsScreen() {
       <ProductModal
         visible={modalVisible}
         product={selectedProduct}
-        reviews={reviews.filter((r) => r.productId === selectedProduct?.id)}
+        reviews={[]} // Reviews vazios por enquanto
         recommendedProducts={products.filter((p) => p.id !== selectedProduct?.id).slice(0,5)}
         onClose={() => {
           setModalVisible(false);

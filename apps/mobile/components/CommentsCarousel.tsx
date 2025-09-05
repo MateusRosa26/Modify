@@ -1,39 +1,78 @@
 import React, { useEffect, useRef } from 'react';
 import { FlatList, View, Text, Image, Dimensions, TouchableOpacity } from 'react-native';
-import { Review } from '../mock/types/seller';
 import { FontAwesome } from '@expo/vector-icons';
+import { useSellerReviewsCarousel } from '../hooks/use-seller-reviews-carousel';
+import { useRouter } from 'expo-router';
 
 interface Props {
-  data: Review[];
+  sellerId: string; // Obrigatório - ID do vendedor
   interval?: number; // ms
-  onPress?: () => void;
 }
 
-export const CommentsCarousel: React.FC<Props> = ({ data, interval = 7000, onPress }) => {
+export const CommentsCarousel: React.FC<Props> = ({ sellerId, interval = 7000 }) => {
   const width = Dimensions.get('window').width;
   const listRef = useRef<FlatList>(null);
   const indexRef = useRef(0);
+  const router = useRouter();
+
+  // Buscar dados reais do Supabase
+  const { reviews: reviewsData, isLoading } = useSellerReviewsCarousel(sellerId);
+
+  // Função para navegar para página de avaliações
+  const handlePress = () => {
+    console.log("🎯 Clique no carrossel detectado, navegando para:", `/seller/${sellerId}/reviews`);
+    router.push(`/seller/${sellerId}/reviews`);
+  };
 
   useEffect(() => {
-    if (data.length === 0) return;
+    if (reviewsData.length === 0) return;
     const id = setInterval(() => {
-      indexRef.current = (indexRef.current + 1) % data.length;
+      indexRef.current = (indexRef.current + 1) % reviewsData.length;
       listRef.current?.scrollToIndex({ index: indexRef.current, animated: true });
     }, interval);
     return () => clearInterval(id);
-  }, [data, interval]);
+  }, [reviewsData, interval]);
 
-  if (!data.length) return null;
+  if (isLoading) {
+    return (
+      <View className="items-center justify-center py-8">
+        <Text className="text-gray-500">Carregando avaliações...</Text>
+      </View>
+    );
+  }
+
+  // Mostrar mensagem quando não há avaliações
+  if (!reviewsData.length) {
+    return (
+      <View className="items-center justify-center py-8 px-4">
+        <TouchableOpacity 
+          activeOpacity={0.9} 
+          onPress={handlePress}
+          style={{ width: width * 0.85 }}
+        >
+          <View className="bg-white rounded-xl shadow-lg p-6 items-center">
+            <FontAwesome name="star-o" size={32} color="#9CA3AF" />
+            <Text className="text-lg font-semibold text-gray-900 mt-3 text-center">
+              Esta loja ainda não possui avaliações
+            </Text>
+            <Text className="text-sm text-gray-500 mt-2 text-center">
+              Seja o primeiro a avaliar os produtos desta loja!
+            </Text>
+          </View>
+        </TouchableOpacity>
+      </View>
+    );
+  }
 
   return (
     <FlatList
       ref={listRef}
       horizontal
       pagingEnabled
-      data={data}
+      data={reviewsData}
       keyExtractor={(r) => r.id}
       renderItem={({ item }) => (
-        <TouchableOpacity activeOpacity={0.9} onPress={onPress} style={{ width }} className="items-center justify-center px-4">
+        <TouchableOpacity activeOpacity={0.9} onPress={handlePress} style={{ width }} className="items-center justify-center px-4">
           <View
             style={{ width: width * 0.85, elevation: 4 }}
             className="bg-white rounded-xl shadow-lg p-4"

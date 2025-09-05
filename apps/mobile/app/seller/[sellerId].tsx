@@ -22,7 +22,6 @@ export default function SellerStoreScreen() {
     seller, 
     products, 
     portfolio, 
-    reviews, 
     isLoading, 
     error,
     refetch
@@ -362,17 +361,8 @@ export default function SellerStoreScreen() {
         {/* Carousel de comentários */}
         <View className="mt-14">
           <CommentsCarousel
-            data={reviews.map(review => ({
-              id: review.id,
-              sellerId: sellerId!,
-              productId: '', // Placeholder já que não temos productId
-              author: review.user_name,
-              rating: review.rating,
-              comment: review.content,
-              image: '' // Sem imagem por enquanto
-            }))}
+            sellerId={sellerId!}
             interval={7000}
-            onPress={() => router.push(`/seller/${sellerId}/reviews`)}
           />
         </View>
       </ScrollView>
@@ -381,7 +371,7 @@ export default function SellerStoreScreen() {
       <ProductModal
         visible={modalVisible}
         product={selectedProduct}
-        reviews={reviews || []}
+        reviews={[]} // Reviews vazios por enquanto
         onClose={handleCloseModal}
         onBuy={handleBuyProduct}
       />

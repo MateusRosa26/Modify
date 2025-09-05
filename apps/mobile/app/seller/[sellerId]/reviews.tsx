@@ -8,66 +8,86 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { usePublicSellerReviews } from '../../../hooks/use-public-seller-reviews';
-import { Review } from '../../../mock/types/seller';
+import { useSellerReviewsCarousel } from '../../../hooks/use-seller-reviews-carousel';
 import { FontAwesome } from '@expo/vector-icons';
 
 export default function SellerReviewsScreen() {
   const { sellerId } = useLocalSearchParams<{ sellerId: string }>();
+  const router = useRouter();
+  
   const {
-    reviews: rawReviews,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
+    reviews,
     isLoading,
     error,
-  } = usePublicSellerReviews(sellerId!);
+    refetch,
+  } = useSellerReviewsCarousel(sellerId!);
 
-  // Adaptar reviews para formato mock
-  const reviews: Review[] = rawReviews.map(review => ({
-    id: review.id,
-    sellerId: sellerId!, // Usar o sellerId da URL
-    productId: "", // Placeholder já que não temos product_id
-    author: review.user_name,
-    rating: review.rating,
-    comment: review.content || "",
-    image: "", // Sem imagem por enquanto
-  }));
-  const router = useRouter();
-
-  const renderItem = useCallback(({ item }: { item: Review }) => {
+  const renderItem = useCallback(({ item }) => {
     return (
       <View className="bg-white rounded-xl shadow-sm mx-4 mb-4 p-4" style={{ elevation: 2 }}>
         {/* Header */}
-        <View className="flex-row justify-between items-center mb-2">
-          <Text className="font-semibold text-gray-900 mr-2" numberOfLines={1}>
-            {item.author}
-          </Text>
+        <View className="flex-row justify-between items-center mb-3">
+          <View className="flex-1">
+            <Text className="font-semibold text-gray-900" numberOfLines={1}>
+              {item.author}
+            </Text>
+            {item.is_verified && (
+              <View className="flex-row items-center mt-1">
+                <FontAwesome name="check-circle" size={12} color="#10B981" />
+                <Text className="ml-1 text-xs text-green-600">Compra verificada</Text>
+              </View>
+            )}
+          </View>
           <View className="flex-row items-center">
             <FontAwesome name="star" size={14} color="#FACC15" />
-            <Text className="ml-1 text-gray-800 text-sm">{item.rating.toFixed(1)}</Text>
+            <Text className="ml-1 text-gray-800 text-sm font-semibold">{item.rating.toFixed(1)}</Text>
           </View>
         </View>
         {/* Body */}
         <View className="flex-row items-start">
           {item.image ? (
-            <Image source={{ uri: item.image }} className="w-20 h-20 rounded-lg mr-4" />
+            <Image 
+              source={{ uri: item.image }} 
+              className="w-20 h-20 rounded-lg mr-4" 
+              resizeMode="cover"
+            />
           ) : (
             <View className="w-20 h-20 rounded-lg mr-4 bg-gray-200 items-center justify-center">
-              <FontAwesome name="user" size={32} color="#9CA3AF" />
+              <FontAwesome name="image" size={24} color="#9CA3AF" />
             </View>
           )}
-          <Text className="flex-1 text-gray-700">{item.comment}</Text>
+          <View className="flex-1">
+            <Text className="text-gray-700 leading-5">{item.comment}</Text>
+          </View>
         </View>
       </View>
     );
   }, []);
 
-  const loadMore = () => {
-    if (hasNextPage && !isFetchingNextPage) {
-      fetchNextPage();
-    }
-  };
+  // Adicionar estado vazio quando não há avaliações
+  if (!isLoading && reviews.length === 0) {
+    return (
+      <View className="flex-1 bg-background pt-4">
+        <View className="px-4 mb-4 flex-row items-center justify-between">
+          <TouchableOpacity onPress={() => router.back()} className="py-2 pr-4">
+            <Text className="text-secondary">Voltar</Text>
+          </TouchableOpacity>
+          <Text className="text-lg font-semibold text-black">Avaliações</Text>
+          <View style={{ width: 60 }} />
+        </View>
+        
+        <View className="flex-1 items-center justify-center px-4">
+          <FontAwesome name="star-o" size={48} color="#9CA3AF" />
+          <Text className="text-xl font-semibold text-gray-900 mt-4 text-center">
+            Esta loja ainda não possui avaliações
+          </Text>
+          <Text className="text-gray-500 mt-2 text-center">
+            Seja o primeiro a avaliar os produtos desta loja!
+          </Text>
+        </View>
+      </View>
+    );
+  }
 
   if (error) {
     return (
@@ -100,11 +120,7 @@ export default function SellerReviewsScreen() {
         data={reviews}
         keyExtractor={(r) => r.id}
         renderItem={renderItem}
-        onEndReached={loadMore}
-        onEndReachedThreshold={0.5}
-        ListFooterComponent={
-          isFetchingNextPage ? <ActivityIndicator className="my-4" /> : null
-        }
+        showsVerticalScrollIndicator={false}
       />
     </View>
   );
