@@ -16,11 +16,15 @@ import { SafeLayout } from '../../components/SafeLayout';
 // Removido useAuth - usando apenas Supabase
 import { 
   useSupportTickets, 
-  useSupportCategories, 
+  useUserSupportCategories, 
   useCreateSupportTicket,
+  useMarkTicketResolved,
+  useDeleteTicket,
   SupportTicket,
   SupportCategory
 } from '../../hooks/use-support-tickets';
+import { TicketCard } from '../../components/TicketCard';
+import { Toast } from '../../components/Toast';
 import { useOrders } from '../../hooks/use-orders-support';
 
 // Dados do FAQ
@@ -225,12 +229,23 @@ export default function SupportPage() {
     description: '',
     orderId: ''
   });
+  const [toast, setToast] = useState<{
+    visible: boolean;
+    message: string;
+    type: 'success' | 'error' | 'info';
+  }>({
+    visible: false,
+    message: '',
+    type: 'success'
+  });
 
   // Hooks do Supabase
   const { data: tickets = [], isLoading: ticketsLoading, error: ticketsError } = useSupportTickets();
-  const { data: categories = [], isLoading: categoriesLoading } = useSupportCategories();
+  const { data: categories = [], isLoading: categoriesLoading } = useUserSupportCategories();
   const { data: orders = [], isLoading: ordersLoading } = useOrders();
   const createTicketMutation = useCreateSupportTicket();
+  const markResolvedMutation = useMarkTicketResolved();
+  const deleteTicketMutation = useDeleteTicket();
 
   // Filtrar perguntas baseado na busca
   const filteredQuestions = faqCategories.flatMap(category => 
@@ -277,6 +292,46 @@ export default function SupportPage() {
     }
   };
 
+  const handleMarkResolved = async (ticketId: string) => {
+    console.log('🎯 Marcando ticket como resolvido:', ticketId);
+    try {
+      await markResolvedMutation.mutateAsync(ticketId);
+      console.log('✅ Ticket marcado como resolvido com sucesso');
+      setToast({
+        visible: true,
+        message: 'Ticket marcado como resolvido!',
+        type: 'success'
+      });
+    } catch (error) {
+      console.error('❌ Erro ao marcar ticket como resolvido:', error);
+      setToast({
+        visible: true,
+        message: 'Erro ao marcar ticket como resolvido. Tente novamente.',
+        type: 'error'
+      });
+    }
+  };
+
+  const handleDeleteTicket = async (ticketId: string) => {
+    console.log('🗑️ Deletando ticket:', ticketId);
+    try {
+      await deleteTicketMutation.mutateAsync(ticketId);
+      console.log('✅ Ticket deletado com sucesso');
+      setToast({
+        visible: true,
+        message: 'Ticket deletado com sucesso!',
+        type: 'success'
+      });
+    } catch (error) {
+      console.error('❌ Erro ao deletar ticket:', error);
+      setToast({
+        visible: true,
+        message: 'Erro ao deletar ticket. Tente novamente.',
+        type: 'error'
+      });
+    }
+  };
+
   return (
     <SafeLayout className="flex-1 bg-background">
       <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
@@ -294,11 +349,11 @@ export default function SupportPage() {
         <View className="px-5 mb-6">
           <View className="bg-background-surface rounded-xl p-4 border border-neutral-200">
             <View className="flex-row items-center">
-              <Ionicons name="search" size={20} color="#6B7280" />
+              <Ionicons name="search" size={20} color="#737373" />
               <TextInput
                 className="flex-1 ml-3 text-text-primary"
                 placeholder="Como posso te ajudar hoje?"
-                placeholderTextColor="#6B7280"
+                placeholderTextColor="#737373"
                 value={searchQuery}
                 onChangeText={setSearchQuery}
               />
@@ -333,7 +388,7 @@ export default function SupportPage() {
                       <Ionicons 
                         name={expandedQuestion === question.id ? 'chevron-up' : 'chevron-down'} 
                         size={16} 
-                        color="#6B7280" 
+                        color="#737373" 
                       />
                     </View>
                     
@@ -370,7 +425,7 @@ export default function SupportPage() {
                 className="flex-row items-center justify-between p-4 bg-background-surface rounded-xl border border-neutral-200"
               >
                 <View className="flex-row items-center">
-                  <Ionicons name={category.icon as any} size={24} color="#E6A57E" />
+                  <Ionicons name={category.icon as any} size={24} color="#FFA368" />
                   <Text className="text-text-primary font-medium ml-3">
                     {category.title}
                   </Text>
@@ -378,7 +433,7 @@ export default function SupportPage() {
                 <Ionicons 
                   name={selectedCategory === category.id ? 'chevron-up' : 'chevron-down'} 
                   size={20} 
-                  color="#6B7280" 
+                  color="#737373" 
                 />
               </TouchableOpacity>
 
@@ -399,7 +454,7 @@ export default function SupportPage() {
                         <Ionicons 
                           name={expandedQuestion === question.id ? 'chevron-up' : 'chevron-down'} 
                           size={16} 
-                          color="#6B7280" 
+                          color="#737373" 
                         />
                       </View>
                       
@@ -418,13 +473,24 @@ export default function SupportPage() {
 
         {/* Meus Tickets Section */}
         <View className="px-5 mb-6">
-          <Text className="text-lg font-semibold text-text-primary mb-4">
-            Meus Tickets
-          </Text>
+          <View className="flex-row items-center justify-between mb-4">
+            <Text className="text-lg font-semibold text-text-primary">
+              Meus Tickets
+            </Text>
+            <TouchableOpacity
+              onPress={() => router.push('/all-tickets')}
+              className="flex-row items-center bg-cta px-3 py-2 rounded-full"
+            >
+              <Ionicons name="list-outline" size={16} color="white" />
+              <Text className="text-white font-medium text-sm ml-1">
+                Ver Todos
+              </Text>
+            </TouchableOpacity>
+          </View>
 
           {ticketsLoading ? (
             <View className="bg-neutral-50 rounded-xl p-6 items-center">
-              <ActivityIndicator size="large" color="#E6A57E" />
+              <ActivityIndicator size="large" color="#FFA368" />
               <Text className="text-text-muted mt-2">Carregando tickets...</Text>
             </View>
           ) : ticketsError ? (
@@ -458,42 +524,13 @@ export default function SupportPage() {
           ) : (
             <View className="space-y-3">
               {tickets.map((ticket) => (
-                <TouchableOpacity
+                <TicketCard
                   key={ticket.id}
-                  className="bg-background-surface rounded-xl p-4 border border-neutral-200"
-                >
-                  <View className="flex-row items-center justify-between mb-2">
-                    <Text className="text-text-primary font-medium flex-1">
-                      {ticket.subject}
-                    </Text>
-                    <View className={`px-2 py-1 rounded-full ${
-                      ticket.status === 'open' ? 'bg-blue-100' :
-                      ticket.status === 'in_progress' ? 'bg-yellow-100' :
-                      ticket.status === 'resolved' ? 'bg-green-100' :
-                      'bg-gray-100'
-                    }`}>
-                      <Text className={`text-xs font-medium ${
-                        ticket.status === 'open' ? 'text-blue-600' :
-                        ticket.status === 'in_progress' ? 'text-yellow-600' :
-                        ticket.status === 'resolved' ? 'text-green-600' :
-                        'text-gray-600'
-                      }`}>
-                        {ticket.status === 'open' ? 'Aberto' :
-                         ticket.status === 'in_progress' ? 'Em Andamento' :
-                         ticket.status === 'resolved' ? 'Resolvido' :
-                         ticket.status === 'closed' ? 'Fechado' : 'Aguardando'}
-                      </Text>
-                    </View>
-                  </View>
-                  
-                  <Text className="text-text-secondary text-sm mb-2">
-                    #{ticket.ticket_number}
-                  </Text>
-                  
-                  <Text className="text-text-muted text-xs">
-                    {new Date(ticket.created_at).toLocaleDateString('pt-BR')}
-                  </Text>
-                </TouchableOpacity>
+                  ticket={ticket}
+                  onMarkResolved={handleMarkResolved}
+                  onDelete={handleDeleteTicket}
+                  showActions={true}
+                />
               ))}
               
               <TouchableOpacity 
@@ -519,7 +556,7 @@ export default function SupportPage() {
         <SafeLayout className="flex-1 bg-background">
           <View className="flex-row items-center justify-between p-5 border-b border-neutral-200">
             <TouchableOpacity onPress={() => setShowTicketModal(false)}>
-              <Ionicons name="close" size={24} color="#6B7280" />
+              <Ionicons name="close" size={24} color="#737373" />
             </TouchableOpacity>
             <Text className="text-lg font-semibold text-text-primary">
               Novo Ticket
@@ -545,7 +582,7 @@ export default function SupportPage() {
               </Text>
               {categoriesLoading ? (
                 <View className="flex-row items-center justify-center py-4">
-                  <ActivityIndicator size="small" color="#E6A57E" />
+                  <ActivityIndicator size="small" color="#FFA368" />
                   <Text className="text-text-muted ml-2">Carregando categorias...</Text>
                 </View>
               ) : (
@@ -563,7 +600,7 @@ export default function SupportPage() {
                       <Ionicons 
                         name={category.icon as any} 
                         size={16} 
-                        color={ticketData.category === category.id ? '#E6A57E' : '#6B7280'} 
+                        color={ticketData.category === category.id ? '#FFA368' : '#737373'} 
                       />
                       <Text className={`ml-2 text-sm ${
                         ticketData.category === category.id 
@@ -585,13 +622,13 @@ export default function SupportPage() {
               </Text>
               {ordersLoading ? (
                 <View className="bg-background-surface rounded-xl border border-neutral-200 p-4 items-center">
-                  <ActivityIndicator size="small" color="#E6A57E" />
+                  <ActivityIndicator size="small" color="#FFA368" />
                   <Text className="text-text-muted mt-2">Carregando pedidos...</Text>
                 </View>
               ) : orders.length === 0 ? (
                 <View className="bg-background-surface rounded-xl border border-neutral-200">
                   <View className="p-4 items-center">
-                    <Ionicons name="bag-outline" size={32} color="#9CA3AF" />
+                    <Ionicons name="bag-outline" size={32} color="#A3A3A3" />
                     <Text className="text-text-muted text-center mt-2">
                       Nenhum pedido encontrado
                     </Text>
@@ -645,7 +682,7 @@ export default function SupportPage() {
               <TextInput
                 className="bg-background-surface rounded-xl p-4 border border-neutral-200 text-text-primary"
                 placeholder="Descreva brevemente o problema"
-                placeholderTextColor="#6B7280"
+                placeholderTextColor="#737373"
                 value={ticketData.subject}
                 onChangeText={(text) => setTicketData({...ticketData, subject: text})}
               />
@@ -659,12 +696,27 @@ export default function SupportPage() {
               <TextInput
                 className="bg-background-surface rounded-xl p-4 border border-neutral-200 text-text-primary"
                 placeholder="Descreva detalhadamente o problema"
-                placeholderTextColor="#6B7280"
+                placeholderTextColor="#737373"
                 multiline
                 numberOfLines={4}
                 value={ticketData.description}
                 onChangeText={(text) => setTicketData({...ticketData, description: text})}
               />
+            </View>
+
+            {/* Informação sobre resposta por email */}
+            <View className="bg-blue-50 rounded-xl p-4 mb-6">
+              <View className="flex-row items-start">
+                <Ionicons name="mail-outline" size={20} color="#3B82F6" />
+                <View className="flex-1 ml-3">
+                  <Text className="text-blue-800 font-medium text-sm mb-1">
+                    Resposta por Email
+                  </Text>
+                  <Text className="text-blue-700 text-sm leading-5">
+                    Você receberá a resposta do nosso suporte no email cadastrado: {user?.email || 'seu email'}
+                  </Text>
+                </View>
+              </View>
             </View>
 
             {/* Botão de Envio */}
@@ -691,6 +743,14 @@ export default function SupportPage() {
           </ScrollView>
         </SafeLayout>
       </Modal>
+
+      {/* Toast */}
+      <Toast
+        visible={toast.visible}
+        message={toast.message}
+        type={toast.type}
+        onHide={() => setToast({ ...toast, visible: false })}
+      />
     </SafeLayout>
   );
 }

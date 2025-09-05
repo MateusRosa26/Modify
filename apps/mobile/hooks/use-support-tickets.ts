@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
+import { useAuthSupabase } from './use-auth-supabase';
 
 export interface SupportCategory {
   id: string;
@@ -60,7 +61,7 @@ export interface CreateMessageData {
   attachments?: any[];
 }
 
-// Hook para buscar categorias de suporte
+// Hook para buscar categorias de suporte (todas)
 export function useSupportCategories() {
   return useQuery({
     queryKey: ['support-categories'],
@@ -69,6 +70,42 @@ export function useSupportCategories() {
         .from('support_categories')
         .select('*')
         .eq('is_active', true)
+        .order('sort_order', { ascending: true });
+
+      if (error) throw error;
+      return data as SupportCategory[];
+    },
+  });
+}
+
+// Hook para buscar categorias de suporte para usuários
+export function useUserSupportCategories() {
+  return useQuery({
+    queryKey: ['support-categories', 'user'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('support_categories')
+        .select('*')
+        .eq('is_active', true)
+        .in('user_type', ['user', 'both'])
+        .order('sort_order', { ascending: true });
+
+      if (error) throw error;
+      return data as SupportCategory[];
+    },
+  });
+}
+
+// Hook para buscar categorias de suporte para vendedores
+export function useSellerSupportCategories() {
+  return useQuery({
+    queryKey: ['support-categories', 'seller'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('support_categories')
+        .select('*')
+        .eq('is_active', true)
+        .in('user_type', ['seller', 'both'])
         .order('sort_order', { ascending: true });
 
       if (error) throw error;
@@ -138,12 +175,20 @@ export function useSupportMessages(ticketId: string) {
 // Hook para criar um novo ticket
 export function useCreateSupportTicket() {
   const queryClient = useQueryClient();
+  const { user } = useAuthSupabase();
 
   return useMutation({
     mutationFn: async (ticketData: CreateTicketData) => {
+      if (!user?.id) {
+        throw new Error('Usuário não autenticado');
+      }
+
       const { data, error } = await supabase
         .from('support_tickets')
-        .insert([ticketData])
+        .insert([{
+          ...ticketData,
+          user_id: user.id
+        }])
         .select()
         .single();
 
@@ -156,16 +201,67 @@ export function useCreateSupportTicket() {
   });
 }
 
-// Hook para criar uma nova mensagem
-export function useCreateSupportMessage() {
+// Hook para marcar ticket como resolvido
+export function useMarkTicketResolved() {
   const queryClient = useQueryClient();
 
   return useMutation({
+    mutationFn: async (ticketId: string) => {
+      const { data, error } = await supabase
+        .from('support_tickets')
+        .update({ 
+          status: 'closed',
+          closed_at: new Date().toISOString()
+        })
+        .eq('id', ticketId)
+        .select()
+        .single();
+
+      if (error) throw error;
+      return data as SupportTicket;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['support-tickets'] });
+    },
+  });
+}
+
+// Hook para deletar ticket
+export function useDeleteTicket() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (ticketId: string) => {
+      const { error } = await supabase
+        .from('support_tickets')
+        .delete()
+        .eq('id', ticketId);
+
+      if (error) throw error;
+      return ticketId;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['support-tickets'] });
+    },
+  });
+}
+
+// Hook para criar uma nova mensagem
+export function useCreateSupportMessage() {
+  const queryClient = useQueryClient();
+  const { user } = useAuthSupabase();
+
+  return useMutation({
     mutationFn: async (messageData: CreateMessageData) => {
+      if (!user?.id) {
+        throw new Error('Usuário não autenticado');
+      }
+
       const { data, error } = await supabase
         .from('support_messages')
         .insert([{
           ...messageData,
+          sender_id: user.id,
           sender_type: 'user',
           is_internal: false,
         }])
