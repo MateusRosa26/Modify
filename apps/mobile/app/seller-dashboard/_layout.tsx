@@ -1,13 +1,13 @@
 import React from 'react';
-import { Stack } from 'expo-router';
+import { Stack, useRouter, useSegments } from 'expo-router';
 import { View, TouchableOpacity, Text } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter, usePathname } from 'expo-router';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 // Componente de navbar customizada
 function CustomNavbar() {
   const router = useRouter();
-  const pathname = usePathname();
+  const segments = useSegments();
 
   const tabs = [
     { name: 'index', title: 'Dashboard', icon: 'home-outline', path: '/seller-dashboard' },
@@ -18,38 +18,50 @@ function CustomNavbar() {
   ];
 
   return (
-    <View className="absolute bottom-0 left-0 right-0 bg-background-surface px-4 py-3">
-      <View className="flex-row justify-around items-center">
+    <SafeAreaView edges={['bottom']} className="bg-background-surface">
+      <View className="h-[68px] bg-background-surface flex-row items-center justify-around border-t border-primary-400 shadow-lg">
         {tabs.map((tab) => {
-          const isActive = pathname === tab.path;
+          const currentPath = segments.join('/');
+          const isActive = currentPath === tab.name || (tab.name === 'index' && currentPath === 'seller-dashboard');
+          
+          if (isActive) {
+            return (
+              <View key={tab.name} className="items-center flex-1">
+                <Text className="text-icon-primary">
+                  <Ionicons
+                    name={tab.icon as any}
+                    size={26}
+                    color="currentColor"
+                  />
+                </Text>
+                <Text className="text-[11px] text-text-primary mt-[2px]">
+                  {tab.title}
+                </Text>
+              </View>
+            );
+          }
+          
           return (
             <TouchableOpacity
               key={tab.name}
               onPress={() => router.push(tab.path)}
-              className="items-center py-2"
+              className="items-center flex-1"
             >
-              <Text className={isActive ? 'text-brand-500' : 'text-neutral-500'}>
+              <Text className="text-icon-secondary">
                 <Ionicons
                   name={tab.icon as any}
-                  size={22}
+                  size={26}
                   color="currentColor"
                 />
               </Text>
-              <Text
-                className={`text-xs font-medium mt-1 ${
-                  isActive ? 'text-brand-500' : 'text-neutral-500'
-                }`}
-              >
+              <Text className="text-[11px] text-text-secondary mt-[2px]">
                 {tab.title}
               </Text>
-              {isActive && (
-                <View className="w-1 h-1 bg-brand-500 rounded-full mt-1" />
-              )}
             </TouchableOpacity>
           );
         })}
       </View>
-    </View>
+    </SafeAreaView>
   );
 }
 
