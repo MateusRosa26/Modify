@@ -50,7 +50,7 @@ export default function Home() {
 
   // Função para lidar com busca por categoria
   const handleCategorySelect = (category: CategoryType) => {
-    searchByCategory(category);
+    // A busca já é feita no SearchBar, apenas navegamos
     router.push('/search-results');
   };
 

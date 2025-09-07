@@ -1,5 +1,5 @@
 import * as React from "react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { View, Text, TextInput, TouchableOpacity } from "react-native";
 import { Ionicons, FontAwesome5, MaterialCommunityIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
@@ -11,32 +11,45 @@ interface Props {
   onCategorySelect?: (category: CategoryType) => void;
   onSearch?: (text: string) => void;
   className?: string;
+  autoNavigate?: boolean; // Nova prop para controlar navegação automática
 }
 
 export const SearchBar: React.FC<Props> = ({ 
   onCategorySelect, 
   onSearch, 
-  className = "" 
+  className = "",
+  autoNavigate = true // Por padrão, navega automaticamente
 }) => {
   const router = useRouter();
   const { searchByCategory, filters, clearFilters } = useSearch();
   
-  const [searchText, setSearchText] = useState("");
+  const [searchText, setSearchText] = useState(filters.searchText || "");
   const [selectedCategory, setSelectedCategory] = useState<CategoryType | undefined>(filters.category);
+
+  // Sincronizar estado local com filtros globais
+  useEffect(() => {
+    setSelectedCategory(filters.category);
+    setSearchText(filters.searchText || "");
+  }, [filters.category, filters.searchText]);
 
   const handleCategoryPress = (category: CategoryType) => {
     setSelectedCategory(category);
     searchByCategory(category);
     onCategorySelect?.(category);
-    // Navegar automaticamente para resultados
-    router.push('/search-results');
+    
+    // Navegar automaticamente apenas se autoNavigate for true
+    if (autoNavigate) {
+      router.push('/search-results');
+    }
   };
 
   const handleSearchSubmit = () => {
     if (searchText.trim()) {
       onSearch?.(searchText.trim());
-      // Navegar automaticamente para resultados  
-      router.push('/search-results');
+      // Navegar automaticamente apenas se autoNavigate for true
+      if (autoNavigate) {
+        router.push('/search-results');
+      }
     }
   };
 
