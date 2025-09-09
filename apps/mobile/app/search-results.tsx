@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useSearch } from '../hooks/use-search';
@@ -14,6 +14,15 @@ export default function SearchResults() {
   const { filters, results, isSearching, hasSearched, clearFilters, search, searchByCategory } = useSearch();
   const [selectedProduct, setSelectedProduct] = React.useState<Product | null>(null);
   const [modalVisible, setModalVisible] = React.useState(false);
+
+  // Executar busca automaticamente quando a página carrega com filtros ativos
+  React.useEffect(() => {
+    // Se há filtros ativos mas não há busca executada, executar a busca
+    if ((filters.category || filters.searchText || filters.productType) && !hasSearched && !isSearching) {
+      console.log('Executando busca automática com filtros:', filters);
+      search(filters);
+    }
+  }, [filters, hasSearched, isSearching, search]);
 
   const handleProductPress = (product: Product) => {
     setSelectedProduct(product);
@@ -106,7 +115,8 @@ export default function SearchResults() {
       >
         {isSearching ? (
           <View className="flex-1 justify-center items-center py-20">
-            <Text className="text-text-muted text-lg">Buscando produtos...</Text>
+            <ActivityIndicator size="large" color="#A3B18A" />
+            <Text className="text-text-muted text-lg mt-4">Buscando produtos...</Text>
           </View>
         ) : !hasSearched ? (
           <View className="flex-1 justify-center items-center py-20">

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { View, Text, TextInput, TouchableOpacity } from "react-native";
 import { Ionicons, FontAwesome5, MaterialCommunityIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
@@ -14,7 +14,7 @@ interface Props {
   autoNavigate?: boolean; // Nova prop para controlar navegação automática
 }
 
-export const SearchBar: React.FC<Props> = ({ 
+const SearchBarComponent: React.FC<Props> = ({ 
   onCategorySelect, 
   onSearch, 
   className = "",
@@ -26,30 +26,42 @@ export const SearchBar: React.FC<Props> = ({
   const [searchText, setSearchText] = useState(filters.searchText || "");
   const [selectedCategory, setSelectedCategory] = useState<CategoryType | undefined>(filters.category);
 
-  // Sincronizar estado local com filtros globais
+  // Função de debounce para busca por texto
+  const debouncedSearch = useCallback(
+    (() => {
+      let timeoutId: NodeJS.Timeout;
+      return (text: string) => {
+        clearTimeout(timeoutId);
+        timeoutId = setTimeout(() => {
+          if (text.trim()) {
+            onSearch?.(text.trim());
+          }
+        }, 300);
+      };
+    })(),
+    [onSearch]
+  );
+
+  // Sincronizar estado local com filtros globais - otimizado para evitar loops
   useEffect(() => {
-    setSelectedCategory(filters.category);
-    setSearchText(filters.searchText || "");
+    setSelectedCategory(prev => prev !== filters.category ? filters.category : prev);
+    setSearchText(prev => prev !== (filters.searchText || "") ? (filters.searchText || "") : prev);
   }, [filters.category, filters.searchText]);
 
   const handleCategoryPress = (category: CategoryType) => {
     setSelectedCategory(category);
-    searchByCategory(category);
+    // Apenas notificar o componente pai - não executar busca aqui
     onCategorySelect?.(category);
     
-    // Navegar automaticamente apenas se autoNavigate for true
-    if (autoNavigate) {
-      router.push('/search-results');
-    }
+    // NÃO navegar automaticamente - deixar o componente pai controlar a navegação
+    // Isso evita navegação dupla
   };
 
   const handleSearchSubmit = () => {
     if (searchText.trim()) {
       onSearch?.(searchText.trim());
-      // Navegar automaticamente apenas se autoNavigate for true
-      if (autoNavigate) {
-        router.push('/search-results');
-      }
+      // NÃO navegar automaticamente - deixar o componente pai controlar a navegação
+      // Isso evita navegação dupla
     }
   };
 
@@ -93,7 +105,10 @@ export const SearchBar: React.FC<Props> = ({
           placeholderTextColor="#9CA3AF"
           className="flex-1 ml-2 text-base text-gray-800"
           value={searchText}
-          onChangeText={setSearchText}
+          onChangeText={(text) => {
+            setSearchText(text);
+            debouncedSearch(text);
+          }}
           onSubmitEditing={handleSearchSubmit}
           returnKeyType="search"
         />
@@ -139,4 +154,6 @@ export const SearchBar: React.FC<Props> = ({
       </View>
     </View>
   );
-}; 
+};
+
+export const SearchBar = React.memo(SearchBarComponent);

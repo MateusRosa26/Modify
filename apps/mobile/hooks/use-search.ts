@@ -144,9 +144,13 @@ export function useSearch() {
       return;
     }
     
-    const filters: SearchFilters = { category };
-    search(filters);
-  }, [search, state.filters.category, state.hasSearched]);
+    // Manter filtros existentes e apenas atualizar a categoria
+    const newFilters: SearchFilters = { 
+      ...state.filters, 
+      category 
+    };
+    search(newFilters);
+  }, [search, state.filters, state.hasSearched]);
 
   return {
     // Estado

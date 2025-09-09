@@ -25,7 +25,7 @@ export default function Home() {
   const router = useRouter();
   const { items, addItem } = useCart();
   const { items: wishlistItems } = useWishlist();
-  const { allProducts, trendingProducts, search, searchByCategory, filters, results, hasSearched } = useSearch();
+  const { allProducts, trendingProducts, search, searchByCategory, filters, results, hasSearched, clearFilters, isSearching } = useSearch();
   const { 
     showAuthModal, 
     handleAuthModalClose, 
@@ -45,13 +45,14 @@ export default function Home() {
   const displayProducts = hasSearched ? results : allProducts;
   
   // Separar produtos para seções diferentes
-  const productsEmAlta = trendingProducts.slice(0, 6);
-  const productsRecomendados = displayProducts.slice(6, 10);
+  const productsEmAlta = hasSearched ? results.slice(0, 6) : trendingProducts.slice(0, 6);
+  const productsRecomendados = hasSearched ? results.slice(6, 10) : displayProducts.slice(6, 10);
 
   // Função para lidar com busca por categoria
   const handleCategorySelect = (category: CategoryType) => {
-    // A busca já é feita no SearchBar, apenas navegamos
-    router.push('/search-results');
+    // Centralizar toda lógica de busca aqui
+    searchByCategory(category);
+    // NÃO navegar - mostrar resultados diretamente na homepage
   };
 
   // Função para busca por texto
@@ -60,7 +61,7 @@ export default function Home() {
       search({
         searchText: searchText.trim()
       });
-      router.push('/search-results');
+      // NÃO navegar - mostrar resultados diretamente na homepage
     }
   };
 
@@ -126,6 +127,48 @@ export default function Home() {
         onSearch={handleTextSearch}
         className=""
       />
+
+      {/* Resultados da Busca - Mostrar quando há busca ativa */}
+      {hasSearched && (
+        <View className="mb-[18px]">
+          <View className="flex-row justify-between items-center mb-[10px] px-[2px]">
+            <Text className="text-[17px] font-bold text-text-primary">
+              Resultados da Busca
+            </Text>
+            <TouchableOpacity onPress={() => {
+              // Limpar filtros e voltar ao estado normal
+              clearFilters();
+            }}>
+              <Text className="text-[13px] font-medium text-text-secondary">
+                Limpar
+              </Text>
+            </TouchableOpacity>
+          </View>
+          {isSearching ? (
+            <View className="flex-1 justify-center items-center py-10">
+              <Text className="text-text-muted text-lg">Buscando produtos...</Text>
+            </View>
+          ) : results.length === 0 ? (
+            <View className="flex-1 justify-center items-center py-10">
+              <Text className="text-text-muted text-lg">Nenhum produto encontrado</Text>
+            </View>
+          ) : (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+              {results.slice(0, 10).map((prod) => (
+                <ProductCard
+                  key={prod.id}
+                  product={prod}
+                  width={120}
+                  onPress={() => {
+                    setSelectedProduct(prod);
+                    setModalVisible(true);
+                  }}
+                />
+              ))}
+            </ScrollView>
+          )}
+        </View>
+      )}
       {/* Banner Promocional */}
       <View className="w-full h-[140px] rounded-[18px] overflow-hidden flex-row items-center mb-[22px] bg-background-surface">
         <Image
@@ -142,53 +185,57 @@ export default function Home() {
           <Text className="text-[15px] text-white mb-[6px]">2024</Text>
         </View>
       </View>
-      {/* Em Alta */}
-      <View className="mb-[18px]">
-        <View className="flex-row justify-between items-center mb-[10px] px-[2px]">
-          <Text className="text-[17px] font-bold text-text-primary">Em Alta</Text>
-          <TouchableOpacity onPress={() => router.push("/trending")}>
-            <Text className="text-[13px] font-medium text-text-secondary">
-              Show all
-            </Text>
-          </TouchableOpacity>
+      {/* Em Alta - Só mostrar quando não há busca ativa */}
+      {!hasSearched && (
+        <View className="mb-[18px]">
+          <View className="flex-row justify-between items-center mb-[10px] px-[2px]">
+            <Text className="text-[17px] font-bold text-text-primary">Em Alta</Text>
+            <TouchableOpacity onPress={() => router.push("/trending")}>
+              <Text className="text-[13px] font-medium text-text-secondary">
+                Show all
+              </Text>
+            </TouchableOpacity>
+          </View>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+            {productsEmAlta.map((prod) => (
+              <ProductCard
+                key={prod.id}
+                product={prod}
+                width={120}
+                onPress={() => {
+                  setSelectedProduct(prod);
+                  setModalVisible(true);
+                }}
+              />
+            ))}
+          </ScrollView>
         </View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-          {productsEmAlta.map((prod) => (
-            <ProductCard
-              key={prod.id}
-              product={prod}
-              width={120}
-              onPress={() => {
-                setSelectedProduct(prod);
-                setModalVisible(true);
-              }}
-            />
-          ))}
-        </ScrollView>
-      </View>
+      )}
 
-      {/* Recomendados */}
-      <View className="mb-[18px]">
-        <View className="flex-row justify-between items-center mb-[10px] px-[2px]">
-          <Text className="text-[17px] font-bold text-text-primary">Recomendados</Text>
-          <TouchableOpacity>
-            <Text className="text-[13px] font-medium text-text-secondary">Show all</Text>
-          </TouchableOpacity>
+      {/* Recomendados - Só mostrar quando não há busca ativa */}
+      {!hasSearched && (
+        <View className="mb-[18px]">
+          <View className="flex-row justify-between items-center mb-[10px] px-[2px]">
+            <Text className="text-[17px] font-bold text-text-primary">Recomendados</Text>
+            <TouchableOpacity>
+              <Text className="text-[13px] font-medium text-text-secondary">Show all</Text>
+            </TouchableOpacity>
+          </View>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+            {productsRecomendados.map((prod) => (
+              <ProductCard
+                key={prod.id}
+                product={prod}
+                width={120}
+                onPress={() => {
+                  setSelectedProduct(prod);
+                  setModalVisible(true);
+                }}
+              />
+            ))}
+          </ScrollView>
         </View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-          {productsRecomendados.map((prod) => (
-            <ProductCard
-              key={prod.id}
-              product={prod}
-              width={120}
-              onPress={() => {
-                setSelectedProduct(prod);
-                setModalVisible(true);
-              }}
-            />
-          ))}
-        </ScrollView>
-      </View>
+      )}
 
       {/* Melhores Designers */}
       <View className="mb-[18px]">
