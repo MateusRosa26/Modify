@@ -75,6 +75,7 @@ export default function SellerDashboardLayout() {
         <Stack.Screen name="pricing" />
         <Stack.Screen name="guide" />
         <Stack.Screen name="settings" />
+        <Stack.Screen name="personal-data" />
         <Stack.Screen name="analytics" />
         <Stack.Screen name="chat" />
         <Stack.Screen name="reviews" />

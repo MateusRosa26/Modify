@@ -371,30 +371,53 @@ export default function SellerDashboard() {
              Mais Ações
            </Text>
           
-          {/* Row 1 */}
+          {/* Row 1 - Configurações da Loja */}
           <View className="flex-row gap-3 mb-3">
-                         <TouchableOpacity
-               className="bg-cardBg-primary border border-brand-500 rounded-xl p-4 flex-1 items-center"
-               onPress={() => router.push("/seller-dashboard/settings")}
-             >
-               <Text className="text-icon-primary">
-                 <Ionicons name="settings-outline" size={24} color="currentColor" />
-               </Text>
-               <Text className="text-text-secondary font-medium mt-1">Configurações</Text>
-             </TouchableOpacity>
+            <TouchableOpacity
+              className="bg-cardBg-primary border border-brand-500 rounded-xl p-4 flex-1 items-center"
+              onPress={() => router.push("/seller-dashboard/settings")}
+            >
+              <Text className="text-icon-primary">
+                <Ionicons name="storefront-outline" size={24} color="currentColor" />
+              </Text>
+              <Text className="text-text-secondary font-medium mt-1">Configurações da Loja</Text>
+            </TouchableOpacity>
 
-             <TouchableOpacity
-               className="bg-cardBg-primary border border-brand-400 rounded-xl p-4 flex-1 items-center"
-               onPress={() => router.push("/seller-dashboard/analytics")}
-             >
-               <Text className="text-icon-primary">
-                 <Ionicons name="analytics-outline" size={24} color="currentColor" />
-               </Text>
-               <Text className="text-text-secondary font-medium mt-1">Analytics</Text>
-             </TouchableOpacity>
+            <TouchableOpacity
+              className="bg-cardBg-primary border border-brand-400 rounded-xl p-4 flex-1 items-center"
+              onPress={() => router.push("/seller-dashboard/personal-data")}
+            >
+              <Text className="text-icon-primary">
+                <Ionicons name="person-outline" size={24} color="currentColor" />
+              </Text>
+              <Text className="text-text-secondary font-medium mt-1">Dados Pessoais</Text>
+            </TouchableOpacity>
           </View>
 
-          {/* Row 2 */}
+          {/* Row 2 - Analytics e Outros */}
+          <View className="flex-row gap-3 mb-3">
+            <TouchableOpacity
+              className="bg-cardBg-primary border border-brand-400 rounded-xl p-4 flex-1 items-center"
+              onPress={() => router.push("/seller-dashboard/analytics")}
+            >
+              <Text className="text-icon-primary">
+                <Ionicons name="analytics-outline" size={24} color="currentColor" />
+              </Text>
+              <Text className="text-text-secondary font-medium mt-1">Analytics</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              className="bg-cardBg-primary border border-neutral-300 rounded-xl p-4 flex-1 items-center"
+              onPress={() => router.push("/seller-dashboard/support")}
+            >
+              <Text className="text-icon-primary">
+                <Ionicons name="help-circle-outline" size={24} color="currentColor" />
+              </Text>
+              <Text className="text-text-secondary font-medium mt-1">Suporte</Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* Row 3 - Ferramentas */}
           <View className="flex-row gap-3 mb-3">
                          <TouchableOpacity
                className="bg-cardBg-primary border border-info-300 rounded-xl p-4 flex-1 items-center"
@@ -417,7 +440,7 @@ export default function SellerDashboard() {
              </TouchableOpacity>
           </View>
 
-          {/* Row 3 */}
+          {/* Row 4 - Gestão */}
           <View className="flex-row gap-3">
                          <TouchableOpacity
                className="bg-cardBg-primary border border-neutral-300 rounded-xl p-4 flex-1 items-center"
