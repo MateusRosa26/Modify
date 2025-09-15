@@ -2,13 +2,21 @@ export interface Seller {
   id: string;
   name: string;
   avatar: string;
+  coverImage?: string; // Foto de capa da loja
   rating: number;
   bio?: string; // Descrição da loja
   type: 'designer' | 'loja'; // Obrigatório - diferenciação principal
   category: 'sustentavel' | 'exclusivo' | 'casual' | 'premium' | 'vintage' | 'streetwear' | 'formal' | 'esportivo'; // Nova categoria baseada no estilo
-  tags?: string[]; // Características específicas (upcycling, eco-friendly, etc.)
+  tags?: Array<{
+    id: string;
+    value: string;
+    label: string;
+    color: string;
+    background_color: string;
+  }>; // Tags com detalhes visuais
   sales?: number; // Número de vendas para scoring
   reviewCount?: number; // Quantidade de avaliações para scoring
+  leadTimeDays?: number; // Tempo de postagem em dias
 }
 
 export interface Product {

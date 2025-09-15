@@ -7,6 +7,7 @@ export interface PublicSeller {
   brand_name: string | null; // Campo real da tabela
   bio: string | null;
   profile_image: string | null; // Campo real da tabela
+  cover_image: string | null; // Campo real da tabela
   average_rating: number; // Campo real da tabela
   total_orders: number; // Campo real da tabela
   lead_time_days: number; // Campo real da tabela
@@ -23,6 +24,14 @@ export interface PublicSeller {
     first_name?: string;
     last_name?: string;
   } | null;
+  // Tags do vendedor
+  tags?: Array<{
+    id: string;
+    value: string;
+    label: string;
+    color: string;
+    background_color: string;
+  }>;
 }
 
 export function usePublicSeller(sellerId: string) {
@@ -45,6 +54,7 @@ export function usePublicSeller(sellerId: string) {
           brand_name,
           bio,
           profile_image,
+          cover_image,
           average_rating,
           total_orders,
           lead_time_days,
@@ -75,8 +85,33 @@ export function usePublicSeller(sellerId: string) {
         throw new Error("Vendedor não encontrado");
       }
 
+      // Buscar tags do vendedor
+      const { data: tagsData, error: tagsError } = await supabase
+        .from("seller_profile_tags")
+        .select(`
+          tag_value,
+          seller_tags!inner(
+            id,
+            value,
+            label,
+            color,
+            background_color
+          )
+        `)
+        .eq("seller_profile_id", sellerData.id);
+
+      if (tagsError) {
+        console.warn("⚠️ Erro ao buscar tags do vendedor:", tagsError);
+      }
+
+      // Adicionar tags aos dados do vendedor
+      const sellerWithTags = {
+        ...sellerData,
+        tags: tagsData?.map(tag => tag.seller_tags) || []
+      };
+
       console.log("✅ Vendedor encontrado:", sellerData.brand_name);
-      return sellerData as PublicSeller;
+      return sellerWithTags as PublicSeller;
     },
     enabled: !!sellerId,
     staleTime: 5 * 60 * 1000, // 5 minutos

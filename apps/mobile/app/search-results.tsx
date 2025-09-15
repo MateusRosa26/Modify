@@ -91,7 +91,7 @@ export default function SearchResults() {
           onCategorySelect={handleCategorySelect}
           onSearch={handleTextSearch}
           className="mb-0"
-          autoNavigate={false} // Não navegar automaticamente na página de resultados
+          selectedCategory={filters.category}
         />
       </View>
 

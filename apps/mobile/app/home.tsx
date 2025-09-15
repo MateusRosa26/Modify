@@ -50,7 +50,7 @@ export default function Home() {
 
   // Função para lidar com busca por categoria
   const handleCategorySelect = (category: CategoryType) => {
-    // A busca já é feita no SearchBar, apenas navegamos
+    searchByCategory(category);
     router.push('/search-results');
   };
 
@@ -125,6 +125,7 @@ export default function Home() {
         onCategorySelect={handleCategorySelect}
         onSearch={handleTextSearch}
         className=""
+        selectedCategory={filters.category}
       />
       {/* Banner Promocional */}
       <View className="w-full h-[140px] rounded-[18px] overflow-hidden flex-row items-center mb-[22px] bg-background-surface">
