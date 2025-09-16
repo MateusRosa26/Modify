@@ -1,0 +1,298 @@
+import { useMutation } from "@tanstack/react-query";
+import { supabase } from "../lib/supabase";
+import { Platform } from "react-native";
+
+// Tipos de eventos de analytics
+export type AnalyticsEventType = 
+  | 'product_view' 
+  | 'store_view' 
+  | 'cart_add' 
+  | 'order_review' 
+  | 'sale';
+
+// Validação de event_type
+const VALID_EVENT_TYPES: AnalyticsEventType[] = [
+  'product_view', 'store_view', 'cart_add', 'order_review', 'sale'
+];
+
+// Interface para dados seguros do evento
+export interface SafeEventData {
+  platform?: string;
+  app_version?: string;
+  user_type?: string;
+  user_id?: string;
+  quantity?: number;
+  order_id?: string;
+  total?: number;
+  order_data?: {
+    order_id?: string;
+    total?: number;
+    items?: Array<{
+      product_id: string;
+      quantity: number;
+      price: number;
+    }>;
+    customer_info?: {
+      name?: string;
+      email?: string;
+    };
+  };
+  [key: string]: unknown; // Restrito a tipos conhecidos
+}
+
+// Interface para dados do evento
+export interface AnalyticsEventData {
+  event_type: AnalyticsEventType;
+  product_id?: string;
+  seller_id?: string; // ID do vendedor para analytics
+  event_data?: SafeEventData;
+}
+
+// Interface para resposta do tracking
+export interface TrackingResponse {
+  success: boolean;
+  event_id?: string;
+  error?: string;
+}
+
+export const useAnalytics = () => {
+  // Mutation para tracking de eventos
+  const trackEvent = useMutation({
+    mutationFn: async (eventData: AnalyticsEventData): Promise<TrackingResponse> => {
+      // Log apenas em desenvolvimento
+      if (__DEV__) {
+        console.log("📊 Tracking analytics event:", eventData.event_type);
+      }
+
+      try {
+        // Verificar autenticação
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) {
+          throw new Error("Usuário não autenticado");
+        }
+
+        // Verificar tipo de usuário
+        const { data: profile } = await supabase
+          .from("users")
+          .select("user_type")
+          .eq("id", user.id)
+          .single();
+
+        if (!profile || !['CLIENT', 'SELLER'].includes(profile.user_type)) {
+          throw new Error("Apenas clientes e vendedores podem rastrear eventos");
+        }
+
+        // Validar event_type
+        if (!VALID_EVENT_TYPES.includes(eventData.event_type)) {
+          throw new Error(`Tipo de evento inválido: ${eventData.event_type}`);
+        }
+
+        // Determinar seller_id para analytics
+        let sellerIdForAnalytics: string;
+        
+        if (profile.user_type === 'CLIENT') {
+          // Cliente rastreia evento, precisa do seller_id
+          if (!eventData.seller_id) {
+            throw new Error("seller_id é obrigatório para clientes");
+          }
+          sellerIdForAnalytics = eventData.seller_id;
+        } else {
+          // Vendedor rastreia próprio evento
+          sellerIdForAnalytics = user.id;
+        }
+
+        // Validar product_id se fornecido
+        if (eventData.product_id) {
+          const { data: product, error: productError } = await supabase
+            .from("products")
+            .select("id, seller_id")
+            .eq("id", eventData.product_id)
+            .single();
+
+          if (productError || !product) {
+            throw new Error(`Produto não encontrado: ${eventData.product_id}`);
+          }
+
+          // Verificar se produto pertence ao vendedor correto
+          if (profile.user_type === 'CLIENT' && product.seller_id !== eventData.seller_id) {
+            throw new Error("Produto não pertence ao vendedor especificado");
+          }
+        }
+
+        // Preparar dados do evento
+        const eventPayload = {
+          seller_id: sellerIdForAnalytics, // ID do vendedor para analytics
+          event_type: eventData.event_type,
+          product_id: eventData.product_id || null,
+          event_data: {
+            ...eventData.event_data,
+            platform: Platform.OS,
+            app_version: "1.0.0",
+            user_type: profile.user_type, // Tipo do usuário que rastreou
+            user_id: user.id // ID do usuário que rastreou
+          },
+          user_agent: `${Platform.OS} mobile app`,
+          ip_address: null, // Será preenchido pelo Supabase automaticamente
+          created_at: new Date().toISOString()
+        };
+
+        // Inserir evento na tabela analytics_events
+        const { data, error } = await supabase
+          .from('analytics_events')
+          .insert(eventPayload)
+          .select('id')
+          .single();
+
+        if (error) {
+          if (__DEV__) {
+            console.error("❌ Erro ao inserir evento de analytics:", error);
+          }
+          throw error;
+        }
+
+        if (__DEV__) {
+          console.log("✅ Evento de analytics rastreado:", data.id);
+        }
+        
+        return {
+          success: true,
+          event_id: data.id
+        };
+
+      } catch (error) {
+        if (__DEV__) {
+          console.error("❌ Erro no tracking de analytics:", error);
+        }
+        return {
+          success: false,
+          error: error instanceof Error ? error.message : 'Erro desconhecido'
+        };
+      }
+    },
+    onError: (error) => {
+      if (__DEV__) {
+        console.error("❌ Erro na mutation de analytics:", error);
+      }
+    }
+  });
+
+  // Métodos específicos para cada tipo de evento
+  const trackProductView = (productId: string, sellerId: string, additionalData?: SafeEventData) => {
+    if (__DEV__) {
+      console.log("👁️ Tracking product view:", productId, "seller:", sellerId);
+    }
+    return trackEvent.mutate({
+      event_type: 'product_view',
+      product_id: productId,
+      seller_id: sellerId,
+      event_data: {
+        ...additionalData
+      }
+    });
+  };
+
+  const trackStoreView = (sellerId: string, additionalData?: SafeEventData) => {
+    if (__DEV__) {
+      console.log("🏪 Tracking store view:", sellerId);
+    }
+    return trackEvent.mutate({
+      event_type: 'store_view',
+      seller_id: sellerId,
+      event_data: {
+        ...additionalData
+      }
+    });
+  };
+
+  const trackCartAdd = (productId: string, sellerId: string, quantity: number = 1, additionalData?: SafeEventData) => {
+    // Validar parâmetros
+    if (quantity <= 0) {
+      throw new Error("Quantidade deve ser positiva");
+    }
+    if (!productId || productId.trim() === '') {
+      throw new Error("Product ID é obrigatório");
+    }
+    if (!sellerId || sellerId.trim() === '') {
+      throw new Error("Seller ID é obrigatório");
+    }
+
+    if (__DEV__) {
+      console.log("🛒 Tracking cart add:", productId, "seller:", sellerId, "qty:", quantity);
+    }
+    return trackEvent.mutate({
+      event_type: 'cart_add',
+      product_id: productId,
+      seller_id: sellerId,
+      event_data: {
+        quantity,
+        ...additionalData
+      }
+    });
+  };
+
+  const trackOrderReview = (orderData: SafeEventData['order_data'], sellerId: string) => {
+    // Validar parâmetros
+    if (!orderData || typeof orderData !== 'object') {
+      throw new Error("Order data é obrigatório e deve ser um objeto");
+    }
+    if (!sellerId || sellerId.trim() === '') {
+      throw new Error("Seller ID é obrigatório");
+    }
+
+    if (__DEV__) {
+      console.log("📋 Tracking order review for seller:", sellerId);
+    }
+    return trackEvent.mutate({
+      event_type: 'order_review',
+      seller_id: sellerId,
+      event_data: {
+        order_data: orderData
+      }
+    });
+  };
+
+  const trackSale = (orderId: string, total: number, sellerId: string, additionalData?: SafeEventData) => {
+    // Validar parâmetros
+    if (total < 0) {
+      throw new Error("Total não pode ser negativo");
+    }
+    if (!orderId || orderId.trim() === '') {
+      throw new Error("Order ID é obrigatório");
+    }
+    if (!sellerId || sellerId.trim() === '') {
+      throw new Error("Seller ID é obrigatório");
+    }
+
+    if (__DEV__) {
+      console.log("💰 Tracking sale:", orderId, "seller:", sellerId, "total:", total);
+    }
+    return trackEvent.mutate({
+      event_type: 'sale',
+      seller_id: sellerId,
+      event_data: {
+        order_id: orderId,
+        total,
+        ...additionalData
+      }
+    });
+  };
+
+  return {
+    // Métodos de tracking
+    trackProductView,
+    trackStoreView,
+    trackCartAdd,
+    trackOrderReview,
+    trackSale,
+    
+    // Estado da mutation
+    isTracking: trackEvent.isPending,
+    trackingError: trackEvent.error,
+    
+    // Método genérico
+    trackEvent: trackEvent.mutate,
+    
+    // Reset de erro
+    resetError: trackEvent.reset
+  };
+};
