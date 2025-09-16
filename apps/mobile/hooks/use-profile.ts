@@ -10,6 +10,7 @@ export interface UserProfile {
   phone?: string;
   birth_date?: string;
   user_type: "CLIENT" | "SELLER" | "ADMIN";
+  subscription_plan: "FREE" | "PLUS" | "PRO";
   is_verified: boolean;
   is_email_verified: boolean;
   is_active: boolean;

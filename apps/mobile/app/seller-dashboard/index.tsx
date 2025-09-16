@@ -10,6 +10,7 @@ import {
 import React from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "../../hooks/use-auth";
+import { useSellerAnalyticsAdapter } from "../../hooks/use-seller-analytics-adapter";
 import { useSellerDashboard } from "../../hooks/use-seller-dashboard";
 import { useProfile } from "../../hooks/use-profile";
 import { SafeLayout, ScreenContainer } from "../../components/SafeLayout";
@@ -114,6 +115,9 @@ export default function SellerDashboard() {
   const router = useRouter();
   const { user } = useAuth();
   const { profile, isLoading: isLoadingProfile } = useProfile();
+  // Feature flag para alternar entre hooks
+  const USE_ANALYTICS_ADAPTER = true;
+  
   const {
     stats,
     recentOrders,
@@ -122,7 +126,9 @@ export default function SellerDashboard() {
     upgradeToSeller,
     isUpgrading,
     refetch,
-  } = useSellerDashboard();
+  } = USE_ANALYTICS_ADAPTER 
+    ? useSellerAnalyticsAdapter('30d')
+    : useSellerDashboard();
 
   const handleQuickAction = (action: string) => {
     switch (action) {
