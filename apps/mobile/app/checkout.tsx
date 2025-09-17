@@ -12,13 +12,27 @@ import {
 import { SafeLayout } from "../components/SafeLayout";
 import { useCart } from "../hooks/use-cart";
 import { useRouter } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
 import { useAnalyticsUnified } from "../hooks/use-analytics-unified";
 
 export default function CheckoutScreen() {
   const { items, clearCart } = useCart();
   const { trackOrderReview, trackSale } = useAnalyticsUnified();
-  const [address, setAddress] = useState("");
-  const [payment, setPayment] = useState("");
+  const [formData, setFormData] = useState({
+    fullName: "",
+    email: "",
+    phone: "",
+    cpf: "",
+    address: "",
+    city: "",
+    state: "",
+    zipCode: "",
+    cardNumber: "",
+    cardName: "",
+    cardExpiry: "",
+    cardCvv: "",
+  });
+  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<'credit' | 'pix'>('credit');
   const router = useRouter();
 
   const subtotal = items.reduce(
@@ -62,19 +76,16 @@ export default function CheckoutScreen() {
         id: item.id,
         name: item.name,
         price: item.price,
-        quantity: item.quantity,
-        seller_id: item.seller_id
+        quantity: item.quantity
       })),
-      total: totalValue,
-      address,
-      payment
+      total: total,
+      address: formData.address,
+      payment: selectedPaymentMethod
     });
 
     // Track sale for each item
     items.forEach(item => {
-      if (item.seller_id) {
-        trackSale(item.id, item.seller_id, item.price * item.quantity);
-      }
+      trackSale(item.id, item.price * item.quantity);
     });
 
     clearCart();
