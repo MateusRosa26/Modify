@@ -11,9 +11,11 @@ import {
 } from "react-native";
 import { useCart } from "../hooks/use-cart";
 import { useRouter } from "expo-router";
+import { useAnalytics } from "../hooks/use-analytics";
 
 export default function CheckoutScreen() {
   const { items, clearCart } = useCart();
+  const { trackOrderReview, trackSale } = useAnalytics();
   const [address, setAddress] = useState("");
   const [payment, setPayment] = useState("");
   const router = useRouter();
@@ -28,6 +30,28 @@ export default function CheckoutScreen() {
       Alert.alert("Preencha endereço e forma de pagamento");
       return;
     }
+
+    // Track order review before finalizing
+    trackOrderReview({
+      items: items.map(item => ({
+        id: item.id,
+        name: item.name,
+        price: item.price,
+        quantity: item.quantity,
+        seller_id: item.seller_id
+      })),
+      total: totalValue,
+      address,
+      payment
+    });
+
+    // Track sale for each item
+    items.forEach(item => {
+      if (item.seller_id) {
+        trackSale(item.id, item.seller_id, item.price * item.quantity);
+      }
+    });
+
     clearCart();
     Alert.alert("Pedido realizado com sucesso!");
     router.replace("/home");

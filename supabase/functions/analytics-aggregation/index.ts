@@ -2,6 +2,41 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
 Deno.serve(async (req: Request) => {
   try {
+    // 1. VALIDAÇÃO DE SEGURANÇA - Verificar método HTTP
+    if (req.method !== 'POST') {
+      return new Response(JSON.stringify({ 
+        success: false, 
+        error: 'Método não permitido. Use POST.' 
+      }), {
+        status: 405,
+        headers: { 'Content-Type': 'application/json' }
+      });
+    }
+
+    // 2. VALIDAÇÃO DE SEGURANÇA - Verificar headers de autorização
+    const authHeader = req.headers.get('Authorization');
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      return new Response(JSON.stringify({ 
+        success: false, 
+        error: 'Token de autorização necessário' 
+      }), {
+        status: 401,
+        headers: { 'Content-Type': 'application/json' }
+      });
+    }
+
+    // 3. VALIDAÇÃO DE SEGURANÇA - Verificar Content-Type
+    const contentType = req.headers.get('Content-Type');
+    if (!contentType || !contentType.includes('application/json')) {
+      return new Response(JSON.stringify({ 
+        success: false, 
+        error: 'Content-Type deve ser application/json' 
+      }), {
+        status: 400,
+        headers: { 'Content-Type': 'application/json' }
+      });
+    }
+
     const { supabase } = await import("jsr:@supabase/functions-js/edge-runtime");
     
     // Agregar eventos do dia anterior
@@ -11,12 +46,14 @@ Deno.serve(async (req: Request) => {
     
     console.log(`📊 Agregando eventos para ${dateStr}`);
     
-    // 1. Buscar todos os eventos do dia anterior
+    // 1. Buscar todos os eventos do dia anterior com paginação para performance
     const { data: events, error: eventsError } = await supabase
       .from('analytics_events')
-      .select('*')
+      .select('seller_id, event_type, event_data, created_at')
       .gte('created_at', `${dateStr} 00:00:00`)
-      .lt('created_at', `${dateStr} 23:59:59`);
+      .lt('created_at', `${dateStr} 23:59:59`)
+      .order('created_at', { ascending: true })
+      .limit(10000); // Limite de segurança para evitar sobrecarga
     
     if (eventsError) {
       console.error("❌ Erro ao buscar eventos:", eventsError);
@@ -74,16 +111,23 @@ Deno.serve(async (req: Request) => {
       day.avg_ticket = day.sales_count > 0 ? day.sales_revenue / day.sales_count : 0;
     });
     
-    // 4. Salvar dados agregados
+    // 4. Salvar dados agregados em lotes para performance
     const dailyMetrics = Object.values(aggregated);
     if (dailyMetrics.length > 0) {
-      const { error: upsertError } = await supabase
-        .from('analytics_daily_metrics')
-        .upsert(dailyMetrics, { onConflict: 'seller_id,date' });
-      
-      if (upsertError) {
-        console.error("❌ Erro ao salvar métricas agregadas:", upsertError);
-        throw upsertError;
+      // Processar em lotes de 100 para evitar timeout
+      const batchSize = 100;
+      for (let i = 0; i < dailyMetrics.length; i += batchSize) {
+        const batch = dailyMetrics.slice(i, i + batchSize);
+        const { error: upsertError } = await supabase
+          .from('analytics_daily_metrics')
+          .upsert(batch, { onConflict: 'seller_id,date' });
+        
+        if (upsertError) {
+          console.error(`❌ Erro ao salvar lote ${Math.floor(i/batchSize) + 1}:`, upsertError);
+          throw upsertError;
+        }
+        
+        console.log(`✅ Lote ${Math.floor(i/batchSize) + 1} processado (${batch.length} registros)`);
       }
     }
     

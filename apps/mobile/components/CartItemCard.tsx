@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, Image, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useAnalytics } from '../hooks/use-analytics';
 
 interface CartItemCardProps {
   item: {
@@ -11,6 +12,7 @@ interface CartItemCardProps {
     image?: string;
     color?: string;
     size?: string;
+    seller_id?: string; // ID do vendedor para analytics
   };
   onIncrease: (id: string, color?: string, size?: string) => void;
   onDecrease: (id: string, color?: string, size?: string) => void;
@@ -25,6 +27,24 @@ export const CartItemCard: React.FC<CartItemCardProps> = ({
   onRemove,
   onPress
 }) => {
+  const { trackCartAdd } = useAnalytics();
+
+  const handleIncrease = () => {
+    onIncrease(item.id, item.color, item.size);
+    // Track cart add when quantity increases
+    if (item.seller_id) {
+      trackCartAdd(item.id, item.seller_id, item.quantity + 1);
+    }
+  };
+
+  const handleDecrease = () => {
+    onDecrease(item.id, item.color, item.size);
+    // Track cart add when quantity decreases (still counts as cart activity)
+    if (item.seller_id && item.quantity > 1) {
+      trackCartAdd(item.id, item.seller_id, item.quantity - 1);
+    }
+  };
+
   return (
     <View className="bg-cardBg-primary rounded-xl p-4 mb-4 shadow-sm border border-neutral-100">
       <View className="flex-row">
@@ -71,7 +91,7 @@ export const CartItemCard: React.FC<CartItemCardProps> = ({
           <View className="flex-row items-center justify-between">
             <View className="flex-row items-center bg-neutral-200 rounded-lg" style={{ borderRadius: 8 }}>
               <TouchableOpacity
-                onPress={() => onDecrease(item.id, item.color, item.size)}
+                onPress={handleDecrease}
                 className="w-10 h-10 items-center justify-center"
               >
                 <Text className="text-icon-primary">
@@ -82,7 +102,7 @@ export const CartItemCard: React.FC<CartItemCardProps> = ({
                 {item.quantity}
             </Text>
               <TouchableOpacity
-                onPress={() => onIncrease(item.id, item.color, item.size)}
+                onPress={handleIncrease}
                 className="w-10 h-10 items-center justify-center"
               >
                 <Text className="text-icon-primary">
