@@ -12,25 +12,13 @@ import {
 import { SafeLayout } from "../components/SafeLayout";
 import { useCart } from "../hooks/use-cart";
 import { useRouter } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
+import { useAnalyticsUnified } from "../hooks/use-analytics-unified";
 
 export default function CheckoutScreen() {
   const { items, clearCart } = useCart();
-  const [formData, setFormData] = useState({
-    fullName: "",
-    email: "",
-    phone: "",
-    cpf: "",
-    address: "",
-    city: "",
-    state: "",
-    zipCode: "",
-    cardNumber: "",
-    cardName: "",
-    cardExpiry: "",
-    cardCvv: "",
-  });
-  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<'credit' | 'pix'>('credit');
+  const { trackOrderReview, trackSale } = useAnalyticsUnified();
+  const [address, setAddress] = useState("");
+  const [payment, setPayment] = useState("");
   const router = useRouter();
 
   const subtotal = items.reduce(
@@ -67,6 +55,28 @@ export default function CheckoutScreen() {
       Alert.alert("Campos obrigatórios", "Preencha todos os campos obrigatórios");
       return;
     }
+
+    // Track order review before finalizing
+    trackOrderReview({
+      items: items.map(item => ({
+        id: item.id,
+        name: item.name,
+        price: item.price,
+        quantity: item.quantity,
+        seller_id: item.seller_id
+      })),
+      total: totalValue,
+      address,
+      payment
+    });
+
+    // Track sale for each item
+    items.forEach(item => {
+      if (item.seller_id) {
+        trackSale(item.id, item.seller_id, item.price * item.quantity);
+      }
+    });
+
     clearCart();
     Alert.alert("Pedido realizado com sucesso!");
     router.replace("/home");

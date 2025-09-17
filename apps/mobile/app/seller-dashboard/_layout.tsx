@@ -2,59 +2,54 @@ import React from 'react';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { View, TouchableOpacity, Text } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter, usePathname } from 'expo-router';
+import { useAnalyticsAccess } from '../../hooks/use-analytics-access';
 
 // Componente de navbar customizada
 function CustomNavbar() {
   const router = useRouter();
-  const segments = useSegments();
+  const pathname = usePathname();
+  const { canAccessAnalyticsPro, userType } = useAnalyticsAccess();
 
   const tabs = [
     { name: 'index', title: 'Dashboard', icon: 'home-outline', path: '/seller-dashboard' },
     { name: 'products', title: 'Produtos', icon: 'cube-outline', path: '/seller-dashboard/products' },
     { name: 'pricing', title: 'Planos', icon: 'card-outline', path: '/seller-dashboard/pricing' },
     { name: 'guide', title: 'Guia', icon: 'book-outline', path: '/seller-dashboard/guide' },
-    { name: 'analytics', title: 'Analytics', icon: 'analytics-outline', path: '/seller-dashboard/analytics' },
+    // Botão Analytics sempre visível para sellers (estratégia de upsell)
+    ...(userType === 'SELLER' ? [{
+      name: 'analytics', 
+      title: 'Analytics', 
+      icon: 'analytics-outline', 
+      path: '/seller-dashboard/analytics',
+      disabled: !canAccessAnalyticsPro // Apenas PRO pode acessar
+    }] : []),
   ];
 
   return (
     <SafeAreaView edges={['bottom']} className="bg-background-surface">
       <View className="h-[68px] bg-background-surface flex-row items-center justify-around border-t border-primary-400 shadow-lg">
         {tabs.map((tab) => {
-          const currentPath = segments.join('/');
-          const isActive = currentPath === tab.name || (tab.name === 'index' && currentPath === 'seller-dashboard');
-          
-          if (isActive) {
-            return (
-              <View key={tab.name} className="items-center flex-1">
-                <Text className="text-icon-primary">
-                  <Ionicons
-                    name={tab.icon as any}
-                    size={26}
-                    color="currentColor"
-                  />
-                </Text>
-                <Text className="text-[11px] text-text-primary mt-[2px]">
-                  {tab.title}
-                </Text>
-              </View>
-            );
-          }
+          const isActive = pathname === tab.path;
+          const isDisabled = tab.disabled;
           
           return (
             <TouchableOpacity
               key={tab.name}
-              onPress={() => router.push(tab.path)}
-              className="items-center flex-1"
+              onPress={() => !isDisabled && router.push(tab.path)}
+              className={`items-center py-2 ${isDisabled ? 'opacity-50' : ''}`}
+              disabled={isDisabled}
             >
-              <Text className="text-icon-secondary">
-                <Ionicons
-                  name={tab.icon as any}
-                  size={26}
-                  color="currentColor"
-                />
-              </Text>
-              <Text className="text-[11px] text-text-secondary mt-[2px]">
+              <Ionicons
+                name={tab.icon as any}
+                size={24}
+                color={isActive ? '#E6A57E' : isDisabled ? '#9CA3AF' : '#6B7280'}
+              />
+              <Text
+                className={`text-xs font-medium mt-1 ${
+                  isActive ? 'text-brand-400' : isDisabled ? 'text-neutral-400' : 'text-neutral-500'
+                }`}
+              >
                 {tab.title}
               </Text>
             </TouchableOpacity>

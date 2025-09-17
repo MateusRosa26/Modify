@@ -15,12 +15,14 @@ import { FontAwesome } from "@expo/vector-icons";
 import { Dimensions } from "react-native";
 import { ProductCard } from "./ProductCard";
 import { PanResponder } from "react-native";
+import { useAnalyticsUnified } from "../hooks/use-analytics-unified";
 
 // Interface para produtos do Supabase
 interface SupabaseProduct {
   id: string;
   name: string;
   price: number;
+  seller_id?: string; // ID do vendedor para analytics
   description?: string;
   images?: Array<{
     id: string;
@@ -72,6 +74,7 @@ export const ProductModal: React.FC<Props> = ({
 }) => {
   if (!visible || !product) return null;
 
+  const { trackProductView } = useAnalyticsUnified();
   const [selectedSize, setSelectedSize] = React.useState<string | null>(null);
   const [selectedColor, setSelectedColor] = React.useState<string | null>(null);
   const [showDescription, setShowDescription] = React.useState(false);
@@ -135,8 +138,12 @@ export const ProductModal: React.FC<Props> = ({
   React.useEffect(() => {
     if (visible) {
       panY.setValue(0);
+      // Track product view when modal opens
+      if (product.seller_id) {
+        trackProductView(product.id, product.seller_id);
+      }
     }
-  }, [visible]);
+  }, [visible, product, trackProductView]);
 
   const screenWidth = Dimensions.get('window').width;
   const imageWidth = screenWidth - 32;
@@ -354,7 +361,12 @@ export const ProductModal: React.FC<Props> = ({
                     <ProductCard
                       product={item}
                       width={120}
-                      onPress={() => {}}
+                      onPress={() => {
+                        // Track product view for recommended products
+                        if (item.seller_id) {
+                          trackProductView(item.id, item.seller_id);
+                        }
+                      }}
                     />
                   )}
                   showsHorizontalScrollIndicator={false}

@@ -1,0 +1,180 @@
+// apps/mobile/hooks/use-analytics-consent.ts
+// Fase 8.1.2: Hook de Consentimento Híbrido
+// Sistema híbrido de consentimento para conformidade legal + precisão de dados
+// 
+// ⚠️ IMPORTANTE: Este hook é APENAS para usuários NÃO LOGADOS
+// Para usuários logados, use o hook useAnalytics existente
+// 
+// USO CORRETO:
+// - Usuários logados: useAnalytics() - dados precisos com autenticação
+// - Usuários não logados: useAnalyticsConsent() - dados com consentimento
+
+import { useState, useEffect } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { supabase } from '../lib/supabase';
+
+// Funções auxiliares necessárias
+const generateSessionId = () => {
+  return 'session_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+};
+
+const getIPAddress = async () => {
+  try {
+    const response = await fetch('https://api.ipify.org?format=json');
+    const data = await response.json();
+    return data.ip;
+  } catch (error) {
+    return null; // Fallback para null se não conseguir obter IP
+  }
+};
+
+export interface AnalyticsConsentState {
+  consent: boolean | null; // null = não decidiu, true = aceitou, false = recusou
+  sessionId: string | null;
+  isLoading: boolean;
+  error: string | null;
+}
+
+export interface AnalyticsConsentActions {
+  requestConsent: (choice: 'accept' | 'reject') => Promise<void>;
+  trackEvent: (eventData: any) => Promise<any>;
+  clearConsent: () => Promise<void>;
+  retryPendingEvents: () => Promise<void>;
+}
+
+export const useAnalyticsConsent = (): AnalyticsConsentState & AnalyticsConsentActions => {
+  const [consent, setConsent] = useState<boolean | null>(null);
+  const [sessionId, setSessionId] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // Carregar estado salvo do AsyncStorage na inicialização
+  useEffect(() => {
+    const loadConsentState = async () => {
+      try {
+        const savedConsent = await AsyncStorage.getItem('analytics_consent');
+        const savedSessionId = await AsyncStorage.getItem('analytics_session_id');
+        
+        // Só carregar se o usuário já decidiu (não mostrar banner novamente)
+        if (savedConsent !== null) {
+          setConsent(savedConsent === 'true');
+          setSessionId(savedSessionId);
+        }
+        // Se savedConsent é null, manter consent como null para mostrar banner
+      } catch (error) {
+        console.error('Erro ao carregar estado de consentimento:', error);
+        setError('Erro ao carregar configurações de privacidade');
+      }
+    };
+
+    loadConsentState();
+  }, []);
+
+  const requestConsent = async (choice: 'accept' | 'reject') => {
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      if (choice === 'accept') {
+        setConsent(true);
+        const newSessionId = generateSessionId();
+        setSessionId(newSessionId);
+        await AsyncStorage.setItem('analytics_consent', 'true');
+        await AsyncStorage.setItem('analytics_session_id', newSessionId);
+      } else {
+        setConsent(false);
+        await AsyncStorage.setItem('analytics_consent', 'false');
+        await AsyncStorage.removeItem('analytics_session_id');
+      }
+    } catch (error) {
+      console.error('Erro ao salvar consentimento:', error);
+      setError('Erro ao salvar configurações de privacidade');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const trackEvent = async (eventData: any) => {
+    if (consent === null) {
+      // Usuário ainda não decidiu - não rastrear
+      return null;
+    }
+
+    try {
+      // Verificar se usuário está autenticado
+      const { data: { user } } = await supabase.auth.getUser();
+      
+      if (user) {
+        // Usuário logado - usar sistema de analytics existente
+        // Não usar este hook para usuários logados
+        console.warn('useAnalyticsConsent não deve ser usado para usuários logados. Use useAnalytics.');
+        return null;
+      }
+
+      // Usuário não logado - rastrear com consentimento
+      if (consent === true) {
+        // Dados com consentimento (máxima precisão)
+        const ipAddress = await getIPAddress();
+        const result = await supabase.from('analytics_events').insert({
+          ...eventData,
+          session_id: sessionId,
+          user_agent: navigator.userAgent,
+          ip_address: ipAddress,
+          is_anonymous: false, // CORRIGIDO: com consentimento não é anônimo
+          consent_given: true,
+          consent_timestamp: new Date().toISOString()
+        });
+        return result;
+      } else {
+        // Dados anônimos completos (fallback legal)
+        const result = await supabase.from('analytics_events').insert({
+          ...eventData,
+          session_id: null,
+          user_agent: null,
+          ip_address: null,
+          is_anonymous: true,
+          consent_given: false,
+          consent_timestamp: null
+        });
+        return result;
+      }
+    } catch (error) {
+      console.error('Erro ao rastrear evento:', error);
+      setError('Erro ao enviar dados de analytics');
+      return null;
+    }
+  };
+
+  const clearConsent = async () => {
+    try {
+      setConsent(null);
+      setSessionId(null);
+      await AsyncStorage.removeItem('analytics_consent');
+      await AsyncStorage.removeItem('analytics_session_id');
+      console.log('Consentimento limpo - banner será exibido novamente');
+    } catch (error) {
+      console.error('Erro ao limpar consentimento:', error);
+      setError('Erro ao limpar configurações de privacidade');
+    }
+  };
+
+  const retryPendingEvents = async () => {
+    // Esta função será implementada na Fase 8.2.1
+    // Por enquanto, apenas placeholder
+    console.log('Retry de eventos pendentes será implementado na Fase 8.2.1');
+  };
+
+  return {
+    // Estado
+    consent,
+    sessionId,
+    isLoading,
+    error,
+    
+    // Ações
+    requestConsent,
+    trackEvent,
+    clearConsent,
+    retryPendingEvents
+  };
+};

@@ -1,15 +1,26 @@
 import React from 'react';
 import { View, Text, Image } from 'react-native';
 import { FontAwesome } from '@expo/vector-icons';
+import { useAnalyticsUnified } from '../hooks/use-analytics-unified';
 
 interface Props {
   name: string;
   avatar: string;
   rating: number;
   bio?: string; // Descrição da loja
+  seller_id?: string; // ID do vendedor para analytics
 }
 
-export const SellerHeader: React.FC<Props> = ({ name, avatar, rating, bio }) => {
+export const SellerHeader: React.FC<Props> = ({ name, avatar, rating, bio, seller_id }) => {
+  const { trackStoreView } = useAnalyticsUnified();
+
+  // Track store view when component mounts
+  React.useEffect(() => {
+    if (seller_id) {
+      trackStoreView(seller_id);
+    }
+  }, [seller_id, trackStoreView]);
+
   return (
     <View className="px-4 py-4 bg-background border-b border-gray-200">
       {/* Header principal com avatar, nome e rating */}

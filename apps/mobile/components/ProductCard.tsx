@@ -2,12 +2,14 @@ import React from "react";
 import { View, Image, Text, TouchableOpacity } from "react-native";
 import { FontAwesome } from "@expo/vector-icons";
 import { useWishlist } from "../hooks/use-wishlist";
+import { useAnalyticsUnified } from "../hooks/use-analytics-unified";
 
 // Interface para produtos do Supabase
 interface SupabaseProduct {
   id: string;
   name: string;
   price: number;
+  seller_id?: string; // ID do vendedor para analytics
   images?: Array<{
     id: string;
     image: string;
@@ -26,6 +28,7 @@ interface Props {
 
 export const ProductCard: React.FC<Props> = ({ product, onPress, width }) => {
   const { isInWishlist, addItem, removeItem } = useWishlist();
+  const { trackProductView } = useAnalyticsUnified();
   const favorited = isInWishlist(product.id);
 
   const handleWishlist = () => {
@@ -57,9 +60,17 @@ export const ProductCard: React.FC<Props> = ({ product, onPress, width }) => {
     imageUri = "https://images.unsplash.com/photo-1521335629791-ce4aec67dd47?auto=format&fit=crop&w=400&q=60";
   }
 
+  const handlePress = () => {
+    // Track product view
+    if (product.seller_id) {
+      trackProductView(product.id, product.seller_id);
+    }
+    onPress?.();
+  };
+
   return (
     <TouchableOpacity
-      onPress={onPress}
+      onPress={handlePress}
       activeOpacity={0.8}
       style={{ width }}
       className="mr-3"
