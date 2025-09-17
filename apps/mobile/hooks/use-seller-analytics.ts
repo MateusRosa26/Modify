@@ -44,6 +44,10 @@ export const useSellerAnalytics = (period: '7d' | '30d' | '60d' = '30d') => {
 
   return useQuery({
     queryKey: ["seller", "analytics", period],
+    staleTime: 0, // Sempre buscar dados frescos
+    cacheTime: 0, // Não cachear
+    refetchOnMount: true, // Refetch ao montar
+    refetchOnWindowFocus: true, // Refetch ao focar
     queryFn: async (): Promise<SellerAnalytics> => {
       if (__DEV__) {
         console.log("📊 Buscando analytics do vendedor para período:", period);
@@ -75,12 +79,23 @@ export const useSellerAnalytics = (period: '7d' | '30d' | '60d' = '30d') => {
         const ratingStartDate = new Date();
         ratingStartDate.setDate(ratingStartDate.getDate() - 90);
         
+        if (__DEV__) {
+          console.log("📊 Período selecionado:", period, "dias:", days);
+          console.log("📊 Data de início:", startDate.toISOString().split('T')[0]);
+          console.log("📊 Seller ID:", user.id);
+        }
+        
         const { data: allMetrics, error: metricsError } = await supabase
           .from('analytics_daily_metrics')
           .select('*')
           .eq('seller_id', user.id)
           .gte('date', ratingStartDate.toISOString().split('T')[0])
           .order('date', { ascending: false });
+
+        if (__DEV__) {
+          console.log("📊 Métricas encontradas:", allMetrics?.length || 0);
+          console.log("📊 Dados brutos:", allMetrics);
+        }
 
         // Separar dados do período e dados de avaliação
         const dailyMetrics = allMetrics?.filter(day => 
@@ -118,6 +133,11 @@ export const useSellerAnalytics = (period: '7d' | '30d' | '60d' = '30d') => {
           sales_revenue: 0,
           pending_balance: 0
         };
+
+        if (__DEV__) {
+          console.log("📊 Dados filtrados para período:", dailyMetrics);
+          console.log("📊 Dados agregados:", aggregated);
+        }
 
         // Calcular métricas derivadas
         const totalViews = aggregated.product_views + aggregated.store_views;

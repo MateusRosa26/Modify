@@ -118,7 +118,7 @@ export const useAnalyticsUnified = (): UnifiedAnalyticsState => {
       // Reset de erro
       resetError: analytics.resetError,
       
-      // Estado de consentimento (não aplicável para usuários logados)
+      // Estado de consentimento (usuários logados consentem implicitamente)
       consent: true, // Usuários logados sempre "consentem" implicitamente
       sessionId: (user as any)?.id, // Usar ID do usuário como session_id
       isLoading: false,

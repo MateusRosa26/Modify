@@ -136,7 +136,10 @@ export const useAnalytics = () => {
           },
           user_agent: `${Platform.OS} mobile app`,
           ip_address: null, // Será preenchido pelo Supabase automaticamente
-          created_at: new Date().toISOString()
+          created_at: new Date().toISOString(),
+          // Campos de consentimento para usuários logados
+          consent_given: true, // Usuários logados consentem implicitamente
+          consent_timestamp: new Date().toISOString()
         };
 
         // Inserir evento na tabela analytics_events
