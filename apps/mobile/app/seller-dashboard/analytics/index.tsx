@@ -12,6 +12,7 @@ import { useRouter } from "expo-router";
 import { SafeLayout, ScreenContainer } from "../../../components/SafeLayout";
 import { useAnalyticsAccess } from "../../../hooks/use-analytics-access";
 import { useSellerAnalyticsPro } from "../../../hooks/use-seller-analytics-pro";
+import { ExportButton } from "../../../components/ExportButton";
 
 const { width } = Dimensions.get("window");
 
@@ -213,7 +214,7 @@ const TopProducts = ({ products }: { products: any[] }) => (
 export default function Analytics() {
   const router = useRouter();
   const { canAccessAnalyticsPro, subscriptionPlan } = useAnalyticsAccess();
-  const [selectedPeriod, setSelectedPeriod] = useState<"7d" | "30d" | "60d" | "90d">("30d");
+  const [selectedPeriod, setSelectedPeriod] = useState<"7d" | "30d" | "60d">("30d");
   
   // Hook para analytics PRO
   const { data: analyticsPro, isLoading, error } = useSellerAnalyticsPro(selectedPeriod);
@@ -331,13 +332,24 @@ export default function Analytics() {
             </TouchableOpacity>
           </View>
 
+          {/* Exportação de Dados */}
+          <View className="bg-white rounded-xl p-4 mb-6 border border-neutral-100">
+            <View className="flex-row items-center justify-between mb-3">
+              <View>
+                <Text className="text-lg font-semibold text-text-primary">Exportar Dados</Text>
+                <Text className="text-sm text-text-secondary">Baixe seus dados em diferentes formatos</Text>
+              </View>
+              <Ionicons name="download-outline" size={24} color="#3b82f6" />
+            </View>
+            <ExportButton period={selectedPeriod} />
+          </View>
+
           {/* Filtros de Período */}
           <View className="flex-row bg-neutral-100 rounded-lg p-1 mb-6">
             {[
               { key: "7d", label: "7 dias" },
               { key: "30d", label: "30 dias" },
               { key: "60d", label: "60 dias" },
-              { key: "90d", label: "90 dias" },
             ].map((period) => (
               <TouchableOpacity
                 key={period.key}
