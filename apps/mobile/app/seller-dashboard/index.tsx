@@ -7,10 +7,10 @@ import {
   Dimensions,
   ActivityIndicator,
 } from "react-native";
-import React from "react";
+import React, { useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "../../hooks/use-auth";
-import { useSellerAnalyticsAdapter } from "../../hooks/use-seller-analytics-adapter";
+import { useSellerAnalytics } from "../../hooks/use-seller-analytics";
 import { useSellerDashboard } from "../../hooks/use-seller-dashboard";
 import { useProfile } from "../../hooks/use-profile";
 import { SafeLayout, ScreenContainer } from "../../components/SafeLayout";
@@ -49,6 +49,52 @@ const StatCard = ({
     )}
   </TouchableOpacity>
 );
+
+// Componente para seleção de período
+const PeriodSelector = ({
+  selectedPeriod,
+  onPeriodChange,
+}: {
+  selectedPeriod: '7d' | '30d' | '60d';
+  onPeriodChange: (period: '7d' | '30d' | '60d') => void;
+}) => {
+  const periods = [
+    { key: '7d', label: '7 dias' },
+    { key: '30d', label: '30 dias' },
+    { key: '60d', label: '60 dias' },
+  ] as const;
+
+  return (
+    <View className="bg-cardBg-primary rounded-xl p-4 shadow-sm border border-neutral-100 mb-4">
+      <Text className="text-sm font-medium text-text-secondary mb-3">
+        Período de Análise
+      </Text>
+      <View className="flex-row gap-2">
+        {periods.map((period) => (
+          <TouchableOpacity
+            key={period.key}
+            onPress={() => onPeriodChange(period.key)}
+            className={`px-4 py-2 rounded-lg flex-1 items-center ${
+              selectedPeriod === period.key
+                ? 'bg-brand-500'
+                : 'bg-neutral-100'
+            }`}
+          >
+            <Text
+              className={`text-sm font-medium ${
+                selectedPeriod === period.key
+                  ? 'text-white'
+                  : 'text-text-secondary'
+              }`}
+            >
+              {period.label}
+            </Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+    </View>
+  );
+};
 
 const OrderItem = ({ order }: { order: any }) => {
   const getStatusColor = (status: string) => {
@@ -115,20 +161,21 @@ export default function SellerDashboard() {
   const router = useRouter();
   const { user } = useAuth();
   const { profile, isLoading: isLoadingProfile } = useProfile();
-  // Feature flag para alternar entre hooks
-  const USE_ANALYTICS_ADAPTER = true;
+  
+  // Estado para período selecionado
+  const [selectedPeriod, setSelectedPeriod] = useState<'7d' | '30d' | '60d'>('30d');
+  
+  // Usar analytics FREE reais com período selecionado
+  const { data: analytics, isLoading: isLoadingAnalytics, error: analyticsError } = useSellerAnalytics(selectedPeriod);
   
   const {
-    stats,
     recentOrders,
-    isLoading,
-    error,
+    isLoading: isLoadingOrders,
+    error: ordersError,
     upgradeToSeller,
     isUpgrading,
     refetch,
-  } = USE_ANALYTICS_ADAPTER 
-    ? useSellerAnalyticsAdapter('30d')
-    : useSellerDashboard();
+  } = useSellerDashboard();
 
   const handleQuickAction = (action: string) => {
     switch (action) {
@@ -160,7 +207,7 @@ export default function SellerDashboard() {
   const needsUpgrade = profile && profile.user_type !== "SELLER";
 
   // Loading state
-  if (isLoading || isLoadingProfile) {
+  if (isLoadingAnalytics || isLoadingOrders || isLoadingProfile) {
     return (
       <SafeLayout className="flex-1 bg-background items-center justify-center">
         <Text className="text-success-500">
@@ -174,7 +221,7 @@ export default function SellerDashboard() {
   }
 
   // Error state
-  if (error) {
+  if (analyticsError || ordersError) {
     return (
       <SafeLayout className="flex-1 bg-background items-center justify-center p-4">
         <Text className="text-error-500">
@@ -184,7 +231,8 @@ export default function SellerDashboard() {
           Erro ao carregar dashboard
         </Text>
         <Text className="text-text-secondary mt-2 text-center">
-          {error instanceof Error ? error.message : "Erro desconhecido"}
+          {analyticsError instanceof Error ? analyticsError.message : 
+           ordersError instanceof Error ? ordersError.message : "Erro desconhecido"}
         </Text>
         <TouchableOpacity
           className="bg-cta rounded-xl px-6 py-3 mt-4"
@@ -281,6 +329,14 @@ export default function SellerDashboard() {
           </View>
         </View>
 
+        {/* Period Selector */}
+        <View className="px-4 mb-4">
+          <PeriodSelector
+            selectedPeriod={selectedPeriod}
+            onPeriodChange={setSelectedPeriod}
+          />
+        </View>
+
         {/* Stats Grid */}
         <View className="px-4 mb-6">
                      <Text className="text-lg font-semibold text-text-primary mb-3">
@@ -290,18 +346,16 @@ export default function SellerDashboard() {
           {/* Row 1 */}
           <View className="flex-row mb-3">
             <StatCard
-              title="Vendas Totais"
-              value={stats ? formatCurrency(stats.totalSales) : "R$ 0"}
-              subtitle={
-                stats ? `+${stats.monthlyGrowth}% vs mês anterior` : "Sem dados"
-              }
+              title="Receita Total"
+              value={analytics ? formatCurrency(analytics.sales_revenue) : "R$ 0"}
+              subtitle={`Últimos ${selectedPeriod === '7d' ? '7' : selectedPeriod === '30d' ? '30' : '60'} dias`}
               icon="trending-up-outline"
             />
             <StatCard
-              title="Pendentes"
-              value={stats ? stats.pendingOrders.toString() : "0"}
-              subtitle="Pedidos a enviar"
-              icon="time-outline"
+              title="Vendas"
+              value={analytics ? analytics.sales_count.toString() : "0"}
+              subtitle="Pedidos realizados"
+              icon="bag-outline"
               onPress={() => handleQuickAction("view-orders")}
             />
           </View>
@@ -310,32 +364,43 @@ export default function SellerDashboard() {
           <View className="flex-row mb-3">
             <StatCard
               title="Ticket Médio"
-              value={stats ? formatCurrency(stats.averageTicket) : "R$ 0"}
+              value={analytics ? formatCurrency(analytics.avg_ticket) : "R$ 0"}
               subtitle="Por pedido"
               icon="calculator-outline"
             />
             <StatCard
               title="Visitas"
-              value={stats ? stats.visits.toString() : "0"}
-              subtitle="Últimos 7 dias"
+              value={analytics ? (analytics.product_views + analytics.store_views).toString() : "0"}
+              subtitle="Produtos + Loja"
               icon="eye-outline"
             />
           </View>
 
           {/* Row 3 */}
-          <View className="flex-row">
+          <View className="flex-row mb-3">
             <StatCard
               title="Conversão"
-              value={stats ? formatPercentage(stats.conversion) : "0%"}
+              value={analytics ? formatPercentage(analytics.conversion_rate) : "0%"}
               subtitle="Vendas/Visitas"
               icon="swap-vertical-outline"
             />
             <StatCard
-              title="Produtos Ativos"
-              value={stats ? stats.activeProducts.toString() : "0"}
-              subtitle="No catálogo"
-              icon="cube-outline"
+              title="Avaliação"
+              value={analytics ? analytics.customer_rating.toFixed(1) : "0.0"}
+              subtitle="Média dos clientes"
+              icon="star-outline"
             />
+          </View>
+
+          {/* Row 4 - Saldo a Receber */}
+          <View className="flex-row">
+            <StatCard
+              title="Saldo a Receber"
+              value={analytics ? formatCurrency(analytics.pending_balance) : "R$ 0"}
+              subtitle="Valores pendentes"
+              icon="wallet-outline"
+            />
+            <View className="flex-1 mx-1" />
           </View>
         </View>
 

@@ -156,7 +156,7 @@ export const useSellerAnalytics = (period: '7d' | '30d' | '60d' = '30d') => {
           console.error("❌ Erro ao calcular analytics:", error);
         }
         
-        // Retornar dados mock em caso de erro
+        // Retornar dados vazios em caso de erro (não mockados)
         return {
           product_views: 0,
           store_views: 0,

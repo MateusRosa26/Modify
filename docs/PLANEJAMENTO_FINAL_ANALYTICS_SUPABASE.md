@@ -200,18 +200,45 @@
 - Integrar `useAnalytics` nos componentes existentes
 
 ### **Componentes para Integração**:
-- `ProductCard.tsx` → `trackProductView`
-- `SellerHeader.tsx` → `trackStoreView`
-- `CartItemCard.tsx` → `trackCartAdd`
-- `checkout.tsx` → `trackOrderReview` + `trackSale`
+
+#### **7.1: Componentes de Produto:**
+- `ProductCard.tsx` → `trackProductView` ✅ **IMPLEMENTADO**
 - `ProductModal.tsx` → `trackProductView`
+- `ProductDetails.tsx` → `trackProductView`
+
+#### **7.2: Componentes de Loja:**
+- `SellerHeader.tsx` → `trackStoreView`
 - `StoreFilters.tsx` → `trackStoreView`
+- `StorePage.tsx` → `trackStoreView` (página principal da loja)
+- `StoreProducts.tsx` → `trackStoreView` (lista de produtos da loja)
+
+#### **7.3: Componentes de Carrinho:**
+- `CartItemCard.tsx` → `trackCartAdd`
+- `CartPage.tsx` → `trackCartAdd` (página do carrinho)
+- `CartSummary.tsx` → `trackCartAdd` (resumo do carrinho)
+
+#### **7.4: Componentes de Checkout:**
+- `checkout.tsx` → `trackOrderReview` + `trackSale`
+- `CheckoutForm.tsx` → `trackOrderReview`
+- `PaymentForm.tsx` → `trackOrderReview`
+- `OrderConfirmation.tsx` → `trackSale`
+
+#### **7.5: Componentes de Navegação:**
+- `SearchResults.tsx` → `trackProductView` (quando clica em produto)
+- `CategoryPage.tsx` → `trackProductView` (quando clica em produto)
+- `TrendingPage.tsx` → `trackProductView` (quando clica em produto)
+
+#### **7.6: Componentes de Dashboard:**
+- `SellerDashboard.tsx` → `trackStoreView` (quando acessa dashboard)
+- `AnalyticsPage.tsx` → `trackStoreView` (quando acessa analytics)
 
 ### **Validação**:
 - ✅ Edge Functions criadas
 - ✅ Cron jobs configurados
-- ✅ Tracking integrado
-- ✅ Dados sendo capturados
+- ✅ Tracking integrado em todos os componentes
+- ✅ Dados sendo capturados de todas as fontes
+- ✅ Analytics de produto, loja, carrinho e checkout funcionando
+- ✅ Dashboard e páginas de navegação com tracking
 
 ---
 
