@@ -8,11 +8,11 @@ import { ProductModal } from '../components/ProductModal';
 import { SearchBar } from '../components/SearchBar';
 import { Product } from '../mock/types/seller';
 import { CategoryType } from '../types/search';
-import { useAnalytics } from '../hooks/use-analytics';
+import { useAnalyticsUnified } from '../hooks/use-analytics-unified';
 
 export default function SearchResults() {
   const router = useRouter();
-  const { trackProductView } = useAnalytics();
+  const { trackProductView } = useAnalyticsUnified();
   const { filters, results, isSearching, hasSearched, clearFilters, search, searchByCategory } = useSearch();
   const [selectedProduct, setSelectedProduct] = React.useState<Product | null>(null);
   const [modalVisible, setModalVisible] = React.useState(false);

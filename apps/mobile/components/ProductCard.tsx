@@ -2,7 +2,7 @@ import React from "react";
 import { View, Image, Text, TouchableOpacity } from "react-native";
 import { FontAwesome } from "@expo/vector-icons";
 import { useWishlist } from "../hooks/use-wishlist";
-import { useAnalytics } from "../hooks/use-analytics";
+import { useAnalyticsUnified } from "../hooks/use-analytics-unified";
 
 // Interface para produtos do Supabase
 interface SupabaseProduct {
@@ -28,7 +28,7 @@ interface Props {
 
 export const ProductCard: React.FC<Props> = ({ product, onPress, width }) => {
   const { isInWishlist, addItem, removeItem } = useWishlist();
-  const { trackProductView } = useAnalytics();
+  const { trackProductView } = useAnalyticsUnified();
   const favorited = isInWishlist(product.id);
 
   const handleWishlist = () => {

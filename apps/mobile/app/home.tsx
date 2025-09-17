@@ -18,6 +18,7 @@ import { ProductCard } from "../components/ProductCard";
 import { ProductModal } from "../components/ProductModal";
 import { SearchBar } from "../components/SearchBar";
 import { AuthRequiredModal } from "../components/AuthRequiredModal";
+import { AnalyticsConsentBanner } from "../components/AnalyticsConsentBanner";
 import { CategoryType } from "../types/search";
 import { SafeLayout, ScreenContainer } from "../components/SafeLayout";
 
@@ -353,6 +354,9 @@ export default function Home() {
         title="Login Necessário"
         message="Para acessar seu perfil, carrinho ou lista de desejos, você precisa fazer login ou criar uma conta."
       />
+
+      {/* Banner de consentimento para analytics */}
+      <AnalyticsConsentBanner />
     </SafeLayout>
   );
 }

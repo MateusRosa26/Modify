@@ -1159,8 +1159,27 @@ CREATE INDEX idx_analytics_events_device_fingerprint ON public.analytics_events(
 ```
 
 #### **8.1.2: Hook de Consentimento Híbrido (45 min)**
-```typescript
+  ```typescript
 // apps/mobile/hooks/use-analytics-consent.ts
+import { useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { supabase } from '../lib/supabase';
+
+// Funções auxiliares necessárias
+const generateSessionId = () => {
+  return 'session_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+};
+
+const getIPAddress = async () => {
+  try {
+    const response = await fetch('https://api.ipify.org?format=json');
+    const data = await response.json();
+    return data.ip;
+  } catch (error) {
+    return null; // Fallback para null se não conseguir obter IP
+  }
+};
+
 export const useAnalyticsConsent = () => {
   const [consent, setConsent] = useState<boolean | null>(null);
   const [sessionId, setSessionId] = useState<string | null>(null);
@@ -1181,12 +1200,12 @@ export const useAnalyticsConsent = () => {
   const trackEvent = async (eventData: any) => {
     if (consent === true) {
       // Dados com consentimento (máxima precisão)
-      return supabase.from('analytics_events').insert({
+    return supabase.from('analytics_events').insert({
         ...eventData,
-        session_id: sessionId,
+      session_id: sessionId,
         user_agent: navigator.userAgent,
         ip_address: await getIPAddress(),
-        is_anonymous: true,
+        is_anonymous: false, // CORRIGIDO: com consentimento não é anônimo
         consent_given: true,
         consent_timestamp: new Date().toISOString()
       });
@@ -1206,11 +1225,11 @@ export const useAnalyticsConsent = () => {
   };
 
   return { consent, requestConsent, trackEvent };
-};
-```
+  };
+  ```
 
 #### **8.1.3: Banner de Consentimento (30 min)**
-```typescript
+  ```typescript
 // apps/mobile/components/AnalyticsConsentBanner.tsx
 export const AnalyticsConsentBanner = () => {
   const { consent, requestConsent } = useAnalyticsConsent();
@@ -1263,6 +1282,46 @@ export const AnalyticsConsentBanner = () => {
 #### **8.2.1: Sistema de Retry Inteligente (45 min)**
 ```typescript
 // apps/mobile/hooks/use-analytics-retry.ts
+import { useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { supabase } from '../lib/supabase';
+
+// Funções auxiliares necessárias
+const generateId = () => {
+  return 'event_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+};
+
+const saveToPendingEvents = async (event: any) => {
+  try {
+    const existing = await AsyncStorage.getItem('pending_analytics_events');
+    const events = existing ? JSON.parse(existing) : [];
+    events.push(event);
+    await AsyncStorage.setItem('pending_analytics_events', JSON.stringify(events));
+  } catch (error) {
+    console.error('Erro ao salvar evento pendente:', error);
+  }
+};
+
+const getPendingEvents = async () => {
+  try {
+    const events = await AsyncStorage.getItem('pending_analytics_events');
+    return events ? JSON.parse(events) : [];
+  } catch (error) {
+    console.error('Erro ao buscar eventos pendentes:', error);
+    return [];
+  }
+};
+
+const removeFromPendingEvents = async (eventId: string) => {
+  try {
+    const events = await getPendingEvents();
+    const filtered = events.filter((e: any) => e.id !== eventId);
+    await AsyncStorage.setItem('pending_analytics_events', JSON.stringify(filtered));
+  } catch (error) {
+    console.error('Erro ao remover evento pendente:', error);
+  }
+};
+
 export const useAnalyticsRetry = () => {
   const [pendingEvents, setPendingEvents] = useState<any[]>([]);
 
@@ -1292,12 +1351,15 @@ export const useAnalyticsRetry = () => {
   };
 
   return { trackEventWithRetry, retryPendingEvents, pendingEvents };
-};
-```
+  };
+  ```
 
 #### **8.2.2: Detecção de Conectividade (30 min)**
-```typescript
+  ```typescript
 // apps/mobile/hooks/use-connectivity.ts
+import { useState, useEffect } from 'react';
+import NetInfo from '@react-native-community/netinfo';
+
 export const useConnectivity = () => {
   const [isConnected, setIsConnected] = useState(true);
 
@@ -1346,23 +1408,52 @@ const cleanupOldPendingEvents = async () => {
 #### **8.3.1: Device Fingerprinting (45 min)**
 ```typescript
 // apps/mobile/utils/device-fingerprint.ts
-export const generateDeviceFingerprint = () => {
-  const fingerprint = btoa(
-    Platform.OS +
-    Platform.Version +
-    Dimensions.get('window').width +
-    Dimensions.get('window').height +
-    Intl.DateTimeFormat().resolvedOptions().timeZone +
-    Intl.DateTimeFormat().resolvedOptions().locale +
-    (await getDeviceId()) // UUID único do dispositivo
-  );
-  return fingerprint;
-};
-```
+import { Platform, Dimensions } from 'react-native';
+import { getUniqueId } from 'react-native-device-info';
+
+export const generateDeviceFingerprint = async () => {
+  try {
+    const deviceId = await getUniqueId();
+    const fingerprint = btoa(
+      Platform.OS +
+      Platform.Version +
+      Dimensions.get('window').width +
+      Dimensions.get('window').height +
+      Intl.DateTimeFormat().resolvedOptions().timeZone +
+      Intl.DateTimeFormat().resolvedOptions().locale +
+      deviceId
+    );
+    return fingerprint;
+  } catch (error) {
+    // Fallback se getUniqueId falhar
+    const fallbackId = 'device_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+    return btoa(Platform.OS + Platform.Version + fallbackId);
+  }
+  };
+  ```
 
 #### **8.3.2: Correlação de Dispositivos (45 min)**
-```typescript
+  ```typescript
 // apps/mobile/hooks/use-device-tracking.ts
+import { useState, useEffect } from 'react';
+import { supabase } from '../lib/supabase';
+import { generateDeviceFingerprint } from '../utils/device-fingerprint';
+
+// Função auxiliar para rastrear primeiro acesso do dispositivo
+const trackDeviceFirstAccess = async (fingerprint: string) => {
+  try {
+    await supabase.from('analytics_events').insert({
+      event_type: 'device_first_access',
+      event_data: { device_fingerprint: fingerprint },
+      device_fingerprint: fingerprint,
+      is_anonymous: true,
+      consent_given: false
+    });
+  } catch (error) {
+    console.error('Erro ao rastrear primeiro acesso do dispositivo:', error);
+  }
+};
+
 export const useDeviceTracking = () => {
   const [deviceFingerprint, setDeviceFingerprint] = useState<string | null>(null);
 
@@ -1427,31 +1518,38 @@ const mergeUserData = async (userId: string, deviceFingerprint: string) => {
 #### **8.4.1: Hook de Tempo Real (45 min)**
 ```typescript
 // apps/mobile/hooks/use-realtime-analytics.ts
+import { useEffect } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { supabase } from '../lib/supabase';
+
 export const useRealtimeAnalytics = () => {
   const queryClient = useQueryClient();
 
-  useEffect(() => {
-    const channel = supabase
-      .channel('analytics-updates')
-      .on('postgres_changes', {
-        event: 'INSERT',
-        schema: 'public',
-        table: 'analytics_events'
-      }, (payload) => {
-        // Atualizar dados em tempo real
-        queryClient.invalidateQueries(['seller', 'analytics']);
+    useEffect(() => {
+      const channel = supabase
+        .channel('analytics-updates')
+        .on('postgres_changes', {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'analytics_events'
+        }, (payload) => {
+          // Atualizar dados em tempo real
+          queryClient.invalidateQueries(['seller', 'analytics']);
         queryClient.invalidateQueries(['seller', 'analytics-pro']);
-      })
-      .subscribe();
-
-    return () => supabase.removeChannel(channel);
+        })
+        .subscribe();
+      
+      return () => supabase.removeChannel(channel);
   }, [queryClient]);
-};
-```
+  };
+  ```
 
 #### **8.4.2: Indicadores de Tempo Real (30 min)**
-```typescript
+  ```typescript
 // apps/mobile/components/RealtimeIndicator.tsx
+import { useState } from 'react';
+import { View, Text } from 'react-native';
+
 export const RealtimeIndicator = () => {
   const [isRealtime, setIsRealtime] = useState(true);
 
@@ -1463,13 +1561,18 @@ export const RealtimeIndicator = () => {
       </Text>
     </View>
   );
-};
-```
+  };
+  ```
 
 #### **8.4.3: Fallback para Dados em Cache (15 min)**
-```typescript
+  ```typescript
+// apps/mobile/hooks/use-analytics-with-fallback.ts
+import { useState, useEffect } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useSellerAnalytics } from './use-seller-analytics';
+
 // Se WebSocket falhar, usar dados em cache
-const useAnalyticsWithFallback = (period: string) => {
+export const useAnalyticsWithFallback = (period: string) => {
   const { data, isLoading, error } = useSellerAnalytics(period);
   const [isRealtime, setIsRealtime] = useState(true);
 
@@ -1496,6 +1599,49 @@ const useAnalyticsWithFallback = (period: string) => {
 #### **8.5.1: Edge Function para Exportação (45 min)**
 ```typescript
 // supabase/functions/analytics-export/index.ts
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+
+// Funções auxiliares para conversão de dados
+const convertToCSV = (data: any[]) => {
+  if (!data || data.length === 0) return '';
+  
+  const headers = Object.keys(data[0]);
+  const csvContent = [
+    headers.join(','),
+    ...data.map(row => headers.map(header => `"${row[header] || ''}"`).join(','))
+  ].join('\n');
+  
+  return csvContent;
+};
+
+const convertToExcel = async (data: any[]) => {
+  // Implementação simplificada - em produção usar biblioteca como xlsx
+  return convertToCSV(data); // Fallback para CSV
+};
+
+const convertToPDF = async (data: any[]) => {
+  // Implementação simplificada - em produção usar biblioteca como jsPDF
+  return convertToCSV(data); // Fallback para CSV
+};
+
+const getAnalyticsData = async (sellerId: string, period: string) => {
+  const { supabase } = await import("jsr:@supabase/functions-js/edge-runtime");
+  
+  const days = period === '7d' ? 7 : period === '30d' ? 30 : 60;
+  const startDate = new Date();
+  startDate.setDate(startDate.getDate() - days);
+  
+  const { data, error } = await supabase
+    .from('analytics_daily_metrics')
+    .select('*')
+    .eq('seller_id', sellerId)
+    .gte('date', startDate.toISOString().split('T')[0])
+    .order('date', { ascending: false });
+  
+  if (error) throw error;
+  return data || [];
+};
+
 Deno.serve(async (req: Request) => {
   const { format, period, sellerId } = await req.json();
   
@@ -1530,8 +1676,11 @@ Deno.serve(async (req: Request) => {
 ```
 
 #### **8.5.2: Interface de Exportação (30 min)**
-```typescript
+  ```typescript
 // apps/mobile/components/ExportButton.tsx
+import { useState } from 'react';
+import { View, Text, TouchableOpacity } from 'react-native';
+
 export const ExportButton = ({ period }: { period: string }) => {
   const [isExporting, setIsExporting] = useState(false);
 
@@ -1572,11 +1721,11 @@ export const ExportButton = ({ period }: { period: string }) => {
       </TouchableOpacity>
     </View>
   );
-};
-```
+  };
+  ```
 
 #### **8.5.3: Agendamento de Relatórios (15 min)**
-```typescript
+  ```typescript
 // Sistema de relatórios agendados
 const scheduleReport = async (frequency: 'daily' | 'weekly' | 'monthly') => {
   await supabase.from('scheduled_reports').insert({
@@ -1586,8 +1735,8 @@ const scheduleReport = async (frequency: 'daily' | 'weekly' | 'monthly') => {
     email: user.email,
     created_at: new Date().toISOString()
   });
-};
-```
+  };
+  ```
 
 ### **Benefício**: Análise externa, relatórios personalizados
 
@@ -1602,6 +1751,27 @@ const scheduleReport = async (frequency: 'daily' | 'weekly' | 'monthly') => {
 #### **8.6.1: Edge Function com IA (90 min)**
 ```typescript
 // supabase/functions/analytics-ai-insights/index.ts
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+
+// Função auxiliar para buscar dados de analytics
+const getAnalyticsData = async (sellerId: string, period: string) => {
+  const { supabase } = await import("jsr:@supabase/functions-js/edge-runtime");
+  
+  const days = period === '7d' ? 7 : period === '30d' ? 30 : 60;
+  const startDate = new Date();
+  startDate.setDate(startDate.getDate() - days);
+  
+  const { data, error } = await supabase
+    .from('analytics_daily_metrics')
+    .select('*')
+    .eq('seller_id', sellerId)
+    .gte('date', startDate.toISOString().split('T')[0])
+    .order('date', { ascending: false });
+  
+  if (error) throw error;
+  return data || [];
+};
+
 Deno.serve(async (req: Request) => {
   const { sellerId, period } = await req.json();
   

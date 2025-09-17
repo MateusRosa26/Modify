@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, Image, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useAnalytics } from '../hooks/use-analytics';
+import { useAnalyticsUnified } from '../hooks/use-analytics-unified';
 
 interface CartItemCardProps {
   item: {
@@ -27,7 +27,7 @@ export const CartItemCard: React.FC<CartItemCardProps> = ({
   onRemove,
   onPress
 }) => {
-  const { trackCartAdd } = useAnalytics();
+  const { trackCartAdd } = useAnalyticsUnified();
 
   const handleIncrease = () => {
     onIncrease(item.id, item.color, item.size);

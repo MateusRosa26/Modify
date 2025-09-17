@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, Image } from 'react-native';
 import { FontAwesome } from '@expo/vector-icons';
-import { useAnalytics } from '../hooks/use-analytics';
+import { useAnalyticsUnified } from '../hooks/use-analytics-unified';
 
 interface Props {
   name: string;
@@ -12,7 +12,7 @@ interface Props {
 }
 
 export const SellerHeader: React.FC<Props> = ({ name, avatar, rating, bio, seller_id }) => {
-  const { trackStoreView } = useAnalytics();
+  const { trackStoreView } = useAnalyticsUnified();
 
   // Track store view when component mounts
   React.useEffect(() => {

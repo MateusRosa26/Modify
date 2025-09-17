@@ -15,7 +15,7 @@ import { FontAwesome } from "@expo/vector-icons";
 import { Dimensions } from "react-native";
 import { ProductCard } from "./ProductCard";
 import { PanResponder } from "react-native";
-import { useAnalytics } from "../hooks/use-analytics";
+import { useAnalyticsUnified } from "../hooks/use-analytics-unified";
 
 // Interface para produtos do Supabase
 interface SupabaseProduct {
@@ -74,7 +74,7 @@ export const ProductModal: React.FC<Props> = ({
 }) => {
   if (!visible || !product) return null;
 
-  const { trackProductView } = useAnalytics();
+  const { trackProductView } = useAnalyticsUnified();
   const [selectedSize, setSelectedSize] = React.useState<string | null>(null);
   const [selectedColor, setSelectedColor] = React.useState<string | null>(null);
   const [showDescription, setShowDescription] = React.useState(false);

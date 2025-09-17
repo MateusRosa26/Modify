@@ -11,11 +11,11 @@ import {
 } from "react-native";
 import { useCart } from "../hooks/use-cart";
 import { useRouter } from "expo-router";
-import { useAnalytics } from "../hooks/use-analytics";
+import { useAnalyticsUnified } from "../hooks/use-analytics-unified";
 
 export default function CheckoutScreen() {
   const { items, clearCart } = useCart();
-  const { trackOrderReview, trackSale } = useAnalytics();
+  const { trackOrderReview, trackSale } = useAnalyticsUnified();
   const [address, setAddress] = useState("");
   const [payment, setPayment] = useState("");
   const router = useRouter();

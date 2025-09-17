@@ -2,6 +2,9 @@ import { useMutation } from "@tanstack/react-query";
 import { supabase } from "../lib/supabase";
 import { Platform } from "react-native";
 
+// Definir __DEV__ se não estiver definido
+declare const __DEV__: boolean;
+
 // Tipos de eventos de analytics
 export type AnalyticsEventType = 
   | 'product_view' 
