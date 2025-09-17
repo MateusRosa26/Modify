@@ -15,6 +15,9 @@
 import { useAuth } from './use-auth';
 import { useAnalytics } from './use-analytics';
 import { useAnalyticsConsent } from './use-analytics-consent';
+import { useAnalyticsRetry } from './analytics/use-analytics-retry';
+import { useConnectivity } from './analytics/use-connectivity';
+import { useAnalyticsCleanup } from './analytics/use-analytics-cleanup';
 
 // Re-exportar tipos do useAnalytics para compatibilidade
 export type {
@@ -53,10 +56,33 @@ export interface UnifiedAnalyticsState {
   
   // Reset de erro
   resetError: () => void;
+  
+  // Funcionalidades da Fase 8.2 (Retry e Persistência)
+  pendingEventsCount: number;
+  isRetrying: boolean;
+  retryError: string | null;
+  lastRetryTime: string | null;
+  
+  // Funcionalidades de Conectividade
+  isConnected: boolean;
+  isInternetReachable: boolean;
+  connectionType: string | null;
+  connectionStable: boolean;
+  
+  // Funcionalidades de Limpeza
+  isCleaning: boolean;
+  lastCleanup: string | null;
+  nextCleanup: string | null;
+  cleanupResult: any;
 }
 
 export const useAnalyticsUnified = (): UnifiedAnalyticsState => {
   const { user } = useAuth();
+  
+  // Hooks da Fase 8.2 (sempre ativos)
+  const retry = useAnalyticsRetry();
+  const connectivity = useConnectivity();
+  const cleanup = useAnalyticsCleanup();
   
   // Se usuário está logado, usar sistema existente (useAnalytics)
   if (user) {
@@ -89,7 +115,25 @@ export const useAnalyticsUnified = (): UnifiedAnalyticsState => {
       // Métodos de consentimento (não aplicáveis para usuários logados)
       requestConsent: undefined,
       clearConsent: undefined,
-      retryPendingEvents: undefined
+      retryPendingEvents: undefined,
+      
+      // Funcionalidades da Fase 8.2
+      pendingEventsCount: retry.getPendingCount(),
+      isRetrying: retry.isRetrying,
+      retryError: retry.retryError,
+      lastRetryTime: retry.lastRetryTime,
+      
+      // Funcionalidades de Conectividade
+      isConnected: connectivity.isConnected,
+      isInternetReachable: connectivity.isInternetReachable,
+      connectionType: connectivity.type,
+      connectionStable: connectivity.connectionStable,
+      
+      // Funcionalidades de Limpeza
+      isCleaning: cleanup.isCleaning,
+      lastCleanup: cleanup.lastCleanup,
+      nextCleanup: cleanup.nextCleanup,
+      cleanupResult: cleanup.cleanupResult
     };
   }
   
@@ -186,6 +230,24 @@ export const useAnalyticsUnified = (): UnifiedAnalyticsState => {
     // Métodos de consentimento
     requestConsent: consentAnalytics.requestConsent,
     clearConsent: consentAnalytics.clearConsent,
-    retryPendingEvents: consentAnalytics.retryPendingEvents
+    retryPendingEvents: consentAnalytics.retryPendingEvents,
+    
+    // Funcionalidades da Fase 8.2
+    pendingEventsCount: retry.getPendingCount(),
+    isRetrying: retry.isRetrying,
+    retryError: retry.retryError,
+    lastRetryTime: retry.lastRetryTime,
+    
+    // Funcionalidades de Conectividade
+    isConnected: connectivity.isConnected,
+    isInternetReachable: connectivity.isInternetReachable,
+    connectionType: connectivity.type,
+    connectionStable: connectivity.connectionStable,
+    
+    // Funcionalidades de Limpeza
+    isCleaning: cleanup.isCleaning,
+    lastCleanup: cleanup.lastCleanup,
+    nextCleanup: cleanup.nextCleanup,
+    cleanupResult: cleanup.cleanupResult
   };
 };
