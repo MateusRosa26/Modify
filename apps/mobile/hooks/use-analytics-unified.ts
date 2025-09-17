@@ -18,6 +18,7 @@ import { useAnalyticsConsent } from './use-analytics-consent';
 import { useAnalyticsRetry } from './analytics/use-analytics-retry';
 import { useConnectivity } from './analytics/use-connectivity';
 import { useAnalyticsCleanup } from './analytics/use-analytics-cleanup';
+import { useDeviceTracking } from './analytics/use-device-tracking';
 
 // Re-exportar tipos do useAnalytics para compatibilidade
 export type {
@@ -74,6 +75,14 @@ export interface UnifiedAnalyticsState {
   lastCleanup: string | null;
   nextCleanup: string | null;
   cleanupResult: any;
+  
+  // Funcionalidades de Cross-Device Tracking
+  deviceFingerprint: string | null;
+  isDeviceTracking: boolean;
+  correlatedDevices: any[];
+  mergeResult: any;
+  isMerging: boolean;
+  correlationStrength: number;
 }
 
 export const useAnalyticsUnified = (): UnifiedAnalyticsState => {
@@ -83,6 +92,9 @@ export const useAnalyticsUnified = (): UnifiedAnalyticsState => {
   const retry = useAnalyticsRetry();
   const connectivity = useConnectivity();
   const cleanup = useAnalyticsCleanup();
+  
+  // Hook da Fase 8.3 (Cross-Device Tracking)
+  const deviceTracking = useDeviceTracking();
   
   // Se usuário está logado, usar sistema existente (useAnalytics)
   if (user) {
@@ -133,7 +145,15 @@ export const useAnalyticsUnified = (): UnifiedAnalyticsState => {
       isCleaning: cleanup.isCleaning,
       lastCleanup: cleanup.lastCleanup,
       nextCleanup: cleanup.nextCleanup,
-      cleanupResult: cleanup.cleanupResult
+      cleanupResult: cleanup.cleanupResult,
+      
+      // Funcionalidades de Cross-Device Tracking
+      deviceFingerprint: deviceTracking.deviceFingerprint?.fingerprint || null,
+      isDeviceTracking: deviceTracking.isTracking,
+      correlatedDevices: deviceTracking.correlatedDevices,
+      mergeResult: deviceTracking.mergeResult,
+      isMerging: deviceTracking.isMerging,
+      correlationStrength: deviceTracking.correlationStrength
     };
   }
   
@@ -248,6 +268,14 @@ export const useAnalyticsUnified = (): UnifiedAnalyticsState => {
     isCleaning: cleanup.isCleaning,
     lastCleanup: cleanup.lastCleanup,
     nextCleanup: cleanup.nextCleanup,
-    cleanupResult: cleanup.cleanupResult
+    cleanupResult: cleanup.cleanupResult,
+    
+    // Funcionalidades de Cross-Device Tracking
+    deviceFingerprint: deviceTracking.deviceFingerprint?.fingerprint || null,
+    isDeviceTracking: deviceTracking.isTracking,
+    correlatedDevices: deviceTracking.correlatedDevices,
+    mergeResult: deviceTracking.mergeResult,
+    isMerging: deviceTracking.isMerging,
+    correlationStrength: deviceTracking.correlationStrength
   };
 };
