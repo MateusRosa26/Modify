@@ -359,6 +359,108 @@ const userService = {
     await reset.update({ used: true });
     return { message: "Password has been reset" };
   },
+
+  async deleteAccount(userId) {
+    const { User, Address, BodyMeasurements, DesignerProfile, Order, ProductReview, WishList, Cart, SocialProfile, Product } = require('../models');
+    const { Op } = require('sequelize');
+
+    try {
+      // Verificar se o usuário existe
+      const user = await User.findByPk(userId);
+      if (!user) {
+        throw new Error("User not found");
+      }
+
+      // Iniciar transação para garantir consistência
+      const transaction = await User.sequelize.transaction();
+
+      try {
+        // 1. Deletar pedidos relacionados (como cliente e vendedor)
+        await Order.destroy({
+          where: {
+            [Op.or]: [
+              { customer_id: userId },
+              { designer_id: userId }
+            ]
+          },
+          transaction
+        });
+
+        // 2. Deletar produtos criados pelo vendedor (se for vendedor)
+        if (user.user_type === 'DESIGNER' || user.user_type === 'SELLER') {
+          await Product.destroy({
+            where: { designer_id: userId },
+            transaction
+          });
+        }
+
+        // 3. Deletar avaliações de produtos
+        await ProductReview.destroy({
+          where: { user_id: userId },
+          transaction
+        });
+
+        // 4. Deletar lista de desejos
+        await WishList.destroy({
+          where: { user_id: userId },
+          transaction
+        });
+
+        // 5. Deletar carrinho
+        await Cart.destroy({
+          where: { user_id: userId },
+          transaction
+        });
+
+        // 6. Deletar endereços
+        await Address.destroy({
+          where: { user_id: userId },
+          transaction
+        });
+
+        // 7. Deletar medidas corporais
+        await BodyMeasurements.destroy({
+          where: { user_id: userId },
+          transaction
+        });
+
+        // 8. Deletar perfis sociais
+        await SocialProfile.destroy({
+          where: { user_id: userId },
+          transaction
+        });
+
+        // 9. Deletar perfil de designer (se existir)
+        await DesignerProfile.destroy({
+          where: { user_id: userId },
+          transaction
+        });
+
+        // 10. Finalmente, deletar o usuário
+        await User.destroy({
+          where: { id: userId },
+          transaction
+        });
+
+        // Confirmar transação
+        await transaction.commit();
+
+        return {
+          message: "Account deleted successfully",
+          deletedAt: new Date().toISOString()
+        };
+
+      } catch (error) {
+        // Reverter transação em caso de erro
+        await transaction.rollback();
+        throw error;
+      }
+
+    } catch (error) {
+      console.error('Error deleting account:', error);
+      throw new Error(`Failed to delete account: ${error.message}`);
+    }
+  },
 };
 
 module.exports = userService;

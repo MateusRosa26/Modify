@@ -120,6 +120,15 @@ const userController = {
     }
   },
 
+  async deleteAccount(req, res) {
+    try {
+      const result = await userService.deleteAccount(req.user.id);
+      return res.json(result);
+    } catch (err) {
+      return res.status(400).json({ error: err.message || "Failed to delete account" });
+    }
+  },
+
   async requestPasswordReset(req, res) {
     try {
       const { email } = req.body;

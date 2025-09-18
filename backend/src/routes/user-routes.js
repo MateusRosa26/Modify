@@ -130,6 +130,7 @@ router.post("/body-measurements", userController.addBodyMeasurements);
 
 // Conta
 router.put("/deactivate", userController.deactivateAccount);
+router.delete("/account", userController.deleteAccount);
 
 // Rotas administrativas
 router.get("/", adminAuth, userController.listUsers);

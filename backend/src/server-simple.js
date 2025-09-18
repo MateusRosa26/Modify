@@ -126,6 +126,7 @@ app.get("/api/users/profile", (req, res) => {
   res.json({ data: userWithoutPassword });
 });
 
+
 // Health check
 app.get("/health", (req, res) => {
   res.json({ 

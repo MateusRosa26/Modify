@@ -17,6 +17,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
 import { useSellerProfile } from '../../../hooks/use-seller-profile';
 import { useSellerTags } from '../../../hooks/use-seller-tags';
+import { DeleteAccountModal } from '../../../components/DeleteAccountModal';
 import { SafeLayout } from '../../../components/SafeLayout';
 
 export default function SellerSettings() {
@@ -51,6 +52,7 @@ export default function SellerSettings() {
   const [leadTimeDays, setLeadTimeDays] = useState(14);
   const [showTagsModal, setShowTagsModal] = useState(false);
   const [searchTag, setSearchTag] = useState('');
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
 
   // Carregar dados do perfil quando disponível
   useEffect(() => {
@@ -371,7 +373,7 @@ export default function SellerSettings() {
           {/* Botão Salvar */}
           <TouchableOpacity 
             onPress={handleSave} 
-            className="bg-cta rounded-xl py-3 items-center mb-8"
+            className="bg-cta rounded-xl py-3 items-center mb-6"
             disabled={isUpdating}
           >
             {isUpdating ? (
@@ -380,6 +382,22 @@ export default function SellerSettings() {
               <Text className="text-white font-semibold text-lg">Salvar Alterações</Text>
             )}
           </TouchableOpacity>
+
+          {/* Seção de Perigo */}
+          <View className="border-t border-error-200 pt-6">
+            <Text className="text-error-600 font-semibold text-lg mb-4">Zona de Perigo</Text>
+            
+            <TouchableOpacity 
+              onPress={() => setShowDeleteModal(true)}
+              className="bg-error-50 border border-error-200 rounded-xl py-3 items-center"
+            >
+              <View className="flex-row items-center">
+                <Ionicons name="trash-outline" size={20} color="#DC2626" />
+                <Text className="text-error-600 font-semibold text-lg ml-2">Deletar Conta</Text>
+              </View>
+              <Text className="text-error-500 text-sm mt-1">Esta ação não pode ser desfeita</Text>
+            </TouchableOpacity>
+          </View>
         </View>
       </ScrollView>
 
@@ -453,6 +471,13 @@ export default function SellerSettings() {
           </View>
         </SafeLayout>
       </Modal>
+
+      {/* Modal de Deletar Conta */}
+      <DeleteAccountModal
+        visible={showDeleteModal}
+        onClose={() => setShowDeleteModal(false)}
+        userType="SELLER"
+      />
     </SafeLayout>
   );
 } 
