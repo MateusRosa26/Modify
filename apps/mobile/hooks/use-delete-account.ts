@@ -16,13 +16,30 @@ export function useDeleteAccount() {
         throw new Error("Texto de confirmação incorreto");
       }
 
-      // Fazer a requisição para o backend
-      const response = await fetch(`${process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3001'}/users/account`, {
-        method: "DELETE",
+      // Obter usuário atual
+      const { data: { user }, error: userError } = await supabase.auth.getUser();
+      if (userError || !user) {
+        throw new Error("Usuário não autenticado");
+      }
+
+      // Obter token de acesso
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError || !session?.access_token) {
+        throw new Error("Sessão inválida");
+      }
+
+      // Fazer a requisição para a Edge Function do Supabase
+      const response = await fetch(`${process.env.EXPO_PUBLIC_SUPABASE_URL}/functions/v1/delete-account`, {
+        method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${await supabase.auth.getSession().then(s => s.data.session?.access_token)}`,
+          "Authorization": `Bearer ${session.access_token}`,
+          "apikey": process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY!,
         },
+        body: JSON.stringify({
+          userId: user.id,
+          confirmation: "DELETE_ACCOUNT_CONFIRMED"
+        }),
       });
 
       if (!response.ok) {
