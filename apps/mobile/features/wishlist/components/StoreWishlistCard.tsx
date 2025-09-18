@@ -37,9 +37,9 @@ export const StoreWishlistCard: React.FC<StoreWishlistCardProps> = ({
             <Text className="font-semibold text-gray-900 text-lg mb-1">
               {store.name}
             </Text>
-            {store.rating && (
+            {store.rating > 0 && (
               <Text className="text-gray-600 text-sm mb-1">
-                ⭐ {store.rating.toFixed(1)} ({store.reviewCount || 0} avaliações)
+                {'⭐ '}{store.rating.toFixed(1)} ({store.reviewCount || 0} avaliações)
               </Text>
             )}
             {store.bio && (

@@ -78,9 +78,7 @@ export default function Home() {
       {/* Header */}
       <View className="flex-row items-center justify-between mb-[18px] pt-4">
         <TouchableOpacity>
-          <Text className="text-icon-primary">
-            <Ionicons name="menu" size={28} color="currentColor" />
-          </Text>
+          <Ionicons name="menu" size={28} color="#1F2937" />
         </TouchableOpacity>
         <Text className="text-[22px] font-bold text-text-primary">Modify</Text>
         <View style={{ flexDirection: "row", alignItems: "center" }}>
@@ -93,29 +91,29 @@ export default function Home() {
           >
             <View>
               <Ionicons name="heart-outline" size={26} color="#1F2937" />
-                             {wishlistCount > 0 && (
-                 <View
-                   className="absolute -top-2 -right-2 bg-indicator-counter rounded-full min-w-5 h-5 justify-center items-center px-1"
-                 >
-                   <Text className="text-white text-xs font-bold">
-                     {wishlistCount}
-                   </Text>
-                 </View>
-               )}
+              {wishlistCount > 0 && (
+                <View
+                  className="absolute -top-2 -right-2 bg-indicator-counter rounded-full min-w-5 h-5 justify-center items-center px-1"
+                >
+                  <Text className="text-white text-xs font-bold">
+                    {wishlistCount}
+                  </Text>
+                </View>
+              )}
             </View>
           </TouchableOpacity>
           <TouchableOpacity onPress={navigateToCart}>
             <View>
               <Ionicons name="cart-outline" size={26} color="#1F2937" />
-                             {cartCount > 0 && (
-                 <View
-                   className="absolute -top-2 -right-2 bg-indicator-counter rounded-full min-w-5 h-5 justify-center items-center px-1"
-                 >
-                   <Text className="text-white text-xs font-bold">
-                     {cartCount}
-                   </Text>
-                 </View>
-               )}
+              {cartCount > 0 && (
+                <View
+                  className="absolute -top-2 -right-2 bg-indicator-counter rounded-full min-w-5 h-5 justify-center items-center px-1"
+                >
+                  <Text className="text-white text-xs font-bold">
+                    {cartCount}
+                  </Text>
+                </View>
+              )}
             </View>
           </TouchableOpacity>
         </View>

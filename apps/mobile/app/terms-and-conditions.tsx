@@ -66,7 +66,7 @@ export default function TermsAndConditions() {
 
             <Text style={styles.bold}>3.2 Como Exercer seus Direitos:</Text>{'\n'}
             • Entre em contato: privacidade@modify.com.br{'\n'}
-            • Através do aplicativo: Configurações > Privacidade{'\n'}
+            • Através do aplicativo: Configurações {'>'} Privacidade{'\n'}
             • Resposta em até 15 dias úteis{'\n'}
           </Text>
 

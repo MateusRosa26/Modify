@@ -416,7 +416,7 @@ export default function SellerDashboard() {
                Pedidos Recentes
              </Text>
             <TouchableOpacity onPress={() => handleQuickAction("view-orders")}>
-                             <Text className="text-text-secondary font-medium">Ver todos</Text>
+              <Text className="text-text-secondary font-medium">Ver todos</Text>
             </TouchableOpacity>
           </View>
 

@@ -60,9 +60,7 @@ export default function WishlistScreen() {
         <View className="bg-background-surface px-4 py-2 border-b border-neutral-200">
           <View className="flex-row items-center justify-between">
             <TouchableOpacity onPress={() => router.back()}>
-              <Text className="text-icon-primary">
-                <Ionicons name="arrow-back" size={24} color="currentColor" />
-              </Text>
+              <Ionicons name="arrow-back" size={24} color="#1F2937" />
             </TouchableOpacity>
             <Text className="text-xl font-bold text-text-primary">Favoritos</Text>
             <View style={{ width: 24 }} />
@@ -117,9 +115,7 @@ export default function WishlistScreen() {
       <View className="bg-background-surface px-4 py-2 border-b border-neutral-200">
         <View className="flex-row items-center justify-between">
           <TouchableOpacity onPress={() => router.back()}>
-            <Text className="text-icon-primary">
-              <Ionicons name="arrow-back" size={24} color="currentColor" />
-            </Text>
+            <Ionicons name="arrow-back" size={24} color="#1F2937" />
           </TouchableOpacity>
           <Text className="text-xl font-bold text-text-primary">Favoritos</Text>
           <View style={{ width: 24 }} />
