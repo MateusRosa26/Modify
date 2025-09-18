@@ -85,14 +85,14 @@ export default function Home() {
         <Text className="text-[22px] font-bold text-text-primary">Modify</Text>
         <View style={{ flexDirection: "row", alignItems: "center" }}>
           <TouchableOpacity style={{ marginRight: 12 }}>
-            <Text className="text-icon-primary"><Ionicons name="notifications-outline" size={26} color="currentColor" /></Text>
+            <Ionicons name="notifications-outline" size={26} color="#1F2937" />
           </TouchableOpacity>
           <TouchableOpacity
             style={{ marginRight: 12 }}
             onPress={navigateToWishlist}
           >
             <View>
-              <Text className="text-icon-primary"><Ionicons name="heart-outline" size={26} color="currentColor" /></Text>
+              <Ionicons name="heart-outline" size={26} color="#1F2937" />
                              {wishlistCount > 0 && (
                  <View
                    className="absolute -top-2 -right-2 bg-indicator-counter rounded-full min-w-5 h-5 justify-center items-center px-1"
@@ -106,7 +106,7 @@ export default function Home() {
           </TouchableOpacity>
           <TouchableOpacity onPress={navigateToCart}>
             <View>
-              <Text className="text-icon-primary"><Ionicons name="cart-outline" size={26} color="currentColor" /></Text>
+              <Ionicons name="cart-outline" size={26} color="#1F2937" />
                              {cartCount > 0 && (
                  <View
                    className="absolute -top-2 -right-2 bg-indicator-counter rounded-full min-w-5 h-5 justify-center items-center px-1"
@@ -268,14 +268,14 @@ export default function Home() {
       {/* Tab Bar fixa - Integrada ao SafeLayout */}
       <View className="h-[68px] bg-background-surface flex-row items-center justify-around border-t border-primary-400 shadow-lg">
         <View className="items-center flex-1">
-          <Text className="text-icon-primary"><Ionicons name="home" size={26} color="currentColor" /></Text>
+          <Ionicons name="home" size={26} color="#1F2937" />
           <Text className="text-[11px] text-text-primary mt-[2px]">Home</Text>
         </View>
         <TouchableOpacity
           className="items-center flex-1"
           onPress={() => router.push("/sellers")}
         >
-          <Text className="text-icon-secondary"><Ionicons name="search" size={26} color="currentColor" /></Text>
+          <Ionicons name="search" size={26} color="#9CA3AF" />
           <Text className="text-[11px] text-text-secondary mt-[2px]">
             Search
           </Text>
@@ -284,7 +284,7 @@ export default function Home() {
           className="items-center flex-1"
           onPress={() => router.push("/guide" as any)}
         >
-          <Text className="text-icon-secondary"><Ionicons name="library-outline" size={26} color="currentColor" /></Text>
+          <Ionicons name="library-outline" size={26} color="#9CA3AF" />
           <Text className="text-[11px] text-text-secondary mt-[2px]">
             Guia
           </Text>
@@ -294,7 +294,7 @@ export default function Home() {
           onPress={navigateToCart}
         >
           <View>
-            <Text className="text-icon-secondary"><Ionicons name="cart-outline" size={26} color="currentColor" /></Text>
+            <Ionicons name="cart-outline" size={26} color="#9CA3AF" />
                          {cartCount > 0 && (
                <View
                  className="absolute -top-2 -right-2 bg-indicator-counter rounded-full min-w-5 h-5 justify-center items-center px-1"
@@ -311,7 +311,7 @@ export default function Home() {
           className="items-center flex-1"
           onPress={navigateToProfile}
         >
-          <Text className="text-icon-secondary"><Ionicons name="person-outline" size={26} color="currentColor" /></Text>
+          <Ionicons name="person-outline" size={26} color="#9CA3AF" />
           <Text className="text-[11px] text-text-secondary mt-[2px]">
             Profile
           </Text>

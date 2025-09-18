@@ -8,7 +8,9 @@ import { StoreFilters, StoreFilter } from '../../components/StoreFilters';
 import { CommentsCarousel } from '../../components/CommentsCarousel';
 import { usePublicSellerAdapter } from '../../hooks/use-public-seller-adapter';
 import { PublicSellerProduct } from '../../hooks/use-public-seller-products';
+import { useWishlist } from '../../hooks/use-wishlist';
 import { Ionicons } from '@expo/vector-icons';
+import { FontAwesome } from '@expo/vector-icons';
 
 export default function SellerStoreScreen() {
   const { sellerId } = useLocalSearchParams<{ sellerId: string }>();
@@ -27,6 +29,10 @@ export default function SellerStoreScreen() {
     refetch
   } = usePublicSellerAdapter(sellerId!);
 
+  // Wishlist para favoritar loja
+  const { isInWishlist, addItem, removeItem } = useWishlist();
+  const isStoreFavorited = isInWishlist(sellerId!);
+
   // Função para abrir modal do produto
   const handleProductPress = (product: PublicSellerProduct) => {
     setSelectedProduct(product);
@@ -44,6 +50,25 @@ export default function SellerStoreScreen() {
     console.log('Comprar produto:', product.name, 'opções:', options);
     // TODO: Implementar lógica de compra
     handleCloseModal();
+  };
+
+  // Função para favoritar/desfavoritar loja
+  const handleToggleStoreFavorite = () => {
+    if (!seller) return;
+
+    if (isStoreFavorited) {
+      removeItem(sellerId!);
+    } else {
+      addItem({
+        id: sellerId!,
+        name: seller.name,
+        type: 'store',
+        avatar: seller.avatar,
+        rating: seller.rating,
+        reviewCount: seller.reviewCount,
+        bio: seller.bio
+      });
+    }
   };
 
   // Função para verificar se a descrição precisa de "ver mais"
@@ -227,6 +252,20 @@ export default function SellerStoreScreen() {
               className="w-full h-full items-center justify-center"
             >
               <Ionicons name="arrow-back" size={18} color="white" />
+            </TouchableOpacity>
+          </View>
+
+          {/* Botão Favoritar Loja */}
+          <View className="absolute top-12 right-4 w-10 h-10 bg-background-inverted/50 rounded-full items-center justify-center">
+            <TouchableOpacity
+              onPress={handleToggleStoreFavorite}
+              className="w-full h-full items-center justify-center"
+            >
+              <FontAwesome
+                name={isStoreFavorited ? "heart" : "heart-o"}
+                size={18}
+                color={isStoreFavorited ? "#e63946" : "white"}
+              />
             </TouchableOpacity>
           </View>
           

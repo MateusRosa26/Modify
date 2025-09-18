@@ -1,56 +1,35 @@
-import React, { createContext, useContext, useState, ReactNode } from "react";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useEffect } from "react";
-
-export type WishlistItem = {
-  id: string;
-  name: string;
-  price: number;
-  image?: string;
-};
-
-interface WishlistContextType {
-  items: WishlistItem[];
-  addItem: (item: WishlistItem) => void;
-  removeItem: (id: string) => void;
-  isInWishlist: (id: string) => boolean;
-}
+import React, { createContext, useContext, ReactNode } from "react";
+import { useWishlistSupabase } from "../features/wishlist/hooks/use-wishlist-supabase";
+import { WishlistItem, WishlistContextType } from "../features/wishlist/types/wishlist";
 
 const WishlistContext = createContext<WishlistContextType | undefined>(
   undefined
 );
 
 export const WishlistProvider = ({ children }: { children: ReactNode }) => {
-  const [items, setItems] = useState<WishlistItem[]>([]);
+  const wishlistSupabase = useWishlistSupabase();
 
-  // Carregar wishlist salva ao iniciar
-  useEffect(() => {
-    (async () => {
-      const saved = await AsyncStorage.getItem("wishlist_items");
-      if (saved) setItems(JSON.parse(saved));
-    })();
-  }, []);
-
-  // Salvar wishlist sempre que mudar
-  useEffect(() => {
-    AsyncStorage.setItem("wishlist_items", JSON.stringify(items));
-  }, [items]);
-
+  // Adicionar type padrão para compatibilidade com código existente
   const addItem = (item: WishlistItem) => {
-    setItems((prev) =>
-      prev.find((i) => i.id === item.id) ? prev : [...prev, item]
-    );
+    const itemWithType = {
+      ...item,
+      type: item.type || 'product' // Padrão para produto se não especificado
+    };
+    wishlistSupabase.addItem(itemWithType);
   };
-
-  const removeItem = (id: string) => {
-    setItems((prev) => prev.filter((i) => i.id !== id));
-  };
-
-  const isInWishlist = (id: string) => items.some((i) => i.id === id);
 
   return (
     <WishlistContext.Provider
-      value={{ items, addItem, removeItem, isInWishlist }}
+      value={{ 
+        items: wishlistSupabase.items,
+        addItem,
+        removeItem: wishlistSupabase.removeItem,
+        isInWishlist: wishlistSupabase.isInWishlist,
+        getItemsByType: wishlistSupabase.getItemsByType,
+        isLoading: wishlistSupabase.isLoading,
+        selectedType: wishlistSupabase.selectedType,
+        setSelectedType: wishlistSupabase.setSelectedType
+      }}
     >
       {children}
     </WishlistContext.Provider>

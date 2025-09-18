@@ -10,12 +10,15 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { usePublicSellersAdapter } from '../../hooks/use-public-sellers-adapter';
+import { useWishlist } from '../../hooks/use-wishlist';
 import { SELLER_CATEGORIES, SellerCategory } from '../../constants/seller-categories';
 import { getTagStyle } from '../../constants/seller-tags';
+import { FontAwesome } from '@expo/vector-icons';
 
 export default function SellersList() {
   const { sellers: allSellers = [], isLoading, error, refetch } = usePublicSellersAdapter();
   const router = useRouter();
+  const { isInWishlist, addItem, removeItem } = useWishlist();
 
   const [selected, setSelected] = useState<string | null>(null);
 
@@ -85,37 +88,71 @@ export default function SellersList() {
     );
   };
 
-  const renderSeller = ({ item }: any) => (
-    <TouchableOpacity
-      className="flex-row items-center mb-5 mx-4 bg-background-surface rounded-xl p-5 shadow"
-      onPress={() => router.push(`/seller/${item.id}`)}
-      style={{ elevation: 3 }}
-    >
-      <Image source={{ uri: item.avatar }} className="w-20 h-20 rounded-full mr-4" />
-      <View className="flex-1">
-        <Text className="text-lg font-semibold text-gray-900 mb-1" numberOfLines={1}>
-          {item.name}
-        </Text>
-        <Text className="text-gray-600 mb-2 text-base">⭐ {item.rating.toFixed(1)}</Text>
-        {/* tags com design melhorado usando constantes */}
-        <View className="flex-row flex-wrap" style={{ gap: 6 }}>
-          {item.tags?.map((t: string, index: number) => {
-            const tagStyle = getTagStyle(t);
-            return (
-              <View 
-                key={t} 
-                className={`px-3 py-2 rounded-full border ${tagStyle.backgroundColor}`}
-              >
-                <Text className={`text-sm font-medium ${tagStyle.color}`} numberOfLines={1}>
-                  {t}
-                </Text>
-              </View>
-            );
-          })}
+  const renderSeller = ({ item }: any) => {
+    const isFavorited = isInWishlist(item.id);
+    
+    const handleToggleFavorite = (e: any) => {
+      e.stopPropagation(); // Prevenir navegação
+      
+      if (isFavorited) {
+        removeItem(item.id);
+      } else {
+        addItem({
+          id: item.id,
+          name: item.name,
+          type: 'store',
+          avatar: item.avatar,
+          rating: item.rating,
+          reviewCount: item.reviewCount,
+          bio: item.bio
+        });
+      }
+    };
+
+    return (
+      <TouchableOpacity
+        className="flex-row items-center mb-5 mx-4 bg-background-surface rounded-xl p-5 shadow"
+        onPress={() => router.push(`/seller/${item.id}`)}
+        style={{ elevation: 3 }}
+      >
+        <Image source={{ uri: item.avatar }} className="w-20 h-20 rounded-full mr-4" />
+        <View className="flex-1">
+          <Text className="text-lg font-semibold text-gray-900 mb-1" numberOfLines={1}>
+            {item.name}
+          </Text>
+          <Text className="text-gray-600 mb-2 text-base">⭐ {item.rating.toFixed(1)}</Text>
+          {/* tags com design melhorado usando constantes */}
+          <View className="flex-row flex-wrap" style={{ gap: 6 }}>
+            {item.tags?.map((t: string, index: number) => {
+              const tagStyle = getTagStyle(t);
+              return (
+                <View 
+                  key={t} 
+                  className={`px-3 py-2 rounded-full border ${tagStyle.backgroundColor}`}
+                >
+                  <Text className={`text-sm font-medium ${tagStyle.color}`} numberOfLines={1}>
+                    {t}
+                  </Text>
+                </View>
+              );
+            })}
+          </View>
         </View>
-      </View>
-    </TouchableOpacity>
-  );
+        
+        {/* Botão Favoritar */}
+        <TouchableOpacity
+          onPress={handleToggleFavorite}
+          className="p-2"
+        >
+          <FontAwesome
+            name={isFavorited ? "heart" : "heart-o"}
+            size={20}
+            color={isFavorited ? "#e63946" : "#9CA3AF"}
+          />
+        </TouchableOpacity>
+      </TouchableOpacity>
+    );
+  };
 
   return (
     <View className="flex-1 bg-background">
