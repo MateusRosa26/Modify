@@ -17,6 +17,7 @@ export function usePublicSellersAdapter() {
     tags: [], // Tags serão adicionadas baseadas em dados reais
     sales: seller.total_orders || 0,
     reviewCount: 0, // Será calculado baseado nos reviews
+    subscription_plan: seller.user?.subscription_plan || 'FREE', // Plano real do banco
   }));
 
   return {

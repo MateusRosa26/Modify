@@ -17,6 +17,7 @@ export interface Seller {
   sales?: number; // Número de vendas para scoring
   reviewCount?: number; // Quantidade de avaliações para scoring
   leadTimeDays?: number; // Tempo de postagem em dias
+  subscription_plan?: 'FREE' | 'PLUS' | 'PRO'; // Plano de assinatura do vendedor
 }
 
 export interface Product {

@@ -18,6 +18,7 @@ export interface PublicSellerListItem {
     email: string;
     first_name?: string;
     last_name?: string;
+    subscription_plan: 'FREE' | 'PLUS' | 'PRO';
   } | null;
 }
 
@@ -32,7 +33,7 @@ export function usePublicSellers() {
     queryFn: async (): Promise<PublicSellerListItem[]> => {
       console.log("🔍 Buscando lista de vendedores públicos");
 
-      // Buscar todos os seller_profiles com dados do usuário
+      // Buscar todos os seller_profiles com dados do usuário incluindo subscription_plan
       const { data: sellersData, error: sellersError } = await supabase
         .from("seller_profiles")
         .select(
@@ -51,7 +52,8 @@ export function usePublicSellers() {
             id,
             email,
             first_name,
-            last_name
+            last_name,
+            subscription_plan
           )
         `
         )
