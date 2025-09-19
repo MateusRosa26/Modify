@@ -136,4 +136,7 @@ export const sellers: Seller[] = [
     sales: 145,
     reviewCount: 98,
   },
-]; 
+];
+
+// Export designers (sellers with type 'designer')
+export const designers = sellers.filter(seller => seller.type === 'designer'); 
