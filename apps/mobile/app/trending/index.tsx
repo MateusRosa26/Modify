@@ -6,38 +6,39 @@ import {
   TouchableOpacity,
   Image,
   Alert,
+  RefreshControl,
 } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, Stack } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { useTrendingProducts } from '../../mock/hooks/useTrendingProducts';
+import { useTrendingProducts } from '../../hooks/use-trending-products';
 import { ProductCard } from '../../components/ProductCard';
 import { ProductModal } from '../../components/ProductModal';
 import { useCart } from '../../hooks/use-cart';
-import { Product } from '../../mock/types/seller';
+import { TrendingProduct } from '../../hooks/use-trending-products';
 import { SafeLayout } from '../../components/SafeLayout';
 
 export default function TrendingProductsPage() {
-  const { data: products = [] } = useTrendingProducts();
+  const { products, loading, error, refetch } = useTrendingProducts();
   const { addItem } = useCart();
   const router = useRouter();
 
   // Estados para o modal de produto
-  const [selectedProduct, setSelectedProduct] = React.useState<Product | null>(null);
+  const [selectedProduct, setSelectedProduct] = React.useState<TrendingProduct | null>(null);
   const [modalVisible, setModalVisible] = React.useState(false);
 
-  const handleProductPress = (product: Product) => {
+  const handleProductPress = (product: TrendingProduct) => {
     setSelectedProduct(product);
     setModalVisible(true);
   };
 
-  const renderProduct = ({ item: product }: { item: Product }) => (
+  const renderProduct = ({ item: product }: { item: TrendingProduct }) => (
     <View className="mb-4">
       <ProductCard
         product={product}
         width={160}
         onPress={() => handleProductPress(product)}
       />
-      {/* Informações de rating e vendas */}
+      {/* Informações de rating, vendas e trending score */}
       <View className="mt-2 px-2">
         <View className="flex-row items-center justify-between">
           <View className="flex-row items-center">
@@ -45,53 +46,52 @@ export default function TrendingProductsPage() {
             <Text className="text-gray-600 text-sm ml-1">
               {product.rating?.toFixed(1) || 'N/A'}
             </Text>
-            {product.reviewCount && (
-              <Text className="text-gray-500 text-xs ml-1">
-                ({product.reviewCount})
-              </Text>
-            )}
           </View>
-          {product.sales && (
-            <View className="flex-row items-center">
-              <Ionicons name="trending-up" size={14} color="#10B981" />
-              <Text className="text-green-600 text-xs ml-1">
-                {product.sales} vendas
-              </Text>
-            </View>
-          )}
+          <View className="flex-row items-center">
+            <Ionicons name="trending-up" size={14} color="#10B981" />
+            <Text className="text-green-600 text-xs ml-1">
+              {product.sales_count || 0} vendas
+            </Text>
+          </View>
+        </View>
+        <View className="flex-row items-center justify-between mt-1">
+          <View className="flex-row items-center">
+            <Ionicons name="eye" size={12} color="#6B7280" />
+            <Text className="text-gray-500 text-xs ml-1">
+              {product.views_count || 0} views
+            </Text>
+          </View>
+          <View className="flex-row items-center">
+            <Ionicons name="trophy" size={12} color="#F59E0B" />
+            <Text className="text-amber-600 text-xs ml-1 font-medium">
+              Score: {product.trending_score?.toFixed(1) || '0.0'}
+            </Text>
+          </View>
         </View>
       </View>
     </View>
   );
 
   return (
-    <SafeLayout>
-      {/* Header */}
-      <View className="bg-background-surface px-4 py-6 border-b border-gray-200">
-        <View className="flex-row items-center justify-between">
-          <TouchableOpacity onPress={() => router.back()}>
-            <Ionicons name="arrow-back" size={24} color="#374151" />
-          </TouchableOpacity>
-          <Text className="text-xl font-bold text-gray-900">Em Alta</Text>
-          <View style={{ width: 24 }} />
-        </View>
-        <Text className="text-gray-600 mt-1">
-          Produtos mais populares baseados em avaliações e vendas
-        </Text>
-      </View>
+    <>
+      <Stack.Screen 
+        options={{
+          title: 'Em Alta',
+          headerShown: true,
+          headerTitleAlign: 'center',
+          headerStyle: {
+            backgroundColor: '#F5F4EF',
+          },
+          headerTitleStyle: {
+            fontWeight: 'bold',
+            fontSize: 20,
+          },
+          headerTintColor: '#374151',
+        }}
+      />
+      <SafeLayout>
+        {/* Header customizado removido - usando header do Stack */}
 
-      {/* Filtros */}
-      <View className="bg-background-surface px-4 py-3 border-b border-gray-200">
-        <View className="flex-row items-center justify-between">
-          <Text className="text-sm font-medium text-gray-700">
-            {products.length} produtos encontrados
-          </Text>
-          <View className="flex-row items-center">
-            <Ionicons name="funnel-outline" size={16} color="#6B7280" />
-            <Text className="text-sm text-gray-600 ml-1">Ordenado por popularidade</Text>
-          </View>
-        </View>
-      </View>
 
       {/* Lista de Produtos */}
       <FlatList
@@ -100,14 +100,44 @@ export default function TrendingProductsPage() {
         renderItem={renderProduct}
         numColumns={2}
         columnWrapperStyle={{ justifyContent: 'space-between' }}
-        contentContainerStyle={{ padding: 16 }}
+        contentContainerStyle={{ padding: 16, paddingTop: 8 }}
         showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={loading}
+            onRefresh={refetch}
+            colors={['#FF9552']}
+            tintColor="#FF9552"
+          />
+        }
         ListEmptyComponent={
           <View className="flex-1 items-center justify-center py-20">
-            <Ionicons name="trending-up-outline" size={48} color="#9CA3AF" />
-            <Text className="text-gray-600 mt-4 text-center">
-              Nenhum produto em alta encontrado
-            </Text>
+            {loading ? (
+              <>
+                <View className="w-12 h-12 bg-gray-200 rounded-full mb-4" />
+                <Text className="text-gray-600 text-center">Carregando produtos...</Text>
+              </>
+            ) : error ? (
+              <>
+                <Ionicons name="alert-circle-outline" size={48} color="#EF4444" />
+                <Text className="text-gray-600 mt-4 text-center">
+                  Erro ao carregar produtos
+                </Text>
+                <TouchableOpacity 
+                  onPress={refetch}
+                  className="mt-4 bg-primary px-4 py-2 rounded-lg"
+                >
+                  <Text className="text-white font-medium">Tentar novamente</Text>
+                </TouchableOpacity>
+              </>
+            ) : (
+              <>
+                <Ionicons name="trending-up-outline" size={48} color="#9CA3AF" />
+                <Text className="text-gray-600 mt-4 text-center">
+                  Nenhum produto em alta encontrado
+                </Text>
+              </>
+            )}
           </View>
         }
       />
@@ -134,13 +164,14 @@ export default function TrendingProductsPage() {
             quantity: 1,
             color: options.color,
             size: options.size,
-            image: product.image,
+            image: product.images?.[0]?.image || product.image || '',
           });
           Alert.alert("Produto adicionado ao carrinho!");
           setModalVisible(false);
           setSelectedProduct(null);
         }}
       />
-    </SafeLayout>
+      </SafeLayout>
+    </>
   );
 } 
