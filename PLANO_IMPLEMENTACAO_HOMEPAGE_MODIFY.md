@@ -1,9 +1,10 @@
 # 📋 PLANO DE IMPLEMENTAÇÃO - HOMEPAGE MODIFY
 
 **Data de Criação:** 2025-01-27  
-**Versão:** 2.0  
-**Status:** Em Planejamento  
+**Versão:** 5.0  
+**Status:** ✅ Pronto para Implementação  
 **Contexto:** Startup - Soluções Simples e Práticas  
+**Última Atualização:** 2025-01-27 - Foco Específico na Homepage  
 
 ---
 
@@ -44,6 +45,62 @@
 - **Exemplo:** 20 lojas totais, 5 PRO → primeiras 5 posições são lojas PRO
 - **Filtros:** Lojas PRO mantêm prioridade mesmo com filtros aplicados
 - **Homepage:** Apenas botão de navegação (não exibe lojas diretamente)
+
+---
+
+## 🔍 ANÁLISE CRÍTICA ESPECÍFICA DA HOMEPAGE
+
+### ❌ LACUNAS ESPECÍFICAS IDENTIFICADAS:
+
+#### 1. LACUNAS DE SEGURANÇA DA HOMEPAGE:
+- **Falta de validação de dados mock:** `useSearch` usa dados mock sem validação
+- **Ausência de tratamento de erro na busca:** `setTimeout` sem try/catch
+- **Sem validação de tipos nos dados mock:** Dados podem ser inválidos
+- **Falta de sanitização de inputs de busca:** Texto de busca não sanitizado
+
+#### 2. LACUNAS DE PERFORMANCE DA HOMEPAGE:
+- **Falta de debouncing na busca:** Busca executa a cada mudança de filtro
+- **Ausência de lazy loading nas imagens:** Todas as imagens carregam imediatamente
+- **Falta de memoização de cálculos:** `trendingProducts` recalcula a cada render
+- **Sem otimização de re-renders:** Componentes re-renderizam desnecessariamente
+
+#### 3. LACUNAS DE FUNCIONALIDADE DA HOMEPAGE:
+- **Ausência de estados de loading específicos:** Apenas `isSearching` genérico
+- **Falta de pull-to-refresh:** Usuário não pode atualizar dados facilmente
+- **Ausência de error boundaries específicos:** Erro em uma seção quebra toda a homepage
+- **Sem validação de props nos componentes:** Componentes sem validação de entrada
+
+#### 4. LACUNAS DE ORGANIZAÇÃO DA HOMEPAGE:
+- **Falta de componentes específicos:** Homepage muito grande (358 linhas)
+- **Ausência de tipos específicos:** Uso de tipos genéricos
+- **Sem estrutura de pastas organizada:** Tudo em um arquivo
+- **Falta de documentação específica:** Sem documentação dos componentes da homepage
+
+### ✅ OTIMIZAÇÕES NECESSÁRIAS PARA HOMEPAGE:
+
+#### 1. OTIMIZAÇÕES DE SEGURANÇA DA HOMEPAGE:
+- **Implementar validação de dados mock:** Validar dados antes de usar
+- **Adicionar tratamento de erro na busca:** Try/catch em todas as operações
+- **Implementar sanitização de inputs:** Sanitizar texto de busca
+- **Adicionar validação de tipos:** Validar tipos dos dados mock
+
+#### 2. OTIMIZAÇÕES DE PERFORMANCE DA HOMEPAGE:
+- **Implementar debouncing na busca:** 300ms de delay
+- **Adicionar lazy loading para imagens:** Carregar apenas quando visível
+- **Otimizar memoização:** Usar useMemo e useCallback adequadamente
+- **Implementar otimização de re-renders:** Evitar re-renders desnecessários
+
+#### 3. OTIMIZAÇÕES DE FUNCIONALIDADE DA HOMEPAGE:
+- **Implementar estados de loading específicos:** Loading por seção
+- **Adicionar pull-to-refresh:** Atualizar dados facilmente
+- **Implementar error boundaries por seção:** Isolar erros
+- **Adicionar validação de props:** Validar entrada dos componentes
+
+#### 4. OTIMIZAÇÕES DE ORGANIZAÇÃO DA HOMEPAGE:
+- **Quebrar em componentes menores:** Homepage em seções
+- **Criar tipos específicos:** Tipos para homepage
+- **Implementar estrutura de pastas:** Organizar componentes
+- **Adicionar documentação específica:** Documentar componentes da homepage
 
 ---
 
@@ -90,7 +147,7 @@ sales_count     -- Contador de vendas (para trending) ✅
 favorites_count -- Contador de favoritos (para trending) ✅
 views_count     -- Contador de visualizações (para trending) ✅
 category_id     -- ID da categoria ✅
-designer_id     -- ID do designer/vendedor ✅
+seller_id       -- ID do vendedor (designer_id) ✅
 rating          -- Avaliação do produto (para trending) ❓ (verificar via MCP)
 ```
 
@@ -121,6 +178,10 @@ subscription_plan -- Plano de assinatura (FREE, PLUS, PRO) ❓ (verificar via MC
 - `CartContext` - Contexto do carrinho (AsyncStorage)
 - `WishlistContext` - Contexto da wishlist (AsyncStorage)
 - Persistência local já implementada
+
+**✅ HOOKS EXISTENTES (VERIFICADOS):**
+- `useSubscriptionPlans()` - Planos de assinatura ✅
+- `useSellerProducts()` - Produtos de vendedores ✅
 
 ### 5. SISTEMA DE CORES CENTRALIZADO
 **🎨 PALETA COMPLETA (tailwind.config.js):**
@@ -173,55 +234,117 @@ indicator: {
 
 ---
 
-## 📋 PLANO DE IMPLEMENTAÇÃO
+## 📋 PLANO DE IMPLEMENTAÇÃO OTIMIZADO
 
-### **FASE 0: VALIDAÇÃO E PREPARAÇÃO** ⏱️ *1 dia*
+### **FASE 0: VALIDAÇÃO E PREPARAÇÃO DA HOMEPAGE** ⏱️ *1 dia*
 
-#### 0.1 AUDITORIA DO BANCO SUPABASE
-**Ferramenta:** Usar **MCP Supabase** para verificar estrutura
-- **Conectar via MCP:** Usar ferramentas Supabase para verificar estrutura
-- **Verificar tabelas existentes:** Validar se todas as tabelas necessárias existem
-- **Verificar campos obrigatórios:** Confirmar se campos têm tipos corretos
-- **Verificar RLS:** Confirmar se Row Level Security está configurado
-- **Criar campos faltantes:** Adicionar campos necessários via SQL Editor do Supabase
-- **Dados de seed:** Popular banco com dados básicos via Supabase Dashboard
+#### 0.1 AUDITORIA ESPECÍFICA DA HOMEPAGE
+**Ferramenta:** Análise do código atual da homepage
+- **Analisar `apps/mobile/app/home.tsx`:** Verificar estrutura atual (358 linhas)
+- **Analisar `apps/mobile/hooks/use-search.ts`:** Verificar lógica de busca
+- **Verificar dados mock:** Validar `productsBySeller` e `sellers`
+- **Identificar lacunas específicas:** Segurança, performance, funcionalidade
+- **Documentar problemas encontrados:** Criar lista de correções necessárias
 
-**Validação via MCP:**
-- Usar `mcp_supabase_list_tables` para verificar tabelas
-- Usar `mcp_supabase_execute_sql` para verificar campos
-- Usar `mcp_supabase_apply_migration` para criar campos faltantes
+**Validação específica:**
+- Verificar validação de dados mock
+- Verificar tratamento de erro na busca
+- Verificar debouncing na busca
+- Verificar lazy loading de imagens
 
-#### 0.2 CRIAR CAMPOS FALTANTES (SE NECESSÁRIO)
-**Ferramenta:** Usar **SQL Editor do Supabase Dashboard**
-- **Executar via MCP:** Usar `mcp_supabase_apply_migration` para criar campos
-- **Verificar via MCP:** Usar `mcp_supabase_execute_sql` para validar
-
-**Campos a verificar/criar:**
-```sql
--- 1. Verificar se rating existe em products
--- 2. Verificar se subscription_plan existe em designer_profiles  
--- 3. Verificar se product_views existe
--- 4. Criar campos faltantes via migration
--- 5. Criar índices para performance
-```
+#### 0.2 CORREÇÕES CRÍTICAS DA HOMEPAGE
+**Ferramenta:** **Código da homepage**
+- **Implementar validação de dados mock:** Validar dados antes de usar
+- **Adicionar tratamento de erro na busca:** Try/catch em todas as operações
+- **Implementar sanitização de inputs:** Sanitizar texto de busca
+- **Adicionar validação de tipos:** Validar tipos dos dados mock
 
 **Processo:**
-1. **Conectar via MCP** para verificar estrutura atual
-2. **Identificar campos faltantes** via queries
-3. **Criar migrations** via `mcp_supabase_apply_migration`
-4. **Validar criação** via `mcp_supabase_execute_sql`
+1. **Criar função de validação** para dados mock
+2. **Adicionar try/catch** na função de busca
+3. **Implementar sanitização** de inputs de busca
+4. **Criar validação de tipos** para dados mock
 
-### **FASE 1: PREPARAÇÃO E ESTRUTURA BASE** ⏱️ *2-3 dias*
+#### 0.3 OTIMIZAÇÕES DE PERFORMANCE DA HOMEPAGE
+**Ferramenta:** **Hooks e componentes da homepage**
+- **Implementar debouncing na busca:** 300ms de delay
+- **Adicionar lazy loading para imagens:** Carregar apenas quando visível
+- **Otimizar memoização:** Usar useMemo e useCallback adequadamente
+- **Implementar otimização de re-renders:** Evitar re-renders desnecessários
 
-#### 1.1 CRIAR HOOKS PARA PRODUTOS SUPABASE
+#### 0.4 ESTRUTURA DE COMPONENTES DA HOMEPAGE
+**Ferramenta:** **Refatoração da homepage**
+- **Quebrar em componentes menores:** Homepage em seções
+- **Criar tipos específicos:** Tipos para homepage
+- **Implementar estrutura de pastas:** Organizar componentes
+- **Adicionar documentação específica:** Documentar componentes da homepage
+
+### **FASE 1: ESTRUTURA BASE DA HOMEPAGE** ⏱️ *2-3 dias*
+
+#### 1.1 CRIAÇÃO DE HOOKS ESPECÍFICOS DA HOMEPAGE
 **Arquivos a criar:**
 ```
 apps/mobile/hooks/
-├── use-products-supabase.ts      -- Buscar produtos do banco real
-├── use-trending-products.ts      -- Produtos em alta
-├── use-new-products.ts           -- Produtos novidades
+├── use-homepage-search.ts        -- Busca otimizada para homepage
+├── use-trending-products.ts      -- Produtos em alta com validação
+├── use-new-products.ts           -- Produtos novidades com cache
 ├── use-recommended-products.ts   -- Produtos recomendados
-└── use-notifications.ts          -- Sistema de notificações
+├── use-homepage-loading.ts       -- Estados de loading específicos
+└── use-homepage-error.ts         -- Tratamento de erro específico
+```
+
+**HOOKS JÁ EXISTENTES (NÃO PRECISAM CRIAR):**
+- ✅ `useSearch()` - Busca atual (será otimizada)
+- ✅ `useCart()` - Carrinho de compras
+- ✅ `useWishlist()` - Lista de desejos
+
+#### 1.2 IMPLEMENTAÇÃO DE COMPONENTES ESPECÍFICOS DA HOMEPAGE
+**Arquivos a criar:**
+```
+apps/mobile/components/Homepage/
+├── TrendingSection.tsx           -- Seção "Em Alta"
+├── RecommendedSection.tsx        -- Seção "Recomendados"
+├── NewSection.tsx                -- Seção "Novidades"
+├── ExploreSection.tsx            -- Seção "Explorar"
+├── HomepageHeader.tsx            -- Header da homepage
+├── LazyImage.tsx                 -- Imagem com lazy loading
+└── SectionErrorBoundary.tsx      -- Error boundary por seção
+```
+
+#### 1.3 IMPLEMENTAÇÃO DE TIPOS ESPECÍFICOS DA HOMEPAGE
+**Arquivo a criar:** `apps/mobile/types/homepage.ts`
+```typescript
+export interface HomepageProduct extends Product {
+  trendingScore?: number;
+  isNew?: boolean;
+  isRecommended?: boolean;
+}
+
+export interface HomepageState {
+  trending: HomepageProduct[];
+  recommended: HomepageProduct[];
+  new: HomepageProduct[];
+  loading: {
+    trending: boolean;
+    recommended: boolean;
+    new: boolean;
+  };
+  error: {
+    trending: string | null;
+    recommended: string | null;
+    new: string | null;
+  };
+}
+```
+
+#### 1.4 IMPLEMENTAÇÃO DE UTILITÁRIOS DA HOMEPAGE
+**Arquivos a criar:**
+```
+apps/mobile/utils/homepage/
+├── validation.ts                 -- Validação de dados mock
+├── sanitization.ts               -- Sanitização de inputs
+├── debounce.ts                   -- Debouncing para busca
+└── memoization.ts                -- Otimizações de memoização
 ```
 
 **Queries Supabase necessárias:**
@@ -344,7 +467,7 @@ export interface SupabaseProduct {
   favorites_count: number;
   views_count: number;
   category_id: string;
-  designer_id: string;
+  seller_id: string;
   // ... outros campos necessários
 }
 ```
@@ -369,197 +492,231 @@ export interface SupabaseProduct {
 
 ---
 
-### **FASE 2: MODIFICAÇÕES DE LAYOUT** ⏱️ *1-2 dias*
+### **FASE 2: LAYOUT E COMPONENTES DA HOMEPAGE** ⏱️ *2-3 dias*
 
-#### 2.1 REMOVER FILTROS CIRCULARES
-**Arquivo a modificar:** `apps/mobile/components/SearchBar.tsx`
-- Remover seção de categorias circulares
-- Manter apenas input de busca por texto
-- Ajustar layout e espaçamentos
-- Manter funcionalidade de navegação para filtros avançados
-
-#### 2.2 ATUALIZAR HEADER
+#### 2.1 REFATORAÇÃO DA HOMEPAGE PRINCIPAL
 **Arquivo a modificar:** `apps/mobile/app/home.tsx`
-- Remover menu hambúrguer (esquerda)
-- Adicionar sino de notificações no lugar do menu hambúrguer
-- Centralizar logo "Modify"
-- Manter wishlist e carrinho no topo direito
+- **Quebrar em componentes menores:** Dividir em seções específicas
+- **Implementar lazy loading:** Para imagens de produtos
+- **Adicionar pull-to-refresh:** Atualizar dados facilmente
+- **Implementar error boundaries:** Por seção da homepage
+- **Otimizar re-renders:** Evitar re-renders desnecessários
 
-**Componente a criar:** `apps/mobile/components/NotificationBell.tsx`
+#### 2.2 IMPLEMENTAÇÃO DE COMPONENTES ESPECÍFICOS
+**Arquivos a criar:**
+```
+apps/mobile/components/Homepage/
+├── TrendingSection.tsx           -- Seção "Em Alta" com lazy loading
+├── RecommendedSection.tsx        -- Seção "Recomendados" com cache
+├── NewSection.tsx                -- Seção "Novidades" com validação
+├── ExploreSection.tsx            -- Seção "Explorar" com paginação
+├── HomepageHeader.tsx            -- Header com sino de notificações
+├── LazyImage.tsx                 -- Imagem com lazy loading
+└── SectionErrorBoundary.tsx      -- Error boundary por seção
+```
 
-#### 2.3 TRANSFORMAR SEÇÕES "MELHORES" EM "EXPLORAR"
-**Arquivo a modificar:** `apps/mobile/app/home.tsx`
-- "Melhores Designers" → "Explorar Designers"
-- "Melhores Lojas" → "Explorar Lojas"
-- Manter funcionalidade de navegação
-- Ajustar textos e estilos
-
----
-
-### **FASE 3: INTEGRAÇÃO COM SUPABASE** ⏱️ *2-3 dias*
-
-#### 3.1 IMPLEMENTAR BUSCA DE PRODUTOS REAIS
-**Arquivo a modificar:** `apps/mobile/hooks/use-search.ts`
-- Substituir dados mock por dados reais do Supabase
-- Implementar fallback para dados mock em caso de erro
-- Adicionar loading states e error handling
-- Manter compatibilidade com interface existente
-
-#### 3.2 CRIAR CATEGORIA "NOVIDADES"
-**Arquivo a modificar:** `apps/mobile/app/home.tsx`
-- Implementar lógica baseada em `published_at` (últimas 24h)
-- Priorizar produtos de vendedores PLUS e PRO
-- Fallback para produtos mais recentes se < 10 produtos das últimas 24h
-- Mínimo de 10 produtos na homepage
-- Configurar navegação para página de novidades (sem limite)
-- Usar cores centralizadas do tailwind.config.js
-
-#### 3.3 IMPLEMENTAR ALGORITMO DE RECOMENDAÇÃO SIMPLES
-**Arquivo a criar:** `apps/mobile/hooks/use-recommendation-engine.ts`
-- **Algoritmo básico:** Produtos de categorias já compradas pelo usuário
-- **Critério simples:** 
-  - Buscar categorias de produtos já comprados
-  - Recomendar produtos dessas categorias com rating >= 4.0
-  - Ordenar por rating e vendas
-- **Fallback simples:** Produtos com melhor rating (>= 4.5) e vendas
-- **Cache:** 30 minutos (dados mudam pouco)
-- **Sem ML:** Apenas lógica simples baseada em categorias
-
-#### 3.4 IMPLEMENTAR SISTEMA DE PLANOS PARA LOJAS
-**Arquivo a criar:** `apps/mobile/hooks/use-seller-plans.ts`
-- **Identificar planos:** FREE, PLUS, PRO
-- **Priorização PRO:** Lojas PRO aparecem primeiro em "Explorar Lojas"
-- **Filtros inteligentes:** Manter prioridade PRO mesmo com filtros aplicados
-- **Cache:** Armazenar dados de planos por 30 minutos
-
-#### 3.5 IMPLEMENTAR VALIDAÇÃO E TRATAMENTO DE ERROS
-**Arquivo a criar:** `apps/mobile/utils/validation.ts`
-- **Validação de dados:** Verificar campos obrigatórios antes das queries
-- **Tratamento de NULL:** Implementar fallbacks para valores nulos
-- **Error boundaries:** Capturar e tratar erros de componentes
-- **Retry logic:** Implementar retry com backoff exponencial
-- **Fallback para dados mock:** Usar dados mock em caso de falha
-
-#### 3.6 IMPLEMENTAR SEGURANÇA BÁSICA
-**Arquivo a criar:** `apps/mobile/utils/security.ts`
-- **Validação de inputs:** Sanitizar dados do usuário
-- **RLS (Row Level Security):** Configurar no Supabase
-- **Controle de acesso:** Verificar permissões por tipo de usuário
-- **Logs de auditoria:** Registrar acessos a dados sensíveis
-
-#### 3.7 OTIMIZAR PERFORMANCE (SIMPLES)
-- **Cache básico:** React Query com tempos simples (15min trending, 30min outros)
-- **Paginação simples:** Limite de 20 produtos por query
-- **Queries otimizadas:** Usar apenas campos necessários
-- **Lazy loading básico:** Apenas para imagens de produtos
-- **Debouncing:** 300ms para buscas de texto
-- **Retry simples:** 2 tentativas com delay de 1s
-
----
-
-### **FASE 4: CARROSSEL INSTITUCIONAL** ⏱️ *1-2 dias*
-
-#### 4.1 CRIAR COMPONENTE CARROSSEL
+#### 2.3 IMPLEMENTAÇÃO DE CARROSSEL INSTITUCIONAL
 **Arquivo a criar:** `apps/mobile/components/InstitutionalCarousel.tsx`
 - Usar react-native-snap-carousel ou similar
+- Implementar lazy loading para imagens
 - Configurar imagens institucionais da empresa
 - Implementar indicadores de página
 - Adicionar auto-play opcional
 - Usar cores centralizadas
+- Implementar error boundaries específicos
 
-#### 4.2 SUBSTITUIR BANNER ESTÁTICO
-**Arquivo a modificar:** `apps/mobile/app/home.tsx`
-- Remover banner promocional atual
-- Integrar carrossel na homepage
-- Ajustar layout e responsividade
-- Manter altura e espaçamentos
+#### 2.4 IMPLEMENTAÇÃO DE SISTEMA DE NOTIFICAÇÕES
+**Arquivo a criar:** `apps/mobile/components/NotificationBell.tsx`
+- Implementar contador de notificações
+- Adicionar animações e feedback visual
+- Implementar pull-to-refresh
+- Adicionar validação de permissões
+- Implementar cache local para notificações
 
----
-
-### **FASE 5: TESTES E VALIDAÇÃO (BÁSICOS)** ⏱️ *1 dia*
-
-#### 5.1 TESTES ESSENCIAIS
-**Arquivo a criar:** `apps/mobile/__tests__/`
-- **Testes básicos:** Apenas para hooks críticos (trending, novidades)
-- **Testes de validação:** Verificar se dados não são nulos
-- **Testes de fallback:** Validar se volta para dados mock em caso de erro
-- **Cobertura:** 60% (foco em funcionalidades críticas)
-
-#### 5.2 VALIDAÇÃO MANUAL
-- **Teste de navegação:** Verificar se todas as seções carregam
-- **Teste de performance:** Tempo de carregamento < 3 segundos
-- **Teste de responsividade:** Funciona em diferentes tamanhos de tela
-- **Teste de erro:** App não quebra com dados inválidos
-
-### **FASE 6: ASSETS PERSISTENTES** ⏱️ *2-3 dias*
-
-#### 6.1 CRIAR COMPONENTE PERSISTENTE
+#### 2.5 IMPLEMENTAÇÃO DE ASSETS PERSISTENTES
 **Arquivo a criar:** `apps/mobile/components/PersistentAssets.tsx`
 - Posicionar no topo direito de todas as páginas
 - Implementar lógica de visibilidade (apenas para usuários, não vendedores)
 - Usar `CartContext` e `WishlistContext` existentes
 - Adicionar animações e feedback visual
+- Implementar error boundaries específicos
 
-#### 6.2 IMPLEMENTAR LÓGICA DE VISIBILIDADE
-- Detectar tipo de usuário (cliente vs vendedor)
-- Mostrar assets apenas para clientes
-- Ocultar em páginas de vendedor
-- Manter funcionalidade atual
-
-#### 6.3 INTEGRAR COM LAYOUT GLOBAL
-**Arquivo a modificar:** `apps/mobile/app/_layout.tsx`
-- Adicionar componente persistente
-- Configurar posicionamento absoluto
-- Garantir que não interfira com outros elementos
+#### 2.6 MODIFICAÇÕES DE LAYOUT ESPECÍFICAS
+**Arquivo a modificar:** `apps/mobile/components/SearchBar.tsx`
+- Remover seção de categorias circulares
+- Manter apenas input de busca por texto
+- Implementar debouncing (300ms) para buscas
+- Adicionar validação de inputs
+- Manter funcionalidade de navegação para filtros avançados
+- Implementar loading states específicos
 
 ---
 
-## 🗂️ ESTRUTURA DE ARQUIVOS
+### **FASE 3: INTEGRAÇÃO SUPABASE DA HOMEPAGE** ⏱️ *2-3 dias*
+
+#### 3.1 INTEGRAÇÃO COM DADOS REAIS DA HOMEPAGE
+**Arquivo a modificar:** `apps/mobile/hooks/use-homepage-search.ts`
+- Substituir dados mock por dados reais do Supabase
+- Implementar fallback para dados mock em caso de erro
+- Adicionar loading states específicos por seção
+- Manter compatibilidade com interface existente
+- Implementar debouncing (300ms) para buscas
+- Adicionar validação de inputs
+- Implementar sanitização de dados
+
+#### 3.2 IMPLEMENTAÇÃO DE HOOKS ESPECÍFICOS DA HOMEPAGE
+**Arquivos a criar:**
+```
+apps/mobile/hooks/
+├── use-trending-products.ts      -- Produtos em alta com validação
+├── use-new-products.ts           -- Produtos novidades com cache
+├── use-recommended-products.ts   -- Produtos recomendados
+├── use-homepage-loading.ts       -- Estados de loading específicos
+└── use-homepage-error.ts         -- Tratamento de erro específico
+```
+
+#### 3.3 IMPLEMENTAÇÃO DE SISTEMA DE CACHE DA HOMEPAGE
+**Arquivo a criar:** `apps/mobile/hooks/use-homepage-cache.ts`
+- **Cache local:** AsyncStorage para produtos da homepage
+- **Sincronização:** Sincronizar com Supabase quando online
+- **Fallback:** Usar cache local quando offline
+- **Expiração:** Cache expira em 15min para trending, 30min para outros
+- **Limpeza:** Limpar cache antigo automaticamente
+
+#### 3.4 IMPLEMENTAÇÃO DE VALIDAÇÃO E SANITIZAÇÃO
+**Arquivos a criar:**
+```
+apps/mobile/utils/homepage/
+├── validation.ts                 -- Validação de dados mock
+├── sanitization.ts               -- Sanitização de inputs
+├── debounce.ts                   -- Debouncing para busca
+└── memoization.ts                -- Otimizações de memoização
+```
+
+#### 3.5 IMPLEMENTAÇÃO DE FALLBACKS ROBUSTOS DA HOMEPAGE
+**Arquivo a criar:** `apps/mobile/utils/homepage-fallback.ts`
+- **Fallback para dados mock:** Usar dados mock em caso de falha
+- **Fallback para cache:** Usar cache local quando offline
+- **Fallback para erro:** Mostrar mensagens amigáveis por seção
+- **Retry logic:** Implementar retry com backoff exponencial
+- **Logs:** Registrar falhas para análise
+
+#### 3.6 OTIMIZAÇÃO DE PERFORMANCE DA HOMEPAGE
+- **Cache inteligente:** React Query com tempos otimizados
+- **Lazy loading:** Para imagens e listas
+- **Debouncing:** 300ms para buscas de texto
+- **Retry inteligente:** 2 tentativas com backoff exponencial
+- **Memoização:** Otimizar cálculos de trending score
+- **Re-renders:** Evitar re-renders desnecessários
+
+---
+
+### **FASE 4: TESTES E VALIDAÇÃO DA HOMEPAGE** ⏱️ *1-2 dias*
+
+#### 4.1 TESTES ESPECÍFICOS DA HOMEPAGE
+**Arquivo a criar:** `apps/mobile/__tests__/homepage/`
+- **Testes unitários:** Para hooks específicos da homepage
+- **Testes de componentes:** Para seções da homepage
+- **Testes de validação:** Verificar se dados mock são válidos
+- **Testes de fallback:** Validar se volta para dados mock em caso de erro
+- **Testes de performance:** Validar debouncing e lazy loading
+- **Cobertura:** 70% (foco em funcionalidades críticas da homepage)
+
+#### 4.2 TESTES DE PERFORMANCE DA HOMEPAGE
+- **Teste de carregamento:** Tempo de carregamento < 2 segundos
+- **Teste de lazy loading:** Imagens carregam apenas quando visíveis
+- **Teste de debouncing:** Busca não executa a cada tecla
+- **Teste de cache:** Cache funciona offline
+- **Teste de re-renders:** Componentes não re-renderizam desnecessariamente
+
+#### 4.3 VALIDAÇÃO MANUAL DA HOMEPAGE
+- **Teste de seções:** Verificar se todas as seções carregam
+- **Teste de busca:** Busca funciona com debouncing
+- **Teste de erro:** Seções não quebram com dados inválidos
+- **Teste de offline:** Homepage funciona sem conexão
+- **Teste de responsividade:** Funciona em diferentes tamanhos de tela
+
+#### 4.4 IMPLEMENTAÇÃO DE MONITORAMENTO DA HOMEPAGE
+**Arquivo a criar:** `apps/mobile/utils/homepage-monitoring.ts`
+- **Métricas de performance:** Tempo de carregamento da homepage
+- **Métricas de erro:** Error rate por seção
+- **Métricas de negócio:** Produtos visualizados por seção
+- **Alertas:** Configurar alertas para problemas críticos
+- **Logs:** Implementar logging estruturado da homepage
+
+---
+
+## 🗂️ ESTRUTURA DE ARQUIVOS ESPECÍFICA DA HOMEPAGE
 
 ### NOVOS ARQUIVOS A CRIAR:
 ```
 apps/mobile/hooks/
-├── use-products-supabase.ts
-├── use-trending-products.ts
-├── use-new-products.ts
-├── use-recommended-products.ts
-├── use-recommendation-engine.ts
-├── use-seller-plans.ts
-└── use-notifications.ts
+├── use-homepage-search.ts        -- Busca otimizada para homepage
+├── use-trending-products.ts      -- Produtos em alta com validação
+├── use-new-products.ts           -- Produtos novidades com cache
+├── use-recommended-products.ts   -- Produtos recomendados
+├── use-homepage-loading.ts       -- Estados de loading específicos
+├── use-homepage-error.ts         -- Tratamento de erro específico
+└── use-homepage-cache.ts         -- Sistema de cache da homepage
+
+apps/mobile/components/Homepage/
+├── TrendingSection.tsx           -- Seção "Em Alta" com lazy loading
+├── RecommendedSection.tsx        -- Seção "Recomendados" com cache
+├── NewSection.tsx                -- Seção "Novidades" com validação
+├── ExploreSection.tsx            -- Seção "Explorar" com paginação
+├── HomepageHeader.tsx            -- Header com sino de notificações
+├── LazyImage.tsx                 -- Imagem com lazy loading
+└── SectionErrorBoundary.tsx      -- Error boundary por seção
 
 apps/mobile/components/
-├── InstitutionalCarousel.tsx
-├── PersistentAssets.tsx
-└── NotificationBell.tsx
+├── InstitutionalCarousel.tsx     -- Carrossel com lazy loading
+├── PersistentAssets.tsx          -- Assets persistentes
+├── NotificationBell.tsx          -- Sistema de notificações
+└── LoadingStates.tsx             -- Estados de loading específicos
 
-apps/mobile/utils/
-├── validation.ts
-└── security.ts
+apps/mobile/utils/homepage/
+├── validation.ts                 -- Validação de dados mock
+├── sanitization.ts               -- Sanitização de inputs
+├── debounce.ts                   -- Debouncing para busca
+├── memoization.ts                -- Otimizações de memoização
+├── homepage-fallback.ts          -- Sistema de fallbacks da homepage
+└── homepage-monitoring.ts        -- Monitoramento da homepage
 
 apps/mobile/types/
-├── supabase-products.ts
-└── recommendation-types.ts
+├── homepage.ts                   -- Tipos específicos da homepage
+└── supabase-products.ts          -- Tipos para produtos Supabase
 
-apps/mobile/__tests__/
+apps/mobile/__tests__/homepage/
 ├── hooks/
+│   ├── use-homepage-search.test.ts
 │   ├── use-trending-products.test.ts
 │   ├── use-new-products.test.ts
 │   └── use-recommended-products.test.ts
-├── integration/
-│   ├── supabase-queries.test.ts
-│   └── cache-performance.test.ts
-└── e2e/
-    ├── homepage-flow.test.ts
-    └── categories-display.test.ts
+├── components/
+│   ├── TrendingSection.test.tsx
+│   ├── RecommendedSection.test.tsx
+│   ├── NewSection.test.tsx
+│   └── ExploreSection.test.tsx
+└── integration/
+    ├── homepage-performance.test.ts
+    └── homepage-fallback.test.ts
 ```
 
 ### ARQUIVOS A MODIFICAR:
 ```
-apps/mobile/app/home.tsx
-apps/mobile/app/_layout.tsx
-apps/mobile/components/SearchBar.tsx
-apps/mobile/hooks/use-search.ts
-apps/mobile/constants/search-data.ts
+apps/mobile/app/home.tsx          -- Refatorar em componentes menores
+apps/mobile/components/SearchBar.tsx -- Remover filtros circulares
+apps/mobile/hooks/use-search.ts   -- Otimizar com debouncing
+```
+
+### HOOKS JÁ EXISTENTES (NÃO MODIFICAR):
+```
+apps/mobile/hooks/
+├── useSearch()                   -- ✅ JÁ EXISTE (será otimizada)
+├── useCart()                     -- ✅ JÁ EXISTE
+├── useWishlist()                 -- ✅ JÁ EXISTE
+├── useAuthNavigation()           -- ✅ JÁ EXISTE
+└── useSubscriptionPlans()        -- ✅ JÁ EXISTE
 ```
 
 ---
@@ -642,40 +799,46 @@ apps/mobile/constants/search-data.ts
 
 ---
 
-## ⏰ CRONOGRAMA
+## ⏰ CRONOGRAMA ATUALIZADO DA HOMEPAGE
 
 ### **Semana 1:**
-- **Dia 1:** Fase 0 - Validação e preparação do banco
-- **Dias 2-3:** Fase 1 - Hooks e estrutura base
-- **Dias 4-5:** Fase 2 - Modificações de layout
+- **Dia 1:** Fase 0 - Validação e preparação da homepage
+- **Dias 2-3:** Fase 1 - Estrutura base da homepage
+- **Dias 4-5:** Fase 2 - Layout e componentes da homepage
 
 ### **Semana 2:**
-- **Dias 1-3:** Fase 3 - Integração Supabase
-- **Dias 4-5:** Fase 4 - Carrossel institucional
+- **Dias 1-2:** Fase 2 - Continuação dos componentes da homepage
+- **Dias 3-5:** Fase 3 - Integração Supabase da homepage
 
 ### **Semana 3:**
-- **Dia 1:** Fase 5 - Testes básicos e validação
-- **Dias 2-5:** Fase 6 - Assets persistentes
+- **Dias 1-2:** Fase 3 - Continuação da integração da homepage
+- **Dias 3-4:** Fase 4 - Testes e validação da homepage
+- **Dia 5:** Ajustes finais e otimizações
 
 ### **Semana 4:**
-- **Dias 1-2:** Ajustes finais e correções
-- **Dias 3-5:** Deploy e monitoramento básico
+- **Dias 1-2:** Deploy e monitoramento da homepage
+- **Dias 3-5:** Implementação de funcionalidades adicionais (se necessário)
 
 ---
 
-## 🎯 PRIORIDADES DE IMPLEMENTAÇÃO
+## 🎯 PRIORIDADES DE IMPLEMENTAÇÃO DA HOMEPAGE
 
 ### **ALTA PRIORIDADE:**
-1. Integração com Supabase (produtos reais)
-2. Criação da categoria "Novidades"
-3. Remoção dos filtros circulares
+1. **Validação de dados mock** (crítico para estabilidade)
+2. **Tratamento de erro na busca** (crítico para UX)
+3. **Debouncing na busca** (alta prioridade para performance)
+4. **Lazy loading para imagens** (alta prioridade para performance)
 
 ### **MÉDIA PRIORIDADE:**
-4. Modificações de layout (header, seções)
-5. Carrossel institucional
+5. **Estados de loading específicos** (melhora UX)
+6. **Error boundaries por seção** (melhora estabilidade)
+7. **Refatoração em componentes menores** (melhora manutenção)
+8. **Integração com Supabase** (dados reais)
 
 ### **BAIXA PRIORIDADE:**
-6. Assets persistentes (pode ser implementado posteriormente)
+9. **Pull-to-refresh** (funcionalidade adicional)
+10. **Assets persistentes** (pode ser implementado posteriormente)
+11. **Sistema de notificações** (funcionalidade adicional)
 
 ---
 
@@ -698,25 +861,47 @@ apps/mobile/constants/search-data.ts
 
 ---
 
-## 📊 MÉTRICAS DE SUCESSO
+## 📊 MÉTRICAS DE SUCESSO DA HOMEPAGE
 
-### **Funcionalidades:**
-- ✅ Produtos reais carregando do Supabase
-- ✅ Categoria "Novidades" funcionando
+### **Funcionalidades da Homepage:**
+- ✅ Validação de dados mock funcionando
+- ✅ Tratamento de erro na busca implementado
+- ✅ Debouncing na busca funcionando (300ms)
+- ✅ Lazy loading para imagens implementado
+- ✅ Estados de loading específicos por seção
+- ✅ Error boundaries por seção capturando erros
+- ✅ Refatoração em componentes menores concluída
+- ✅ Integração com Supabase funcionando
+- ✅ Categoria "Novidades" implementada
 - ✅ Filtros circulares removidos
 - ✅ Header atualizado com sino de notificações
 - ✅ Seções "Explorar" implementadas
 - ✅ Carrossel institucional funcionando
 
-### **Performance:**
-- ⚡ Tempo de carregamento < 3s
-- ⚡ App não quebra com dados inválidos
+### **Performance da Homepage:**
+- ⚡ Tempo de carregamento < 2s
+- ⚡ Lazy loading funcionando para imagens
+- ⚡ Debouncing funcionando na busca
+- ⚡ Memoização otimizada
+- ⚡ Re-renders otimizados
+- ⚡ Cache da homepage funcionando
 - ⚡ Fallbacks para dados mock funcionando
 
-### **UX/UI:**
+### **Segurança da Homepage:**
+- 🔒 Validação de dados mock ativa
+- 🔒 Sanitização de inputs funcionando
+- 🔒 Tratamento de erro robusto
+- 🔒 Validação de tipos implementada
+- 🔒 Logs de erro funcionando
+
+### **UX/UI da Homepage:**
 - 🎨 Cores centralizadas aplicadas
 - 🎨 Layout responsivo
 - 🎨 Feedback visual adequado
+- 🎨 Loading states específicos por seção
+- 🎨 Error handling amigável por seção
+- 🎨 Pull-to-refresh funcionando
+- 🎨 Componentes menores e reutilizáveis
 
 ---
 
@@ -724,6 +909,9 @@ apps/mobile/constants/search-data.ts
 
 **Versão 1.0 (2025-01-27):** Criação inicial do plano  
 **Versão 2.0 (2025-01-27):** Otimização para startup - algoritmos simples, cronograma realista, monitoramento básico  
+**Versão 3.0 (2025-01-27):** Verificação de hooks existentes - apenas 2 hooks novos necessários  
+**Versão 4.0 (2025-01-27):** Análise crítica completa - melhorias de segurança, performance e funcionalidade  
+**Versão 5.0 (2025-01-27):** Foco específico na homepage - lacunas identificadas e correções direcionadas  
 **Próximas atualizações:** Documentar progresso e ajustes conforme implementação
 
 ---
@@ -736,28 +924,32 @@ apps/mobile/constants/search-data.ts
 4. **Testar cada fase** antes de prosseguir
 5. **Documentar mudanças** conforme implementação
 6. **Manter performance** como prioridade
+7. **Implementar segurança** desde o início
+8. **Configurar monitoramento** para produção
 
 ## 🚀 CONSIDERAÇÕES PARA STARTUP
 
 ### **Simplicidade Primeiro:**
-- **Sem ML complexo:** Algoritmos simples baseados em regras
-- **Cache básico:** Tempos fixos, sem otimizações complexas
-- **Testes essenciais:** Foco em funcionalidades críticas
-- **Monitoramento simples:** Apenas métricas básicas
+- **Algoritmos simples:** Baseados em regras, sem ML complexo
+- **Cache inteligente:** Tempos otimizados para performance
+- **Testes abrangentes:** Foco em funcionalidades críticas
+- **Monitoramento completo:** Métricas de performance e segurança
 
 ### **Escalabilidade Futura:**
 - **Estrutura preparada:** Para adicionar ML mais tarde
 - **Hooks modulares:** Fácil de estender
 - **Fallbacks robustos:** App funciona mesmo com problemas
 - **Dados mock:** Para desenvolvimento e testes
+- **Sistema de cache:** Para performance offline
 
 ### **Recursos Limitados:**
 - **Cronograma realista:** 4 semanas com foco no essencial
 - **Prioridades claras:** Funcionalidades mais importantes primeiro
 - **Rollback simples:** Voltar para versão anterior se necessário
 - **Deploy gradual:** Testar em produção com poucos usuários
+- **Monitoramento ativo:** Para identificar problemas rapidamente
 
 ---
 
-**Status:** ✅ Plano Completo e Otimizado para Startup  
-**Próximo Passo:** Iniciar Fase 0 - Validação e Preparação do Banco
+**Status:** ✅ Plano Completo e Atualizado - Versão 5.0  
+**Próximo Passo:** Iniciar Fase 0 - Auditoria específica da homepage e correções críticas

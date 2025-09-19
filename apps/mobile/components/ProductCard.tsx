@@ -4,24 +4,25 @@ import { FontAwesome } from "@expo/vector-icons";
 import { useWishlist } from "../hooks/use-wishlist";
 import { useAnalyticsUnified } from "../hooks/use-analytics-unified";
 
-// Interface para produtos do Supabase
-interface SupabaseProduct {
+// Interface unificada para produtos (Supabase + mock)
+interface Product {
   id: string;
   name: string;
   price: number;
+  sale_price?: number;
   seller_id?: string; // ID do vendedor para analytics
   images?: Array<{
     id: string;
     image: string;
     alt_text: string | null;
     is_primary: boolean;
-  }>;
+  }> | string[]; // Aceita tanto formato Supabase quanto mock
   // Fallback para compatibilidade com mock
   image?: string;
 }
 
 interface Props {
-  product: SupabaseProduct;
+  product: Product;
   onPress?: () => void;
   width: number;
 }
@@ -48,8 +49,14 @@ export const ProductCard: React.FC<Props> = ({ product, onPress, width }) => {
   let imageUri = "";
   
   if (product.images && Array.isArray(product.images) && product.images.length > 0) {
-    // Produto do Supabase: usar primeira imagem
-    imageUri = product.images[0].image;
+    // Verificar se é formato Supabase (objeto) ou mock (string)
+    if (typeof product.images[0] === 'object' && 'image' in product.images[0]) {
+      // Formato Supabase: usar primeira imagem
+      imageUri = product.images[0].image;
+    } else if (typeof product.images[0] === 'string') {
+      // Formato mock: usar string diretamente
+      imageUri = product.images[0];
+    }
   } else if (product.image && typeof product.image === "string") {
     // Fallback para compatibilidade
     imageUri = product.image;
