@@ -350,13 +350,13 @@ export const ProductModal: React.FC<Props> = ({
               </View>
             )}
             {/* Recommended */}
-            {recommendedProducts.length > 0 && (
+            {recommendedProducts && recommendedProducts.length > 0 ? (
               <View className="mb-4">
                 <Text className="font-medium mb-2">Produtos recomendados</Text>
                 <FlatList
                   horizontal
                   data={recommendedProducts}
-                  keyExtractor={(p) => p.id}
+                  keyExtractor={(p, index) => `modal-${p.id}-${index}`}
                   renderItem={({ item }) => (
                     <ProductCard
                       product={item}
@@ -372,7 +372,7 @@ export const ProductModal: React.FC<Props> = ({
                   showsHorizontalScrollIndicator={false}
                 />
               </View>
-            )}
+            ) : null}
           </ScrollView>
           {/* Buttons */}
           <View className="flex-row mt-3">

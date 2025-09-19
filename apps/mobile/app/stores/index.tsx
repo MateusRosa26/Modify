@@ -151,13 +151,13 @@ function StoreCard({ store }: { store: any }) {
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={{ paddingRight: 16 }}
           >
-            {displayProducts.map((product: any) => {
+            {displayProducts.map((product: any, index: number) => {
               // Usar a primeira imagem do produto ou imagem padrão
               const productImage = product.images?.[0]?.image || 'https://picsum.photos/seed/product/200';
               
               return (
                 <TouchableOpacity
-                  key={product.id}
+                  key={`${store.id}-${product.id}-${index}`}
                   className="mr-3"
                   onPress={() => router.push(`/product/${product.id}` as any)}
                 >
