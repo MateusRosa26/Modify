@@ -14,6 +14,7 @@ import { useSellerAnalytics } from "../../hooks/use-seller-analytics";
 import { useSellerDashboard } from "../../hooks/use-seller-dashboard";
 import { useProfile } from "../../hooks/use-profile";
 import { SafeLayout, ScreenContainer } from "../../components/SafeLayout";
+import { SubscriptionStatusCard } from "../../components/SubscriptionStatusCard";
 
 const { width } = Dimensions.get("window");
 
@@ -301,6 +302,11 @@ export default function SellerDashboard() {
                <Ionicons name="home" size={20} color="currentColor" />
              </Text>
            </TouchableOpacity>
+        </View>
+
+        {/* Status da Assinatura */}
+        <View className="px-4 mb-6">
+          <SubscriptionStatusCard />
         </View>
 
         {/* Quick Actions */}

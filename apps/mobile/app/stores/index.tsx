@@ -19,7 +19,7 @@ export default function StoresScreen() {
       const getPlanPriority = (plan: 'FREE' | 'PLUS' | 'PRO' | undefined) => {
         switch (plan) {
           case 'PRO': return 3;
-          case 'PLUS': return 2;
+          case 'PLUS': return 1;
           case 'FREE': return 1;
           default: return 1; // Default para FREE
         }
