@@ -313,6 +313,9 @@ export default function SignUp() {
               />
             </View>
             {errors.birthDate && <Text className="text-error-500 text-sm mt-1">{errors.birthDate}</Text>}
+            <Text className="text-xs text-text-muted mt-1">
+              Você deve ter pelo menos 18 anos para se cadastrar
+            </Text>
           </View>
 
           {/* Instagram */}

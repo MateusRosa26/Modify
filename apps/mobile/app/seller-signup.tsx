@@ -25,6 +25,7 @@ import {
   validateStrongPassword,
   validatePasswordConfirmation,
   validateAddress,
+  validateBirthDateDDMMYYYY,
   formatPhone,
   formatCNPJCPF,
   useValidation
@@ -59,6 +60,7 @@ export default function SellerSignUp() {
     fullName: "",
     phone: "",
     address: "",
+    birthDate: "", // Adicionar campo de data de nascimento
     
     // Documentos (condicionais)
     cpf: "",
@@ -95,6 +97,9 @@ export default function SellerSignUp() {
     } else if (field === 'cep') {
       // Máscara de CEP
       processedValue = value.replace(/\D/g, '').replace(/(\d{5})(\d)/, '$1-$2');
+    } else if (field === 'birthDate') {
+      // Máscara de data DD/MM/AAAA
+      processedValue = value.replace(/\D/g, '').replace(/(\d{2})(\d{2})(\d{4})/, '$1/$2/$3');
     }
 
     setFormData(prev => ({ ...prev, [field]: processedValue }));
@@ -166,6 +171,7 @@ export default function SellerSignUp() {
           email: { value: formData.email, validator: validateEmail },
           fullName: { value: formData.fullName, validator: validateFullName },
           phone: { value: formData.phone, validator: validatePhone },
+          birthDate: { value: formData.birthDate, validator: validateBirthDateDDMMYYYY },
           cep: { value: formData.cep, validator: (value: string) => value.length >= 8 ? null : "CEP deve ter 8 dígitos" },
           endereco_completo: { value: formData.endereco_completo, validator: validateAddress },
         };
@@ -223,6 +229,10 @@ export default function SellerSignUp() {
       const firstName = nameParts[0];
       const lastName = nameParts.slice(1).join(' ');
 
+      // Converter data de nascimento para formato ISO
+      const dateParts = formData.birthDate.split('/');
+      const birthDateISO = `${dateParts[2]}-${dateParts[1]}-${dateParts[0]}`;
+
       console.log("Iniciando registro de vendedor com email:", formData.email);
 
       const { error, data } = await supabase.auth.signUp({
@@ -263,6 +273,7 @@ export default function SellerSignUp() {
               last_name: lastName,
               user_type: "DESIGNER",
               phone: formData.phone.replace(/\D/g, ''),
+              birth_date: birthDateISO,
               is_verified: false,
               is_email_verified: false,
               is_active: true,
@@ -456,6 +467,26 @@ export default function SellerSignUp() {
                 />
               </View>
               {errors.phone && <Text className="text-error-500 text-sm mt-1">{errors.phone}</Text>}
+            </View>
+
+            {/* Data de Nascimento */}
+            <View>
+              <Text className="text-sm font-medium text-text-secondary mb-2">
+                Data de Nascimento <Text className="text-error-500">*</Text>
+              </Text>
+              <View className={`border rounded-lg px-4 py-3 ${errors.birthDate ? 'border-error-500' : 'border-neutral-300'}`}>
+                <TextInput
+                  className="text-base"
+                  placeholder="DD/MM/AAAA"
+                  keyboardType="numeric"
+                  value={formData.birthDate}
+                  onChangeText={(value) => handleInputChange('birthDate', value)}
+                />
+              </View>
+              {errors.birthDate && <Text className="text-error-500 text-sm mt-1">{errors.birthDate}</Text>}
+              <Text className="text-xs text-text-muted mt-1">
+                Você deve ter pelo menos 18 anos para se cadastrar
+              </Text>
             </View>
 
             {/* CEP */}
