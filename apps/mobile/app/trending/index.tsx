@@ -38,7 +38,7 @@ export default function TrendingProductsPage() {
         width={160}
         onPress={() => handleProductPress(product)}
       />
-      {/* Informações de rating, vendas e trending score */}
+      {/* Informações de rating e vendas */}
       <View className="mt-2 px-2">
         <View className="flex-row items-center justify-between">
           <View className="flex-row items-center">
@@ -51,20 +51,6 @@ export default function TrendingProductsPage() {
             <Ionicons name="trending-up" size={14} color="#10B981" />
             <Text className="text-green-600 text-xs ml-1">
               {product.sales_count || 0} vendas
-            </Text>
-          </View>
-        </View>
-        <View className="flex-row items-center justify-between mt-1">
-          <View className="flex-row items-center">
-            <Ionicons name="eye" size={12} color="#6B7280" />
-            <Text className="text-gray-500 text-xs ml-1">
-              {product.views_count || 0} views
-            </Text>
-          </View>
-          <View className="flex-row items-center">
-            <Ionicons name="trophy" size={12} color="#F59E0B" />
-            <Text className="text-amber-600 text-xs ml-1 font-medium">
-              Score: {product.trending_score?.toFixed(1) || '0.0'}
             </Text>
           </View>
         </View>

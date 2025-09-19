@@ -104,7 +104,7 @@ export const ProductCard: React.FC<Props> = ({ product, onPress, width }) => {
       <Text numberOfLines={1} className="text-xs text-gray-800 mt-2">
         {product.name}
       </Text>
-      <Text className="text-sm font-semibold text-gray-900">
+      <Text className="text-base font-bold text-gray-900">
         R$ {product.price.toFixed(2)}
       </Text>
     </TouchableOpacity>
