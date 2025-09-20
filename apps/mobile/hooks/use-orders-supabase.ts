@@ -97,7 +97,7 @@ export const useOrders = () => {
           estimated_delivery_date,
           actual_delivery_date,
           customer_notes,
-          designer_notes,
+          seller_notes,
           created_at,
           updated_at,
           items:order_items(
@@ -113,7 +113,7 @@ export const useOrders = () => {
             customization_details,
             item_status,
             customer_notes,
-            designer_notes,
+            seller_notes,
             created_at,
             updated_at,
             product:products(
@@ -199,7 +199,7 @@ export const useOrder = (orderId: string) => {
           estimated_delivery_date,
           actual_delivery_date,
           customer_notes,
-          designer_notes,
+          seller_notes,
           created_at,
           updated_at,
           items:order_items(
@@ -215,7 +215,7 @@ export const useOrder = (orderId: string) => {
             customization_details,
             item_status,
             customer_notes,
-            designer_notes,
+            seller_notes,
             created_at,
             updated_at,
             product:products(

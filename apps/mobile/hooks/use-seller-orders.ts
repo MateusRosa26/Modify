@@ -40,7 +40,7 @@ export interface SellerOrder {
   estimated_delivery_date: string | null;
   actual_delivery_date: string | null;
   customer_notes: string | null;
-  designer_notes: string | null;
+  seller_notes: string | null;
   created_at: string;
   updated_at: string;
   // Relacionamentos
@@ -66,7 +66,7 @@ export interface OrderItem {
     | "DELIVERED"
     | "CANCELLED";
   customer_notes: string | null;
-  designer_notes: string | null;
+  seller_notes: string | null;
   created_at: string;
   updated_at: string;
   // Produto relacionado
@@ -133,7 +133,7 @@ export function useSellerOrders() {
           estimated_delivery_date,
           actual_delivery_date,
           customer_notes,
-          designer_notes,
+          seller_notes,
           created_at,
           updated_at,
           items:order_items(
@@ -149,7 +149,7 @@ export function useSellerOrders() {
             customization_details,
             item_status,
             customer_notes,
-            designer_notes,
+            seller_notes,
             created_at,
             updated_at,
             product:products(

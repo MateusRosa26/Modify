@@ -143,7 +143,7 @@ export const ProductModal: React.FC<Props> = ({
         trackProductView(product.id, product.seller_id);
       }
     }
-  }, [visible, product, trackProductView]);
+  }, [visible, product.id, product.seller_id]); // Remove trackProductView from dependencies
 
   const screenWidth = Dimensions.get('window').width;
   const imageWidth = screenWidth - 32;

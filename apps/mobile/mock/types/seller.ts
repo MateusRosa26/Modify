@@ -5,7 +5,7 @@ export interface Seller {
   coverImage?: string; // Foto de capa da loja
   rating: number;
   bio?: string; // Descrição da loja
-  type: 'designer' | 'loja'; // Obrigatório - diferenciação principal
+  type: 'seller' | 'loja'; // Obrigatório - diferenciação principal
   category: 'sustentavel' | 'exclusivo' | 'casual' | 'premium' | 'vintage' | 'streetwear' | 'formal' | 'esportivo'; // Nova categoria baseada no estilo
   tags?: Array<{
     id: string;

@@ -1,6 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { supabase } from "../lib/supabase";
 import { Platform } from "react-native";
+import { useRef, useCallback } from "react";
 
 // Definir __DEV__ se não estiver definido
 declare const __DEV__: boolean;
@@ -59,6 +60,10 @@ export interface TrackingResponse {
 }
 
 export const useAnalytics = () => {
+  // Refs para debounce
+  const lastTrackedEvents = useRef<Map<string, number>>(new Map());
+  const DEBOUNCE_TIME = 2000; // 2 segundos
+
   // Mutation para tracking de eventos
   const trackEvent = useMutation({
     mutationFn: async (eventData: AnalyticsEventData): Promise<TrackingResponse> => {
@@ -182,8 +187,29 @@ export const useAnalytics = () => {
     }
   });
 
+  // Função para verificar se evento deve ser rastreado (debounce)
+  const shouldTrackEvent = useCallback((eventType: string, productId?: string, sellerId?: string) => {
+    const now = Date.now();
+    const eventKey = `${eventType}_${productId || ''}_${sellerId || ''}`;
+    const lastTracked = lastTrackedEvents.current.get(eventKey);
+    
+    if (lastTracked && (now - lastTracked) < DEBOUNCE_TIME) {
+      if (__DEV__) {
+        console.log("⏭️ Skipping duplicate event:", eventKey);
+      }
+      return false;
+    }
+    
+    lastTrackedEvents.current.set(eventKey, now);
+    return true;
+  }, [DEBOUNCE_TIME]);
+
   // Métodos específicos para cada tipo de evento
-  const trackProductView = (productId: string, sellerId: string, additionalData?: SafeEventData) => {
+  const trackProductView = useCallback((productId: string, sellerId: string, additionalData?: SafeEventData) => {
+    if (!shouldTrackEvent('product_view', productId, sellerId)) {
+      return;
+    }
+    
     if (__DEV__) {
       console.log("👁️ Tracking product view:", productId, "seller:", sellerId);
     }
@@ -195,9 +221,13 @@ export const useAnalytics = () => {
         ...additionalData
       }
     });
-  };
+  }, [shouldTrackEvent, trackEvent]);
 
-  const trackStoreView = (sellerId: string, additionalData?: SafeEventData) => {
+  const trackStoreView = useCallback((sellerId: string, additionalData?: SafeEventData) => {
+    if (!shouldTrackEvent('store_view', undefined, sellerId)) {
+      return;
+    }
+    
     if (__DEV__) {
       console.log("🏪 Tracking store view:", sellerId);
     }
@@ -208,9 +238,9 @@ export const useAnalytics = () => {
         ...additionalData
       }
     });
-  };
+  }, [shouldTrackEvent, trackEvent]);
 
-  const trackCartAdd = (productId: string, sellerId: string, quantity: number = 1, additionalData?: SafeEventData) => {
+  const trackCartAdd = useCallback((productId: string, sellerId: string, quantity: number = 1, additionalData?: SafeEventData) => {
     // Validar parâmetros
     if (quantity <= 0) {
       throw new Error("Quantidade deve ser positiva");
@@ -220,6 +250,10 @@ export const useAnalytics = () => {
     }
     if (!sellerId || sellerId.trim() === '') {
       throw new Error("Seller ID é obrigatório");
+    }
+
+    if (!shouldTrackEvent('cart_add', productId, sellerId)) {
+      return;
     }
 
     if (__DEV__) {
@@ -234,15 +268,19 @@ export const useAnalytics = () => {
         ...additionalData
       }
     });
-  };
+  }, [shouldTrackEvent, trackEvent]);
 
-  const trackOrderReview = (orderData: SafeEventData['order_data'], sellerId: string) => {
+  const trackOrderReview = useCallback((orderData: SafeEventData['order_data'], sellerId: string) => {
     // Validar parâmetros
     if (!orderData || typeof orderData !== 'object') {
       throw new Error("Order data é obrigatório e deve ser um objeto");
     }
     if (!sellerId || sellerId.trim() === '') {
       throw new Error("Seller ID é obrigatório");
+    }
+
+    if (!shouldTrackEvent('order_review', undefined, sellerId)) {
+      return;
     }
 
     if (__DEV__) {
@@ -255,9 +293,9 @@ export const useAnalytics = () => {
         order_data: orderData
       }
     });
-  };
+  }, [shouldTrackEvent, trackEvent]);
 
-  const trackSale = (orderId: string, total: number, sellerId: string, additionalData?: SafeEventData) => {
+  const trackSale = useCallback((orderId: string, total: number, sellerId: string, additionalData?: SafeEventData) => {
     // Validar parâmetros
     if (total < 0) {
       throw new Error("Total não pode ser negativo");
@@ -267,6 +305,10 @@ export const useAnalytics = () => {
     }
     if (!sellerId || sellerId.trim() === '') {
       throw new Error("Seller ID é obrigatório");
+    }
+
+    if (!shouldTrackEvent('sale', orderId, sellerId)) {
+      return;
     }
 
     if (__DEV__) {
@@ -281,7 +323,7 @@ export const useAnalytics = () => {
         ...additionalData
       }
     });
-  };
+  }, [shouldTrackEvent, trackEvent]);
 
   return {
     // Métodos de tracking

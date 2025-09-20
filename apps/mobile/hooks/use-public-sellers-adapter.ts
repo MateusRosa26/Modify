@@ -12,7 +12,7 @@ export function usePublicSellersAdapter() {
     avatar: seller.profile_image || "https://picsum.photos/seed/default/200",
     rating: seller.average_rating || 0,
     bio: seller.bio || "",
-    type: "designer" as const, // Default para designer
+    type: "seller" as const, // Default para seller
     category: "casual" as const, // Default para casual
     tags: [], // Tags serão adicionadas baseadas em dados reais
     sales: seller.total_orders || 0,
