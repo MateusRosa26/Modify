@@ -136,7 +136,7 @@ export default function SubscriptionManagementScreen() {
   };
 
   const getAvailableDowngrades = () => {
-    if (!currentSubscription || !availablePlans) return [];
+    if (!currentSubscription || !availablePlans || !currentSubscription.plan) return [];
     
     const currentPlanSlug = currentSubscription.plan.slug;
     const planOrder = { 'free': 1, 'plus': 2, 'premium': 3, 'pro': 3 };
@@ -231,14 +231,14 @@ export default function SubscriptionManagementScreen() {
                 <View className="flex-row justify-between">
                   <Text className="text-text-muted">Valor mensal</Text>
                   <Text className="font-medium text-text-primary">
-                    R$ {currentSubscription.plan.price_monthly.toFixed(2)}
+                    R$ {currentSubscription.plan?.price_monthly?.toFixed(2) || '0.00'}
                   </Text>
                 </View>
                 
                 <View className="flex-row justify-between">
                   <Text className="text-text-muted">Comissão</Text>
                   <Text className="font-medium text-text-primary">
-                    {currentSubscription.plan.fee_percent}%
+                    {currentSubscription.plan?.fee_percent || '0'}%
                   </Text>
                 </View>
                 

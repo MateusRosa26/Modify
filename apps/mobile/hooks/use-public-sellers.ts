@@ -53,7 +53,11 @@ export function usePublicSellers() {
             email,
             first_name,
             last_name,
-            subscription_plan
+            subscription_plan,
+            active_subscription:user_subscriptions!user_id(
+              status,
+              plan:subscription_plans(slug, name)
+            )
           )
         `
         )

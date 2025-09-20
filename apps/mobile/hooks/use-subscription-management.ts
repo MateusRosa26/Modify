@@ -119,16 +119,8 @@ export const useSubscriptionManagement = () => {
 
       if (error) throw error;
 
-      // Atualizar o plano do usuário para FREE
-      const { error: userError } = await supabase
-        .from('users')
-        .update({
-          subscription_plan: 'FREE',
-          updated_at: new Date().toISOString(),
-        })
-        .eq('id', user.id);
-
-      if (userError) throw userError;
+      // ✅ NÃO atualizar users.subscription_plan diretamente
+      // ✅ Trigger fará isso automaticamente
 
       return { success: true };
     },
@@ -193,16 +185,69 @@ export const useSubscriptionManagement = () => {
 
       if (newSubscriptionError) throw newSubscriptionError;
 
-      // Atualizar o plano do usuário
-      const { error: userError } = await supabase
-        .from('users')
-        .update({
-          subscription_plan: newPlan.slug.toUpperCase(),
-          updated_at: new Date().toISOString(),
-        })
-        .eq('id', user.id);
+      // ✅ NÃO atualizar users.subscription_plan diretamente
+      // ✅ Trigger fará isso automaticamente
 
-      if (userError) throw userError;
+      return { success: true, newPlan };
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['user-subscription'] });
+      queryClient.invalidateQueries({ queryKey: ['user-subscription-history'] });
+      queryClient.invalidateQueries({ queryKey: ['profile'] });
+    },
+    onError: (error) => {
+      // Erro será tratado pelo componente que usa o hook
+    },
+  });
+
+  // Fazer upgrade da assinatura
+  const upgradeSubscription = useMutation({
+    mutationFn: async ({ new_plan_slug, reason }: SubscriptionChangeRequest) => {
+      if (!user) {
+        throw new Error('Usuário não autenticado');
+      }
+
+      // Buscar o novo plano
+      const { data: newPlan, error: planError } = await supabase
+        .from('subscription_plans')
+        .select('*')
+        .eq('slug', new_plan_slug)
+        .single();
+
+      if (planError || !newPlan) {
+        throw new Error('Plano não encontrado');
+      }
+
+      // Cancelar assinatura atual se existir
+      if (currentSubscription) {
+        const { error: cancelError } = await supabase
+          .from('user_subscriptions')
+          .update({
+            status: 'cancelled',
+            auto_renew: false,
+            updated_at: new Date().toISOString(),
+          })
+          .eq('id', currentSubscription.id);
+
+        if (cancelError) throw cancelError;
+      }
+
+      // Criar nova assinatura com o plano de upgrade
+      const { error: newSubscriptionError } = await supabase
+        .from('user_subscriptions')
+        .insert({
+          user_id: user.id,
+          plan_id: newPlan.id,
+          status: 'active',
+          start_date: new Date().toISOString(),
+          end_date: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+          auto_renew: true,
+        });
+
+      if (newSubscriptionError) throw newSubscriptionError;
+
+      // ✅ NÃO atualizar users.subscription_plan diretamente
+      // ✅ Trigger fará isso automaticamente
 
       return { success: true, newPlan };
     },
@@ -254,6 +299,7 @@ export const useSubscriptionManagement = () => {
     subscriptionError,
     cancelSubscription,
     downgradeSubscription,
+    upgradeSubscription,
     reactivateSubscription,
     refetchSubscription,
   };

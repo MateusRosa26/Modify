@@ -18,6 +18,13 @@ export interface Seller {
   reviewCount?: number; // Quantidade de avaliações para scoring
   leadTimeDays?: number; // Tempo de postagem em dias
   subscription_plan?: 'FREE' | 'PLUS' | 'PRO'; // Plano de assinatura do vendedor
+  active_subscription?: {
+    status: 'active' | 'cancelled' | 'expired' | 'pending';
+    plan: {
+      slug: string;
+      name: string;
+    };
+  }; // Assinatura ativa do vendedor
 }
 
 export interface Product {

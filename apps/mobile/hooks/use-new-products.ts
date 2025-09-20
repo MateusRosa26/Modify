@@ -56,7 +56,11 @@ export function useNewProducts() {
           seller_profiles!inner (
             user_id,
             users!inner (
-              subscription_plan
+              subscription_plan,
+              active_subscription:user_subscriptions!user_id(
+                status,
+                plan:subscription_plans(slug, name)
+              )
             )
           ),
           product_images (
@@ -67,7 +71,7 @@ export function useNewProducts() {
           )
         `)
         .eq('status', 'ACTIVE')
-        .in('seller_profiles.users.subscription_plan', ['PLUS', 'PRO'])
+        .in('seller_profiles.users.active_subscription.plan.slug', ['plus', 'premium'])
         .gte('published_at', new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString())
         .order('published_at', { ascending: false })
         .limit(10);
@@ -107,7 +111,7 @@ export function useNewProducts() {
             )
           `)
           .eq('status', 'ACTIVE')
-          .in('seller_profiles.users.subscription_plan', ['PLUS', 'PRO'])
+          .in('seller_profiles.users.active_subscription.plan.slug', ['plus', 'premium'])
           .order('published_at', { ascending: false })
           .limit(10 - finalProducts.length);
 
@@ -158,7 +162,7 @@ export function useNewProducts() {
       // Mapear dados para interface
       const mappedProducts = finalProducts.map(product => ({
         ...product,
-        subscription_plan: product.seller_profiles?.users?.[0]?.subscription_plan || 'FREE',
+        subscription_plan: 'FREE', // Fallback seguro - trigger manterá users.subscription_plan atualizado
         images: product.product_images || []
       }));
 

@@ -1,5 +1,7 @@
 import { useMemo } from 'react';
 import { useProfile } from './use-profile';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '../lib/supabase';
 
 /**
  * Hook centralizado para controle de acesso às funcionalidades de analytics
@@ -15,6 +17,8 @@ import { useProfile } from './use-profile';
  */
 export const useAnalyticsAccess = () => {
   const { profile, isLoading } = useProfile();
+
+  // Usar apenas profile.subscription_plan (lógica original que funcionava)
 
   const access = useMemo(() => {
     // Se ainda está carregando, não tem acesso
@@ -35,8 +39,8 @@ export const useAnalyticsAccess = () => {
     return {
       hasFreeAccess: isSeller && subscriptionPlan === 'FREE',
       hasPlusAccess: isSeller && subscriptionPlan === 'PLUS',
-      hasProAccess: isSeller && subscriptionPlan === 'PRO',
-      canAccessAnalyticsPro: isSeller && subscriptionPlan === 'PRO', // Apenas PRO pode acessar
+      hasProAccess: isSeller && (subscriptionPlan === 'PRO' || subscriptionPlan === 'PREMIUM'),
+      canAccessAnalyticsPro: isSeller && (subscriptionPlan === 'PRO' || subscriptionPlan === 'PREMIUM'), // PRO ou PREMIUM pode acessar
       userType: profile.user_type,
       subscriptionPlan: subscriptionPlan
     };

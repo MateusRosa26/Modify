@@ -16,7 +16,7 @@ export default function StoresScreen() {
     
     return [...sellers].sort((a, b) => {
       // Usar dados reais do subscription_plan do Supabase
-      const getPlanPriority = (plan: 'FREE' | 'PLUS' | 'PRO' | undefined) => {
+      const getPlanPriority = (plan: string | undefined) => {
         switch (plan) {
           case 'PRO': return 3;
           case 'PLUS': return 1;
@@ -25,8 +25,8 @@ export default function StoresScreen() {
         }
       };
       
-      const priorityA = getPlanPriority(a.subscription_plan);
-      const priorityB = getPlanPriority(b.subscription_plan);
+      const priorityA = getPlanPriority(a.subscription_plan || a.active_subscription?.plan?.slug?.toUpperCase());
+      const priorityB = getPlanPriority(b.subscription_plan || b.active_subscription?.plan?.slug?.toUpperCase());
       
       if (priorityA !== priorityB) {
         return priorityB - priorityA; // Maior prioridade primeiro

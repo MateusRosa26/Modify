@@ -45,7 +45,7 @@ export const useSellerAnalytics = (period: '7d' | '30d' | '60d' = '30d') => {
   return useQuery({
     queryKey: ["seller", "analytics", period],
     staleTime: 0, // Sempre buscar dados frescos
-    cacheTime: 0, // Não cachear
+    gcTime: 0, // Não cachear
     refetchOnMount: true, // Refetch ao montar
     refetchOnWindowFocus: true, // Refetch ao focar
     queryFn: async (): Promise<SellerAnalytics> => {
@@ -65,7 +65,7 @@ export const useSellerAnalytics = (period: '7d' | '30d' | '60d' = '30d') => {
         .eq("id", user.id)
         .single();
 
-      if (!profile || profile.user_type !== "SELLER") {
+      if (!profile || !["SELLER", "ADMIN"].includes(profile.user_type)) {
         throw new Error("Usuário não é um vendedor");
       }
 
@@ -189,7 +189,6 @@ export const useSellerAnalytics = (period: '7d' | '30d' | '60d' = '30d') => {
         };
       }
     },
-    staleTime: 2 * 60 * 1000, // 2 minutos
     retry: 2
   });
 };

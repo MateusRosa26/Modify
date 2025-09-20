@@ -17,7 +17,8 @@ export function usePublicSellersAdapter() {
     tags: [], // Tags serão adicionadas baseadas em dados reais
     sales: seller.total_orders || 0,
     reviewCount: 0, // Será calculado baseado nos reviews
-    subscription_plan: seller.user?.subscription_plan || 'FREE', // Plano real do banco
+    subscription_plan: seller.user?.subscription_plan || seller.active_subscription?.plan?.slug?.toUpperCase() || 'FREE', // Priorizar users.subscription_plan
+    active_subscription: seller.active_subscription, // Assinatura ativa completa
   }));
 
   return {
