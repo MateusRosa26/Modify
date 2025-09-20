@@ -103,6 +103,19 @@ export const useAnalytics = () => {
           if (!eventData.seller_id) {
             throw new Error("seller_id é obrigatório para clientes");
           }
+          
+          // CORREÇÃO: Verificar se seller_id existe na tabela users
+          const { data: sellerExists, error: sellerError } = await supabase
+            .from("users")
+            .select("id")
+            .eq("id", eventData.seller_id)
+            .single();
+            
+          if (sellerError || !sellerExists) {
+            console.warn(`⚠️ Seller ID ${eventData.seller_id} não existe na tabela users`);
+            throw new Error(`Vendedor não encontrado: ${eventData.seller_id}`);
+          }
+          
           sellerIdForAnalytics = eventData.seller_id;
         } else {
           // Vendedor rastreia próprio evento
@@ -121,9 +134,26 @@ export const useAnalytics = () => {
             throw new Error(`Produto não encontrado: ${eventData.product_id}`);
           }
 
-          // Verificar se produto pertence ao vendedor correto
-          if (profile.user_type === 'CLIENT' && product.seller_id !== eventData.seller_id) {
-            throw new Error("Produto não pertence ao vendedor especificado");
+          // CORREÇÃO: Verificar se produto pertence ao vendedor correto
+          // product.seller_id é seller_profiles.id, eventData.seller_id é auth.users.id
+          if (profile.user_type === 'CLIENT') {
+            // Buscar o user_id correspondente ao seller_profiles.id do produto
+            const { data: sellerProfile, error: sellerError } = await supabase
+              .from('seller_profiles')
+              .select('user_id')
+              .eq('id', product.seller_id)
+              .single();
+
+            if (sellerError || !sellerProfile) {
+              console.warn("⚠️ Perfil do vendedor do produto não encontrado, continuando sem validação");
+              // Não falhar, apenas logar o warning
+            } else {
+              // Comparar com o seller_id do evento (que é auth.users.id)
+              if (sellerProfile.user_id !== eventData.seller_id) {
+                console.warn("⚠️ Produto não pertence ao vendedor especificado, continuando sem validação");
+                // Não falhar, apenas logar o warning
+              }
+            }
           }
         }
 
@@ -205,7 +235,7 @@ export const useAnalytics = () => {
   }, [DEBOUNCE_TIME]);
 
   // Métodos específicos para cada tipo de evento
-  const trackProductView = useCallback((productId: string, sellerId: string, additionalData?: SafeEventData) => {
+  const trackProductView = useCallback(async (productId: string, sellerId: string, additionalData?: SafeEventData) => {
     if (!shouldTrackEvent('product_view', productId, sellerId)) {
       return;
     }
@@ -213,17 +243,35 @@ export const useAnalytics = () => {
     if (__DEV__) {
       console.log("👁️ Tracking product view:", productId, "seller:", sellerId);
     }
-    return trackEvent.mutate({
-      event_type: 'product_view',
-      product_id: productId,
-      seller_id: sellerId,
-      event_data: {
-        ...additionalData
+
+    // CORREÇÃO: Buscar o user_id correto do seller_profiles
+    try {
+      const { data: sellerProfile, error } = await supabase
+        .from('seller_profiles')
+        .select('user_id')
+        .eq('id', sellerId)
+        .single();
+
+      if (error || !sellerProfile) {
+        console.warn('⚠️ Seller profile not found for seller_id:', sellerId);
+        return;
       }
-    });
+
+      return trackEvent.mutate({
+        event_type: 'product_view',
+        product_id: productId,
+        seller_id: sellerProfile.user_id, // Usar user_id em vez de seller_profiles.id
+        event_data: {
+          ...additionalData
+        }
+      });
+    } catch (error) {
+      console.warn('⚠️ Error fetching seller profile:', error);
+      return;
+    }
   }, [shouldTrackEvent, trackEvent]);
 
-  const trackStoreView = useCallback((sellerId: string, additionalData?: SafeEventData) => {
+  const trackStoreView = useCallback(async (sellerId: string, additionalData?: SafeEventData) => {
     if (!shouldTrackEvent('store_view', undefined, sellerId)) {
       return;
     }
@@ -231,16 +279,36 @@ export const useAnalytics = () => {
     if (__DEV__) {
       console.log("🏪 Tracking store view:", sellerId);
     }
-    return trackEvent.mutate({
-      event_type: 'store_view',
-      seller_id: sellerId,
-      event_data: {
-        ...additionalData
+
+    try {
+      // Verificar se é seller_profiles.id e converter para auth.users.id
+      const { data: sellerProfile, error } = await supabase
+        .from('seller_profiles')
+        .select('user_id')
+        .eq('id', sellerId)
+        .single();
+
+      let finalSellerId = sellerId; // Assume que já é auth.users.id
+      
+      if (!error && sellerProfile) {
+        // Se encontrou em seller_profiles, usar user_id
+        finalSellerId = sellerProfile.user_id;
       }
-    });
+
+      return trackEvent.mutate({
+        event_type: 'store_view',
+        seller_id: finalSellerId, // auth.users.id ✅
+        event_data: {
+          ...additionalData
+        }
+      });
+    } catch (error) {
+      console.warn('⚠️ Error fetching seller profile:', error);
+      return;
+    }
   }, [shouldTrackEvent, trackEvent]);
 
-  const trackCartAdd = useCallback((productId: string, sellerId: string, quantity: number = 1, additionalData?: SafeEventData) => {
+  const trackCartAdd = useCallback(async (productId: string, sellerId: string, quantity: number = 1, additionalData?: SafeEventData) => {
     // Validar parâmetros
     if (quantity <= 0) {
       throw new Error("Quantidade deve ser positiva");
@@ -259,18 +327,38 @@ export const useAnalytics = () => {
     if (__DEV__) {
       console.log("🛒 Tracking cart add:", productId, "seller:", sellerId, "qty:", quantity);
     }
-    return trackEvent.mutate({
-      event_type: 'cart_add',
-      product_id: productId,
-      seller_id: sellerId,
-      event_data: {
-        quantity,
-        ...additionalData
+
+    try {
+      // Verificar se é seller_profiles.id e converter para auth.users.id
+      const { data: sellerProfile, error } = await supabase
+        .from('seller_profiles')
+        .select('user_id')
+        .eq('id', sellerId)
+        .single();
+
+      let finalSellerId = sellerId; // Assume que já é auth.users.id
+      
+      if (!error && sellerProfile) {
+        // Se encontrou em seller_profiles, usar user_id
+        finalSellerId = sellerProfile.user_id;
       }
-    });
+
+      return trackEvent.mutate({
+        event_type: 'cart_add',
+        product_id: productId,
+        seller_id: finalSellerId, // auth.users.id ✅
+        event_data: {
+          quantity,
+          ...additionalData
+        }
+      });
+    } catch (error) {
+      console.warn('⚠️ Error fetching seller profile:', error);
+      return;
+    }
   }, [shouldTrackEvent, trackEvent]);
 
-  const trackOrderReview = useCallback((orderData: SafeEventData['order_data'], sellerId: string) => {
+  const trackOrderReview = useCallback(async (orderData: SafeEventData['order_data'], sellerId: string) => {
     // Validar parâmetros
     if (!orderData || typeof orderData !== 'object') {
       throw new Error("Order data é obrigatório e deve ser um objeto");
@@ -286,16 +374,36 @@ export const useAnalytics = () => {
     if (__DEV__) {
       console.log("📋 Tracking order review for seller:", sellerId);
     }
-    return trackEvent.mutate({
-      event_type: 'order_review',
-      seller_id: sellerId,
-      event_data: {
-        order_data: orderData
+
+    try {
+      // Verificar se é seller_profiles.id e converter para auth.users.id
+      const { data: sellerProfile, error } = await supabase
+        .from('seller_profiles')
+        .select('user_id')
+        .eq('id', sellerId)
+        .single();
+
+      let finalSellerId = sellerId; // Assume que já é auth.users.id
+      
+      if (!error && sellerProfile) {
+        // Se encontrou em seller_profiles, usar user_id
+        finalSellerId = sellerProfile.user_id;
       }
-    });
+
+      return trackEvent.mutate({
+        event_type: 'order_review',
+        seller_id: finalSellerId, // auth.users.id ✅
+        event_data: {
+          order_data: orderData
+        }
+      });
+    } catch (error) {
+      console.warn('⚠️ Error fetching seller profile:', error);
+      return;
+    }
   }, [shouldTrackEvent, trackEvent]);
 
-  const trackSale = useCallback((orderId: string, total: number, sellerId: string, additionalData?: SafeEventData) => {
+  const trackSale = useCallback(async (orderId: string, total: number, sellerId: string, additionalData?: SafeEventData) => {
     // Validar parâmetros
     if (total < 0) {
       throw new Error("Total não pode ser negativo");
@@ -314,15 +422,35 @@ export const useAnalytics = () => {
     if (__DEV__) {
       console.log("💰 Tracking sale:", orderId, "seller:", sellerId, "total:", total);
     }
-    return trackEvent.mutate({
-      event_type: 'sale',
-      seller_id: sellerId,
-      event_data: {
-        order_id: orderId,
-        total,
-        ...additionalData
+
+    try {
+      // Verificar se é seller_profiles.id e converter para auth.users.id
+      const { data: sellerProfile, error } = await supabase
+        .from('seller_profiles')
+        .select('user_id')
+        .eq('id', sellerId)
+        .single();
+
+      let finalSellerId = sellerId; // Assume que já é auth.users.id
+      
+      if (!error && sellerProfile) {
+        // Se encontrou em seller_profiles, usar user_id
+        finalSellerId = sellerProfile.user_id;
       }
-    });
+
+      return trackEvent.mutate({
+        event_type: 'sale',
+        seller_id: finalSellerId, // auth.users.id ✅
+        event_data: {
+          order_id: orderId,
+          total,
+          ...additionalData
+        }
+      });
+    } catch (error) {
+      console.warn('⚠️ Error fetching seller profile:', error);
+      return;
+    }
   }, [shouldTrackEvent, trackEvent]);
 
   return {

@@ -56,6 +56,9 @@ export interface DeviceTrackingActions {
   getCorrelationStrength: (otherFingerprint: DeviceFingerprint) => number;
 }
 
+// CORREÇÃO: Variável global para evitar múltiplas inicializações
+let globalInitializationRef = false;
+
 // Hook principal de device tracking
 export const useDeviceTracking = (): DeviceTrackingState & DeviceTrackingActions => {
   const [state, setState] = useState<DeviceTrackingState>({
@@ -77,8 +80,9 @@ export const useDeviceTracking = (): DeviceTrackingState & DeviceTrackingActions
    * Inicializa o tracking do dispositivo
    */
   const initializeTracking = useCallback(async () => {
-    if (initializationRef.current) return;
+    if (initializationRef.current || globalInitializationRef) return;
     initializationRef.current = true;
+    globalInitializationRef = true;
 
     try {
       setState(prev => ({ ...prev, isTracking: true, error: null }));
@@ -110,6 +114,7 @@ export const useDeviceTracking = (): DeviceTrackingState & DeviceTrackingActions
       }));
     } finally {
       initializationRef.current = false;
+      // NÃO resetar globalInitializationRef para manter singleton
     }
   }, []);
 
@@ -320,15 +325,17 @@ export const useDeviceTracking = (): DeviceTrackingState & DeviceTrackingActions
     }
   }, []);
 
-  // Inicializar tracking na montagem do componente
+  // CORREÇÃO: Inicializar tracking apenas uma vez globalmente
   useEffect(() => {
-    initializeTracking();
+    if (!globalInitializationRef && !state.isInitialized && !state.isTracking) {
+      initializeTracking();
+    }
 
     // Cleanup na desmontagem
     return () => {
       stopPeriodicTracking();
     };
-  }, [initializeTracking, stopPeriodicTracking]);
+  }, []); // CORREÇÃO: Dependências vazias para executar apenas uma vez
 
   // Atualizar última visualização quando fingerprint muda
   useEffect(() => {

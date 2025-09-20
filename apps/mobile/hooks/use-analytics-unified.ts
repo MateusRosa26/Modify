@@ -18,7 +18,7 @@ import { useAnalyticsConsent } from './use-analytics-consent';
 import { useAnalyticsRetry } from './analytics/use-analytics-retry';
 import { useConnectivity } from './analytics/use-connectivity';
 import { useAnalyticsCleanup } from './analytics/use-analytics-cleanup';
-import { useDeviceTracking } from './analytics/use-device-tracking';
+import { useDeviceTrackingContext } from './analytics/use-device-tracking-context';
 
 // Re-exportar tipos do useAnalytics para compatibilidade
 export type {
@@ -93,8 +93,8 @@ export const useAnalyticsUnified = (): UnifiedAnalyticsState => {
   const connectivity = useConnectivity();
   const cleanup = useAnalyticsCleanup();
   
-  // Hook da Fase 8.3 (Cross-Device Tracking)
-  const deviceTracking = useDeviceTracking();
+  // Hook da Fase 8.3 (Cross-Device Tracking) - Usar Context para evitar múltiplas inicializações
+  const deviceTracking = useDeviceTrackingContext();
   
   // Se usuário está logado, usar sistema existente (useAnalytics)
   if (user) {

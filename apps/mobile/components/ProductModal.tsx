@@ -7,14 +7,10 @@ import {
   TouchableOpacity,
   ScrollView,
   FlatList,
-  Animated,
-  GestureResponderEvent,
-  PanResponderGestureState,
 } from "react-native";
 import { FontAwesome } from "@expo/vector-icons";
 import { Dimensions } from "react-native";
 import { ProductCard } from "./ProductCard";
-import { PanResponder } from "react-native";
 import { useAnalyticsUnified } from "../hooks/use-analytics-unified";
 
 // Interface para produtos do Supabase
@@ -72,11 +68,16 @@ export const ProductModal: React.FC<Props> = ({
   onClose,
   onBuy,
 }) => {
+  // CORREÇÃO: Mover hooks para DEPOIS do early return
   if (!visible || !product) return null;
 
   const { trackProductView } = useAnalyticsUnified();
-  const [selectedSize, setSelectedSize] = React.useState<string | null>(null);
-  const [selectedColor, setSelectedColor] = React.useState<string | null>(null);
+  const [selectedSize, setSelectedSize] = React.useState<string | null>(
+    product?.sizes?.[0] || null
+  );
+  const [selectedColor, setSelectedColor] = React.useState<string | null>(
+    product?.colors?.[0] || null
+  );
   const [showDescription, setShowDescription] = React.useState(false);
   const [showReviews, setShowReviews] = React.useState(false);
   const [imageIndex, setImageIndex] = React.useState(0);
@@ -85,65 +86,62 @@ export const ProductModal: React.FC<Props> = ({
     ? reviews.reduce((s, r) => s + r.rating, 0) / reviews.length
     : 0;
 
-  // Swipe down to close
-  const panY = React.useRef(new Animated.Value(0)).current;
-
-  const screenHeight = Dimensions.get("window").height;
-
-  const overlayOpacity = panY.interpolate({
-    inputRange: [0, screenHeight],
-    outputRange: [1, 0],
-    extrapolate: "clamp",
-  });
-
-  const resetPosition = () => {
-    Animated.timing(panY, {
-      toValue: 0,
-      duration: 150,
-      useNativeDriver: true,
-    }).start();
-  };
-
+  // CORREÇÃO: Simplificar fechamento do modal
   const closeModal = () => {
-    Animated.timing(panY, {
-      toValue: screenHeight,
-      duration: 220,
-      useNativeDriver: true,
-    }).start(() => {
-      onClose();
-    });
+    onClose();
   };
 
-  const panResponder = React.useRef(
-    PanResponder.create({
-      onStartShouldSetPanResponder: () => true,
-      onMoveShouldSetPanResponder: (_: GestureResponderEvent, gestureState: PanResponderGestureState) =>
-        gestureState.dy > 4,
-      onPanResponderMove: (_evt, gestureState) => {
-        if (gestureState.dy > 0) {
-          panY.setValue(gestureState.dy);
-        }
-      },
-      onPanResponderRelease: (_evt, gestureState) => {
-        if (gestureState.dy > 100) {
-          closeModal();
-        } else {
-          resetPosition();
-        }
-      },
-      onPanResponderTerminate: resetPosition,
-    })
-  ).current;
+  // CORREÇÃO: Remover PanResponder que pode estar causando static flag
+  // const panResponder = React.useRef(
+  //   PanResponder.create({
+  //     onStartShouldSetPanResponder: () => true,
+  //     onMoveShouldSetPanResponder: (_: GestureResponderEvent, gestureState: PanResponderGestureState) =>
+  //       gestureState.dy > 4,
+  //     onPanResponderMove: (_evt, gestureState) => {
+  //       if (gestureState.dy > 0) {
+  //         panY.setValue(gestureState.dy);
+  //       }
+  //     },
+  //     onPanResponderRelease: (_evt, gestureState) => {
+  //       if (gestureState.dy > 100) {
+  //         closeModal();
+  //       } else {
+  //         resetPosition();
+  //       }
+  //     },
+  //     onPanResponderTerminate: resetPosition,
+  //   })
+  // ).current;
 
+  // CORREÇÃO: useEffect simplificado
   React.useEffect(() => {
-    if (visible) {
-      panY.setValue(0);
-      // Track product view when modal opens
-      if (product.seller_id) {
-        trackProductView(product.id, product.seller_id);
-      }
+    if (visible && product) {
+      // Modal aberto - sem animações complexas
     }
-  }, [visible, product.id, product.seller_id]); // Remove trackProductView from dependencies
+  }, [visible, product?.id]);
+
+  // CORREÇÃO: useEffect separado para analytics (sem trackProductView nas dependências)
+  React.useEffect(() => {
+    if (visible && product && product.seller_id && product.id) {
+      console.log('🔍 DEBUG - Product data:', {
+        id: product.id,
+        name: product.name,
+        seller_id: product.seller_id,
+        seller_id_type: typeof product.seller_id
+      });
+      try {
+        trackProductView(product.id, product.seller_id);
+      } catch (error) {
+        console.warn('Erro no tracking de analytics:', error);
+        // Não quebra o modal se analytics falhar
+      }
+    } else if (visible && product) {
+      console.warn('⚠️ Product missing seller_id or id:', {
+        id: product.id,
+        seller_id: product.seller_id
+      });
+    }
+  }, [visible, product?.id, product?.seller_id]);
 
   const screenWidth = Dimensions.get('window').width;
   const imageWidth = screenWidth - 32;
@@ -153,15 +151,14 @@ export const ProductModal: React.FC<Props> = ({
   const hasImages = imageUrls.length > 0;
 
   return (
-    <Modal visible={visible} animationType="none" transparent>
-      <Animated.View
-        style={[{ opacity: overlayOpacity, flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' }]}
+    <Modal visible={visible} animationType="slide" transparent>
+      <View
+        style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' }}
       >
-        <Animated.View
-          style={[{ transform: [{ translateY: panY }], backgroundColor: 'white', borderTopLeftRadius: 16, borderTopRightRadius: 16, paddingBottom: 16, paddingHorizontal: 16, maxHeight: '90%' }]}>
-          {/* Drag indicator with panHandlers */}
+        <View
+          style={{ backgroundColor: 'white', borderTopLeftRadius: 16, borderTopRightRadius: 16, paddingBottom: 16, paddingHorizontal: 16, maxHeight: '90%' }}>
+          {/* Drag indicator - CORREÇÃO: Remover panHandlers */}
           <View
-            {...panResponder.panHandlers}
             style={{ height: 20 }}
             className="w-full items-center justify-center mb-2"
           >
@@ -362,9 +359,13 @@ export const ProductModal: React.FC<Props> = ({
                       product={item}
                       width={120}
                       onPress={() => {
-                        // Track product view for recommended products
-                        if (item.seller_id) {
-                          trackProductView(item.id, item.seller_id);
+                        // Track product view for recommended products - with validation
+                        if (item.seller_id && item.id) {
+                          try {
+                            trackProductView(item.id, item.seller_id);
+                          } catch (error) {
+                            console.warn('Erro no tracking de analytics (recomendado):', error);
+                          }
                         }
                       }}
                     />
@@ -384,10 +385,15 @@ export const ProductModal: React.FC<Props> = ({
             </TouchableOpacity>
             <TouchableOpacity
               disabled={
-                !selectedSize ||
-                (product.colors?.length ? !selectedColor : false)
+                (product.sizes?.length && !selectedSize) ||
+                (product.colors?.length && !selectedColor)
               }
-              className={`flex-1 py-3 rounded-lg items-center ${selectedSize && (product.colors?.length ? selectedColor : true) ? "bg-primary" : "bg-gray-300"}`}
+              className={`flex-1 py-3 rounded-lg items-center ${
+                ((product.sizes?.length && selectedSize) || !product.sizes?.length) &&
+                ((product.colors?.length && selectedColor) || !product.colors?.length)
+                  ? "bg-primary" 
+                  : "bg-gray-300"
+              }`}
               onPress={() =>
                 product &&
                 onBuy?.(product, {
@@ -397,14 +403,19 @@ export const ProductModal: React.FC<Props> = ({
               }
             >
               <Text
-                className={`font-medium ${selectedSize && (product.colors?.length ? selectedColor : true) ? "text-white" : "text-gray-500"}`}
+                className={`font-medium ${
+                  ((product.sizes?.length && selectedSize) || !product.sizes?.length) &&
+                  ((product.colors?.length && selectedColor) || !product.colors?.length)
+                    ? "text-white" 
+                    : "text-gray-500"
+                }`}
               >
                 Comprar
               </Text>
             </TouchableOpacity>
           </View>
-        </Animated.View>
-      </Animated.View>
+        </View>
+      </View>
     </Modal>
   );
 };
