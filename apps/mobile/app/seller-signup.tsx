@@ -14,7 +14,7 @@ import {
 import React, { useState } from "react";
 import { supabase } from "../lib/supabase";
 import { Ionicons } from "@expo/vector-icons";
-import * as ImagePicker from "expo-image-picker";
+// Removido - ImagePicker não é mais necessário
 import {
   validateEmail,
   validateFullName,
@@ -41,11 +41,7 @@ const applyPhoneMask = (value: string) => {
   return formatPhone(value);
 };
 
-// Opções de estilo para tags
-const STYLE_TAGS = [
-  "Casual", "Elegante", "Vintage", "Streetwear", "Feminino", 
-  "Masculino", "Unissex", "Sustentável", "Luxo", "Esportivo"
-];
+// Removido - seller tags são configuradas na loja, não no cadastro
 
 export default function SellerSignUp() {
   const router = useRouter();
@@ -71,6 +67,8 @@ export default function SellerSignUp() {
     // Endereço (obrigatório)
     endereco_completo: "",
     cep: "",
+    cidade: "",
+    estado: "",
     
     // Instagram (opcional - uso interno)
     instagram: "",
@@ -134,32 +132,9 @@ export default function SellerSignUp() {
     }
   };
 
-  // Função para selecionar imagem
-  const pickImage = async (field: 'storePhoto' | 'coverPhoto') => {
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
-      allowsEditing: true,
-      aspect: field === 'storePhoto' ? [1, 1] : [16, 9],
-      quality: 0.8,
-    });
+  // Removido - seleção de imagens movida para configuração da loja
 
-    if (!result.canceled) {
-      setFormData(prev => ({ ...prev, [field]: result.assets[0] }));
-    }
-  };
-
-  // Função para alternar tags de estilo
-  const toggleStyleTag = (tag: string) => {
-    setFormData(prev => {
-      const currentTags = prev.styleTags;
-      if (currentTags.includes(tag)) {
-        return { ...prev, styleTags: currentTags.filter(t => t !== tag) };
-      } else if (currentTags.length < 2) {
-        return { ...prev, styleTags: [...currentTags, tag] };
-      }
-      return prev;
-    });
-  };
+  // Removido - seller tags são configuradas na loja
 
   // Função para validar campos da etapa atual
   const validateCurrentStep = () => {
@@ -553,181 +528,7 @@ export default function SellerSignUp() {
         return (
           <View className="space-y-4">
             <Text className="text-lg font-bold text-text-primary mb-4">
-              Criar Senha
-            </Text>
-            
-            {/* Senha */}
-            <View>
-              <Text className="text-sm font-medium text-text-secondary mb-2">
-                Senha <Text className="text-error-500">*</Text>
-              </Text>
-              <View className={`border rounded-lg px-4 py-3 ${errors.password ? 'border-error-500' : 'border-neutral-300'}`}>
-                <TextInput
-                  className="text-base"
-                  placeholder="Mínimo 8 caracteres"
-                  secureTextEntry={!showPassword}
-                  value={formData.password}
-                  onChangeText={(value) => handleInputChange('password', value)}
-                />
-              </View>
-              {errors.password && <Text className="text-error-500 text-sm mt-1">{errors.password}</Text>}
-            </View>
-
-            {/* Confirmar Senha */}
-            <View>
-              <Text className="text-sm font-medium text-text-secondary mb-2">
-                Confirmar Senha <Text className="text-error-500">*</Text>
-              </Text>
-              <View className={`border rounded-lg px-4 py-3 ${errors.confirmPassword ? 'border-error-500' : 'border-neutral-300'}`}>
-                <TextInput
-                  className="text-base"
-                  placeholder="Digite a senha novamente"
-                  secureTextEntry={!showConfirmPassword}
-                  value={formData.confirmPassword}
-                  onChangeText={(value) => handleInputChange('confirmPassword', value)}
-                />
-              </View>
-              {errors.confirmPassword && <Text className="text-error-500 text-sm mt-1">{errors.confirmPassword}</Text>}
-            </View>
-          </View>
-        );
-
-      case 3:
-        return (
-          <View className="space-y-4">
-            <Text className="text-lg font-bold text-text-primary mb-4">
-              Dados da Loja
-            </Text>
-            
-            {/* Foto da Loja */}
-            <View>
-              <Text className="text-sm font-medium text-text-secondary mb-2">
-                Foto da Loja <Text className="text-text-muted">(Opcional)</Text>
-              </Text>
-              <TouchableOpacity
-                onPress={() => pickImage('storePhoto')}
-                className="border-2 border-dashed border-neutral-300 rounded-lg p-4 items-center"
-              >
-                {formData.storePhoto ? (
-                  <Image source={{ uri: formData.storePhoto.uri }} className="w-20 h-20 rounded-lg" />
-                ) : (
-                  <View className="items-center">
-                    <Text className="text-icon-neutral">
-                      <Ionicons name="camera" size={24} color="currentColor" />
-                    </Text>
-                    <Text className="text-sm text-text-muted mt-2">Selecionar foto</Text>
-                  </View>
-                )}
-              </TouchableOpacity>
-            </View>
-
-            {/* Foto de Capa */}
-            <View>
-              <Text className="text-sm font-medium text-text-secondary mb-2">
-                Foto de Capa <Text className="text-text-muted">(Opcional)</Text>
-              </Text>
-              <TouchableOpacity
-                onPress={() => pickImage('coverPhoto')}
-                className="border-2 border-dashed border-neutral-300 rounded-lg p-4 items-center"
-              >
-                {formData.coverPhoto ? (
-                  <Image source={{ uri: formData.coverPhoto.uri }} className="w-full h-20 rounded-lg" />
-                ) : (
-                  <View className="items-center">
-                    <Text className="text-icon-neutral">
-                      <Ionicons name="image" size={24} color="currentColor" />
-                    </Text>
-                    <Text className="text-sm text-text-muted mt-2">Selecionar foto de capa</Text>
-                  </View>
-                )}
-              </TouchableOpacity>
-            </View>
-
-            {/* Descrição da Loja */}
-            <View>
-              <Text className="text-sm font-medium text-text-secondary mb-2">
-                Descrição da Loja <Text className="text-text-muted">(Opcional)</Text>
-              </Text>
-              <View className="border border-neutral-300 rounded-lg px-4 py-3">
-                <TextInput
-                  className="text-base"
-                  placeholder="Conte um pouco sobre sua loja..."
-                  multiline
-                  numberOfLines={4}
-                  textAlignVertical="top"
-                  value={formData.storeDescription}
-                  onChangeText={(value) => handleInputChange('storeDescription', value)}
-                />
-              </View>
-            </View>
-
-            {/* Tags de Estilo */}
-            <View>
-              <Text className="text-sm font-medium text-text-secondary mb-2">
-                Tag de Estilo <Text className="text-text-muted">(Máximo 2 opções)</Text>
-              </Text>
-              <View className="flex-row flex-wrap gap-2">
-                {STYLE_TAGS.map((tag) => (
-                  <TouchableOpacity
-                    key={tag}
-                    onPress={() => toggleStyleTag(tag)}
-                    className={`px-3 py-2 rounded-full border ${
-                      formData.styleTags.includes(tag)
-                        ? 'bg-brand-500 border-brand-500'
-                        : 'bg-cardBg-primary border-neutral-300'
-                    }`}
-                  >
-                    <Text
-                      className={`text-sm ${
-                        formData.styleTags.includes(tag) ? 'text-white' : 'text-text-secondary'
-                      }`}
-                    >
-                      {tag}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
-            </View>
-
-            {/* Valor de Pedido Mínimo */}
-            <View>
-              <Text className="text-sm font-medium text-text-secondary mb-2">
-                Valor de Pedido Mínimo <Text className="text-text-muted">(Opcional)</Text>
-              </Text>
-              <View className="border border-neutral-300 rounded-lg px-4 py-3">
-                <TextInput
-                  className="text-base"
-                  placeholder="R$ 0,00"
-                  keyboardType="numeric"
-                  value={formData.minimumOrder}
-                  onChangeText={(value) => handleInputChange('minimumOrder', value)}
-                />
-              </View>
-            </View>
-
-                         {/* Instagram */}
-             <View>
-               <Text className="text-sm font-medium text-text-secondary mb-2">
-                 Instagram <Text className="text-text-muted">(Opcional)</Text>
-               </Text>
-               <View className="border border-neutral-300 rounded-lg px-4 py-3">
-                 <TextInput
-                   className="text-base"
-                   placeholder="@seu_usuario"
-                   autoCapitalize="none"
-                   value={formData.instagram}
-                   onChangeText={(value) => handleInputChange('instagram', value)}
-                 />
-               </View>
-             </View>
-          </View>
-        );
-
-      case 4:
-        return (
-          <View className="space-y-4">
-            <Text className="text-lg font-bold text-text-primary mb-4">
-              Senha de Acesso
+              Finalizar Cadastro
             </Text>
             
             {/* Senha */}
@@ -736,110 +537,15 @@ export default function SellerSignUp() {
                 Senha <Text className="text-error-500">*</Text>
               </Text>
               <View className={`border rounded-lg px-4 py-3 flex-row items-center ${errors.password ? 'border-error-500' : 'border-neutral-300'}`}>
-                                 <TextInput
-                   className="flex-1 text-base"
-                   placeholder="Digite sua senha"
-                   secureTextEntry={!showPassword}
-                   value={formData.password}
-                   onChangeText={(value) => handleInputChange('password', value)}
-                 />
-                <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
-                  <Text className="text-icon-neutral">
-                    <Ionicons 
-                      name={showPassword ? "eye-off" : "eye"} 
-                      size={20} 
-                      color="currentColor" 
-                    />
-                  </Text>
-                </TouchableOpacity>
-                             </View>
-               
-                                                                                               {/* Indicador de força da senha com cores corretas */}
-                  {formData.password.length > 0 && (
-                    <View className="mt-2">
-                      {/* Barra de força com cores corretas */}
-                      <View className="flex-row space-x-1 mb-2">
-                        {[1, 2, 3, 4, 5].map((segment) => {
-                          const length = formData.password.length;
-                          const hasUpperCase = /[A-Z]/.test(formData.password);
-                          const hasLowerCase = /[a-z]/.test(formData.password);
-                          const hasNumber = /\d/.test(formData.password);
-                          const hasSymbol = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(formData.password);
-                          
-                          // Calcular força real baseada em critérios
-                          let strength = 0;
-                          if (length >= 1) strength++;
-                          if (length >= 3) strength++;
-                          if (length >= 6) strength++;
-                          if (length >= 8) strength++;
-                          if (length >= 10) strength++;
-                          if (hasUpperCase) strength++;
-                          if (hasLowerCase) strength++;
-                          if (hasNumber) strength++;
-                          if (hasSymbol) strength++;
-                          
-                          // Limitar força máxima a 5
-                          strength = Math.min(strength, 5);
-                          
-                                                   // Cores baseadas na força usando as cores do Tailwind config
-                         let color = 'bg-neutral-200'; // Cinza visível padrão
-                         if (segment <= strength) {
-                           if (strength <= 2) color = 'bg-passwordStrength-veryWeak';      // Vermelho
-                           else if (strength <= 3) color = 'bg-passwordStrength-weak';    // Laranja
-                           else if (strength <= 4) color = 'bg-passwordStrength-fair';    // Amarelo
-                           else if (strength <= 5) color = 'bg-passwordStrength-good';    // Verde
-                           else color = 'bg-passwordStrength-strong';                     // Esmeralda
-                         }
-                          
-                          return (
-                            <View key={segment} className={`h-2 flex-1 rounded-full ${color}`} />
-                          );
-                        })}
-                      </View>
-                    
-                      {/* Texto descritivo da força */}
-                      <Text className="text-xs text-text-muted mb-1">
-                        {(() => {
-                          const length = formData.password.length;
-                          const hasUpperCase = /[A-Z]/.test(formData.password);
-                          const hasLowerCase = /[a-z]/.test(formData.password);
-                          const hasNumber = /\d/.test(formData.password);
-                          const hasSymbol = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(formData.password);
-                          
-                          let strength = 0;
-                          if (length >= 1) strength++;
-                          if (length >= 3) strength++;
-                          if (length >= 6) strength++;
-                          if (length >= 8) strength++;
-                          if (length >= 10) strength++;
-                          if (hasUpperCase) strength++;
-                          if (hasLowerCase) strength++;
-                          if (hasNumber) strength++;
-                          if (hasSymbol) strength++;
-                          strength = Math.min(strength, 5);
-                          
-                                                     if (strength <= 2) return "Muito fraca";
-                           if (strength <= 3) return "Fraca";
-                           if (strength <= 4) return "Média";
-                           if (strength === 5) return "Forte";
-                           return "Muito forte";
-                        })()}
-                      </Text>
-                    
-                      {/* Texto de requisitos específicos */}
-                      <Text className="text-xs text-text-muted">
-                        {formData.password.length < 8 ? "Mínimo 8 caracteres" :
-                         !/[A-Z]/.test(formData.password) ? "Adicione uma letra maiúscula" :
-                         !/[a-z]/.test(formData.password) ? "Adicione uma letra minúscula" :
-                         !/\d/.test(formData.password) ? "Adicione um número" :
-                         !/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(formData.password) ? "Adicione um símbolo" :
-                         formData.password.length < 12 ? "Adicione mais caracteres para maior segurança" :
-                         "Senha forte! ✅"}
-                      </Text>
-                    </View>
-                  )}
-               
-               {errors.password && <Text className="text-error-500 text-sm mt-1">{errors.password}</Text>}
+                <TextInput
+                  className="flex-1 text-base"
+                  placeholder="Mínimo 8 caracteres"
+                  secureTextEntry={!showPassword}
+                  value={formData.password}
+                  onChangeText={(value) => handleInputChange('password', value)}
+                />
+              </View>
+              {errors.password && <Text className="text-error-500 text-sm mt-1">{errors.password}</Text>}
             </View>
 
             {/* Confirmar Senha */}
@@ -869,6 +575,10 @@ export default function SellerSignUp() {
             </View>
           </View>
         );
+
+      // Removido - dados da loja são configurados após o cadastro
+
+      // Removido - campos de senha movidos para etapa 2
     }
   };
 

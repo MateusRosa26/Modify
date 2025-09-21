@@ -13,7 +13,7 @@ Corrigir o sistema de tags para separar corretamente:
 - Tabela `seller_tags` contém **40+ tags de produtos** (upcycling, artesanal, etc.)
 - Tags estão sendo usadas incorretamente para produtos via `product_tag_relations`
 - Sistema de tags de lojas não está funcionando corretamente
-- Faltam as **16 categorias de lojas** solicitadas
+- Faltam as **20 categorias de lojas** solicitadas
 
 ### ✅ **ESTRUTURA ATUAL FUNCIONANDO**
 - `seller_profile_tags` (0 registros) - Tabela correta para tags de lojas
@@ -24,21 +24,24 @@ Corrigir o sistema de tags para separar corretamente:
 
 ## 🏷️ **TAGS DEFINIDAS**
 
-### **TAGS DE LOJAS (seller_tags) - 16 CATEGORIAS**
+### **TAGS DE LOJAS (seller_tags) - 20 CATEGORIAS**
 ```typescript
 const SELLER_TAGS = [
-  { value: 'basico', label: 'Básico', category: 'estilo' },
   { value: 'casual', label: 'Casual', category: 'estilo' },
   { value: 'streetwear', label: 'Streetwear', category: 'estilo' },
   { value: 'alfaiataria', label: 'Alfaiataria', category: 'estilo' },
   { value: 'praia', label: 'Praia', category: 'estilo' },
+  { value: 'minimalista', label: 'Minimalista', category: 'estilo' },
+  { value: 'surf-skate', label: 'Surf/Skate', category: 'estilo' },
   { value: 'esportivo', label: 'Esportivo', category: 'estilo' },
   { value: 'festa', label: 'Festa', category: 'estilo' },
   { value: 'vintage', label: 'Vintage', category: 'estilo' },
-  { value: 'executivo', label: 'Executivo', category: 'estilo' },
   { value: 'fantasia', label: 'Fantasia', category: 'estilo' },
   { value: 'acessorios', label: 'Acessórios', category: 'estilo' },
+  { value: 'homewear', label: 'Homewear', category: 'estilo' },
+  { value: 'intima', label: 'Íntima', category: 'estilo' },
   { value: 'sustentavel', label: 'Sustentável', category: 'estilo' },
+  { value: 'calcados', label: 'Calçados', category: 'estilo' },
   { value: 'luxo', label: 'Luxo', category: 'estilo' },
   { value: 'infantil', label: 'Infantil', category: 'estilo' },
   { value: 'criativo', label: 'Criativo', category: 'estilo' },
@@ -524,18 +527,21 @@ CREATE TABLE product_tag_relations (
 4. **Inserir novas tags de lojas**
    ```sql
    INSERT INTO seller_tags (value, label, color, background_color, category_keys) VALUES
-   ('basico', 'Básico', 'text-gray-700', 'bg-gray-50 border-gray-200', ARRAY['estilo']),
    ('casual', 'Casual', 'text-blue-700', 'bg-blue-50 border-blue-200', ARRAY['estilo']),
    ('streetwear', 'Streetwear', 'text-gray-700', 'bg-gray-50 border-gray-200', ARRAY['estilo']),
    ('alfaiataria', 'Alfaiataria', 'text-slate-700', 'bg-slate-50 border-slate-200', ARRAY['estilo']),
    ('praia', 'Praia', 'text-cyan-700', 'bg-cyan-50 border-cyan-200', ARRAY['estilo']),
+   ('minimalista', 'Minimalista', 'text-gray-700', 'bg-gray-50 border-gray-200', ARRAY['estilo']),
+   ('surf-skate', 'Surf/Skate', 'text-cyan-700', 'bg-cyan-50 border-cyan-200', ARRAY['estilo']),
    ('esportivo', 'Esportivo', 'text-orange-700', 'bg-orange-50 border-orange-200', ARRAY['estilo']),
    ('festa', 'Festa', 'text-pink-700', 'bg-pink-50 border-pink-200', ARRAY['estilo']),
    ('vintage', 'Vintage', 'text-amber-700', 'bg-amber-50 border-amber-200', ARRAY['estilo']),
-   ('executivo', 'Executivo', 'text-slate-700', 'bg-slate-50 border-slate-200', ARRAY['estilo']),
    ('fantasia', 'Fantasia', 'text-purple-700', 'bg-purple-50 border-purple-200', ARRAY['estilo']),
    ('acessorios', 'Acessórios', 'text-indigo-700', 'bg-indigo-50 border-indigo-200', ARRAY['estilo']),
+   ('homewear', 'Homewear', 'text-purple-700', 'bg-purple-50 border-purple-200', ARRAY['estilo']),
+   ('intima', 'Íntima', 'text-pink-700', 'bg-pink-50 border-pink-200', ARRAY['estilo']),
    ('sustentavel', 'Sustentável', 'text-green-700', 'bg-green-50 border-green-200', ARRAY['estilo']),
+   ('calcados', 'Calçados', 'text-amber-700', 'bg-amber-50 border-amber-200', ARRAY['estilo']),
    ('luxo', 'Luxo', 'text-purple-700', 'bg-purple-50 border-purple-200', ARRAY['estilo']),
    ('infantil', 'Infantil', 'text-yellow-700', 'bg-yellow-50 border-yellow-200', ARRAY['estilo']),
    ('criativo', 'Criativo', 'text-pink-700', 'bg-pink-50 border-pink-200', ARRAY['estilo']),
@@ -939,18 +945,21 @@ INSERT INTO product_categories (value, label, gender, color, background_color) V
 -- 4. ATUALIZAR SELLER_TAGS
 DELETE FROM seller_tags;
 INSERT INTO seller_tags (value, label, color, background_color, category_keys) VALUES
-('basico', 'Básico', 'text-gray-700', 'bg-gray-50 border-gray-200', ARRAY['estilo']),
 ('casual', 'Casual', 'text-blue-700', 'bg-blue-50 border-blue-200', ARRAY['estilo']),
 ('streetwear', 'Streetwear', 'text-gray-700', 'bg-gray-50 border-gray-200', ARRAY['estilo']),
 ('alfaiataria', 'Alfaiataria', 'text-slate-700', 'bg-slate-50 border-slate-200', ARRAY['estilo']),
 ('praia', 'Praia', 'text-cyan-700', 'bg-cyan-50 border-cyan-200', ARRAY['estilo']),
+('minimalista', 'Minimalista', 'text-gray-700', 'bg-gray-50 border-gray-200', ARRAY['estilo']),
+('surf-skate', 'Surf/Skate', 'text-cyan-700', 'bg-cyan-50 border-cyan-200', ARRAY['estilo']),
 ('esportivo', 'Esportivo', 'text-orange-700', 'bg-orange-50 border-orange-200', ARRAY['estilo']),
 ('festa', 'Festa', 'text-pink-700', 'bg-pink-50 border-pink-200', ARRAY['estilo']),
 ('vintage', 'Vintage', 'text-amber-700', 'bg-amber-50 border-amber-200', ARRAY['estilo']),
-('executivo', 'Executivo', 'text-slate-700', 'bg-slate-50 border-slate-200', ARRAY['estilo']),
 ('fantasia', 'Fantasia', 'text-purple-700', 'bg-purple-50 border-purple-200', ARRAY['estilo']),
 ('acessorios', 'Acessórios', 'text-indigo-700', 'bg-indigo-50 border-indigo-200', ARRAY['estilo']),
+('homewear', 'Homewear', 'text-purple-700', 'bg-purple-50 border-purple-200', ARRAY['estilo']),
+('intima', 'Íntima', 'text-pink-700', 'bg-pink-50 border-pink-200', ARRAY['estilo']),
 ('sustentavel', 'Sustentável', 'text-green-700', 'bg-green-50 border-green-200', ARRAY['estilo']),
+('calcados', 'Calçados', 'text-amber-700', 'bg-amber-50 border-amber-200', ARRAY['estilo']),
 ('luxo', 'Luxo', 'text-purple-700', 'bg-purple-50 border-purple-200', ARRAY['estilo']),
 ('infantil', 'Infantil', 'text-yellow-700', 'bg-yellow-50 border-yellow-200', ARRAY['estilo']),
 ('criativo', 'Criativo', 'text-pink-700', 'bg-pink-50 border-pink-200', ARRAY['estilo']),
@@ -1261,7 +1270,7 @@ SELECT COUNT(*) as total_categorias FROM product_categories;
 -- Verificar se todas as subcategorias foram inseridas (deve retornar 112)
 SELECT COUNT(*) as total_subcategorias FROM product_subcategories;
 
--- Verificar se todas as tags de lojas foram inseridas (deve retornar 16)
+-- Verificar se todas as tags de lojas foram inseridas (deve retornar 20)
 SELECT COUNT(*) as total_seller_tags FROM seller_tags;
 
 -- Verificar integridade referencial
@@ -1636,10 +1645,74 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
 | Fase | Duração | Atividades |
 |------|---------|------------|
 | **Fase 1** | 30min | Backup e preparação |
-| **Fase 2** | 1h30min | Migração de dados (16 tags lojas + 14 categorias + subcategorias) |
-| **Fase 3** | 3h | Atualização do código (4 arquivos novos + hooks + filtros) |
-| **Testes** | 1h | Validação completa |
+| **Fase 2** | 1h30min | Migração de dados (20 tags lojas + 14 categorias + subcategorias) |
+| **Fase 3** | 3h | Atualização do código frontend (hooks, telas, tipos) |
+| **Fase 4** | 1h | Testes e validação completa |
 | **Total** | **6h** | **Implementação completa** |
+
+---
+
+## 🔧 **CORREÇÕES NECESSÁRIAS NO FRONTEND**
+
+### **1. ARQUIVOS QUE PRECISAM SER ATUALIZADOS**
+
+#### **A. Hooks (2 arquivos)**
+- ✅ **`apps/mobile/hooks/use-seller-tags.ts`** - Já funciona, apenas limpar cache
+- ✅ **`apps/mobile/hooks/use-public-seller.ts`** - Já funciona, apenas limpar cache
+
+#### **B. Telas (4 arquivos)**
+- ✅ **`apps/mobile/app/sellers/index.tsx`** - Exibe tags dos vendedores
+- ✅ **`apps/mobile/app/seller/[sellerId].tsx`** - Perfil do vendedor com tags
+- ✅ **`apps/mobile/app/seller-dashboard/settings/index.tsx`** - Configurações de tags
+- ✅ **`apps/mobile/app/seller-signup.tsx`** - Cadastro com seleção de tags
+
+#### **C. Tipos (1 arquivo)**
+- ✅ **`apps/mobile/mock/types/seller.ts`** - Interface Seller com tags
+
+### **2. AÇÕES NECESSÁRIAS**
+
+#### **A. Limpeza de Cache**
+```typescript
+// Em todos os hooks que usam seller_tags
+queryClient.invalidateQueries(["seller-tags"]);
+queryClient.invalidateQueries(["seller-profile-tags"]);
+queryClient.invalidateQueries(["public-sellers-list"]);
+```
+
+#### **B. Atualização de Constantes**
+```typescript
+// Atualizar getTagStyle() para as 20 novas tags
+const getTagStyle = (tagValue: string) => {
+  const tagStyles = {
+    'casual': { color: 'text-blue-700', backgroundColor: 'bg-blue-50 border-blue-200' },
+    'streetwear': { color: 'text-gray-700', backgroundColor: 'bg-gray-50 border-gray-200' },
+    // ... 18 outras tags
+  };
+  return tagStyles[tagValue] || { color: 'text-gray-700', backgroundColor: 'bg-gray-50 border-gray-200' };
+};
+```
+
+#### **C. Validação de Dados**
+```typescript
+// Verificar se as tags existem antes de exibir
+const validTags = seller.tags?.filter(tag => 
+  tag && tag.value && tag.label
+) || [];
+```
+
+### **3. TESTES NECESSÁRIOS**
+
+#### **A. Testes de Interface**
+- [ ] Tags aparecem corretamente na lista de vendedores
+- [ ] Tags aparecem no perfil do vendedor
+- [ ] Seleção de tags funciona no cadastro
+- [ ] Filtros por tags funcionam
+
+#### **B. Testes de Dados**
+- [ ] Hook `useSellerTags` retorna 20 tags
+- [ ] Hook `usePublicSeller` carrega tags corretamente
+- [ ] Cache é limpo após migração
+- [ ] Dados são consistentes entre telas
 
 ---
 
@@ -1671,7 +1744,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
 ## 🎯 **RESULTADO ESPERADO**
 
 Após a implementação:
-- ✅ **16 tags de lojas** funcionando perfeitamente (Básico, Casual, Streetwear, etc.)
+- ✅ **20 tags de lojas** funcionando perfeitamente (Casual, Streetwear, Alfaiataria, etc.)
 - ✅ **14 categorias de produtos** organizadas (Camisetas, Blusas, Calçados, etc.)
 - ✅ **Subcategorias dinâmicas** com filtros por gênero
 - ✅ **Filtros de lojas** funcionais por estilo
@@ -1756,7 +1829,7 @@ npm run test -- --testPathPattern="integration"
 ```
 
 ### **VERIFICAÇÃO FINAL**
-- [ ] ✅ 16 tags de lojas funcionando
+- [ ] ✅ 20 tags de lojas funcionando
 - [ ] ✅ 14 categorias de produtos funcionando  
 - [ ] ✅ 112 subcategorias funcionando
 - [ ] ✅ Filtros por gênero funcionando
@@ -1787,7 +1860,7 @@ SELECT COUNT(*) FROM seller_tags;
 - [ ] ✅ Tabelas criadas (product_categories, product_subcategories, product_category_relations)
 - [ ] ✅ 14 categorias inseridas
 - [ ] ✅ 112 subcategorias inseridas
-- [ ] ✅ 16 tags de lojas inseridas
+- [ ] ✅ 20 tags de lojas inseridas
 - [ ] ✅ RLS configurado
 - [ ] ✅ Índices criados
 
@@ -1826,7 +1899,7 @@ Após a implementação completa:
 - ✅ **Zero quebras** no sistema existente
 
 ### **DADOS**
-- ✅ **16 tags de lojas** (Básico, Casual, Streetwear, etc.)
+- ✅ **20 tags de lojas** (Casual, Streetwear, Alfaiataria, etc.)
 - ✅ **14 categorias de produtos** (Camisetas, Blusas, Calçados, etc.)
 - ✅ **112 subcategorias** organizadas hierarquicamente
 - ✅ **Filtros por gênero** funcionando corretamente

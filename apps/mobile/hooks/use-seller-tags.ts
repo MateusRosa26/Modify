@@ -228,5 +228,12 @@ export const useSellerTags = () => {
     
     // Utilitários
     getSellerTagsWithDetails,
+    
+    // Função para limpar cache após migração
+    clearCache: () => {
+      queryClient.invalidateQueries(["seller-tags"]);
+      queryClient.invalidateQueries(["seller-profile-tags"]);
+      queryClient.invalidateQueries(["public-sellers-list"]);
+    },
   };
 };
