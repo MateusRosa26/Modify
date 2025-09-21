@@ -130,13 +130,14 @@ export const useAnalyticsCleanup = (): AnalyticsCleanupState & AnalyticsCleanupA
     checkCleanupStatus();
   }, [checkCleanupStatus]);
 
-  // Configurar limpeza automática (opcional)
-  useEffect(() => {
-    if (shouldCleanup && !isCleaning) {
-      console.log('Executando limpeza automática...');
-      runCleanup();
-    }
-  }, [shouldCleanup, isCleaning, runCleanup]);
+  // Configurar limpeza automática (opcional) - REMOVIDO para evitar loops infinitos
+  // A limpeza deve ser executada apenas via cron jobs no servidor
+  // useEffect(() => {
+  //   if (shouldCleanup && !isCleaning) {
+  //     console.log('Executando limpeza automática...');
+  //     runCleanup();
+  //   }
+  // }, [shouldCleanup, isCleaning, runCleanup]);
 
   return {
     // Estado

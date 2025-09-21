@@ -14,8 +14,13 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from '../lib/supabase';
 
 // Funções auxiliares necessárias
-const generateSessionId = () => {
-  return 'session_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+export const generateSessionId = () => {
+  // Gerar UUID v4 válido
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+    const r = Math.random() * 16 | 0;
+    const v = c == 'x' ? r : (r & 0x3 | 0x8);
+    return v.toString(16);
+  });
 };
 
 const getIPAddress = async () => {
@@ -97,8 +102,19 @@ export const useAnalyticsConsent = (): AnalyticsConsentState & AnalyticsConsentA
   const trackEvent = async (eventData: any) => {
     if (consent === null) {
       // Usuário ainda não decidiu - não rastrear
+      console.log("📊 [ANALYTICS] Usuário não decidiu sobre consentimento - evento ignorado");
       return null;
     }
+
+    // Log sempre para debug
+    console.log("📊 [ANALYTICS] Tracking event (consent):", {
+      type: eventData.event_type,
+      product_id: eventData.product_id,
+      seller_id: eventData.seller_id,
+      consent: consent,
+      session_id: sessionId,
+      timestamp: new Date().toISOString()
+    });
 
     try {
       // Verificar se usuário está autenticado
@@ -115,12 +131,12 @@ export const useAnalyticsConsent = (): AnalyticsConsentState & AnalyticsConsentA
       if (consent === true) {
         // Dados com consentimento (máxima precisão)
         const ipAddress = await getIPAddress();
+        const userAgent = typeof navigator !== 'undefined' ? navigator.userAgent : 'React Native App';
         const result = await supabase.from('analytics_events').insert({
           ...eventData,
           session_id: sessionId,
-          user_agent: navigator.userAgent,
+          user_agent: userAgent,
           ip_address: ipAddress,
-          is_anonymous: false, // CORRIGIDO: com consentimento não é anônimo
           consent_given: true,
           consent_timestamp: new Date().toISOString()
         });
@@ -132,7 +148,6 @@ export const useAnalyticsConsent = (): AnalyticsConsentState & AnalyticsConsentA
           session_id: null,
           user_agent: null,
           ip_address: null,
-          is_anonymous: true,
           consent_given: false,
           consent_timestamp: null
         });

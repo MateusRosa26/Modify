@@ -2,6 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { supabase } from "../lib/supabase";
 import { Platform } from "react-native";
 import { useRef, useCallback } from "react";
+import { generateSessionId } from "./use-analytics-consent";
 
 // Definir __DEV__ se não estiver definido
 declare const __DEV__: boolean;
@@ -50,6 +51,10 @@ export interface AnalyticsEventData {
   product_id?: string;
   seller_id?: string; // ID do vendedor para analytics
   event_data?: SafeEventData;
+  // Dados de valor para analytics
+  product_price?: number;
+  order_value?: number;
+  quantity?: number;
 }
 
 // Interface para resposta do tracking
@@ -67,10 +72,13 @@ export const useAnalytics = () => {
   // Mutation para tracking de eventos
   const trackEvent = useMutation({
     mutationFn: async (eventData: AnalyticsEventData): Promise<TrackingResponse> => {
-      // Log apenas em desenvolvimento
-      if (__DEV__) {
-        console.log("📊 Tracking analytics event:", eventData.event_type);
-      }
+      // Log sempre para debug (pode ser removido em produção)
+      console.log("📊 [ANALYTICS] Tracking event:", {
+        type: eventData.event_type,
+        product_id: eventData.product_id,
+        seller_id: eventData.seller_id,
+        timestamp: new Date().toISOString()
+      });
 
       try {
         // Verificar autenticação
@@ -157,6 +165,9 @@ export const useAnalytics = () => {
           }
         }
 
+        // Gerar session_id para usuários logados
+        const sessionId = await generateSessionId();
+        
         // Preparar dados do evento
         const eventPayload = {
           seller_id: sellerIdForAnalytics, // ID do vendedor para analytics
@@ -167,8 +178,13 @@ export const useAnalytics = () => {
             platform: Platform.OS,
             app_version: "1.0.0",
             user_type: profile.user_type, // Tipo do usuário que rastreou
-            user_id: user.id // ID do usuário que rastreou
+            user_id: user.id, // ID do usuário que rastreou
+            // Dados de valor para analytics
+            product_price: eventData.product_price || null,
+            order_value: eventData.order_value || null,
+            quantity: eventData.quantity || 1
           },
+          session_id: sessionId,
           user_agent: `${Platform.OS} mobile app`,
           ip_address: null, // Será preenchido pelo Supabase automaticamente
           created_at: new Date().toISOString(),

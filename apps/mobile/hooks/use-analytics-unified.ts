@@ -88,17 +88,17 @@ export interface UnifiedAnalyticsState {
 export const useAnalyticsUnified = (): UnifiedAnalyticsState => {
   const { user } = useAuth();
   
-  // Hooks da Fase 8.2 (sempre ativos)
-  const retry = useAnalyticsRetry();
-  const connectivity = useConnectivity();
-  const cleanup = useAnalyticsCleanup();
-  
-  // Hook da Fase 8.3 (Cross-Device Tracking) - Usar Context para evitar múltiplas inicializações
-  const deviceTracking = useDeviceTrackingContext();
-  
   // Se usuário está logado, usar sistema existente (useAnalytics)
   if (user) {
     const analytics = useAnalytics();
+    
+    // Hooks da Fase 8.2 (apenas para usuários logados)
+    const retry = useAnalyticsRetry();
+    const connectivity = useConnectivity();
+    const cleanup = useAnalyticsCleanup();
+    
+    // Hook da Fase 8.3 (Cross-Device Tracking)
+    const deviceTracking = useDeviceTrackingContext();
     
     return {
       // Estado de tracking
@@ -159,6 +159,14 @@ export const useAnalyticsUnified = (): UnifiedAnalyticsState => {
   
   // Se usuário não está logado, usar sistema de consentimento (useAnalyticsConsent)
   const consentAnalytics = useAnalyticsConsent();
+  
+  // Hooks da Fase 8.2 (apenas para usuários não logados)
+  const retry = useAnalyticsRetry();
+  const connectivity = useConnectivity();
+  const cleanup = useAnalyticsCleanup();
+  
+  // Hook da Fase 8.3 (Cross-Device Tracking)
+  const deviceTracking = useDeviceTrackingContext();
   
   // Adaptar interface do useAnalyticsConsent para ser compatível com useAnalytics
   const adaptedTrackProductView = (productId: string, sellerId: string, additionalData?: any) => {
