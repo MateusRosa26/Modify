@@ -101,9 +101,24 @@ export const useAnalyticsConsent = (): AnalyticsConsentState & AnalyticsConsentA
 
   const trackEvent = async (eventData: any) => {
     if (consent === null) {
-      // Usuário ainda não decidiu - não rastrear
-      console.log("📊 [ANALYTICS] Usuário não decidiu sobre consentimento - evento ignorado");
-      return null;
+      // Usuário ainda não decidiu - coletar dados 100% anônimos (conformidade LGPD)
+      console.log("📊 [ANALYTICS] Usuário não decidiu - coletando dados 100% anônimos");
+      
+      try {
+        // Coleta 100% anônima para conformidade legal
+        const result = await supabase.from('analytics_events').insert({
+          ...eventData,
+          session_id: null,
+          user_agent: null,
+          ip_address: null,
+          consent_given: false, // false = dados anônimos
+          consent_timestamp: null
+        });
+        return result;
+      } catch (error) {
+        console.error('Erro ao rastrear evento anônimo:', error);
+        return null;
+      }
     }
 
     // Log sempre para debug

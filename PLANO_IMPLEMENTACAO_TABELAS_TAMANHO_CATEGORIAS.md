@@ -315,7 +315,20 @@ const PRODUCT_CATEGORIES = [
 - **GG:** Cintura 90-94cm, Quadril 117-121cm
 
 **Macacões:**
-- *Aguardando tabelas específicas*
+
+*Masculino:*
+- **PP:** Busto 80-88cm, Cintura 65-73cm, Quadril 80-88cm
+- **P:** Busto 88-96cm, Cintura 73-81cm, Quadril 88-96cm
+- **M:** Busto 96-104cm, Cintura 81-89cm, Quadril 96-104cm
+- **G:** Busto 104-112cm, Cintura 89-97cm, Quadril 104-112cm
+- **GG:** Busto 112-124cm, Cintura 97-109cm, Quadril 112-124cm
+
+*Feminino:*
+- **PP:** Busto 78-82cm, Cintura 60-64cm, Quadril 88-92cm
+- **P:** Busto 84-88cm, Cintura 66-70cm, Quadril 94-98cm
+- **M:** Busto 92-96cm, Cintura 74-78cm, Quadril 102-106cm
+- **G:** Busto 100-104cm, Cintura 82-86cm, Quadril 110-114cm
+- **GG:** Busto 107-111cm, Cintura 90-94cm, Quadril 117-121cm
 
 **Praia:**
 
@@ -341,11 +354,17 @@ const PRODUCT_CATEGORIES = [
 - **GG:** Cintura 105-114cm
 
 *Unissex (Anéis):*
-- **12:** Circunferência do dedo 5.2cm
-- **14:** Circunferência do dedo 5.4cm
-- **16:** Circunferência do dedo 5.6cm
-- **18:** Circunferência do dedo 5.8cm
-- **20:** Circunferência do dedo 6.0cm
+- **8:** Circunferência do dedo 4.8-5.0cm
+- **10:** Circunferência do dedo 5.0-5.2cm
+- **12:** Circunferência do dedo 5.2-5.2cm
+- **14:** Circunferência do dedo 5.4-5.6cm
+- **16:** Circunferência do dedo 5.6-5.8cm
+- **18:** Circunferência do dedo 5.8-6.0cm
+- **20:** Circunferência do dedo 6.0-6.2cm
+- **22:** Circunferência do dedo 6.2-6.4cm
+- **24:** Circunferência do dedo 6.4-6.6cm
+- **26:** Circunferência do dedo 6.6-6.8cm
+- **28:** Circunferência do dedo 6.8-7.0cm
 
 *Nota: Apenas cintos e anéis possuem tabelas de tamanho. Outros acessórios não possuem sistema de tamanhos padronizado.*
 
@@ -1449,8 +1468,18 @@ VALUES
    
   -- Bolsas e Acessórios - Unissex (Anéis)
   (gen_random_uuid(), null, 'Bolsas e Acessórios - Anéis', 'standard', 'regular', true,
-   '[{"size":"12","description":"Tamanho 12","measurements":{"circunferencia_dedo_min":5.2,"circunferencia_dedo_max":5.2}},{"size":"14","description":"Tamanho 14","measurements":{"circunferencia_dedo_min":5.4,"circunferencia_dedo_max":5.4}},{"size":"16","description":"Tamanho 16","measurements":{"circunferencia_dedo_min":5.6,"circunferencia_dedo_max":5.6}},{"size":"18","description":"Tamanho 18","measurements":{"circunferencia_dedo_min":5.8,"circunferencia_dedo_max":5.8}},{"size":"20","description":"Tamanho 20","measurements":{"circunferencia_dedo_min":6.0,"circunferencia_dedo_max":6.0}}]',
+   '[{"size":"8","description":"Tamanho 8","measurements":{"circunferencia_dedo_min":4.8,"circunferencia_dedo_max":5.0}},{"size":"10","description":"Tamanho 10","measurements":{"circunferencia_dedo_min":5.0,"circunferencia_dedo_max":5.2}},{"size":"12","description":"Tamanho 12","measurements":{"circunferencia_dedo_min":5.2,"circunferencia_dedo_max":5.2}},{"size":"14","description":"Tamanho 14","measurements":{"circunferencia_dedo_min":5.4,"circunferencia_dedo_max":5.6}},{"size":"16","description":"Tamanho 16","measurements":{"circunferencia_dedo_min":5.6,"circunferencia_dedo_max":5.8}},{"size":"18","description":"Tamanho 18","measurements":{"circunferencia_dedo_min":5.8,"circunferencia_dedo_max":6.0}},{"size":"20","description":"Tamanho 20","measurements":{"circunferencia_dedo_min":6.0,"circunferencia_dedo_max":6.2}},{"size":"22","description":"Tamanho 22","measurements":{"circunferencia_dedo_min":6.2,"circunferencia_dedo_max":6.4}},{"size":"24","description":"Tamanho 24","measurements":{"circunferencia_dedo_min":6.4,"circunferencia_dedo_max":6.6}},{"size":"26","description":"Tamanho 26","measurements":{"circunferencia_dedo_min":6.6,"circunferencia_dedo_max":6.8}},{"size":"28","description":"Tamanho 28","measurements":{"circunferencia_dedo_min":6.8,"circunferencia_dedo_max":7.0}}]',
    'Tabela de medidas para anéis unissex', 'BR', 'UNISSEX', '["acessorios","aneis","joias"]', true),
+   
+  -- Macacões - Masculino
+  (gen_random_uuid(), null, 'Macacões - Masculino', 'standard', 'regular', true,
+   '[{"size":"PP","description":"Muito pequeno","measurements":{"busto_min":80,"busto_max":88,"cintura_min":65,"cintura_max":73,"quadril_min":80,"quadril_max":88}},{"size":"P","description":"Pequeno","measurements":{"busto_min":88,"busto_max":96,"cintura_min":73,"cintura_max":81,"quadril_min":88,"quadril_max":96}},{"size":"M","description":"Médio","measurements":{"busto_min":96,"busto_max":104,"cintura_min":81,"cintura_max":89,"quadril_min":96,"quadril_max":104}},{"size":"G","description":"Grande","measurements":{"busto_min":104,"busto_max":112,"cintura_min":89,"cintura_max":97,"quadril_min":104,"quadril_max":112}},{"size":"GG","description":"Muito grande","measurements":{"busto_min":112,"busto_max":124,"cintura_min":97,"cintura_max":109,"quadril_min":112,"quadril_max":124}}]',
+   'Tabela de medidas para macacões masculino', 'BR', 'MASCULINO', '["macacoes","macacao"]', true),
+   
+  -- Macacões - Feminino
+  (gen_random_uuid(), null, 'Macacões - Feminino', 'standard', 'regular', true,
+   '[{"size":"PP","description":"Muito pequeno","measurements":{"busto_min":78,"busto_max":82,"cintura_min":60,"cintura_max":64,"quadril_min":88,"quadril_max":92}},{"size":"P","description":"Pequeno","measurements":{"busto_min":84,"busto_max":88,"cintura_min":66,"cintura_max":70,"quadril_min":94,"quadril_max":98}},{"size":"M","description":"Médio","measurements":{"busto_min":92,"busto_max":96,"cintura_min":74,"cintura_max":78,"quadril_min":102,"quadril_max":106}},{"size":"G","description":"Grande","measurements":{"busto_min":100,"busto_max":104,"cintura_min":82,"cintura_max":86,"quadril_min":110,"quadril_max":114}},{"size":"GG","description":"Muito grande","measurements":{"busto_min":107,"busto_max":111,"cintura_min":90,"cintura_max":94,"quadril_min":117,"quadril_max":121}}]',
+   'Tabela de medidas para macacões feminino', 'BR', 'FEMININO', '["macacoes","macacao"]', true),
    
   -- Infantil - Unissex (por idade)
   (gen_random_uuid(), null, 'Infantil - Unissex', 'standard', 'regular', true,
