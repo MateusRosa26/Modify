@@ -44,6 +44,21 @@ Implementar um sistema inteligente de estoque multi-dimensional que gerencia aut
 
 ## 🏗️ SISTEMA DE ESTOQUE PROPOSTO
 
+### **🎯 INTEGRAÇÃO COMPLETA COM TAMANHOS E CORES**
+
+Este sistema de estoque é **totalmente integrado** com os sistemas de tamanhos e cores, oferecendo:
+
+#### **Controle Multi-Dimensional:**
+- **Estoque por Tamanho**: Controle individual de cada tamanho
+- **Estoque por Cor**: Controle individual de cada cor
+- **Estoque por Combinação**: Controle específico de tamanho+cor
+- **Atualização Automática**: Estoque atualiza em tempo real após cada venda
+
+#### **Sistema de Exclusividade Inteligente:**
+- **5 Tipos de Exclusividade**: Open Collection, Unique Piece, Drop, On Demand, Upcycling
+- **Regras Automáticas**: Sistema aplica regras baseadas no tipo de exclusividade
+- **Tags Visuais**: Interface mostra tags de exclusividade para urgência
+
 ### **1. ESTRUTURA DO BANCO DE DADOS (MULTI-DIMENSIONAL)**
 
 #### **Tabela: `product_inventory` (NOVA - Principal)**
@@ -55,6 +70,8 @@ CREATE TABLE product_inventory (
   color_id UUID REFERENCES standard_colors(id), -- NULL para produtos sem cor
   color_name VARCHAR(50), -- Nome da cor (fallback)
   size_name VARCHAR(20), -- Nome do tamanho (fallback)
+  -- INTEGRAÇÃO COMPLETA: Referências para matriz tamanho+cor
+  matrix_id UUID REFERENCES product_size_color_matrix(id), -- Referência à matriz
   quantity INTEGER NOT NULL DEFAULT 0,
   reserved_quantity INTEGER DEFAULT 0, -- Quantidade reservada (carrinho)
   available_quantity INTEGER GENERATED ALWAYS AS (quantity - reserved_quantity) STORED,
@@ -226,7 +243,33 @@ interface UpcyclingConfig {
 }
 ```
 
-### **3. LÓGICA DE ESTOQUE MULTI-DIMENSIONAL**
+### **3. MODOS DE CONFIGURAÇÃO DE ESTOQUE**
+
+#### **Modo 1: Guiado (Iniciantes)**
+- **Fluxo**: Produto → Tamanhos → Cores por Tamanho → Estoque por Combinação
+- **Interface**: Passo a passo com validações automáticas
+- **Validação**: Sistema impede configurações inválidas
+- **Ideal para**: Vendedores novos ou com poucos produtos
+
+#### **Modo 2: Expert (Avançados)**
+- **Fluxo**: Configuração direta da matriz completa de estoque
+- **Interface**: Formulário completo com todas as opções
+- **Validação**: Mínima, confia no conhecimento do vendedor
+- **Ideal para**: Vendedores experientes com catálogos complexos
+
+#### **Modo 3: Importação (Massa)**
+- **Fluxo**: Upload de CSV com configurações de estoque
+- **Interface**: Validação e preview antes de importar
+- **Validação**: Rigorosa durante importação
+- **Ideal para**: Vendedores Plus/Pro com muitos produtos
+
+#### **Modo 4: Template (Reutilização)**
+- **Fluxo**: Seleção de template → Personalização → Aplicação
+- **Interface**: Galeria de templates + editor personalizado
+- **Validação**: Baseada no template escolhido
+- **Ideal para**: Vendedores com produtos similares
+
+### **4. LÓGICA DE ESTOQUE MULTI-DIMENSIONAL**
 
 #### **🎯 Exemplo Prático:**
 ```
@@ -690,6 +733,29 @@ async function checkAndDisableInventory(productId: string, sizeId?: string, colo
 3. **Implementar notificações de estoque baixo**
 4. **Testes de funcionalidade completos**
 5. **Documentação final**
+
+### **📊 NÍVEIS DE PLANO E LIMITAÇÕES:**
+
+#### **🆓 PLANO FREE:**
+- **Produtos**: Máximo 20 produtos
+- **Modos**: Apenas modo Guiado
+- **Templates**: Apenas templates públicos
+- **Importação**: Não disponível
+- **Suporte**: Comunidade
+
+#### **⭐ PLANO PLUS:**
+- **Produtos**: Máximo 50 produtos
+- **Modos**: Guiado + Expert
+- **Templates**: Templates públicos + privados
+- **Importação**: CSV básico (até 100 linhas)
+- **Suporte**: Email + Chat
+
+#### **🚀 PLANO PRO:**
+- **Produtos**: Ilimitado
+- **Modos**: Todos os modos (Guiado + Expert + Importação + Template)
+- **Templates**: Templates ilimitados + criação de templates públicos
+- **Importação**: CSV completo + validação avançada
+- **Suporte**: Prioridade + WhatsApp + Telefone
 
 ### **📊 CRONOGRAMA ESTIMADO:**
 - **Fase 1**: 3-4 horas (banco de dados)

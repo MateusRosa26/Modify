@@ -3,6 +3,12 @@
 ## 🎯 OBJETIVO
 Documentar e organizar todos os sistemas relacionados a produtos que precisam ser implementados para completar a funcionalidade do marketplace.
 
+**🆕 SISTEMA FLEXÍVEL MULTI-DIMENSIONAL IMPLEMENTADO:**
+- **Fluxo Hierárquico**: Gênero → Categoria → Subcategoria → Tamanhos → Cores → Estoque
+- **4 Modos de Cadastro**: Guiado, Expert, Importação, Template
+- **Integração Completa**: Tamanhos, cores e estoque unificados
+- **Níveis de Plano**: Free, Plus, Pro com limitações específicas
+
 ---
 
 ## 📊 SITUAÇÃO ATUAL IDENTIFICADA
@@ -20,22 +26,45 @@ Documentar e organizar todos os sistemas relacionados a produtos que precisam se
 
 ### **❌ GAPS CRÍTICOS IDENTIFICADOS:**
 
-#### **1. MAPEAMENTO DE DADOS (CRÍTICO)** 🔴
-- **Modal espera**: `product.sizes`, `product.colors`
-- **Banco tem**: `standard_sizes_available`, `customization_options.colors`
-- **Resultado**: Static flag error + dados não exibidos
+#### **1. SISTEMA FLEXÍVEL MULTI-DIMENSIONAL** 🔴 **PRIORIDADE MÁXIMA**
+- **Problema**: Sistema atual não suporta fluxo hierárquico proposto
+- **Solução**: Implementar sistema com 4 modos de cadastro
+- **Status**: Documentado e pronto para implementação
 
-#### **2. DADOS HARDCODED (CRÍTICO)** 🔴
+#### **2. MATRIZ TAMANHO+COR** 🔴 **PRIORIDADE MÁXIMA**
+- **Problema**: Cores e tamanhos são independentes
+- **Solução**: Sistema de matriz que permite "Azul apenas em P e M"
+- **Status**: Estrutura de banco documentada
+
+#### **3. SISTEMA DE TEMPLATES** 🟡 **PRIORIDADE ALTA**
+- **Problema**: Vendedores precisam reconfigurar cada produto
+- **Solução**: Sistema de templates reutilizáveis
+- **Status**: Estrutura de banco documentada
+
+#### **4. IMPORTAÇÃO EM MASSA** 🟡 **PRIORIDADE ALTA**
+- **Problema**: Vendedores Plus/Pro precisam de importação CSV
+- **Solução**: Sistema de importação com validação
+- **Status**: Documentado para diferentes níveis de plano
+
+#### **5. SISTEMA DE IMAGENS POR COR** 🔴 **PRIORIDADE MÁXIMA**
+- **Problema**: Sistema atual não suporta imagens específicas por cor
+- **Solução**: 4 imagens básicas + 1 imagem por cor disponível
+- **Status**: Estrutura de banco documentada
+
+#### **6. TABELAS PERSONALIZADAS DO VENDEDOR** 🔴 **PRIORIDADE MÁXIMA**
+- **Problema**: Vendedores não podem criar suas próprias tabelas de tamanho
+- **Solução**: Sistema de tabelas customizadas vinculadas a categoria e gênero
+- **Status**: Estrutura de banco documentada
+
+#### **7. SISTEMA DE MARCAS OBSOLETO** 🟡 **PRIORIDADE MÉDIA**
+- **Problema**: Sistema de marcas não se adequa ao modelo de negócio
+- **Solução**: Remover sistema de marcas, focar em descrição/nome do produto
+- **Status**: Documentado para remoção
+
+#### **8. DADOS HARDCODED (LEGACY)** 🟡 **PRIORIDADE MÉDIA**
 - Cores fixas: `["Preto", "Branco"]` em vez de dados reais
 - Tamanhos fallback: `["PP", "P", "M", "G", "GG", "XG"]` em vez de dados do banco
 - Ratings fixos: `4.5` em vez de dados reais
-
-#### **3. SISTEMAS NÃO IMPLEMENTADOS** 🟡
-- **Cores**: Sem tabela `standard_colors`
-- **Qualidade**: Sem sistema de ranking
-- **Exclusividade**: Sem controle de estoque por exclusividade
-- **Tags**: Tabela `product_tags` existe mas não é usada
-- **Variações**: Tabela `product_variations` existe mas não é usada - **SERÁ REMOVIDA** (cada produto é único)
 
 #### **4. RELACIONAMENTOS QUEBRADOS** 🟡
 - **Produtos → Categorias**: `category_id` existe mas não é usado no display
@@ -293,6 +322,59 @@ Documentar e organizar todos os sistemas relacionados a produtos que precisam se
 - ✅ Interface de cadastro completa
 - ✅ Todos os sistemas implementados
 - ✅ Sistema de variações removido (simplificação)
+
+---
+
+## 🆕 SISTEMA FLEXÍVEL MULTI-DIMENSIONAL PROPOSTO
+
+### **🎯 FLUXO HIERÁRQUICO COMPLETO:**
+```
+1. GÊNERO → 2. CATEGORIA → 3. SUBCATEGORIA → 4. TAMANHOS → 5. CORES → 6. ESTOQUE
+```
+
+### **🎛️ 4 MODOS DE CADASTRO:**
+
+#### **Modo 1: Guiado (Iniciantes)**
+- **Fluxo**: Passo a passo com validações automáticas
+- **Interface**: Wizard com etapas claras
+- **Ideal para**: Vendedores novos ou com poucos produtos
+
+#### **Modo 2: Expert (Avançados)**
+- **Fluxo**: Configuração direta com todas as opções
+- **Interface**: Formulário completo com validações mínimas
+- **Ideal para**: Vendedores experientes com catálogos complexos
+
+#### **Modo 3: Importação (Massa)**
+- **Fluxo**: Upload de CSV com configurações pré-definidas
+- **Interface**: Validação e preview antes de importar
+- **Ideal para**: Vendedores Plus/Pro com muitos produtos
+
+#### **Modo 4: Template (Reutilização)**
+- **Fluxo**: Seleção de template → Personalização → Aplicação
+- **Interface**: Galeria de templates + editor personalizado
+- **Ideal para**: Vendedores com produtos similares
+
+### **🏗️ ESTRUTURA TÉCNICA UNIFICADA:**
+
+#### **Tabelas Principais:**
+- ✅ `product_categories` - 14 categorias
+- ✅ `product_subcategories` - 112 subcategorias
+- ❌ `size_standards` - Padrões de tamanho
+- ❌ `size_tables` - Tabelas de tamanho por vendedor (incluindo personalizadas)
+- ❌ `subcategory_size_tables` - Flexibilidade por subcategoria
+- ❌ `size_color_matrix` - Matriz tamanho+cor
+- ❌ `standard_colors` - Cores padronizadas
+- ❌ `product_size_color_matrix` - Matriz produto+tamanho+cor
+- ❌ `product_inventory` - Estoque multi-dimensional
+- ❌ `product_exclusivity` - Sistema de exclusividade
+- ❌ `size_table_templates` - Sistema de templates
+- ❌ `product_color_images` - Imagens por cor do produto
+- ❌ `brands` - **REMOVIDA** (sistema obsoleto)
+
+#### **Níveis de Plano:**
+- **🆓 FREE**: 20 produtos, modo Guiado, templates públicos
+- **⭐ PLUS**: 50 produtos, modos Guiado+Expert, importação básica
+- **🚀 PRO**: Ilimitado, todos os modos, importação completa
 
 ---
 

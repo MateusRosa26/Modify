@@ -76,7 +76,7 @@ const PRODUCT_CATEGORIES = [
 ##### **Camisetas e Tops**
 ```typescript
 {
-  category: 'camisetas-tops',
+  category: 'camisetas-e-tops',
   subcategories: [
     { value: 'camiseta', label: 'Camiseta', gender: 'ambos' },
     { value: 'manga-longa', label: 'Manga Longa', gender: 'ambos' },
@@ -93,7 +93,7 @@ const PRODUCT_CATEGORIES = [
 ##### **Blusas e Camisas**
 ```typescript
 {
-  category: 'blusas-camisas',
+  category: 'blusas-e-camisas',
   subcategories: [
     { value: 'camisa-social', label: 'Camisa Social', gender: 'ambos' },
     { value: 'camisa-casual', label: 'Camisa Casual', gender: 'ambos' },
@@ -107,7 +107,7 @@ const PRODUCT_CATEGORIES = [
 ##### **Casacos e Jaquetas**
 ```typescript
 {
-  category: 'casacos-jaquetas',
+  category: 'casacos-e-jaquetas',
   subcategories: [
     { value: 'moletom', label: 'Moletom', gender: 'ambos' },
     { value: 'jaqueta', label: 'Jaqueta', gender: 'ambos' },
@@ -145,7 +145,7 @@ const PRODUCT_CATEGORIES = [
 ##### **Shorts e Bermudas**
 ```typescript
 {
-  category: 'shorts-bermudas',
+  category: 'shorts-e-bermudas',
   subcategories: [
     { value: 'jeans', label: 'Jeans', gender: 'ambos' },
     { value: 'sarja', label: 'Sarja', gender: 'ambos' },
@@ -239,7 +239,7 @@ const PRODUCT_CATEGORIES = [
 ##### **Bolsas e Acessórios**
 ```typescript
 {
-  category: 'bolsas-acessorios',
+  category: 'bolsas-e-acessorios',
   subcategories: [
     { value: 'bolsa', label: 'Bolsa', gender: 'feminino' },
     { value: 'mochila', label: 'Mochila', gender: 'ambos' },
@@ -262,7 +262,7 @@ const PRODUCT_CATEGORIES = [
 ##### **Íntima e Homewear**
 ```typescript
 {
-  category: 'intima-homewear',
+  category: 'intima-e-homewear',
   subcategories: [
     { value: 'sutia', label: 'Sutiã', gender: 'feminino' },
     { value: 'cueca', label: 'Cueca', gender: 'masculino' },

@@ -45,6 +45,21 @@ Implementar o **MELHOR SISTEMA DE CORES POSSÍVEL** para produtos, com interface
 
 ## 🎨 SISTEMA DE CORES PROPOSTO
 
+### **🎯 INTEGRAÇÃO COM SISTEMA DE TAMANHOS**
+
+Este sistema de cores é **totalmente integrado** com o sistema de tamanhos, permitindo:
+
+#### **Matriz Tamanho+Cor Inteligente:**
+- **Cores por Tamanho**: "Azul apenas em P e M", "Vermelho apenas em G e GG"
+- **Tamanhos por Cor**: "PP e P apenas em cores básicas", "GG e XG em todas as cores"
+- **Combinações Flexíveis**: Vendedor define quais cores estão disponíveis em cada tamanho
+
+#### **4 Modos de Configuração:**
+1. **Guiado**: Seleção passo a passo de cores por tamanho
+2. **Expert**: Configuração direta da matriz completa
+3. **Importação**: Upload de CSV com matriz pré-definida
+4. **Template**: Reutilização de configurações salvas
+
 ### **1. ESTRUTURA DO BANCO DE DADOS (OTIMIZADA)**
 
 #### **Tabela: `standard_colors` (NOVA)**
@@ -66,6 +81,32 @@ CREATE TABLE standard_colors (
 CREATE INDEX idx_standard_colors_category ON standard_colors(category);
 CREATE INDEX idx_standard_colors_active ON standard_colors(is_active);
 CREATE INDEX idx_standard_colors_sort ON standard_colors(sort_order);
+```
+
+#### **Nova Tabela: `product_size_color_matrix` (MATRIZ TAMANHO+COR)**
+```sql
+CREATE TABLE product_size_color_matrix (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  product_id UUID NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+  size_id UUID REFERENCES size_standards(id),
+  color_id UUID REFERENCES standard_colors(id),
+  size_name VARCHAR(20), -- Fallback para tamanhos customizados
+  color_name VARCHAR(50), -- Fallback para cores customizadas
+  is_available BOOLEAN DEFAULT true,
+  sort_order INTEGER DEFAULT 0,
+  created_at TIMESTAMPTZ DEFAULT now(),
+  updated_at TIMESTAMPTZ DEFAULT now(),
+  
+  -- Constraints
+  UNIQUE(product_id, size_id, color_id),
+  UNIQUE(product_id, size_name, color_name)
+);
+
+-- Índices para performance
+CREATE INDEX idx_product_size_color_matrix_product ON product_size_color_matrix(product_id);
+CREATE INDEX idx_product_size_color_matrix_size ON product_size_color_matrix(size_id);
+CREATE INDEX idx_product_size_color_matrix_color ON product_size_color_matrix(color_id);
+CREATE INDEX idx_product_size_color_matrix_available ON product_size_color_matrix(is_available) WHERE is_available = true;
 ```
 
 #### **Aproveitar tabela `product_variations` existente:**
