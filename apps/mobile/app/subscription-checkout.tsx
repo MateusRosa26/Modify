@@ -1,3 +1,6 @@
+// mp-integration checkout subscription
+
+
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, Alert, ScrollView } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';

@@ -1,3 +1,5 @@
+// mp-integration checkout
+
 import React, { useState } from "react";
 import {
   View,
