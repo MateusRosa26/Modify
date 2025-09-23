@@ -77,7 +77,6 @@ export default function SellerDashboardLayout() {
         <Stack.Screen name="orders" />
         <Stack.Screen name="products/add" />
         <Stack.Screen name="products/[id]" />
-        <Stack.Screen name="size-tables" />
         <Stack.Screen name="subscription-management" />
       </Stack>
       

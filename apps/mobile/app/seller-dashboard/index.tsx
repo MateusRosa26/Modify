@@ -496,15 +496,7 @@ export default function SellerDashboard() {
 
           {/* Row 3 - Ferramentas */}
           <View className="flex-row gap-3 mb-3">
-                         <TouchableOpacity
-               className="bg-cardBg-primary border border-info-300 rounded-xl p-4 flex-1 items-center"
-               onPress={() => router.push("/seller-dashboard/size-tables")}
-             >
-               <Text className="text-info-600">
-                 <Ionicons name="resize-outline" size={24} color="currentColor" />
-               </Text>
-               <Text className="text-info-700 font-medium mt-1">Tabelas</Text>
-             </TouchableOpacity>
+                         {/* Botão Tabelas removido - sistema antigo descontinuado */}
 
              <TouchableOpacity
                className="bg-cardBg-primary border border-neutral-300 rounded-xl p-4 flex-1 items-center"
