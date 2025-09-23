@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { getStandardColors, StandardColor } from '@/lib/colors';
+import { getStandardColors, StandardColor } from '../../lib/colors';
 
 interface UseStandardColorsReturn {
   standardColors: StandardColor[];
