@@ -139,8 +139,17 @@ export default function TrendingProductsPage() {
           setSelectedProduct(null);
         }}
         onBuy={(product, options) => {
-          if (!options?.size || (product.colors?.length && !options?.color)) {
-            Alert.alert("Selecione cor e tamanho");
+          // Validação flexível: só exige seleção se o produto tem opções disponíveis
+          const hasSizes = product.sizes && product.sizes.length > 0;
+          const hasColors = product.colors && product.colors.length > 0;
+          
+          if (hasSizes && !options?.size) {
+            Alert.alert("Selecione um tamanho");
+            return;
+          }
+          
+          if (hasColors && !options?.color) {
+            Alert.alert("Selecione uma cor");
             return;
           }
           addItem({

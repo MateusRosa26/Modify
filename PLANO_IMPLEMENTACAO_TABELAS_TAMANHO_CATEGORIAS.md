@@ -306,11 +306,11 @@ const PRODUCT_CATEGORIES = [
 - **XG:** Torax 120-124cm, Comprimento 80-82cm, Ombro a Ombro 52-54cm
 
 *Feminino:*
-- **PP:** Torax 78-82cm, Comprimento 58-60cm, Ombro a Ombro 35-37cm
-- **P:** Torax 84-88cm, Comprimento 60-62cm, Ombro a Ombro 36-38cm
-- **M:** Torax 92-96cm, Comprimento 62-64cm, Ombro a Ombro 37-39cm
-- **G:** Torax 100-104cm, Comprimento 64-66cm, Ombro a Ombro 38-40cm
-- **GG:** Torax 107-111cm, Comprimento 66-68cm, Ombro a Ombro 39-41cm
+- **PP:** Busto 78-82cm, Comprimento 58-60cm, Ombro a Ombro 35-37cm
+- **P:** Busto 84-88cm, Comprimento 60-62cm, Ombro a Ombro 36-38cm
+- **M:** Busto 92-96cm, Comprimento 62-64cm, Ombro a Ombro 37-39cm
+- **G:** Busto 100-104cm, Comprimento 64-66cm, Ombro a Ombro 38-40cm
+- **GG:** Busto 107-111cm, Comprimento 66-68cm, Ombro a Ombro 39-41cm
 
 **Blusas e Camisas:**
 
@@ -406,12 +406,12 @@ const PRODUCT_CATEGORIES = [
 - **XG:** Torax 120-124cm, Comprimento 81-84cm, Ombro a Ombro 53-55cm
 
 *Feminino:*
-- **PP:** Torax 78-82cm, Comprimento 60-62cm, Ombro a Ombro 36-38cm
-- **P:** Torax 84-88cm, Comprimento 62-64cm, Ombro a Ombro 37-39cm
-- **M:** Torax 92-96cm, Comprimento 64-66cm, Ombro a Ombro 38-40cm
-- **G:** Torax 100-104cm, Comprimento 66-68cm, Ombro a Ombro 39-41cm
-- **GG:** Torax 107-111cm, Comprimento 68-70cm, Ombro a Ombro 40-42cm
-- **XG:** Torax 114-118cm, Comprimento 70-72cm, Ombro a Ombro 41-43cm
+- **PP:** Busto 78-82cm, Comprimento 60-62cm, Ombro a Ombro 36-38cm
+- **P:** Busto 84-88cm, Comprimento 62-64cm, Ombro a Ombro 37-39cm
+- **M:** Busto 92-96cm, Comprimento 64-66cm, Ombro a Ombro 38-40cm
+- **G:** Busto 100-104cm, Comprimento 66-68cm, Ombro a Ombro 39-41cm
+- **GG:** Busto 107-111cm, Comprimento 68-70cm, Ombro a Ombro 40-42cm
+- **XG:** Busto 114-118cm, Comprimento 70-72cm, Ombro a Ombro 41-43cm
 
 **Saias:**
 
@@ -424,12 +424,12 @@ const PRODUCT_CATEGORIES = [
 
 **Macacões:**
 
-*Masculino:*
-- **PP:** Busto 80-88cm, Cintura 65-73cm, Quadril 80-88cm
-- **P:** Busto 88-96cm, Cintura 73-81cm, Quadril 88-96cm
-- **M:** Busto 96-104cm, Cintura 81-89cm, Quadril 96-104cm
-- **G:** Busto 104-112cm, Cintura 89-97cm, Quadril 104-112cm
-- **GG:** Busto 112-124cm, Cintura 97-109cm, Quadril 112-124cm
+*Masculino e Unissex:*
+- **PP:** Torax 80-88cm, Cintura 65-73cm, Quadril 80-88cm
+- **P:** Torax 88-96cm, Cintura 73-81cm, Quadril 88-96cm
+- **M:** Torax 96-104cm, Cintura 81-89cm, Quadril 96-104cm
+- **G:** Torax 104-112cm, Cintura 89-97cm, Quadril 104-112cm
+- **GG:** Torax 112-124cm, Cintura 97-109cm, Quadril 112-124cm
 
 *Feminino:*
 - **PP:** Busto 78-82cm, Cintura 60-64cm, Quadril 88-92cm
@@ -478,7 +478,7 @@ const PRODUCT_CATEGORIES = [
 
 ### **🎯 SUBCATEGORIAS COM TABELAS ESPECÍFICAS**
 
-#### **Camisa de Time (Subcategoria de Camisetas)**
+#### **Camisa de Time (Subcategoria de Camisas)**
 
 **Masculino e Unissex:**
 - **PP:** Torax 80-84cm, Comprimento 70-72cm, Ombro a Ombro 42-44cm
@@ -489,11 +489,11 @@ const PRODUCT_CATEGORIES = [
 - **XG:** Torax 120-124cm, Comprimento 80-82cm, Ombro a Ombro 52-54cm
 
 **Feminino:**
-- **PP:** Torax 78-82cm, Comprimento 58-60cm, Ombro a Ombro 35-37cm
-- **P:** Torax 84-88cm, Comprimento 60-62cm, Ombro a Ombro 36-38cm
-- **M:** Torax 92-96cm, Comprimento 62-64cm, Ombro a Ombro 37-39cm
-- **G:** Torax 100-104cm, Comprimento 64-66cm, Ombro a Ombro 38-40cm
-- **GG:** Torax 107-111cm, Comprimento 66-68cm, Ombro a Ombro 39-41cm
+- **PP:** Busto 78-82cm, Comprimento 58-60cm, Ombro a Ombro 35-37cm
+- **P:** Busto 84-88cm, Comprimento 60-62cm, Ombro a Ombro 36-38cm
+- **M:** Busto 92-96cm, Comprimento 62-64cm, Ombro a Ombro 37-39cm
+- **G:** Busto 100-104cm, Comprimento 64-66cm, Ombro a Ombro 38-40cm
+- **GG:** Busto 107-111cm, Comprimento 66-68cm, Ombro a Ombro 39-41cm
 
 *Nota: Camisa de Time é uma subcategoria específica que possui tabelas próprias, diferentes das camisetas regulares. As medidas são específicas para uniformes esportivos.*
 
@@ -522,7 +522,7 @@ const PRODUCT_CATEGORIES = [
 
 #### **Cueca (Subcategoria de Roupas Íntimas)**
 
-**Feminino:**
+**Masculino:**
 - **PP:** Cintura 60-68cm, Quadril 84-90cm
 - **P:** Cintura 68-76cm, Quadril 90-96cm
 - **M:** Cintura 76-84cm, Quadril 96-104cm

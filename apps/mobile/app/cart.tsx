@@ -7,6 +7,7 @@ import {
   Image,
   ScrollView,
   Modal,
+  Alert,
 } from "react-native";
 import { useCart } from "../hooks/use-cart";
 import { useRouter } from "expo-router";
@@ -181,6 +182,20 @@ export default function CartScreen() {
           setSelectedProduct(null);
         }}
         onBuy={(product, options) => {
+          // Validação flexível: só exige seleção se o produto tem opções disponíveis
+          const hasSizes = product.sizes && product.sizes.length > 0;
+          const hasColors = product.colors && product.colors.length > 0;
+          
+          if (hasSizes && !options?.size) {
+            Alert.alert("Selecione um tamanho");
+            return;
+          }
+          
+          if (hasColors && !options?.color) {
+            Alert.alert("Selecione uma cor");
+            return;
+          }
+          
           console.log('Produto comprado:', product, options);
           setModalVisible(false);
           setSelectedProduct(null);
