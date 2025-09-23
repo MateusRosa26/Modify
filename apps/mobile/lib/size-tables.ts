@@ -1,5 +1,5 @@
 // lib/size-tables.ts
-import { supabase } from '@/lib/supabase';
+import { supabase } from './supabase';
 
 // Tipos para tabelas de tamanho
 export interface SizeTable {
