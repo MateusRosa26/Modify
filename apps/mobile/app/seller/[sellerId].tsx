@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Image, FlatList, Dimensions } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, Image, FlatList, Dimensions, Alert } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeLayout } from '../../components/SafeLayout';
 import { ProductCard } from '../../components/ProductCard';
@@ -47,6 +47,20 @@ export default function SellerStoreScreen() {
 
   // Função para comprar produto (placeholder)
   const handleBuyProduct = (product: PublicSellerProduct, options: { color?: string; size?: string }) => {
+    // Validação flexível: só exige seleção se o produto tem opções disponíveis
+    const hasSizes = product.sizes && product.sizes.length > 0;
+    const hasColors = product.colors && product.colors.length > 0;
+    
+    if (hasSizes && !options?.size) {
+      Alert.alert("Selecione um tamanho");
+      return;
+    }
+    
+    if (hasColors && !options?.color) {
+      Alert.alert("Selecione uma cor");
+      return;
+    }
+    
     console.log('Comprar produto:', product.name, 'opções:', options);
     // TODO: Implementar lógica de compra
     handleCloseModal();

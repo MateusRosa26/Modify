@@ -385,12 +385,12 @@ export const ProductModal: React.FC<Props> = ({
             </TouchableOpacity>
             <TouchableOpacity
               disabled={
-                (product.sizes?.length && !selectedSize) ||
-                (product.colors?.length && !selectedColor)
+                (product.sizes?.length > 0 && !selectedSize) ||
+                (product.colors?.length > 0 && !selectedColor)
               }
               className={`flex-1 py-3 rounded-lg items-center ${
-                ((product.sizes?.length && selectedSize) || !product.sizes?.length) &&
-                ((product.colors?.length && selectedColor) || !product.colors?.length)
+                ((product.sizes?.length > 0 && selectedSize) || !product.sizes?.length) &&
+                ((product.colors?.length > 0 && selectedColor) || !product.colors?.length)
                   ? "bg-primary" 
                   : "bg-gray-300"
               }`}
@@ -404,8 +404,8 @@ export const ProductModal: React.FC<Props> = ({
             >
               <Text
                 className={`font-medium ${
-                  ((product.sizes?.length && selectedSize) || !product.sizes?.length) &&
-                  ((product.colors?.length && selectedColor) || !product.colors?.length)
+                  ((product.sizes?.length > 0 && selectedSize) || !product.sizes?.length) &&
+                  ((product.colors?.length > 0 && selectedColor) || !product.colors?.length)
                     ? "text-white" 
                     : "text-gray-500"
                 }`}
