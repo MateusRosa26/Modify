@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { createClient } from '@supabase/supabase-js';
-import { getStandardColors, StandardColor } from '@/lib/colors';
+import { getStandardColors, StandardColor } from '../../lib/colors';
 import { useSellerColors, SellerCustomColor } from './useSellerColors';
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
