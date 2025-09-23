@@ -253,20 +253,24 @@ export const ProductModal: React.FC<Props> = ({
                 R$ {product.price.toFixed(2)}
               </Text>
             </View>
-            {/* Colors */}
+            {/* Colors - Usando novo sistema */}
             {product.colors?.length && (
               <View className="mb-4">
                 <Text className="font-medium mb-2">Cores</Text>
-                <View className="flex-row">
+                <View className="flex-row flex-wrap">
                   {product.colors.map((c) => (
                     <TouchableOpacity
                       key={c}
                       onPress={() => setSelectedColor(c)}
-                      className="mr-3"
+                      className="mr-3 mb-2"
                     >
                       <View
                         style={{ backgroundColor: c }}
-                        className={`w-6 h-6 rounded-full border ${selectedColor === c ? "border-primary border-2" : "border-gray-300"}`}
+                        className={`w-8 h-8 rounded-full border-2 ${
+                          selectedColor === c 
+                            ? "border-cta" 
+                            : "border-neutral-300"
+                        }`}
                       />
                     </TouchableOpacity>
                   ))}
