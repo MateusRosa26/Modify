@@ -100,7 +100,7 @@ export function usePublicSellerProducts(sellerId: string) {
             alt_text,
             is_primary
           ),
-          size_table:size_tables!size_table_id(
+          size_table:category_size_tables!size_chart_id(
             id,
             name,
             sizes
@@ -118,7 +118,14 @@ export function usePublicSellerProducts(sellerId: string) {
         throw new Error("Erro ao buscar produtos do vendedor");
       }
 
-      const products = (productsData || []) as PublicSellerProduct[];
+      // Mapear dados para corrigir tipos
+      const products = (productsData || []).map(product => ({
+        ...product,
+        category: product.category?.[0] || null,
+        brand: product.brand?.[0] || null,
+        size_table: product.size_table?.[0] || null,
+        images: product.images || []
+      })) as PublicSellerProduct[];
       console.log(`✅ ${products.length} produtos encontrados na página ${pageParam}`);
 
       return {

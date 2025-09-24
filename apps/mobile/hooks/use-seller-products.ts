@@ -114,7 +114,13 @@ export function useSellerProducts() {
         throw new Error("Erro ao buscar produtos");
       }
 
-      return productsData || [];
+      // Mapear dados para corrigir tipos
+      const mappedProducts = (productsData || []).map(product => ({
+        ...product,
+        categories: product.categories?.[0] || null
+      }));
+      
+      return mappedProducts;
     },
     enabled: !!user?.id,
   });

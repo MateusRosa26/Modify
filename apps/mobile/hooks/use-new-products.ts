@@ -37,138 +37,34 @@ export function useNewProducts() {
       setLoading(true);
       setError(null);
 
-      // Query para produtos novidades (PLUS/PRO das últimas 24h + fallback)
-      const { data, error: queryError } = await supabase
-        .from('products')
-        .select(`
-          id,
-          name,
-          price,
-          sale_price,
-          status,
-          is_featured,
-          published_at,
-          sales_count,
-          favorites_count,
-          views_count,
-          category_id,
-          seller_id,
-          seller_profiles!inner (
-            user_id,
-            users!inner (
-              subscription_plan,
-              active_subscription:user_subscriptions!user_id(
-                status,
-                plan:subscription_plans(slug, name)
-              )
-            )
-          ),
-          product_images (
-            id,
-            image,
-            alt_text,
-            is_primary
-          )
-        `)
-        .eq('status', 'ACTIVE')
-        .in('seller_profiles.users.active_subscription.plan.slug', ['plus', 'premium'])
-        .gte('published_at', new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString())
-        .order('published_at', { ascending: false })
-        .limit(10);
+      console.log('🆕 Buscando produtos novidades...');
 
-      if (queryError) throw queryError;
+      // Query otimizada usando função RPC
+      const { data: productsData, error: productsError } = await supabase
+        .rpc('get_new_products_optimized', {
+          p_subscription_plans: ['PREMIUM', 'PLUS', 'PRO'],
+          p_published_only: true,
+          p_limit: 10,
+          p_offset: 0
+        });
 
-      let finalProducts = data || [];
-
-      // Se não há produtos das últimas 24h, buscar produtos mais recentes PLUS/PRO
-      if (finalProducts.length < 10) {
-        const { data: fallbackData } = await supabase
-          .from('products')
-          .select(`
-            id,
-            name,
-            price,
-            sale_price,
-            status,
-            is_featured,
-            published_at,
-            sales_count,
-            favorites_count,
-            views_count,
-            category_id,
-            seller_id,
-            seller_profiles!inner (
-              user_id,
-              users!inner (
-                subscription_plan
-              )
-            ),
-            product_images (
-              id,
-              image,
-              alt_text,
-              is_primary
-            )
-          `)
-          .eq('status', 'ACTIVE')
-          .in('seller_profiles.users.active_subscription.plan.slug', ['plus', 'premium'])
-          .order('published_at', { ascending: false })
-          .limit(10 - finalProducts.length);
-
-        if (fallbackData) {
-          finalProducts = [...finalProducts, ...fallbackData];
-        }
+      if (productsError) {
+        console.error('❌ Erro ao buscar produtos:', productsError);
+        throw productsError;
       }
 
-      // Se ainda não há produtos PLUS/PRO, buscar produtos mais recentes (fallback final)
-      if (finalProducts.length < 10) {
-        const { data: generalData } = await supabase
-          .from('products')
-          .select(`
-            id,
-            name,
-            price,
-            sale_price,
-            status,
-            is_featured,
-            published_at,
-            sales_count,
-            favorites_count,
-            views_count,
-            category_id,
-            seller_id,
-            seller_profiles!inner (
-              user_id,
-              users!inner (
-                subscription_plan
-              )
-            ),
-            product_images (
-              id,
-              image,
-              alt_text,
-              is_primary
-            )
-          `)
-          .eq('status', 'ACTIVE')
-          .order('published_at', { ascending: false })
-          .limit(10 - finalProducts.length);
-
-        if (generalData) {
-          finalProducts = [...finalProducts, ...generalData];
-        }
-      }
+      console.log(`✅ ${productsData?.length || 0} produtos PREMIUM/PLUS encontrados`);
 
       // Mapear dados para interface
-      const mappedProducts = finalProducts.map(product => ({
+      const mappedProducts = (productsData || []).map(product => ({
         ...product,
-        subscription_plan: 'FREE', // Fallback seguro - trigger manterá users.subscription_plan atualizado
-        images: product.product_images || []
+        subscription_plan: product.subscription_plan || 'FREE',
+        images: [] // RPC não retorna imagens por enquanto
       }));
 
       setProducts(mappedProducts);
     } catch (err) {
-      console.error('Erro ao buscar produtos novidades:', err);
+      console.error('❌ Erro ao buscar produtos novidades:', err);
       setError(err instanceof Error ? err.message : 'Erro desconhecido');
     } finally {
       setLoading(false);
