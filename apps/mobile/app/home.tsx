@@ -314,7 +314,7 @@ export default function Home() {
           <Text className="text-[17px] font-bold text-text-primary">
             Explorar Produtos
           </Text>
-          <TouchableOpacity onPress={() => router.push("/designers")}>
+          <TouchableOpacity onPress={() => router.push("/explore/products")}>
             <Text className="text-[13px] font-medium text-text-secondary">
               Show all
             </Text>
@@ -322,7 +322,7 @@ export default function Home() {
         </View>
         <TouchableOpacity 
           className="mb-[12px] w-full"
-          onPress={() => router.push("/designers")}
+          onPress={() => router.push("/explore/products")}
           activeOpacity={0.8}
         >
           <View className="w-full h-[100px] bg-background-surface rounded-[14px] flex-row items-center overflow-hidden shadow-md">

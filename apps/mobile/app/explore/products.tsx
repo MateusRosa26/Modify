@@ -1,0 +1,618 @@
+import React, { useMemo, useState, useRef, useCallback, lazy, Suspense, useEffect } from 'react';
+import { View, Text, FlatList, TouchableOpacity, Image, Dimensions, ScrollView, ActivityIndicator } from 'react-native';
+import { useRouter, Stack } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import { SafeLayout } from '../../components/SafeLayout';
+import { ProductCard } from '../../components/ProductCard';
+import { ProductModal } from '../../components/ProductModal';
+import { useProductCategories } from '../../hooks/use-product-categories';
+import { useWishlist } from '../../hooks/use-wishlist';
+import { Product } from '../../mock/types/seller';
+import { supabase } from '../../lib/supabase';
+
+// Componente de fallback otimizado
+const LoadingFallback = React.memo(({ message, size = "small" }: { message: string, size?: "small" | "large" }) => (
+  <View className="flex-1 justify-center items-center py-4">
+    <ActivityIndicator size={size} color="#FFA368" />
+    <Text 
+      style={{
+        fontSize: size === "large" ? 16 : 12,
+        color: '#737373',
+        marginTop: 8,
+      }}
+    >
+      {message}
+    </Text>
+  </View>
+));
+
+export default function ExploreProductsScreen() {
+  const router = useRouter();
+  const { isInWishlist, addItem, removeItem } = useWishlist();
+  
+  // Estados dos filtros com otimização
+  const [selectedGender, setSelectedGender] = useState<string | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [selectedSubcategory, setSelectedSubcategory] = useState<string | null>(null);
+  
+  // Estados de loading granular
+  const [filtersLoading, setFiltersLoading] = useState(false);
+  const [productsLoading, setProductsLoading] = useState(false);
+  
+  // Dimensões da tela para responsividade
+  const { width: screenWidth, height: screenHeight } = Dimensions.get('window');
+  const baseFontSize = screenWidth * 0.04; // 4% da largura da tela
+  const numColumns = 2;
+  const itemWidth = (screenWidth - 48) / numColumns; // 48px de padding total
+
+  // Buscar categorias e subcategorias
+  const { 
+    categories, 
+    subcategories, 
+    isLoading: categoriesLoading, 
+    getCategoriesByGender, 
+    getSubcategoriesByCategoryAndGender,
+    getAvailableGenders 
+  } = useProductCategories();
+
+  // Filtros para produtos - memoizados para evitar re-renders
+  const productFilters = useMemo(() => ({
+    gender: selectedGender,
+    categoryId: selectedCategory,
+    subcategoryId: selectedSubcategory,
+  }), [selectedGender, selectedCategory, selectedSubcategory]);
+
+  // Estados locais para produtos (evitar re-render da página inteira)
+  const [products, setProducts] = useState<Product[]>([]);
+  const [productsError, setProductsError] = useState<Error | null>(null);
+  const [isProductsLoading, setIsProductsLoading] = useState(false);
+
+  // Função para buscar produtos sem re-render da página
+  const fetchProducts = useCallback(async (filters: any) => {
+    try {
+      setIsProductsLoading(true);
+      setProductsError(null);
+
+      // Simular busca de produtos (substituir pela query real)
+      const { data: productsData, error: productsError } = await supabase
+        .from('products')
+        .select(`
+          id,
+          name,
+          description,
+          price,
+          sale_price,
+          short_description,
+          status,
+          is_featured,
+          is_upcycled,
+          product_type,
+          condition,
+          stock_quantity,
+          gender,
+          created_at,
+          updated_at,
+          published_at,
+          sales_count,
+          favorites_count,
+          views_count,
+          category_id,
+          seller_id,
+          category:categories!category_id(
+            id,
+            name,
+            slug
+          ),
+          brand:brands(
+            id,
+            name,
+            logo
+          ),
+          size_table:category_size_tables!size_chart_id(
+            id,
+            name
+          ),
+          images:product_images(
+            id,
+            image,
+            alt_text,
+            is_primary
+          ),
+          seller:seller_profiles(
+            id,
+            brand_name,
+            profile_image,
+            bio,
+            average_rating,
+            total_orders
+          )
+        `)
+        .eq('status', 'ACTIVE')
+        .not('published_at', 'is', null)
+        .limit(50);
+
+      if (productsError) {
+        throw productsError;
+      }
+
+      // Aplicar filtros localmente
+      let filteredProducts = productsData || [];
+      
+      if (filters.gender) {
+        filteredProducts = filteredProducts.filter(p => p.gender === filters.gender);
+      }
+      
+      if (filters.categoryId) {
+        filteredProducts = filteredProducts.filter(p => p.category_id === filters.categoryId);
+      }
+      
+      if (filters.subcategoryId) {
+        filteredProducts = filteredProducts.filter(p => p.subcategory_id === filters.subcategoryId);
+      }
+
+      // Mapear para formato do ProductCard
+      const mappedProducts: Product[] = filteredProducts.map(product => ({
+        id: product.id,
+        sellerId: product.seller?.id || product.id,
+        name: product.name,
+        image: product.images?.[0]?.image || "",
+        images: product.images?.map(img => img.image) || [],
+        sizes: product.size_table?.sizes?.map(s => s.size) || ["PP", "P", "M", "G", "GG", "XG"],
+        colors: ["Preto", "Branco"],
+        price: product.price,
+        rating: 4.5,
+        sales: 0,
+        reviewCount: 0,
+        category: "feminino" as const,
+        productType: "vestidos" as const,
+        tags: [],
+      }));
+
+      setProducts(mappedProducts);
+    } catch (err) {
+      console.error('❌ Erro ao buscar produtos:', err);
+      setProductsError(err instanceof Error ? err : new Error('Erro desconhecido'));
+    } finally {
+      setIsProductsLoading(false);
+    }
+  }, []);
+
+  // useEffect para buscar produtos apenas quando filtros mudarem
+  useEffect(() => {
+    const timeoutId = setTimeout(() => {
+      fetchProducts(productFilters);
+    }, 300); // Debounce de 300ms
+
+    return () => clearTimeout(timeoutId);
+  }, [productFilters, fetchProducts]);
+
+  // Filtrar categorias e subcategorias baseado nos filtros
+  const availableGenders = getAvailableGenders();
+  const filteredCategories = getCategoriesByGender(selectedGender);
+  const filteredSubcategories = selectedCategory 
+    ? getSubcategoriesByCategoryAndGender(selectedCategory, selectedGender)
+    : [];
+
+  // Debug para verificar gêneros disponíveis
+  console.log('🔍 Gêneros disponíveis:', availableGenders);
+  console.log('🔍 Categorias carregadas:', categories?.length);
+
+  // Função para limpar filtros
+  const clearFilters = useCallback(() => {
+    setSelectedGender(null);
+    setSelectedCategory(null);
+    setSelectedSubcategory(null);
+  }, []);
+
+  // Função para lidar com mudança de gênero
+  const handleGenderChange = useCallback((gender: string | null) => {
+    setSelectedGender(gender);
+    setSelectedCategory(null); // Limpar categoria quando mudar gênero
+    setSelectedSubcategory(null); // Limpar subcategoria
+  }, []);
+
+  // Função para lidar com mudança de categoria
+  const handleCategoryChange = useCallback((categoryId: string | null) => {
+    setSelectedCategory(categoryId);
+    setSelectedSubcategory(null); // Limpar subcategoria quando mudar categoria
+  }, []);
+
+
+  const [selectedProduct, setSelectedProduct] = React.useState<Product | null>(null);
+  const [modalVisible, setModalVisible] = React.useState(false);
+
+  const renderProduct = useCallback(({ item: product }: { item: Product }) => (
+    <ProductCard
+      product={product}
+      width={itemWidth}
+      onPress={() => {
+        setSelectedProduct(product);
+        setModalVisible(true);
+      }}
+    />
+  ), [itemWidth]);
+
+  // Loading state
+  if (categoriesLoading) {
+    return (
+      <SafeLayout>
+        <View className="flex-1 justify-center items-center bg-background-DEFAULT">
+          <ActivityIndicator size="large" color="#FFA368" />
+          <Text 
+            className="text-text-secondary mt-4"
+            style={{ fontSize: baseFontSize * 0.8 }}
+          >
+            Carregando produtos...
+          </Text>
+        </View>
+      </SafeLayout>
+    );
+  }
+
+  // Error state
+  if (productsError) {
+    return (
+      <SafeLayout>
+        <View className="flex-1 justify-center items-center p-4 bg-background-DEFAULT">
+          <Text 
+            className="text-error-500 text-center mb-2"
+            style={{ fontSize: baseFontSize * 0.9 }}
+          >
+            Erro ao carregar produtos
+          </Text>
+                  <Text 
+                    className="text-text-muted text-center text-sm"
+                    style={{ fontSize: baseFontSize * 0.7 }}
+                  >
+                    {productsError.message}
+                  </Text>
+        </View>
+      </SafeLayout>
+    );
+  }
+
+  return (
+    <>
+      <Stack.Screen 
+        options={{
+          headerShown: false,
+        }}
+      />
+      <SafeLayout>
+        <View className="flex-1 bg-background-DEFAULT">
+          {/* Header único e limpo */}
+          <View 
+            className="bg-background-surface border-b border-neutral-200"
+            style={{
+              paddingTop: screenHeight * 0.04, // 4% da altura da tela
+              paddingBottom: screenHeight * 0.02,
+              paddingHorizontal: screenWidth * 0.04, // 4% da largura da tela
+            }}
+          >
+            <View 
+              className="flex-row items-center justify-between"
+              style={{ marginBottom: screenHeight * 0.015 }}
+            >
+              <TouchableOpacity
+                onPress={() => router.back()}
+                style={{
+                  padding: screenWidth * 0.02,
+                  marginLeft: -screenWidth * 0.02,
+                }}
+              >
+                <Ionicons 
+                  name="arrow-back" 
+                  size={screenWidth * 0.06} 
+                  color="#404040" 
+                />
+              </TouchableOpacity>
+              <View className="flex-1 items-center">
+                <Text 
+                  style={{
+                    fontSize: baseFontSize * 1.8, // 1.8x maior que o base
+                    fontWeight: 'bold',
+                    color: '#171717', // text-primary
+                  }}
+                >
+                  Explorar Produtos
+                </Text>
+              </View>
+              <View style={{ width: screenWidth * 0.1 }} />
+            </View>
+            
+            {/* Subtítulo e info */}
+            <View style={{ marginBottom: screenHeight * 0.01 }}>
+              <Text 
+                style={{
+                  fontSize: baseFontSize * 0.9, // 90% do base
+                  color: '#404040', // text-secondary
+                  textAlign: 'center',
+                  lineHeight: baseFontSize * 1.2,
+                }}
+              >
+                Descubra produtos únicos e peças exclusivas
+              </Text>
+              <Text 
+                style={{
+                  fontSize: baseFontSize * 0.7, // 70% do base (menor que o subtítulo)
+                  color: '#737373', // text-muted
+                  textAlign: 'center',
+                  marginTop: screenHeight * 0.005,
+                  lineHeight: baseFontSize * 0.9,
+                }}
+              >
+                {products.length} produto(s) encontrado(s)
+              </Text>
+            </View>
+          </View>
+
+          {/* Filtros de produtos - Lazy Loading */}
+          {!categoriesLoading && (
+            <Suspense fallback={<LoadingFallback message="Carregando filtros..." />}>
+              <View className="bg-background-surface border-b border-neutral-200">
+              {/* Filtros principais - Gênero e Categoria */}
+              <View 
+                className="py-4"
+                style={{ paddingHorizontal: screenWidth * 0.04 }}
+              >
+                {/* Filtro de Gênero */}
+                <View className="mb-4">
+                  <Text 
+                    className="text-text-primary font-semibold mb-2"
+                    style={{ fontSize: baseFontSize * 0.8 }}
+                  >
+                    Gênero
+                  </Text>
+                  <ScrollView 
+                    horizontal 
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={{ paddingRight: screenWidth * 0.04 }}
+                  >
+                    <TouchableOpacity
+                      onPress={() => handleGenderChange(null)}
+                      style={{
+                        paddingHorizontal: screenWidth * 0.04,
+                        paddingVertical: screenHeight * 0.008,
+                        borderRadius: screenWidth * 0.1,
+                        marginRight: screenWidth * 0.02,
+                        backgroundColor: !selectedGender ? '#3B82F6' : '#F5F5F5',
+                      }}
+                    >
+                      <Text style={{
+                        fontSize: baseFontSize * 0.7,
+                        fontWeight: '500',
+                        color: !selectedGender ? '#FFFFFF' : '#404040',
+                      }}>
+                        Todos
+                      </Text>
+                    </TouchableOpacity>
+                    {availableGenders.map((gender) => (
+                      <TouchableOpacity
+                        key={gender}
+                        onPress={() => handleGenderChange(gender)}
+                        style={{
+                          paddingHorizontal: screenWidth * 0.04,
+                          paddingVertical: screenHeight * 0.008,
+                          borderRadius: screenWidth * 0.1,
+                          marginRight: screenWidth * 0.02,
+                          backgroundColor: selectedGender === gender ? '#3B82F6' : '#F5F5F5',
+                        }}
+                      >
+                        <Text style={{
+                          fontSize: baseFontSize * 0.7,
+                          fontWeight: '500',
+                          color: selectedGender === gender ? '#FFFFFF' : '#404040',
+                        }}>
+                          {gender === 'MASCULINO' ? 'Masculino' : gender === 'FEMININO' ? 'Feminino' : gender === 'UNISEX' ? 'Unissex' : gender}
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
+                  </ScrollView>
+                </View>
+
+                {/* Filtro de Categoria */}
+                <View className="mb-4">
+                  <Text 
+                    className="text-text-primary font-semibold mb-2"
+                    style={{ fontSize: baseFontSize * 0.8 }}
+                  >
+                    Categoria
+                  </Text>
+                  <ScrollView 
+                    horizontal 
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={{ paddingRight: screenWidth * 0.04 }}
+                  >
+                    <TouchableOpacity
+                      onPress={() => handleCategoryChange(null)}
+                      style={{
+                        paddingHorizontal: screenWidth * 0.04,
+                        paddingVertical: screenHeight * 0.008,
+                        borderRadius: screenWidth * 0.1,
+                        marginRight: screenWidth * 0.02,
+                        backgroundColor: !selectedCategory ? '#3B82F6' : '#F5F5F5',
+                      }}
+                    >
+                      <Text style={{
+                        fontSize: baseFontSize * 0.7,
+                        fontWeight: '500',
+                        color: !selectedCategory ? '#FFFFFF' : '#404040',
+                      }}>
+                        Todas
+                      </Text>
+                    </TouchableOpacity>
+                    {filteredCategories.map((category) => (
+                      <TouchableOpacity
+                        key={category.id}
+                        onPress={() => handleCategoryChange(category.id)}
+                        style={{
+                          paddingHorizontal: screenWidth * 0.04,
+                          paddingVertical: screenHeight * 0.008,
+                          borderRadius: screenWidth * 0.1,
+                          marginRight: screenWidth * 0.02,
+                          backgroundColor: selectedCategory === category.id ? '#3B82F6' : '#F5F5F5',
+                        }}
+                      >
+                        <Text style={{
+                          fontSize: baseFontSize * 0.7,
+                          fontWeight: '500',
+                          color: selectedCategory === category.id ? '#FFFFFF' : '#404040',
+                        }}>
+                          {category.name}
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
+                  </ScrollView>
+                </View>
+
+                {/* Filtro de Subcategoria - só aparece quando categoria está selecionada */}
+                {selectedCategory && filteredSubcategories.length > 0 && (
+                  <View className="mb-4">
+                    <Text 
+                      className="text-text-primary font-semibold mb-2"
+                      style={{ fontSize: baseFontSize * 0.8 }}
+                    >
+                      Subcategoria
+                    </Text>
+                    <ScrollView 
+                      horizontal 
+                      showsHorizontalScrollIndicator={false}
+                      contentContainerStyle={{ paddingRight: screenWidth * 0.04 }}
+                    >
+                      <TouchableOpacity
+                        onPress={() => setSelectedSubcategory(null)}
+                        style={{
+                          paddingHorizontal: screenWidth * 0.04,
+                          paddingVertical: screenHeight * 0.008,
+                          borderRadius: screenWidth * 0.1,
+                          marginRight: screenWidth * 0.02,
+                          backgroundColor: !selectedSubcategory ? '#3B82F6' : '#F5F5F5',
+                        }}
+                      >
+                        <Text style={{
+                          fontSize: baseFontSize * 0.7,
+                          fontWeight: '500',
+                          color: !selectedSubcategory ? '#FFFFFF' : '#404040',
+                        }}>
+                          Todas
+                        </Text>
+                      </TouchableOpacity>
+                      {filteredSubcategories.map((subcategory) => (
+                        <TouchableOpacity
+                          key={subcategory.id}
+                          onPress={() => setSelectedSubcategory(subcategory.id)}
+                          style={{
+                            paddingHorizontal: screenWidth * 0.04,
+                            paddingVertical: screenHeight * 0.008,
+                            borderRadius: screenWidth * 0.1,
+                            marginRight: screenWidth * 0.02,
+                            backgroundColor: selectedSubcategory === subcategory.id ? '#3B82F6' : '#F5F5F5',
+                          }}
+                        >
+                          <Text style={{
+                            fontSize: baseFontSize * 0.7,
+                            fontWeight: '500',
+                            color: selectedSubcategory === subcategory.id ? '#FFFFFF' : '#404040',
+                          }}>
+                            {subcategory.name}
+                          </Text>
+                        </TouchableOpacity>
+                      ))}
+                    </ScrollView>
+                  </View>
+                )}
+
+                {/* Botão de limpar filtros */}
+                {(selectedGender || selectedCategory || selectedSubcategory) && (
+                  <View className="flex-row justify-center">
+                    <TouchableOpacity
+                      onPress={clearFilters}
+                      style={{
+                        paddingHorizontal: screenWidth * 0.04,
+                        paddingVertical: screenHeight * 0.01,
+                        backgroundColor: '#F5F5F5',
+                        borderRadius: screenWidth * 0.1,
+                      }}
+                      activeOpacity={0.7}
+                    >
+                      <Text 
+                        style={{
+                          fontSize: baseFontSize * 0.8,
+                          fontWeight: '500',
+                          color: '#404040',
+                        }}
+                      >
+                        Limpar filtros
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
+                )}
+              </View>
+            </View>
+            </Suspense>
+          )}
+          
+          {/* Indicador de loading sutil durante filtros */}
+          {isProductsLoading && (
+            <View 
+              className="absolute top-0 left-0 right-0 z-10"
+              style={{
+                backgroundColor: 'rgba(255, 255, 255, 0.9)',
+                paddingVertical: screenHeight * 0.01,
+                alignItems: 'center',
+              }}
+            >
+              <ActivityIndicator size="small" color="#FFA368" />
+              <Text 
+                style={{
+                  fontSize: baseFontSize * 0.7,
+                  color: '#737373',
+                  marginTop: screenHeight * 0.005,
+                }}
+              >
+                Aplicando filtros...
+              </Text>
+            </View>
+          )}
+
+          {/* Lista de produtos - Lazy Loading */}
+          <Suspense fallback={<LoadingFallback message="Carregando produtos..." size="large" />}>
+          <FlatList
+            data={products}
+            renderItem={renderProduct}
+            keyExtractor={(item) => item.id}
+            numColumns={numColumns}
+            contentContainerStyle={{ 
+              padding: screenWidth * 0.04,
+              paddingBottom: screenHeight * 0.1, // Espaço extra no final
+            }}
+            columnWrapperStyle={{ justifyContent: 'space-between' }}
+            showsVerticalScrollIndicator={false}
+            removeClippedSubviews={true} // Otimização de performance
+            maxToRenderPerBatch={10} // Renderizar 10 itens por vez
+            windowSize={10} // Manter 10 itens na memória
+            initialNumToRender={6} // Renderizar 6 itens inicialmente
+            getItemLayout={(data, index) => ({
+              length: itemWidth + (screenWidth * 0.04), // altura do item + gap
+              offset: (itemWidth + (screenWidth * 0.04)) * Math.floor(index / numColumns),
+              index,
+            })}
+          />
+          </Suspense>
+        </View>
+      </SafeLayout>
+
+      {/* Modal do produto */}
+      {selectedProduct && (
+        <ProductModal
+          product={selectedProduct}
+          visible={modalVisible}
+          onClose={() => {
+            setModalVisible(false);
+            setSelectedProduct(null);
+          }}
+        />
+      )}
+    </>
+  );
+}
