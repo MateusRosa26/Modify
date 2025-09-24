@@ -24,6 +24,7 @@ export default function StoresScreen() {
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [scrollPosition, setScrollPosition] = useState(0);
   const [isAtEnd, setIsAtEnd] = useState(false);
+  const [isAtStart, setIsAtStart] = useState(true);
   const scrollViewRef = useRef<ScrollView>(null);
 
   // Filtrar e ordenar lojas
@@ -233,14 +234,10 @@ export default function StoresScreen() {
                   
                   // Verificar se chegou ao final
                   const isAtEndNow = contentOffset.x + layoutMeasurement.width >= contentSize.width - 10;
-                  const isAtStart = contentOffset.x <= 10;
+                  const isAtStartNow = contentOffset.x <= 10;
                   
                   setIsAtEnd(isAtEndNow);
-                  
-                  // Reset quando volta ao início
-                  if (isAtStart) {
-                    setIsAtEnd(false);
-                  }
+                  setIsAtStart(isAtStartNow);
                 }}
                 scrollEventThrottle={16}
               >
@@ -327,6 +324,51 @@ export default function StoresScreen() {
                   >
                     <Ionicons 
                       name="chevron-forward" 
+                      size={screenWidth * 0.035} 
+                      color="#6B7280"
+                    />
+                  </TouchableOpacity>
+                </View>
+              )}
+
+              {/* Indicativo visual para voltar ao início (seta à esquerda) */}
+              {shouldShowScrollIndicator && isAtEnd && !isAtStart && (
+                <View 
+                  className="absolute left-0 top-0 bottom-0 flex items-center justify-center"
+                  style={{ width: screenWidth * 0.12 }}
+                >
+                  <View 
+                    style={{
+                      position: 'absolute',
+                      top: 0,
+                      left: 0,
+                      bottom: 0,
+                      width: screenWidth * 0.12,
+                      backgroundColor: 'rgba(255,255,255,0.9)',
+                    }}
+                  />
+                  <TouchableOpacity
+                    onPress={() => {
+                      // Volta ao início dos filtros
+                      scrollViewRef.current?.scrollTo({
+                        x: 0,
+                        animated: true
+                      });
+                    }}
+                    style={{
+                      backgroundColor: 'white',
+                      borderRadius: screenWidth * 0.03,
+                      padding: screenWidth * 0.01,
+                      shadowColor: '#000',
+                      shadowOffset: { width: 0, height: 1 },
+                      shadowOpacity: 0.1,
+                      shadowRadius: 2,
+                      elevation: 2,
+                    }}
+                    activeOpacity={0.7}
+                  >
+                    <Ionicons 
+                      name="chevron-back" 
                       size={screenWidth * 0.035} 
                       color="#6B7280"
                     />
