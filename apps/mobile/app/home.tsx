@@ -353,7 +353,7 @@ export default function Home() {
         </View>
         <TouchableOpacity
           className="items-center flex-1"
-          onPress={() => router.push("/sellers")}
+          onPress={() => router.push("/stores")}
         >
           <Ionicons name="search" size={26} color="#9CA3AF" />
           <Text className="text-[11px] text-text-secondary mt-[2px]">
