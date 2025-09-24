@@ -61,7 +61,7 @@ interface UseProductExclusivityReturn {
 }
 
 export function useProductExclusivity(productId: string): UseProductExclusivityReturn {
-  const [exclusivity, setExclusivity] = useState<ProductExclusivity | null>(null);
+  const [exclusivity, setExclusivityState] = useState<ProductExclusivity | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -97,9 +97,9 @@ export function useProductExclusivity(productId: string): UseProductExclusivityR
           updatedAt: data.updated_at
         };
 
-        setExclusivity(mappedExclusivity);
+        setExclusivityState(mappedExclusivity);
       } else {
-        setExclusivity(null);
+        setExclusivityState(null);
       }
 
     } catch (err) {
@@ -143,7 +143,7 @@ export function useProductExclusivity(productId: string): UseProductExclusivityR
           updatedAt: data.updated_at
         };
 
-        setExclusivity(mappedExclusivity);
+        setExclusivityState(mappedExclusivity);
       }
 
     } catch (err) {
@@ -189,7 +189,7 @@ export function useProductExclusivity(productId: string): UseProductExclusivityR
           updatedAt: data.updated_at
         };
 
-        setExclusivity(mappedExclusivity);
+        setExclusivityState(mappedExclusivity);
       }
 
     } catch (err) {
@@ -209,7 +209,7 @@ export function useProductExclusivity(productId: string): UseProductExclusivityR
 
       if (deleteError) throw deleteError;
 
-      setExclusivity(null);
+      setExclusivityState(null);
 
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao remover exclusividade');
