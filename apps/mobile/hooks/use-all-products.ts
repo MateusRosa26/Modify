@@ -119,7 +119,7 @@ export function useAllProducts(filters?: ProductFilters, onLoadingChange?: (load
             sales_count,
             favorites_count,
             views_count,
-            category:categories!category_id(
+            category:product_categories!category_id(
               id,
               name,
               slug

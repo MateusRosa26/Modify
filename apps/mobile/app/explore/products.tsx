@@ -98,7 +98,7 @@ export default function ExploreProductsScreen() {
           views_count,
           category_id,
           seller_id,
-          category:categories!category_id(
+          category:product_categories!category_id(
             id,
             name,
             slug
