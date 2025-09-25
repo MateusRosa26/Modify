@@ -1,26 +1,9 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
+import { Product } from '../types/product';
 
-export interface NewProduct {
-  id: string;
-  name: string;
-  price: number;
-  sale_price?: number;
-  status: string;
-  is_featured: boolean;
-  published_at: string | null;
-  sales_count: number;
-  favorites_count: number;
-  views_count: number;
-  category_id: string;
-  seller_id: string;
+export interface NewProduct extends Product {
   subscription_plan: string;
-  images?: Array<{
-    id: string;
-    image: string;
-    alt_text: string | null;
-    is_primary: boolean;
-  }>;
 }
 
 export function useNewProducts() {
@@ -86,11 +69,11 @@ export function useNewProducts() {
 
       console.log(`✅ ${filteredProducts.length} produtos PREMIUM/PLUS/PRO encontrados`);
 
-      // Mapear dados para interface
+      // Mapear dados para interface (sem exclusivity - será buscada no ProductCard)
       const mappedProducts = filteredProducts.map(product => ({
         ...product,
         subscription_plan: (product.seller as any)?.subscription?.[0]?.subscription_plan || 'FREE',
-        images: product.images || []
+        images: product.images || [],
       }));
 
       setProducts(mappedProducts);

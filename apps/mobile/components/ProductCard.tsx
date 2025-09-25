@@ -3,23 +3,9 @@ import { View, Image, Text, TouchableOpacity } from "react-native";
 import { FontAwesome } from "@expo/vector-icons";
 import { useWishlist } from "../hooks/use-wishlist";
 import { useAnalyticsUnified } from "../hooks/use-analytics-unified";
-
-// Interface unificada para produtos (Supabase + mock)
-interface Product {
-  id: string;
-  name: string;
-  price: number;
-  sale_price?: number;
-  seller_id?: string; // ID do vendedor para analytics
-  images?: Array<{
-    id: string;
-    image: string;
-    alt_text: string | null;
-    is_primary: boolean;
-  }> | string[]; // Aceita tanto formato Supabase quanto mock
-  // Fallback para compatibilidade com mock
-  image?: string;
-}
+import { useProductExclusivity } from "../hooks/use-product-exclusivity";
+import { ExclusivityBadge } from "./ExclusivityBadge";
+import { Product } from "../types/product";
 
 interface Props {
   product: Product;
@@ -30,6 +16,7 @@ interface Props {
 export const ProductCard: React.FC<Props> = ({ product, onPress, width }) => {
   const { isInWishlist, addItem, removeItem } = useWishlist();
   const { trackProductView } = useAnalyticsUnified();
+  const { exclusivity } = useProductExclusivity(product.id);
   const favorited = isInWishlist(product.id);
 
   const handleWishlist = () => {
@@ -45,21 +32,12 @@ export const ProductCard: React.FC<Props> = ({ product, onPress, width }) => {
     }
   };
 
-  // Extrair URL da imagem - prioriza images[] do Supabase, fallback para image direta
+  // Extrair URL da imagem
   let imageUri = "";
   
   if (product.images && Array.isArray(product.images) && product.images.length > 0) {
-    // Verificar se é formato Supabase (objeto) ou mock (string)
-    if (typeof product.images[0] === 'object' && 'image' in product.images[0]) {
-      // Formato Supabase: usar primeira imagem
-      imageUri = product.images[0].image;
-    } else if (typeof product.images[0] === 'string') {
-      // Formato mock: usar string diretamente
-      imageUri = product.images[0];
-    }
-  } else if (product.image && typeof product.image === "string") {
-    // Fallback para compatibilidade
-    imageUri = product.image;
+    // Formato Supabase: usar primeira imagem
+    imageUri = product.images[0].image;
   }
   
   // Fallback se não houver imagem válida
@@ -89,6 +67,17 @@ export const ProductCard: React.FC<Props> = ({ product, onPress, width }) => {
           style={{ width: "100%", aspectRatio: 2 / 3 }}
           resizeMode="cover"
         />
+        
+        {/* Selo de exclusividade no canto superior esquerdo */}
+        {exclusivity && (
+          <View className="absolute top-2 left-2">
+            <ExclusivityBadge 
+              type={exclusivity.exclusivity_type as any}
+              size="medium"
+            />
+          </View>
+        )}
+        
         <TouchableOpacity
           className="absolute top-2 right-2 p-1 bg-black/50 rounded-full"
           onPress={handleWishlist}

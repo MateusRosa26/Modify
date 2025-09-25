@@ -166,6 +166,15 @@ module.exports = {
           empty: "#e5e7eb",       // Cinza - Vazio
           disabled: "#d1d5db",    // Cinza - Desabilitado
         },
+
+        // Sistema de selos de exclusividade - Bolinhas coloridas nos produtos
+        exclusivityBadge: {
+          common: "#9CA3AF",        // Cinza - Coleção aberta
+          onDemand: "#3B82F6",      // Azul - Feito para você (sob demanda)
+          limited: "#EF4444",       // Vermelho - Limitado/urgente (drop)
+          unique: "#F59E0B",        // Dourado - Raridade (peça única)
+          sustainable: "#10B981",   // Verde - Sustentável (upcycling)
+        },
       },
     },
   },
