@@ -268,7 +268,7 @@ export default function UserProfile() {
           id: profile.id,
           name: `${profile.first_name} ${profile.last_name}`.trim(),
           email: profile.email,
-          avatar: "https://via.placeholder.com/150",
+          avatar: profile.avatar_url || "https://via.placeholder.com/150",
           phone: profile.phone || "",
           dateOfBirth: profile.birth_date || "",
           joinedDate: profile.created_at,

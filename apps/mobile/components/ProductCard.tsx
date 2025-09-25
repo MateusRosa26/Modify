@@ -16,8 +16,8 @@ interface Props {
 export const ProductCard: React.FC<Props> = ({ product, onPress, width }) => {
   const { isInWishlist, addItem, removeItem } = useWishlist();
   const { trackProductView } = useAnalyticsUnified();
-  const { exclusivity } = useProductExclusivity(product.id);
-  const favorited = isInWishlist(product.id);
+  const { exclusivity } = useProductExclusivity(product?.id || "");
+  const favorited = isInWishlist(product?.id || "");
 
   const handleWishlist = () => {
     if (favorited) {

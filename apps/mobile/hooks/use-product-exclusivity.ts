@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '../lib/supabase';
 import { ProductExclusivity } from '../types/product';
 
@@ -6,16 +6,13 @@ export function useProductExclusivity(productId: string) {
   const [exclusivity, setExclusivity] = useState<ProductExclusivity | null>(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
+  const fetchExclusivity = useCallback(async () => {
     if (!productId) {
       setLoading(false);
+      setExclusivity(null);
       return;
     }
 
-    fetchExclusivity();
-  }, [productId]);
-
-  const fetchExclusivity = async () => {
     try {
       setLoading(true);
       
@@ -27,16 +24,22 @@ export function useProductExclusivity(productId: string) {
 
       if (error && error.code !== 'PGRST116') { // PGRST116 = no rows
         console.error('❌ Erro ao buscar exclusivity:', error);
+        setExclusivity(null);
         return;
       }
 
       setExclusivity(data || null);
     } catch (err) {
       console.error('❌ Erro inesperado ao buscar exclusivity:', err);
+      setExclusivity(null);
     } finally {
       setLoading(false);
     }
-  };
+  }, [productId]);
+
+  useEffect(() => {
+    fetchExclusivity();
+  }, [fetchExclusivity]);
 
   return { exclusivity, loading };
 }

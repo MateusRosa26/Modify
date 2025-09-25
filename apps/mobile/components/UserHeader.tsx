@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { View, Text, Image, TouchableOpacity } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { User } from '../mock/types/user';
 import { ProfileEditModal } from './ProfileEditModal';
 import { SafeLayout } from './SafeLayout';
+import { UserAvatar } from './UserAvatar';
 
 interface UserHeaderProps {
   user: User;
@@ -55,10 +56,11 @@ export const UserHeader: React.FC<UserHeaderProps> = ({
       {/* Avatar e informações principais */}
       <View className="items-center mb-6">
         <View className="relative">
-                     <Image
-             source={{ uri: user.avatar }}
-             className="w-24 h-24 rounded-full border-3 border-primary-500"
-           />
+          <UserAvatar
+            name={user.name}
+            avatarUrl={user.avatar}
+            size="large"
+          />
           {user.verified && (
             <View className="absolute -bottom-1 -right-1 bg-green-500 rounded-full w-8 h-8 items-center justify-center">
               <Ionicons name="checkmark" size={16} color="white" />
