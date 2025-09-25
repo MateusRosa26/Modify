@@ -7,7 +7,7 @@ export const sellers: Seller[] = [
     avatar: 'https://picsum.photos/seed/aurora/200',
     rating: 4.9,
     bio: 'Especializada em peças únicas e customizadas, criamos roupas que contam histórias. Cada peça é feita com amor e atenção aos detalhes, transformando tecidos em obras de arte.',
-    type: 'designer',
+    type: 'seller',
     category: 'sustentavel',
     tags: ['upcycling', 'custom', 'artesanal', 'peças únicas'],
     sales: 127,
@@ -19,7 +19,7 @@ export const sellers: Seller[] = [
     avatar: 'https://picsum.photos/seed/lua/200',
     rating: 4.7,
     bio: 'Criamos peças exclusivas inspiradas na beleza da lua. Nossas roupas são feitas sob medida, garantindo o caimento perfeito e a exclusividade que você merece.',
-    type: 'designer',
+    type: 'seller',
     category: 'exclusivo',
     tags: ['sob medida', 'luxo', 'exclusivo', 'artesanal'],
     sales: 203,
@@ -30,7 +30,7 @@ export const sellers: Seller[] = [
     name: 'Rosas Couture',
     avatar: 'https://picsum.photos/seed/rosas/200',
     rating: 4.8,
-    type: 'designer',
+    type: 'seller',
     category: 'premium',
     tags: ['luxo', 'elegante', 'sofisticado', 'alta costura'],
     sales: 89,
@@ -41,7 +41,7 @@ export const sellers: Seller[] = [
     name: 'Moda Sustentável',
     avatar: 'https://picsum.photos/seed/sustentavel/200',
     rating: 4.6,
-    type: 'designer',
+    type: 'seller',
     category: 'sustentavel',
     tags: ['eco-friendly', 'upcycling', 'sustentável', 'orgânico'],
     sales: 156,
@@ -75,7 +75,7 @@ export const sellers: Seller[] = [
     name: 'Criativa Design',
     avatar: 'https://picsum.photos/seed/criativa/200',
     rating: 4.8,
-    type: 'designer',
+    type: 'seller',
     category: 'exclusivo',
     tags: ['criativo', 'arte', 'experimental', 'inovador'],
     sales: 78,
@@ -130,7 +130,7 @@ export const sellers: Seller[] = [
     name: 'Eco Fashion Lab',
     avatar: 'https://picsum.photos/seed/eco/200',
     rating: 4.9,
-    type: 'designer',
+    type: 'seller',
     category: 'sustentavel',
     tags: ['sustentável', 'zero waste', 'orgânico', 'consciente'],
     sales: 145,
@@ -138,5 +138,5 @@ export const sellers: Seller[] = [
   },
 ];
 
-// Export designers (sellers with type 'designer')
-export const designers = sellers.filter(seller => seller.type === 'designer'); 
+// Export sellers (sellers with type 'seller')
+export const designersSellers = sellers.filter(seller => seller.type === 'seller'); 

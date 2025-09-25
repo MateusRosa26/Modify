@@ -8,7 +8,7 @@ const initialFilters: SearchFilters = {
   category: undefined,
   productType: undefined,
   priceRange: undefined,
-  designer: undefined,
+  seller: undefined,
   location: undefined,
   searchText: undefined,
 };
@@ -88,9 +88,9 @@ export function useSearch() {
         );
       }
 
-      // Filtro por designer/seller
-      if (filters.designer) {
-        const seller = sellers.find(s => s.name === filters.designer);
+      // Filtro por seller
+      if (filters.seller) {
+        const seller = sellers.find(s => s.name === filters.seller);
         if (seller) {
           filteredProducts = filteredProducts.filter(product => 
             product.sellerId === seller.id

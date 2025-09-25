@@ -51,7 +51,7 @@ export default function SignUpType() {
           Usuário
         </Text>
         <Text className="text-sm text-text-muted text-center leading-5">
-          Comprar produtos de designers e vendedores
+          Comprar produtos de vendedores
         </Text>
       </TouchableOpacity>
 

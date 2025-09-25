@@ -95,7 +95,7 @@ export function useSellerOrders() {
         throw new Error("Usuário não autenticado");
       }
 
-      // Buscar o designer_profile do usuário
+      // Buscar o seller_profile do usuário
       const { data: sellerProfile, error: sellerError } = await supabase
         .from("seller_profiles")
         .select("id")

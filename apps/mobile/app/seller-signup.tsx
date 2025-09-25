@@ -269,7 +269,7 @@ export default function SellerSignUp() {
 
                  // Criar perfil de designer/vendedor
          const { error: profileError } = await supabase
-           .from("designer_profiles")
+           .from("seller_profiles")
            .insert([
              {
                user_id: id,

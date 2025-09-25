@@ -73,7 +73,7 @@ export default function Home() {
       title: 'Moda Sustentável',
       subtitle: 'Consciência e Estilo',
       actionText: 'Descobrir',
-      onPress: () => router.push('/designers'),
+      onPress: () => router.push('/stores'),
     },
     {
       id: '3',
@@ -333,7 +333,7 @@ export default function Home() {
             />
             <View className="flex-1 pl-[18px] justify-center">
               <Text className="text-[13px] text-text-secondary mb-[2px]">
-                Descubra designers exclusivos
+                Descubra vendedores exclusivos
               </Text>
               <Text className="text-[16px] font-bold text-text-primary">
                 Peças únicas e personalizadas

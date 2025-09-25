@@ -36,7 +36,7 @@ export const SearchBar: React.FC<Props> = ({
       <View className="flex-row items-center bg-white border border-primary-light rounded-full px-4 py-2 mb-[18px]">
         <Ionicons name="search" size={20} color="#A3B18A" />
         <TextInput
-          placeholder="Pesquisar produtos, designers..."
+          placeholder="Pesquisar produtos, vendedores..."
           placeholderTextColor="#9CA3AF"
           className="flex-1 ml-2 text-base text-gray-800"
           value={searchText}

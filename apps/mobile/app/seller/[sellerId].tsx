@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, Image, FlatList, Dimensions, Alert } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter, Stack } from 'expo-router';
 import { SafeLayout } from '../../components/SafeLayout';
 import { ProductCard } from '../../components/ProductCard';
 import { ProductModal } from '../../components/ProductModal';
@@ -248,8 +248,14 @@ export default function SellerStoreScreen() {
   const filtersTopPosition = cardEndPosition + spacingFromCard;
 
   return (
-    <View className="flex-1 bg-background">
-      <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
+    <>
+      <Stack.Screen 
+        options={{
+          headerShown: false,
+        }}
+      />
+      <View className="flex-1 bg-background">
+        <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
         {/* Hero Section com Foto de Capa */}
         <View className="relative" style={{ height: heroHeight }}>
           {/* Foto de Capa */}
@@ -303,15 +309,15 @@ export default function SellerStoreScreen() {
              style={{ 
                left: 0,
                right: 0,
-               top: -screenHeight * 0.055
+               top: -screenHeight * 0.07
              }}
            >
              <View 
                className="bg-background-surface rounded-full shadow-xl"
                style={{ 
-                 width: screenWidth * 0.2, 
-                 height: screenWidth * 0.2,
-                 padding: screenWidth * 0.01
+                 width: screenWidth * 0.28, 
+                 height: screenWidth * 0.28,
+                 padding: screenWidth * 0.015
                }}
              >
                <Image
@@ -497,5 +503,6 @@ export default function SellerStoreScreen() {
         onBuy={handleBuyProduct}
       />
     </View>
+    </>
   );
 }

@@ -89,16 +89,21 @@ export function usePublicSeller(sellerId: string) {
       const { data: tagsData, error: tagsError } = await supabase
         .from("seller_profile_tags")
         .select(`
-          tag_value,
-          seller_tags!inner(
-            id,
-            value,
-            label,
-            color,
-            background_color
-          )
+          tag_value
         `)
         .eq("seller_profile_id", sellerData.id);
+
+      let tagsWithDetails = [];
+      if (tagsData && tagsData.length > 0) {
+        // Buscar detalhes das tags
+        const tagValues = tagsData.map(tag => tag.tag_value);
+        const { data: tagDetailsData } = await supabase
+          .from("seller_tags")
+          .select("id, value, label, color, background_color")
+          .in("value", tagValues);
+
+        tagsWithDetails = tagDetailsData || [];
+      }
 
       if (tagsError) {
         console.warn("⚠️ Erro ao buscar tags do vendedor:", tagsError);
@@ -107,11 +112,11 @@ export function usePublicSeller(sellerId: string) {
       // Adicionar tags aos dados do vendedor
       const sellerWithTags = {
         ...sellerData,
-        tags: tagsData?.map(tag => tag.seller_tags) || []
+        tags: tagsWithDetails || []
       };
 
       console.log("✅ Vendedor encontrado:", sellerData.brand_name);
-      return sellerWithTags as PublicSeller;
+      return sellerWithTags as unknown as PublicSeller;
     },
     enabled: !!sellerId,
     staleTime: 5 * 60 * 1000, // 5 minutos
