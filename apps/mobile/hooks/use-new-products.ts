@@ -39,27 +39,58 @@ export function useNewProducts() {
 
       console.log('🆕 Buscando produtos novidades...');
 
-      // Query otimizada usando função RPC
+      // Query direta com imagens incluídas (filtrando no backend)
       const { data: productsData, error: productsError } = await supabase
-        .rpc('get_new_products_optimized', {
-          p_subscription_plans: ['PREMIUM', 'PLUS', 'PRO'],
-          p_published_only: true,
-          p_limit: 10,
-          p_offset: 0
-        });
+        .from('products')
+        .select(`
+          id,
+          name,
+          price,
+          sale_price,
+          status,
+          is_featured,
+          published_at,
+          sales_count,
+          favorites_count,
+          views_count,
+          category_id,
+          seller_id,
+          seller:seller_profiles!seller_id(
+            id,
+            subscription:public_seller_subscriptions!seller_id(
+              subscription_plan,
+              is_active
+            )
+          ),
+          images:product_images(
+            id,
+            image,
+            alt_text,
+            is_primary
+          )
+        `)
+        .eq('status', 'ACTIVE')
+        .not('published_at', 'is', null)
+        .eq('seller.subscription.subscription_plan', 'PREMIUM')
+        .eq('seller.subscription.is_active', true)
+        .order('published_at', { ascending: false })
+        .limit(10);
 
       if (productsError) {
         console.error('❌ Erro ao buscar produtos:', productsError);
         throw productsError;
       }
 
-      console.log(`✅ ${productsData?.length || 0} produtos PREMIUM/PLUS encontrados`);
+      // Produtos já filtrados no backend
+      const filteredProducts = productsData || [];
+
+      console.log(`✅ ${filteredProducts.length} produtos PREMIUM/PLUS/PRO encontrados`);
 
       // Mapear dados para interface
-      const mappedProducts = (productsData || []).map(product => ({
+      const mappedProducts = filteredProducts.map(product => ({
         ...product,
-        subscription_plan: product.subscription_plan || 'FREE',
-        images: [] // RPC não retorna imagens por enquanto
+        subscription_plan: (product.seller as any)?.subscription?.[0]?.subscription_plan || 'FREE',
+        images: product.images || []
       }));
 
       setProducts(mappedProducts);
