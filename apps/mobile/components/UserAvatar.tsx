@@ -14,8 +14,6 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
   size = 'large',
   className = "",
 }) => {
-  console.log('🎭 UserAvatar renderizado - nome:', name, 'avatar:', avatarUrl);
-  
   // Converter size string para número
   const getSize = (sizeInput: 'small' | 'medium' | 'large' | number) => {
     if (typeof sizeInput === 'number') return sizeInput;
@@ -31,20 +29,14 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
   const avatarSize = getSize(size);
   // Função para gerar iniciais do nome
   const getInitials = (fullName: string) => {
-    console.log('🎭 UserAvatar - Nome recebido:', fullName);
     const names = fullName.trim().split(' ');
     if (names.length === 0 || !fullName.trim()) {
-      console.log('🎭 UserAvatar - Nome vazio, usando "U"');
       return 'U';
     }
     if (names.length === 1) {
-      const initial = names[0].charAt(0).toUpperCase();
-      console.log('🎭 UserAvatar - Nome único, inicial:', initial);
-      return initial;
+      return names[0].charAt(0).toUpperCase();
     }
-    const initials = `${names[0].charAt(0)}${names[names.length - 1].charAt(0)}`.toUpperCase();
-    console.log('🎭 UserAvatar - Nome completo, iniciais:', initials);
-    return initials;
+    return `${names[0].charAt(0)}${names[names.length - 1].charAt(0)}`.toUpperCase();
   };
 
   // Função para gerar cor baseada no nome (determinística)
@@ -72,11 +64,8 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
   const initials = getInitials(name);
   const backgroundColor = getAvatarColor(name);
 
-  console.log('🎭 UserAvatar - Iniciais:', initials, 'Cor:', backgroundColor, 'Tamanho:', avatarSize);
-
   // Se tem avatar, mostrar imagem
   if (avatarUrl && avatarUrl !== "https://via.placeholder.com/150") {
-    console.log('🎭 UserAvatar - Renderizando imagem:', avatarUrl);
     return (
       <Image
         source={{ uri: avatarUrl }}
@@ -87,7 +76,6 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
   }
 
   // Se não tem avatar, mostrar iniciais com cor de fundo
-  console.log('🎭 UserAvatar - Renderizando iniciais:', initials);
   return (
     <View
       style={{ 

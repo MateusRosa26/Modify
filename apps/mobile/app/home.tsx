@@ -111,15 +111,28 @@ export default function Home() {
         showsVerticalScrollIndicator={false}
       >
         <ScreenContainer>
-      {/* Header */}
-      <View className="flex-row items-center justify-between mb-[18px] pt-4">
-        <TouchableOpacity style={{ marginRight: 12 }}>
-          <Ionicons name="notifications-outline" size={26} color="#1F2937" />
-        </TouchableOpacity>
-        <Text className="text-[22px] font-bold text-text-primary">Modify</Text>
-        <View style={{ flexDirection: "row", alignItems: "center" }}>
+      {/* Header Responsivo */}
+      <View className="flex-row items-center mb-[18px] pt-4 px-2">
+        {/* Lado Esquerdo - Notificações (largura fixa) */}
+        <View className="w-12 flex-row justify-start">
+          <TouchableOpacity className="p-2">
+            <Ionicons name="notifications-outline" size={26} color="#1F2937" />
+          </TouchableOpacity>
+        </View>
+        
+        {/* Centro - Logo (flex para ocupar espaço restante) */}
+        <View className="flex-1 items-center">
+          <Image
+            source={{ uri: 'https://ubbihsxoyvkprmtaqile.supabase.co/storage/v1/object/public/logos/LOGO%20C%20EFEITOS%20S_%20BG.png' }}
+            className="w-24 h-24"
+            resizeMode="contain"
+          />
+        </View>
+        
+        {/* Lado Direito - Wishlist e Cart (largura fixa para 2 ícones) */}
+        <View className="w-24 flex-row justify-end items-center">
           <TouchableOpacity
-            style={{ marginRight: 12 }}
+            className="p-2 mr-1"
             onPress={navigateToWishlist}
           >
             <View>
@@ -135,7 +148,10 @@ export default function Home() {
               )}
             </View>
           </TouchableOpacity>
-          <TouchableOpacity onPress={navigateToCart}>
+          <TouchableOpacity 
+            className="p-2"
+            onPress={navigateToCart}
+          >
             <View>
               <Ionicons name="cart-outline" size={26} color="#1F2937" />
               {cartCount > 0 && (
@@ -348,8 +364,12 @@ export default function Home() {
       {/* Tab Bar fixa - Integrada ao SafeLayout */}
       <View className="h-[68px] bg-background-surface flex-row items-center justify-around border-t border-primary-400 shadow-lg">
         <View className="items-center flex-1">
-          <Ionicons name="home" size={26} color="#1F2937" />
-          <Text className="text-[11px] text-text-primary mt-[2px]">Home</Text>
+          <Image
+            source={{ uri: 'https://ubbihsxoyvkprmtaqile.supabase.co/storage/v1/object/public/logos/LOGO%20C%20EFEITOS%20S_%20BG.png' }}
+            className="w-12 h-12 -mb-3"
+            resizeMode="contain"
+          />
+          <Text className="text-[11px] text-text-primary">Home</Text>
         </View>
         <TouchableOpacity
           className="items-center flex-1"
