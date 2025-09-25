@@ -364,12 +364,14 @@ export default function Home() {
       {/* Tab Bar fixa - Integrada ao SafeLayout */}
       <View className="h-[68px] bg-background-surface flex-row items-center justify-around border-t border-primary-400 shadow-lg">
         <View className="items-center flex-1">
-          <Image
-            source={{ uri: 'https://ubbihsxoyvkprmtaqile.supabase.co/storage/v1/object/public/logos/LOGO%20C%20EFEITOS%20S_%20BG.png' }}
-            className="w-12 h-12 -mb-3"
-            resizeMode="contain"
-          />
-          <Text className="text-[11px] text-text-primary">Home</Text>
+          <View className="h-8 items-center justify-center">
+            <Image
+              source={{ uri: 'https://ubbihsxoyvkprmtaqile.supabase.co/storage/v1/object/public/logos/LOGO%20C%20EFEITOS%20S_%20BG.png' }}
+              className="w-10 h-10"
+              resizeMode="contain"
+            />
+          </View>
+          <Text className="text-[11px] text-text-primary mt-[2px]">Home</Text>
         </View>
         <TouchableOpacity
           className="items-center flex-1"
