@@ -104,6 +104,9 @@ export default function SellerStoreScreen() {
 
   // Calcular estatísticas para filtros
   const { categories, genderCounts, filteredProducts } = useMemo(() => {
+    console.log('🏪 Produtos recebidos para filtros:', products?.length);
+    console.log('🏪 Primeiro produto:', products?.[0]);
+    
     if (!products || products.length === 0) {
       return { categories: [], genderCounts: { FEMININO: 0, MASCULINO: 0, UNISEX: 0 }, filteredProducts: [] };
     }
@@ -136,10 +139,13 @@ export default function SellerStoreScreen() {
 
     // Contar produtos por categoria
     const categoryCounts = products.reduce((acc, product) => {
+      console.log('🏷️ Produto categoria:', product.name, '→', product.category);
       const category = product.category?.name || 'outros';
       acc[category] = (acc[category] || 0) + 1;
       return acc;
     }, {} as Record<string, number>);
+
+    console.log('📊 Category counts:', categoryCounts);
 
     // Criar array de categorias com contagem
     const categories = Object.entries(categoryCounts).map(([category, count]) => ({
@@ -148,6 +154,8 @@ export default function SellerStoreScreen() {
       slug: category,
       productCount: count
     }));
+
+    console.log('🎯 Categorias finais:', categories);
 
     // Aplicar filtros
     let filtered = products;

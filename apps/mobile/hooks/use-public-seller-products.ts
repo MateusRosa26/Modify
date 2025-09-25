@@ -22,6 +22,7 @@ export interface PublicSellerProduct {
     id: string;
     name: string;
     slug: string;
+    gender: string;
   } | null;
   brand?: {
     id: string;
@@ -57,7 +58,7 @@ export function usePublicSellerProducts(sellerId: string) {
     isFetchingNextPage,
     refetch,
   } = useInfiniteQuery({
-    queryKey: ["public-seller-products", sellerId],
+    queryKey: ["public-seller-products", sellerId, "v2"], // v2 para forçar refetch
     queryFn: async ({ pageParam = 1 }) => {
       console.log("🛍️ Buscando produtos do vendedor público:", sellerId, "página:", pageParam);
       
@@ -84,11 +85,7 @@ export function usePublicSellerProducts(sellerId: string) {
           gender,
           created_at,
           updated_at,
-          category:categories!category_id(
-            id,
-            name,
-            slug
-          ),
+          category_id,
           brand:brands!brand_id(
             id,
             name,
@@ -118,10 +115,35 @@ export function usePublicSellerProducts(sellerId: string) {
         throw new Error("Erro ao buscar produtos do vendedor");
       }
 
-      // Mapear dados para corrigir tipos
+      // Buscar categorias dos produtos separadamente
+      console.log('🔍 Iniciando busca de categorias...');
+      console.log('📦 Produtos brutos:', productsData?.slice(0, 2)); // Mostrar 2 produtos para debug
+      const productIds = (productsData || []).map(p => p.category_id).filter(Boolean);
+      console.log('🆔 Category IDs encontrados:', productIds);
+      
+      let categoriesData: any[] = [];
+      
+      if (productIds.length > 0) {
+        console.log('📡 Fazendo query para product_categories...');
+        const { data: categoriesResponse, error: categoriesError } = await supabase
+          .from('product_categories')
+          .select('id, name, slug, gender')
+          .in('id', productIds);
+        
+        if (categoriesError) {
+          console.error('❌ Erro ao buscar categorias:', categoriesError);
+        }
+        
+        categoriesData = categoriesResponse || [];
+        console.log('📂 Categorias buscadas:', categoriesData);
+      } else {
+        console.log('⚠️ Nenhum category_id encontrado nos produtos');
+      }
+
+      // Mapear dados para corrigir tipos e adicionar categorias
       const products = (productsData || []).map(product => ({
         ...product,
-        category: product.category?.[0] || null,
+        category: categoriesData.find(cat => cat.id === product.category_id) || null,
         brand: product.brand?.[0] || null,
         size_table: product.size_table?.[0] || null,
         images: product.images || []
