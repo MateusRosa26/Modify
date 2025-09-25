@@ -7,7 +7,7 @@ import { ProductCard } from '../../components/ProductCard';
 import { ProductModal } from '../../components/ProductModal';
 import { useProductCategories } from '../../hooks/use-product-categories';
 import { useWishlist } from '../../hooks/use-wishlist';
-import { Product } from '../../mock/types/seller';
+import { Product } from '../../types/product';
 import { supabase } from '../../lib/supabase';
 
 // Componente de fallback otimizado
@@ -150,22 +150,22 @@ export default function ExploreProductsScreen() {
         filteredProducts = filteredProducts.filter(p => p.subcategory_id === filters.subcategoryId);
       }
 
-      // Mapear para formato do ProductCard
+      // Mapear para formato do ProductCard (interface Product unificada)
       const mappedProducts: Product[] = filteredProducts.map(product => ({
         id: product.id,
-        sellerId: product.seller?.id || product.id,
         name: product.name,
-        image: product.images?.[0]?.image || "",
-        images: product.images?.map(img => img.image) || [],
-        sizes: product.size_table?.sizes?.map(s => s.size) || ["PP", "P", "M", "G", "GG", "XG"],
-        colors: ["Preto", "Branco"],
         price: product.price,
-        rating: 4.5,
-        sales: 0,
-        reviewCount: 0,
-        category: "feminino" as const,
-        productType: "vestidos" as const,
-        tags: [],
+        sale_price: product.sale_price,
+        status: product.status,
+        is_featured: product.is_featured,
+        published_at: product.published_at,
+        sales_count: product.sales_count,
+        favorites_count: product.favorites_count,
+        views_count: product.views_count,
+        category_id: product.category_id,
+        seller_id: product.seller_id,
+        rating: 4.5, // Placeholder
+        images: product.images || [], // Manter objetos completos
       }));
 
       setProducts(mappedProducts);
