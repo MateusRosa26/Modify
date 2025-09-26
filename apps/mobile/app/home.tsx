@@ -25,6 +25,7 @@ import { AnalyticsConsentBanner } from "../components/AnalyticsConsentBanner";
 import { InstitutionalCarousel } from "../components/InstitutionalCarousel";
 import { CategoryType } from "../types/search";
 import { SafeLayout, ScreenContainer } from "../components/SafeLayout";
+import { STORAGE_URLS } from "../utils/storage-utils";
 
 export default function Home() {
   const router = useRouter();
@@ -123,7 +124,7 @@ export default function Home() {
         {/* Centro - Logo (flex para ocupar espaço restante) */}
         <View className="flex-1 items-center">
           <Image
-            source={{ uri: 'https://ubbihsxoyvkprmtaqile.supabase.co/storage/v1/object/public/logos/LOGO%20C%20EFEITOS%20S_%20BG.png' }}
+            source={{ uri: STORAGE_URLS.LOGO_MAIN() }}
             className="w-24 h-24"
             resizeMode="contain"
           />
@@ -366,7 +367,7 @@ export default function Home() {
         <View className="items-center flex-1">
           <View className="h-8 items-center justify-center">
             <Image
-              source={{ uri: 'https://ubbihsxoyvkprmtaqile.supabase.co/storage/v1/object/public/logos/LOGO%20C%20EFEITOS%20S_%20BG.png' }}
+              source={{ uri: STORAGE_URLS.LOGO_SMALL() }}
               className="w-10 h-10"
               resizeMode="contain"
             />
