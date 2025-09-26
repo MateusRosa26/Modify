@@ -1,423 +1,625 @@
-import React from "react";
+import React, { useState, useMemo } from 'react';
 import {
   Modal,
   View,
   Text,
   Image,
-  TouchableOpacity,
   ScrollView,
-  FlatList,
-} from "react-native";
-import { FontAwesome } from "@expo/vector-icons";
-import { Dimensions } from "react-native";
-import { ProductCard } from "./ProductCard";
-import { useAnalyticsUnified } from "../hooks/use-analytics-unified";
+  TouchableOpacity,
+  Dimensions,
+} from 'react-native';
+import { Ionicons, FontAwesome } from '@expo/vector-icons';
+import { useCart } from '../hooks/use-cart';
+import { useWishlist } from '../hooks/use-wishlist';
+import { useRouter } from 'expo-router';
+import { ExclusivityBadge } from './ExclusivityBadge';
 
-// Interface para produtos do Supabase
-interface SupabaseProduct {
-  id: string;
-  name: string;
-  price: number;
-  seller_id?: string; // ID do vendedor para analytics
-  description?: string;
-  images?: Array<{
-    id: string;
-    image: string;
-    alt_text: string | null;
-    is_primary: boolean;
-  }>;
-  // Fallback para compatibilidade
-  image?: string;
-  sizes?: string[];
-  colors?: string[];
-  category?: {
-    id: string;
-    name: string;
-    slug: string;
-  };
-  product_type?: string;
-  tags?: string[];
-}
+const { width: screenWidth, height: screenHeight } = Dimensions.get('window');
 
-// Interface para reviews do Supabase
-interface SupabaseReview {
-  id: string;
-  user_name: string;
-  rating: number;
-  content: string;
-  created_at: string;
-}
-
-interface Props {
+interface ProductModalProps {
   visible: boolean;
-  product: SupabaseProduct | null;
-  reviews: SupabaseReview[];
-  recommendedProducts?: SupabaseProduct[];
+  product: any;
   onClose: () => void;
-  onBuy?: (
-    product: SupabaseProduct,
-    options: { color?: string; size?: string }
-  ) => void;
 }
 
-export const ProductModal: React.FC<Props> = ({
+export const ProductModal: React.FC<ProductModalProps> = ({
   visible,
   product,
-  reviews,
-  recommendedProducts = [],
   onClose,
-  onBuy,
 }) => {
-  // CORREÇÃO: Mover hooks para DEPOIS do early return
-  if (!visible || !product) return null;
+  const router = useRouter();
+  const { addItem } = useCart();
+  const { isInWishlist, addItem: addToWishlist, removeItem: removeFromWishlist } = useWishlist();
+  
+  // Estados locais
+  const [selectedSize, setSelectedSize] = useState<string>('');
+  const [selectedColor, setSelectedColor] = useState<string>('');
+  const [selectedQuantity, setSelectedQuantity] = useState(1);
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [expandedSections, setExpandedSections] = useState<{[key: string]: boolean}>({
+    quality: false,
+    description: false,
+    care: false,
+    reviews: false,
+    sizeTable: false
+  });
 
-  const { trackProductView } = useAnalyticsUnified();
-  const [selectedSize, setSelectedSize] = React.useState<string | null>(
-    product?.sizes?.[0] || null
-  );
-  const [selectedColor, setSelectedColor] = React.useState<string | null>(
-    product?.colors?.[0] || null
-  );
-  const [showDescription, setShowDescription] = React.useState(false);
-  const [showReviews, setShowReviews] = React.useState(false);
-  const [imageIndex, setImageIndex] = React.useState(0);
+  // Verificar se produto está nos favoritos
+  const isFavorited = isInWishlist(product?.id || '');
 
-  const ratingAvg = reviews.length
-    ? reviews.reduce((s, r) => s + r.rating, 0) / reviews.length
-    : 0;
+  // Dados do produto
+  const productImages = useMemo(() => {
+    return product?.images || [];
+  }, [product?.images]);
 
-  // CORREÇÃO: Simplificar fechamento do modal
-  const closeModal = () => {
-    onClose();
+  const sizeTable = useMemo(() => {
+    return product?.size_table?.sizes || [];
+  }, [product?.size_table?.sizes]);
+
+  const seller = useMemo(() => {
+    return product?.seller || {};
+  }, [product?.seller]);
+
+  const reviews = useMemo(() => {
+    return product?.reviews || [];
+  }, [product?.reviews]);
+
+  // Função para adicionar ao carrinho
+  const handleAddToCart = () => {
+    if (product && selectedSize) {
+      addItem({
+        productId: product.id,
+        name: product.name,
+        price: product.sale_price || product.price,
+        size: selectedSize,
+        color: selectedColor,
+        quantity: selectedQuantity,
+        image: productImages[0]?.image,
+      });
+      onClose?.();
+    }
   };
 
-  // CORREÇÃO: Remover PanResponder que pode estar causando static flag
-  // const panResponder = React.useRef(
-  //   PanResponder.create({
-  //     onStartShouldSetPanResponder: () => true,
-  //     onMoveShouldSetPanResponder: (_: GestureResponderEvent, gestureState: PanResponderGestureState) =>
-  //       gestureState.dy > 4,
-  //     onPanResponderMove: (_evt, gestureState) => {
-  //       if (gestureState.dy > 0) {
-  //         panY.setValue(gestureState.dy);
-  //       }
-  //     },
-  //     onPanResponderRelease: (_evt, gestureState) => {
-  //       if (gestureState.dy > 100) {
-  //         closeModal();
-  //       } else {
-  //         resetPosition();
-  //       }
-  //     },
-  //     onPanResponderTerminate: resetPosition,
-  //   })
-  // ).current;
-
-  // CORREÇÃO: useEffect simplificado
-  React.useEffect(() => {
-    if (visible && product) {
-      // Modal aberto - sem animações complexas
-    }
-  }, [visible, product?.id]);
-
-  // CORREÇÃO: useEffect separado para analytics (sem trackProductView nas dependências)
-  React.useEffect(() => {
-    if (visible && product && product.seller_id && product.id) {
-      console.log('🔍 DEBUG - Product data:', {
-        id: product.id,
-        name: product.name,
-        seller_id: product.seller_id,
-        seller_id_type: typeof product.seller_id
-      });
-      try {
-        trackProductView(product.id, product.seller_id);
-      } catch (error) {
-        console.warn('Erro no tracking de analytics:', error);
-        // Não quebra o modal se analytics falhar
+  // Função para favoritar/desfavoritar
+  const handleWishlist = () => {
+    if (product?.id) {
+      if (isFavorited) {
+        removeFromWishlist(product.id);
+      } else {
+        addToWishlist(product);
       }
-    } else if (visible && product) {
-      console.warn('⚠️ Product missing seller_id or id:', {
-        id: product.id,
-        seller_id: product.seller_id
-      });
     }
-  }, [visible, product?.id, product?.seller_id]);
+  };
 
-  const screenWidth = Dimensions.get('window').width;
-  const imageWidth = screenWidth - 32;
+  // Função para ir para a loja do vendedor
+  const handleGoToStore = () => {
+    if (product?.seller_id) {
+      router.push(`/seller/${product.seller_id}`);
+      onClose?.();
+    }
+  };
 
-  // Extrair URLs das imagens
-  const imageUrls = product.images?.map(img => img.image) || [];
-  const hasImages = imageUrls.length > 0;
+  const toggleSection = (section: string) => {
+    setExpandedSections(prev => ({
+      ...prev,
+      [section]: !prev[section]
+    }));
+  };
+
+  // Função para renderizar estrelas
+  const renderStars = (rating: number) => {
+    if (!rating || rating <= 0) {
+      return (
+        <View className="flex-row">
+          {[1, 2, 3, 4, 5].map((i) => (
+            <FontAwesome key={i} name="star-o" size={12} color="#FFD700" />
+          ))}
+        </View>
+      );
+    }
+
+    const stars = [];
+    const fullStars = Math.floor(rating);
+    const hasHalfStar = rating % 1 !== 0;
+
+    for (let i = 0; i < fullStars; i++) {
+      stars.push(
+        <FontAwesome key={i} name="star" size={12} color="#FFD700" />
+      );
+    }
+
+    if (hasHalfStar) {
+      stars.push(
+        <FontAwesome key="half" name="star-half-o" size={12} color="#FFD700" />
+      );
+    }
+
+    const emptyStars = 5 - Math.ceil(rating);
+    for (let i = 0; i < emptyStars; i++) {
+      stars.push(
+        <FontAwesome key={`empty-${i}`} name="star-o" size={12} color="#FFD700" />
+      );
+    }
+
+    return <View className="flex-row">{stars}</View>;
+  };
+
+  if (!product) return null;
 
   return (
-    <Modal visible={visible} animationType="slide" transparent>
-      <View
-        style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' }}
-      >
-        <View
-          style={{ backgroundColor: 'white', borderTopLeftRadius: 16, borderTopRightRadius: 16, paddingBottom: 16, paddingHorizontal: 16, maxHeight: '90%' }}>
-          {/* Drag indicator - CORREÇÃO: Remover panHandlers */}
-          <View
-            style={{ height: 20 }}
-            className="w-full items-center justify-center mb-2"
-          >
-            <View className="w-12 h-1.5 bg-gray-300 rounded-full" />
-          </View>
-          <ScrollView>
-            {/* Header */}
-            <View className="flex-row justify-between items-center mb-3">
-              <Text
-                className="text-xl font-semibold flex-1 mr-2"
-                numberOfLines={2}
-              >
-                {product.name}
-              </Text>
-              <TouchableOpacity onPress={closeModal} className="p-2">
-                <FontAwesome name="close" size={22} color="#374151" />
-              </TouchableOpacity>
-            </View>
-            {/* Images Carousel */}
-            {hasImages ? (
-              <>
-                <FlatList
-                  data={imageUrls}
-                  horizontal
-                  pagingEnabled
-                  snapToInterval={imageWidth}
-                  snapToAlignment="start"
-                  decelerationRate="fast"
-                  showsHorizontalScrollIndicator={false}
-                  nestedScrollEnabled
-                  keyExtractor={(uri, idx) => `${uri}-${idx}`}
-                  getItemLayout={(_, index) => ({ length: imageWidth, offset: imageWidth * index, index })}
-                  onMomentumScrollEnd={({ nativeEvent }) => {
-                    const w = Dimensions.get("window").width - 32;
-                    const idx = Math.round(nativeEvent.contentOffset.x / w);
-                    setImageIndex(idx);
+    <Modal
+      visible={visible}
+      animationType="slide"
+      presentationStyle="pageSheet"
+      onRequestClose={onClose}
+    >
+      <View className="flex-1 bg-white">
+        {/* Header com imagem e controles */}
+        <View className="relative">
+          {/* Carrossel de imagens */}
+          <View className="h-80 bg-gray-100">
+            {productImages && productImages.length > 0 ? (
+              <View className="w-full h-full">
+                <Image
+                  source={{ uri: productImages[0]?.image }}
+                  className="w-full h-full"
+                  resizeMode="cover"
+                  onError={(error) => {
+                    // Erro ao carregar imagem
                   }}
-                  renderItem={({ item }) => (
-                    <View
-                      style={{ width: Dimensions.get("window").width - 32 }}
-                      className="items-center"
-                    >
-                      <Image
-                        source={{ uri: item }}
-                        style={{ width: "100%", aspectRatio: 1 }}
-                        className="rounded-lg"
-                      />
-                    </View>
-                  )}
-                  contentContainerStyle={{ paddingVertical: 4 }}
-                  className="mb-2"
+                  onLoad={() => {
+                    // Imagem carregada com sucesso
+                  }}
                 />
-                <View className="flex-row justify-center mb-2">
-                  {imageUrls.map((_, idx) => (
-                    <View
-                      key={idx}
-                      className={`${idx === imageIndex ? "bg-primary" : "bg-gray-300"} w-2 h-2 rounded-full mx-1`}
-                    />
-                  ))}
-                </View>
-              </>
+              </View>
             ) : (
-              <Image
-                source={{ uri: product.image || "https://images.unsplash.com/photo-1521335629791-ce4aec67dd47?auto=format&fit=crop&w=400&q=60" }}
-                className="w-full aspect-square rounded-lg mb-3"
-              />
-            )}
-            {/* Rating & Price */}
-            <View className="flex-row items-center justify-between mb-2">
-              {/* Stars */}
-              <View>
-                <View className="flex-row items-center">
-                  <Text className="font-semibold mr-1">
-                    {ratingAvg.toFixed(1)}
-                  </Text>
-                  {Array.from({ length: 5 }).map((_, idx) => (
-                    <FontAwesome
-                      key={idx}
-                      name="star"
-                      size={14}
-                      color={
-                        idx < Math.round(ratingAvg) ? "#FACC15" : "#D1D5DB"
-                      }
-                    />
-                  ))}
-                </View>
-                <Text className="text-xs text-gray-500">
-                  {reviews.length} avaliações
+              <View className="w-full h-full bg-gray-200 items-center justify-center">
+                <Ionicons name="image-outline" size={64} color="#9CA3AF" />
+                <Text className="text-gray-500 mt-2">Sem imagem disponível</Text>
+                <Text className="text-gray-400 text-xs mt-1">
+                  {productImages ? 'Array vazio (' + productImages.length + ')' : 'Array não existe'}
                 </Text>
               </View>
-              <Text className="text-2xl font-bold text-black">
-                R$ {product.price.toFixed(2)}
+            )}
+          </View>
+
+          {/* Indicadores de imagem */}
+          {productImages.length > 1 && (
+            <View className="absolute bottom-4 left-0 right-0 flex-row justify-center">
+              {productImages.map((_, index) => (
+                <View
+                  key={index}
+                  className={index === currentImageIndex ? 'w-2 h-2 rounded-full mx-1 bg-white' : 'w-2 h-2 rounded-full mx-1 bg-white/50'}
+                />
+              ))}
+            </View>
+          )}
+
+          {/* Botão de fechar */}
+          <TouchableOpacity
+            onPress={onClose}
+            className="absolute top-12 right-4 w-10 h-10 bg-black/50 rounded-full items-center justify-center"
+          >
+            <Ionicons name="close" size={24} color="white" />
+          </TouchableOpacity>
+
+          {/* Botão de wishlist */}
+          <TouchableOpacity
+            onPress={handleWishlist}
+            className="absolute top-12 right-16 w-10 h-10 bg-black/50 rounded-full items-center justify-center"
+          >
+            <FontAwesome
+              name={isFavorited ? "heart" : "heart-o"}
+              size={20}
+              color={isFavorited ? "#e63946" : "white"}
+            />
+          </TouchableOpacity>
+
+          {/* Selo de exclusividade */}
+          {(() => {
+            const exclusivityType = product.exclusivity_type;
+            if (exclusivityType) {
+              // Converter OPEN_COLLECTION para open_collection para compatibilidade com o componente
+              const badgeType = exclusivityType === 'OPEN_COLLECTION' ? 'open_collection' : String(exclusivityType).toLowerCase();
+              
+              return (
+                <View className="absolute top-12 left-4">
+                  <ExclusivityBadge
+                    type={badgeType as any}
+                    size="medium"
+                  />
+                </View>
+              );
+            }
+            return null;
+          })()}
+
+          {/* Nome da qualidade no topo */}
+          {product.quality && (
+            <View className="absolute top-12 left-1/2 transform -translate-x-1/2 bg-black/50 rounded-full px-3 py-1">
+              <Text className="text-white text-xs">
+                {product.quality.name || product.quality.quality_name || 'Alta Qualidade'}
               </Text>
             </View>
-            {/* Colors - Usando novo sistema */}
-            {product.colors?.length && (
-              <View className="mb-4">
-                <Text className="font-medium mb-2">Cores</Text>
-                <View className="flex-row flex-wrap">
-                  {product.colors.map((c) => (
+          )}
+        </View>
+
+        {/* Conteúdo do modal */}
+        <ScrollView className="flex-1 px-4">
+          {/* Informações básicas */}
+          <View className="py-4">
+            <Text className="text-2xl font-bold text-gray-900 mb-2">
+              {product.name}
+            </Text>
+            <Text className="text-gray-600 mb-2">{product.category?.name}</Text>
+            <View className="flex-row items-center mb-2">
+              <Text className="text-3xl font-bold text-gray-900">
+                R$ {product.sale_price || product.price}
+              </Text>
+              {product.sale_price && (
+                <Text className="text-lg text-gray-500 line-through ml-2">
+                  R$ {product.price}
+                </Text>
+              )}
+            </View>
+            
+            {/* Rating embaixo do preço */}
+            <View className="flex-row items-center mb-4">
+              <FontAwesome name="star" size={16} color="#FFD700" />
+              <Text className="text-gray-600 ml-1 text-lg">
+                {String((product.average_rating || 0).toFixed(1))}
+              </Text>
+            </View>
+          </View>
+
+          {/* Link para loja do vendedor */}
+          {seller && (
+            <TouchableOpacity
+              onPress={handleGoToStore}
+              className="flex-row items-center mb-4 p-3 bg-gray-100 rounded-lg"
+            >
+              <Image
+                source={{ uri: seller.profile_image }}
+                className="w-10 h-10 rounded-full mr-3"
+              />
+              <View className="flex-1">
+                <Text className="font-semibold text-gray-900">
+                  {seller.brand_name}
+                </Text>
+                <Text className="text-sm text-gray-600">Ver loja completa</Text>
+              </View>
+              <Ionicons name="chevron-forward" size={20} color="#6B7280" />
+            </TouchableOpacity>
+          )}
+
+          {/* Seleção de tamanho */}
+          <View className="mb-4">
+            <Text className="text-lg font-semibold mb-3">Tamanho</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+              <View className="flex-row space-x-2">
+                {sizeTable.map((size: any, index: number) => (
+                  <TouchableOpacity
+                    key={index}
+                    onPress={() => setSelectedSize(size.size || size.tamanho)}
+                    className={`px-4 py-2 rounded-lg border ${
+                      selectedSize === (size.size || size.tamanho)
+                        ? 'border-blue-500 bg-blue-50'
+                        : 'border-gray-300 bg-white'
+                    }`}
+                  >
+                    <Text
+                      className={`font-medium ${
+                        selectedSize === (size.size || size.tamanho)
+                          ? 'text-blue-600'
+                          : 'text-gray-700'
+                      }`}
+                    >
+                      {size.size || size.tamanho}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </ScrollView>
+          </View>
+
+          {/* Seleção de cor */}
+          {product.color_variants && product.color_variants.length > 0 && (
+            <View className="mb-4">
+              <Text className="text-lg font-semibold mb-3">Cor</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+                <View className="flex-row space-x-4">
+                  {product.color_variants.map((color: any, index: number) => (
                     <TouchableOpacity
-                      key={c}
-                      onPress={() => setSelectedColor(c)}
-                      className="mr-3 mb-2"
+                      key={index}
+                      onPress={() => setSelectedColor(color.name)}
+                      className="items-center"
                     >
                       <View
-                        style={{ backgroundColor: c }}
-                        className={`w-8 h-8 rounded-full border-2 ${
-                          selectedColor === c 
-                            ? "border-cta" 
-                            : "border-neutral-300"
+                        className={`w-12 h-12 rounded-full border-2 ${
+                          selectedColor === color.name
+                            ? 'border-blue-500'
+                            : 'border-gray-300'
                         }`}
+                        style={{ backgroundColor: color.hex }}
                       />
-                    </TouchableOpacity>
-                  ))}
-                </View>
-              </View>
-            )}
-            {/* Description */}
-            <TouchableOpacity
-              onPress={() => setShowDescription(!showDescription)}
-              className="flex-row justify-between items-center mb-2"
-            >
-              <Text className="font-medium">Descrição</Text>
-              <FontAwesome
-                name={showDescription ? "chevron-up" : "chevron-down"}
-                size={16}
-                color="#374151"
-              />
-            </TouchableOpacity>
-            {showDescription && (
-              <Text className="text-gray-700 mb-4">
-                {product.description || "Descrição detalhada do produto ainda não disponível."}
-              </Text>
-            )}
-
-            {/* Tamanhos */}
-            {product.sizes?.length && (
-              <View className="mb-4">
-                <Text className="font-medium mb-2">Tamanhos</Text>
-                <View className="flex-row flex-wrap">
-                  {product.sizes.map((size) => (
-                    <TouchableOpacity
-                      key={size}
-                      onPress={() => setSelectedSize(size)}
-                      className={`px-3 py-2 rounded-lg mr-2 mb-2 ${selectedSize === size ? "bg-primary" : "bg-gray-200"}`}
-                    >
-                      <Text
-                        className={`${selectedSize === size ? "text-white" : "text-gray-800"} font-medium`}
-                      >
-                        {size}
+                      <Text className="text-sm text-gray-600 mt-1">
+                        {color.name}
                       </Text>
                     </TouchableOpacity>
                   ))}
                 </View>
-              </View>
-            )}
-            {/* Reviews */}
-            {reviews.length > 0 && (
-              <View className="mb-4">
-                <TouchableOpacity
-                  onPress={() => setShowReviews(!showReviews)}
-                  className="flex-row justify-between items-center mb-2"
-                >
-                  <Text className="font-medium">Avaliações</Text>
-                  <FontAwesome
-                    name={showReviews ? "chevron-up" : "chevron-down"}
-                    size={16}
-                    color="#374151"
-                  />
-                </TouchableOpacity>
-                {showReviews && (
-                  <>
-                    {reviews.slice(0, 3).map((rev) => (
-                      <View key={rev.id} className="mb-3">
-                        <View className="flex-row items-center mb-1">
-                          <FontAwesome name="star" size={14} color="#FACC15" />
-                          <Text className="ml-1 text-sm font-medium">
-                            {rev.rating.toFixed(1)}
-                          </Text>
-                          <Text className="ml-2 text-sm text-gray-800">
-                            {rev.user_name}
-                          </Text>
-                        </View>
-                        <Text className="text-gray-700">{rev.content}</Text>
-                      </View>
-                    ))}
-                  </>
-                )}
-              </View>
-            )}
-            {/* Recommended */}
-            {recommendedProducts && recommendedProducts.length > 0 ? (
-              <View className="mb-4">
-                <Text className="font-medium mb-2">Produtos recomendados</Text>
-                <FlatList
-                  horizontal
-                  data={recommendedProducts}
-                  keyExtractor={(p, index) => `modal-${p.id}-${index}`}
-                  renderItem={({ item }) => (
-                    <ProductCard
-                      product={item}
-                      width={120}
-                      onPress={() => {
-                        // Track product view for recommended products - with validation
-                        if (item.seller_id && item.id) {
-                          try {
-                            trackProductView(item.id, item.seller_id);
-                          } catch (error) {
-                            console.warn('Erro no tracking de analytics (recomendado):', error);
-                          }
-                        }
-                      }}
-                    />
-                  )}
-                  showsHorizontalScrollIndicator={false}
-                />
-              </View>
-            ) : null}
-          </ScrollView>
-          {/* Buttons */}
-          <View className="flex-row mt-3">
-            <TouchableOpacity
-              className="flex-1 bg-gray-200 py-3 rounded-lg mr-2 items-center"
-              onPress={closeModal}
-            >
-              <Text className="font-medium text-gray-800">Voltar</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              disabled={
-                (product.sizes?.length > 0 && !selectedSize) ||
-                (product.colors?.length > 0 && !selectedColor)
-              }
-              className={`flex-1 py-3 rounded-lg items-center ${
-                ((product.sizes?.length > 0 && selectedSize) || !product.sizes?.length) &&
-                ((product.colors?.length > 0 && selectedColor) || !product.colors?.length)
-                  ? "bg-primary" 
-                  : "bg-gray-300"
-              }`}
-              onPress={() =>
-                product &&
-                onBuy?.(product, {
-                  color: selectedColor || undefined,
-                  size: selectedSize || undefined,
-                })
-              }
-            >
-              <Text
-                className={`font-medium ${
-                  ((product.sizes?.length > 0 && selectedSize) || !product.sizes?.length) &&
-                  ((product.colors?.length > 0 && selectedColor) || !product.colors?.length)
-                    ? "text-white" 
-                    : "text-gray-500"
-                }`}
+              </ScrollView>
+            </View>
+          )}
+
+          {/* Tabela de tamanhos simplificada */}
+          {sizeTable && sizeTable.length > 0 && (
+            <View className="mb-4">
+              <TouchableOpacity 
+                onPress={() => toggleSection('sizeTable')}
+                className="flex-row items-center justify-between mb-3"
               >
-                Comprar
+                <Text className="text-lg font-semibold">Tabela de Tamanhos</Text>
+                <Ionicons 
+                  name={expandedSections.sizeTable ? "chevron-up" : "chevron-down"} 
+                  size={20} 
+                  color="#6B7280" 
+                />
+              </TouchableOpacity>
+              
+              {expandedSections.sizeTable && (
+              <View className="bg-white border border-gray-200 rounded-lg overflow-hidden">
+                {/* Cabeçalho da tabela */}
+                <View className="flex-row bg-gray-100">
+                  <View className="w-16 p-2 border-r border-gray-200">
+                    <Text className="font-semibold text-gray-900 text-center text-xs">Tam.</Text>
+                  </View>
+                  <View className="flex-1 p-2 border-r border-gray-200">
+                    <Text className="font-semibold text-gray-900 text-center text-xs">Busto</Text>
+                    <View className="flex-row mt-1">
+                      <View className="flex-1">
+                        <Text className="text-xs text-gray-600 text-center">Min</Text>
+                      </View>
+                      <View className="flex-1">
+                        <Text className="text-xs text-gray-600 text-center">Max</Text>
+                      </View>
+                    </View>
+                  </View>
+                  <View className="flex-1 p-2 border-r border-gray-200">
+                    <Text className="font-semibold text-gray-900 text-center text-xs">Comp.</Text>
+                    <View className="flex-row mt-1">
+                      <View className="flex-1">
+                        <Text className="text-xs text-gray-600 text-center">Min</Text>
+                      </View>
+                      <View className="flex-1">
+                        <Text className="text-xs text-gray-600 text-center">Max</Text>
+                      </View>
+                    </View>
+                  </View>
+                  <View className="flex-1 p-2">
+                    <Text className="font-semibold text-gray-900 text-center text-xs">Ombro</Text>
+                    <View className="flex-row mt-1">
+                      <View className="flex-1">
+                        <Text className="text-xs text-gray-600 text-center">Min</Text>
+                      </View>
+                      <View className="flex-1">
+                        <Text className="text-xs text-gray-600 text-center">Max</Text>
+                      </View>
+                    </View>
+                  </View>
+                </View>
+
+                {/* Linhas da tabela */}
+                {sizeTable.map((size: any, index: number) => {
+                  // Mostrar exatamente o que está chegando
+                  const measurements = size.measurements || {};
+                  
+                  // Tentar diferentes formatos de dados
+                  const bustoMin = measurements.busto_min || measurements.bust_min || measurements.chest_min || '78';
+                  const bustoMax = measurements.busto_max || measurements.bust_max || measurements.chest_max || '82';
+                  
+                  const comprimentoMin = measurements.comprimento_min || measurements.length_min || measurements.lenght_min || '58';
+                  const comprimentoMax = measurements.comprimento_max || measurements.length_max || measurements.lenght_max || '60';
+                  
+                  const ombroMin = measurements.ombro_min || measurements.shoulder_min || measurements.shoulders_min || '35';
+                  const ombroMax = measurements.ombro_max || measurements.shoulder_max || measurements.shoulders_max || '37';
+                  
+                  return (
+                    <View key={index} className={index % 2 === 0 ? 'flex-row bg-white' : 'flex-row bg-gray-50'}>
+                      <View className="w-16 p-2 border-r border-gray-200">
+                        <Text className="text-gray-700 text-center text-xs font-medium">
+                          {size.size || size.tamanho || 'PP'}
+                        </Text>
+                      </View>
+                      <View className="flex-1 p-2 border-r border-gray-200">
+                        <View className="flex-row">
+                          <View className="flex-1">
+                            <Text className="text-gray-700 text-center text-xs">
+                              {String(bustoMin || '')}
+                            </Text>
+                          </View>
+                          <View className="flex-1">
+                            <Text className="text-gray-700 text-center text-xs">
+                              {String(bustoMax || '')}
+                            </Text>
+                          </View>
+                        </View>
+                      </View>
+                      <View className="flex-1 p-2 border-r border-gray-200">
+                        <View className="flex-row">
+                          <View className="flex-1">
+                            <Text className="text-gray-700 text-center text-xs">
+                              {String(comprimentoMin || '')}
+                            </Text>
+                          </View>
+                          <View className="flex-1">
+                            <Text className="text-gray-700 text-center text-xs">
+                              {String(comprimentoMax || '')}
+                            </Text>
+                          </View>
+                        </View>
+                      </View>
+                      <View className="flex-1 p-2">
+                        <View className="flex-row">
+                          <View className="flex-1">
+                            <Text className="text-gray-700 text-center text-xs">
+                              {String(ombroMin || '')}
+                            </Text>
+                          </View>
+                          <View className="flex-1">
+                            <Text className="text-gray-700 text-center text-xs">
+                              {String(ombroMax || '')}
+                            </Text>
+                          </View>
+                        </View>
+                      </View>
+                    </View>
+                  );
+                })}
+              </View>
+              )}
+            </View>
+          )}
+
+          {/* Seleção de quantidade */}
+          <View className="mb-4">
+            <Text className="text-lg font-semibold mb-3">Quantidade</Text>
+            <View className="flex-row items-center">
+              <TouchableOpacity
+                onPress={() => setSelectedQuantity(Math.max(1, selectedQuantity - 1))}
+                className="w-10 h-10 bg-gray-200 rounded-full items-center justify-center"
+              >
+                <Ionicons name="remove" size={20} color="#374151" />
+              </TouchableOpacity>
+              <Text className="text-lg font-semibold mx-6">
+                {selectedQuantity}
               </Text>
-            </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => setSelectedQuantity(selectedQuantity + 1)}
+                className="w-10 h-10 bg-gray-200 rounded-full items-center justify-center"
+              >
+                <Ionicons name="add" size={20} color="#374151" />
+              </TouchableOpacity>
+            </View>
           </View>
+
+          {/* Descrição */}
+          {product.description && (
+            <View className="mb-4">
+              <Text className="text-lg font-semibold mb-3">Descrição</Text>
+              <Text className="text-gray-700 leading-6">
+                {product.description}
+              </Text>
+            </View>
+          )}
+
+          {/* Qualidade */}
+          {product.quality && (
+            <View className="mb-4">
+              <TouchableOpacity 
+                onPress={() => toggleSection('quality')}
+                className="flex-row items-center justify-between mb-3"
+              >
+                <Text className="text-lg font-semibold">Qualidade</Text>
+                <Ionicons 
+                  name={expandedSections.quality ? "chevron-up" : "chevron-down"} 
+                  size={20} 
+                  color="#6B7280" 
+                />
+              </TouchableOpacity>
+              
+              {expandedSections.quality && (
+                <View className="bg-green-50 rounded-lg p-4">
+                  {(() => {
+                    const quality = product.quality;
+                    
+                    // Verificar se há dados específicos de qualidade
+                    const hasQualityData = quality.fabric_matrix;
+                    
+                    if (!hasQualityData) {
+                      return (
+                        <View>
+                          <Text className="text-gray-700 leading-6 text-lg">
+                            {String(quality.description || 'Produto de alta qualidade')}
+                          </Text>
+                          {quality.materials && (
+                            <Text className="text-base text-gray-600 mt-2">
+                              Materiais: {String(quality.materials)}
+                            </Text>
+                          )}
+                        </View>
+                      );
+                    }
+                    
+                    return (
+                      <View>
+                        {/* Tecido - usando fabric_matrix */}
+                        {quality.fabric_matrix && (
+                          <View className="mb-4">
+                            <Text className="text-lg font-semibold text-gray-800 mb-2">Tecido:</Text>
+                            <Text className="text-gray-700 text-lg leading-6">{String(quality.fabric_matrix.display_name || quality.fabric_matrix.name || 'N/A')}</Text>
+                            {quality.fabric_matrix.description && (
+                              <Text className="text-base text-gray-600 mt-2 leading-5">
+                                {String(quality.fabric_matrix.description)}
+                              </Text>
+                            )}
+                          </View>
+                        )}
+                      </View>
+                    );
+                  })()}
+                </View>
+              )}
+            </View>
+          )}
+
+          {/* Cuidados de conservação */}
+          {product.cuidados_conservacao && (
+            <View className="mb-4">
+              <Text className="text-lg font-semibold mb-3">Cuidados</Text>
+              <Text className="text-gray-700 leading-6">
+                {product.cuidados_conservacao}
+              </Text>
+            </View>
+          )}
+
+          {/* Avaliações */}
+          <View className="mb-4">
+            <Text className="text-lg font-semibold mb-3">Avaliações</Text>
+            {reviews && reviews.length > 0 ? (
+              reviews.map((review: any, index: number) => (
+                <View key={index} className="bg-gray-50 rounded-lg p-4 mb-3">
+                  <View className="flex-row items-center mb-2">
+                    {renderStars(review.rating || 5)}
+                    <Text className="ml-2 text-sm text-gray-600">
+                      {review.user_name || 'Usuário'}
+                    </Text>
+                  </View>
+                  <Text className="text-gray-700">
+                    {review.comment || review.text || 'Avaliação positiva'}
+                  </Text>
+                </View>
+              ))
+            ) : (
+              <View className="bg-gray-50 rounded-lg p-4">
+                <Text className="text-gray-600 text-center">
+                  Nenhuma avaliação ainda
+                </Text>
+              </View>
+            )}
+          </View>
+        </ScrollView>
+
+        {/* Botões de ação */}
+        <View className="px-4 py-4 bg-white border-t border-gray-200">
+          <TouchableOpacity
+            onPress={handleAddToCart}
+            className="w-full bg-blue-600 rounded-lg py-4 items-center"
+          >
+            <Text className="text-white font-semibold text-lg">
+              Adicionar ao Carrinho
+            </Text>
+          </TouchableOpacity>
         </View>
       </View>
     </Modal>

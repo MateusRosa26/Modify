@@ -1,6 +1,6 @@
 import { useMemo, useCallback, useState } from "react";
 import { useSellerAnalytics } from "./use-seller-analytics";
-import { useSellerProducts } from "./use-seller-products";
+import { useSellerProducts } from "@modify/hooks/products";
 import { useSellerOrders } from "./use-seller-orders";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "./use-auth";

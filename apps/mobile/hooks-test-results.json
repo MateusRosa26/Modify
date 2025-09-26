@@ -1,0 +1,1509 @@
+{
+  "timestamp": "2025-09-26T22:23:42.044Z",
+  "duration": 1157,
+  "tests": {
+    "allProducts": {
+      "success": true,
+      "count": 3,
+      "products": [
+        {
+          "id": "847fc204-e81a-4ab0-91bb-78eaddb403e1",
+          "name": "Vestido Floral Verão",
+          "description": "Vestido leve com estampa floral, perfeito para o verão",
+          "price": 129.9,
+          "sale_price": null,
+          "short_description": null,
+          "status": "ACTIVE",
+          "is_featured": false,
+          "sku": null,
+          "track_inventory": true,
+          "total_stock": 10,
+          "is_in_stock": true,
+          "gender": "FEMININO",
+          "views_count": 0,
+          "favorites_count": 0,
+          "sales_count": 0,
+          "exclusivity_type": "OPEN_COLLECTION",
+          "exclusivity_data": {},
+          "exclusivity_metadata": {},
+          "size_data": {},
+          "color_data": {
+            "colors": [
+              "branco",
+              "azul",
+              "rosa"
+            ]
+          },
+          "color_images": [],
+          "color_variants": [
+            {
+              "hex": "#FFFFFF",
+              "name": "branco",
+              "image": null
+            },
+            {
+              "hex": "#0066CC",
+              "name": "azul",
+              "image": null
+            },
+            {
+              "hex": "#FF69B4",
+              "name": "rosa",
+              "image": null
+            }
+          ],
+          "inventory_data": {},
+          "cuidados_conservacao": "Consulte as instruções de cuidado na descrição do produto",
+          "tipo_estampa": null,
+          "category_id": "b6523487-4f6d-4f55-8328-ec901a70be74",
+          "seller_id": "006c918b-31c2-4fe4-9a43-f605cbe8a6b8",
+          "subcategory_id": "96ce3404-d40e-4a87-8d2e-cc0ec7d3f79a",
+          "size_chart_id": "01af20e0-1d93-4219-9d3b-f3d0f97c6d4a",
+          "subcategory_size_chart_id": null,
+          "exclusivity_id": null,
+          "created_at": "2025-08-30T16:00:45.188976+00:00",
+          "updated_at": "2025-08-30T16:00:45.188976+00:00",
+          "published_at": "2025-09-25T09:43:31.094883+00:00",
+          "slug": null,
+          "category": {
+            "id": "b6523487-4f6d-4f55-8328-ec901a70be74",
+            "name": "Vestidos",
+            "slug": "vestidos",
+            "description": "Vestidos para todas as ocasiões"
+          },
+          "seller": {
+            "id": "006c918b-31c2-4fe4-9a43-f605cbe8a6b8",
+            "bio": "Especialista em upcycling e moda sustentável. Transformando peças vintage em criações únicas e modernas. Adiquirido xabalau shu plow cabralhaou ou sou nou flow cou low moy chow nai fai tai lai mui tai",
+            "brand_name": "Modify Upcycle Studio",
+            "total_orders": 0,
+            "profile_image": "https://picsum.photos/400/400?random=10",
+            "average_rating": 0
+          },
+          "sizeTable": {
+            "id": "01af20e0-1d93-4219-9d3b-f3d0f97c6d4a",
+            "name": "Tabela de Tamanhos - Vestidos",
+            "sizes": [
+              {
+                "size": "PP",
+                "measurements": "Busto 78-82cm, Cintura 60-64cm, Quadril 88-92cm"
+              },
+              {
+                "size": "P",
+                "measurements": "Busto 84-88cm, Cintura 66-70cm, Quadril 94-98cm"
+              },
+              {
+                "size": "M",
+                "measurements": "Busto 92-96cm, Cintura 74-78cm, Quadril 102-106cm"
+              },
+              {
+                "size": "G",
+                "measurements": "Busto 100-104cm, Cintura 82-86cm, Quadril 110-114cm"
+              },
+              {
+                "size": "GG",
+                "measurements": "Busto 107-111cm, Cintura 90-94cm, Quadril 117-121cm"
+              }
+            ],
+            "gender": "FEMININO"
+          },
+          "images": [
+            {
+              "id": "a895cb59-fb20-481b-9b56-90d1b6b93c92",
+              "image": "https://picsum.photos/600/800?random=24",
+              "order": 1,
+              "is_primary": true
+            }
+          ],
+          "inventory": [
+            {
+              "id": "a1a06c3e-719f-4468-b952-283a138edc4e",
+              "quantity": 5,
+              "is_active": true,
+              "size_name": "P",
+              "color_name": "branco",
+              "standard_colors": {
+                "name": "branco",
+                "hex_code": "#FFFFFF"
+              },
+              "available_quantity": 5
+            },
+            {
+              "id": "1e316342-b3ac-4df0-8555-107279b202a6",
+              "quantity": 5,
+              "is_active": true,
+              "size_name": "M",
+              "color_name": "azul",
+              "standard_colors": {
+                "name": "azul",
+                "hex_code": "#0066CC"
+              },
+              "available_quantity": 5
+            }
+          ],
+          "exclusivity": {
+            "id": "ce0118e2-188b-4075-8062-d444db6da5af",
+            "display_tag": "Drop Limitado",
+            "max_quantity": null,
+            "allow_restock": true,
+            "delivery_days": null,
+            "is_highlighted": true,
+            "exclusivity_type": "drop"
+          },
+          "quality": {
+            "id": "e86beb90-baca-47fe-95b4-a9ce99091150",
+            "is_verified": true,
+            "total_points": 5,
+            "fabric_matrix": {
+              "id": "50233196-4911-4987-b8ec-11c3998b0483",
+              "name": "algodao_penteado",
+              "description": "Algodão mais macio e uniforme que o comum. Conforto melhor e menos bolinhas.",
+              "fabric_type": "natural",
+              "display_name": "Algodão Penteado"
+            },
+            "quality_levels": {
+              "id": "8ab603ed-6f9d-43bc-8121-d5d49a69abea",
+              "name": "alta_qualidade",
+              "description": "Fibras nobres e construção mais refinada (acabamento e ajuste mais cuidados)",
+              "display_name": "Alta Qualidade"
+            },
+            "grammage_points": 0.5,
+            "finishing_points": 1.5,
+            "performance_points": 1,
+            "construction_points": 2
+          }
+        },
+        {
+          "id": "02c9e8dd-7815-4b67-b73c-cb3749a12c83",
+          "name": "Vestido Upcycling Floral",
+          "description": "Vestido único criado a partir de tecidos vintage, com detalhes florais delicados. Cada peça é única e sustentável. Perfeito para eventos especiais.",
+          "price": 299,
+          "sale_price": 249,
+          "short_description": "Vestido vintage upcycled com detalhes florais",
+          "status": "ACTIVE",
+          "is_featured": true,
+          "sku": "PRD-1754432097.140569-3ecd9",
+          "track_inventory": true,
+          "total_stock": 10,
+          "is_in_stock": true,
+          "gender": "FEMININO",
+          "views_count": 45,
+          "favorites_count": 12,
+          "sales_count": 3,
+          "exclusivity_type": "OPEN_COLLECTION",
+          "exclusivity_data": {},
+          "exclusivity_metadata": {},
+          "size_data": {},
+          "color_data": {
+            "colors": [
+              "branco",
+              "azul",
+              "rosa"
+            ]
+          },
+          "color_images": [],
+          "color_variants": [
+            {
+              "hex": "#FFFFFF",
+              "name": "branco",
+              "image": null
+            },
+            {
+              "hex": "#0066CC",
+              "name": "azul",
+              "image": null
+            },
+            {
+              "hex": "#FF69B4",
+              "name": "rosa",
+              "image": null
+            }
+          ],
+          "inventory_data": {},
+          "cuidados_conservacao": "Consulte as instruções de cuidado na descrição do produto",
+          "tipo_estampa": null,
+          "category_id": "b6523487-4f6d-4f55-8328-ec901a70be74",
+          "seller_id": "006c918b-31c2-4fe4-9a43-f605cbe8a6b8",
+          "subcategory_id": "96ce3404-d40e-4a87-8d2e-cc0ec7d3f79a",
+          "size_chart_id": "01af20e0-1d93-4219-9d3b-f3d0f97c6d4a",
+          "subcategory_size_chart_id": null,
+          "exclusivity_id": null,
+          "created_at": "2025-08-05T22:14:57.140569+00:00",
+          "updated_at": "2025-08-05T22:14:57.140569+00:00",
+          "published_at": "2025-08-05T22:14:57.140569+00:00",
+          "slug": "vestido-upcycling-floral",
+          "category": {
+            "id": "b6523487-4f6d-4f55-8328-ec901a70be74",
+            "name": "Vestidos",
+            "slug": "vestidos",
+            "description": "Vestidos para todas as ocasiões"
+          },
+          "seller": {
+            "id": "006c918b-31c2-4fe4-9a43-f605cbe8a6b8",
+            "bio": "Especialista em upcycling e moda sustentável. Transformando peças vintage em criações únicas e modernas. Adiquirido xabalau shu plow cabralhaou ou sou nou flow cou low moy chow nai fai tai lai mui tai",
+            "brand_name": "Modify Upcycle Studio",
+            "total_orders": 0,
+            "profile_image": "https://picsum.photos/400/400?random=10",
+            "average_rating": 0
+          },
+          "sizeTable": {
+            "id": "01af20e0-1d93-4219-9d3b-f3d0f97c6d4a",
+            "name": "Tabela de Tamanhos - Vestidos",
+            "sizes": [
+              {
+                "size": "PP",
+                "measurements": "Busto 78-82cm, Cintura 60-64cm, Quadril 88-92cm"
+              },
+              {
+                "size": "P",
+                "measurements": "Busto 84-88cm, Cintura 66-70cm, Quadril 94-98cm"
+              },
+              {
+                "size": "M",
+                "measurements": "Busto 92-96cm, Cintura 74-78cm, Quadril 102-106cm"
+              },
+              {
+                "size": "G",
+                "measurements": "Busto 100-104cm, Cintura 82-86cm, Quadril 110-114cm"
+              },
+              {
+                "size": "GG",
+                "measurements": "Busto 107-111cm, Cintura 90-94cm, Quadril 117-121cm"
+              }
+            ],
+            "gender": "FEMININO"
+          },
+          "images": [
+            {
+              "id": "54df1656-81ac-4c62-a789-3a9713f0f5b8",
+              "image": "https://picsum.photos/600/800?random=25",
+              "order": 1,
+              "is_primary": true
+            }
+          ],
+          "inventory": [
+            {
+              "id": "db0f3083-8bb8-4e54-9bb5-aa8061f2874b",
+              "quantity": 5,
+              "is_active": true,
+              "size_name": "P",
+              "color_name": "branco",
+              "standard_colors": {
+                "name": "branco",
+                "hex_code": "#FFFFFF"
+              },
+              "available_quantity": 5
+            },
+            {
+              "id": "4b3fa8be-3bf4-4856-9721-f25b17fecedc",
+              "quantity": 5,
+              "is_active": true,
+              "size_name": "M",
+              "color_name": "azul",
+              "standard_colors": {
+                "name": "azul",
+                "hex_code": "#0066CC"
+              },
+              "available_quantity": 5
+            }
+          ],
+          "exclusivity": {
+            "id": "c33a0b6d-d7a9-4501-bb13-019c6605e278",
+            "display_tag": "Upcycling",
+            "max_quantity": null,
+            "allow_restock": true,
+            "delivery_days": null,
+            "is_highlighted": true,
+            "exclusivity_type": "upcycling"
+          },
+          "quality": {
+            "id": "0536632f-7aec-48fb-bcc2-2d4ec7a07437",
+            "is_verified": true,
+            "total_points": 5,
+            "fabric_matrix": {
+              "id": "50233196-4911-4987-b8ec-11c3998b0483",
+              "name": "algodao_penteado",
+              "description": "Algodão mais macio e uniforme que o comum. Conforto melhor e menos bolinhas.",
+              "fabric_type": "natural",
+              "display_name": "Algodão Penteado"
+            },
+            "quality_levels": {
+              "id": "8ab603ed-6f9d-43bc-8121-d5d49a69abea",
+              "name": "alta_qualidade",
+              "description": "Fibras nobres e construção mais refinada (acabamento e ajuste mais cuidados)",
+              "display_name": "Alta Qualidade"
+            },
+            "grammage_points": 0.5,
+            "finishing_points": 1.5,
+            "performance_points": 1,
+            "construction_points": 2
+          }
+        },
+        {
+          "id": "dc10a8e5-1007-4c52-805c-adff4a5b168e",
+          "name": "Camiseta Básica Algodão",
+          "description": "Camiseta básica feita de 100% algodão orgânico, sustentável e confortável",
+          "price": 89.9,
+          "sale_price": null,
+          "short_description": null,
+          "status": "ACTIVE",
+          "is_featured": false,
+          "sku": null,
+          "track_inventory": true,
+          "total_stock": 24,
+          "is_in_stock": true,
+          "gender": "UNISEX",
+          "views_count": 0,
+          "favorites_count": 0,
+          "sales_count": 0,
+          "exclusivity_type": "OPEN_COLLECTION",
+          "exclusivity_data": {},
+          "exclusivity_metadata": {},
+          "size_data": {},
+          "color_data": {
+            "colors": [
+              "branco",
+              "preto",
+              "azul"
+            ]
+          },
+          "color_images": [],
+          "color_variants": [
+            {
+              "hex": "#FFFFFF",
+              "name": "branco",
+              "image": null
+            },
+            {
+              "hex": "#000000",
+              "name": "preto",
+              "image": null
+            },
+            {
+              "hex": "#0066CC",
+              "name": "azul",
+              "image": null
+            }
+          ],
+          "inventory_data": {},
+          "cuidados_conservacao": "Consulte as instruções de cuidado na descrição do produto",
+          "tipo_estampa": null,
+          "category_id": "4374c08b-b0fe-4e09-8e47-e6ceecdd6054",
+          "seller_id": "006c918b-31c2-4fe4-9a43-f605cbe8a6b8",
+          "subcategory_id": "b1155472-e04e-4a7f-8790-bb75a2efe664",
+          "size_chart_id": "1a2b2657-5109-461f-825f-58f48488dc37",
+          "subcategory_size_chart_id": null,
+          "exclusivity_id": null,
+          "created_at": "2025-08-30T16:00:38.097726+00:00",
+          "updated_at": "2025-08-30T16:00:38.097726+00:00",
+          "published_at": "2025-09-25T09:43:31.094883+00:00",
+          "slug": null,
+          "category": {
+            "id": "4374c08b-b0fe-4e09-8e47-e6ceecdd6054",
+            "name": "Camisetas e Tops",
+            "slug": "camisetas-tops",
+            "description": "Camisetas básicas e estampadas"
+          },
+          "seller": {
+            "id": "006c918b-31c2-4fe4-9a43-f605cbe8a6b8",
+            "bio": "Especialista em upcycling e moda sustentável. Transformando peças vintage em criações únicas e modernas. Adiquirido xabalau shu plow cabralhaou ou sou nou flow cou low moy chow nai fai tai lai mui tai",
+            "brand_name": "Modify Upcycle Studio",
+            "total_orders": 0,
+            "profile_image": "https://picsum.photos/400/400?random=10",
+            "average_rating": 0
+          },
+          "sizeTable": {
+            "id": "1a2b2657-5109-461f-825f-58f48488dc37",
+            "name": "Tabela de Tamanhos - Camisetas e Tops (Unissex)",
+            "sizes": [
+              {
+                "size": "PP",
+                "measurements": "Torax 80-84cm, Comprimento 70-72cm, Ombro a Ombro 42-44cm"
+              },
+              {
+                "size": "P",
+                "measurements": "Torax 88-92cm, Comprimento 72-74cm, Ombro a Ombro 44-46cm"
+              },
+              {
+                "size": "M",
+                "measurements": "Torax 96-100cm, Comprimento 74-76cm, Ombro a Ombro 46-48cm"
+              },
+              {
+                "size": "G",
+                "measurements": "Torax 104-108cm, Comprimento 76-78cm, Ombro a Ombro 48-50cm"
+              },
+              {
+                "size": "GG",
+                "measurements": "Torax 112-116cm, Comprimento 78-80cm, Ombro a Ombro 50-52cm"
+              },
+              {
+                "size": "XG",
+                "measurements": "Torax 120-124cm, Comprimento 80-82cm, Ombro a Ombro 52-54cm"
+              }
+            ],
+            "gender": "UNISEX"
+          },
+          "images": [
+            {
+              "id": "8df220de-9e76-4a1a-a972-3c44d526d96b",
+              "image": "https://picsum.photos/600/800?random=21",
+              "order": 1,
+              "is_primary": true
+            }
+          ],
+          "inventory": [
+            {
+              "id": "2e3ae9a4-4d0f-4ceb-9200-d956b4b9ac0d",
+              "quantity": 8,
+              "is_active": true,
+              "size_name": "P",
+              "color_name": "branco",
+              "standard_colors": {
+                "name": "branco",
+                "hex_code": "#FFFFFF"
+              },
+              "available_quantity": 8
+            },
+            {
+              "id": "4d14db88-96c9-4f17-866a-87950dc449a2",
+              "quantity": 8,
+              "is_active": true,
+              "size_name": "M",
+              "color_name": "preto",
+              "standard_colors": {
+                "name": "preto",
+                "hex_code": "#000000"
+              },
+              "available_quantity": 8
+            },
+            {
+              "id": "fd72d0a6-7ad4-44ef-83ca-d42bbbf146c5",
+              "quantity": 8,
+              "is_active": true,
+              "size_name": "G",
+              "color_name": "azul",
+              "standard_colors": {
+                "name": "azul",
+                "hex_code": "#0066CC"
+              },
+              "available_quantity": 8
+            }
+          ],
+          "exclusivity": {
+            "id": "4ea59916-746c-4e29-975e-651cbffb6a3a",
+            "display_tag": "Coleção Aberta",
+            "max_quantity": null,
+            "allow_restock": true,
+            "delivery_days": null,
+            "is_highlighted": false,
+            "exclusivity_type": "open_collection"
+          },
+          "quality": {
+            "id": "55d744cf-8a3b-4181-9ffb-276313d63a35",
+            "is_verified": true,
+            "total_points": 4,
+            "fabric_matrix": {
+              "id": "cad6af26-6150-4b16-94ff-2d862387284d",
+              "name": "algodao_comum",
+              "description": "Confortável e respirável. Versátil para o uso diário. Pode amassar e encolher um pouco.",
+              "fabric_type": "natural",
+              "display_name": "Algodão Comum"
+            },
+            "quality_levels": {
+              "id": "e700715d-f321-4ed1-82a1-6de0546fb9a2",
+              "name": "qualidade",
+              "description": "Fibras naturais e misturas comuns do dia a dia, com bom custo-benefício",
+              "display_name": "Qualidade"
+            },
+            "grammage_points": 0.5,
+            "finishing_points": 1,
+            "performance_points": 1,
+            "construction_points": 1.5
+          }
+        }
+      ],
+      "error": null
+    },
+    "trendingProducts": {
+      "success": true,
+      "count": 2,
+      "products": [
+        {
+          "id": "02c9e8dd-7815-4b67-b73c-cb3749a12c83",
+          "name": "Vestido Upcycling Floral",
+          "price": 299,
+          "sale_price": 249,
+          "short_description": "Vestido vintage upcycled com detalhes florais",
+          "status": "ACTIVE",
+          "is_featured": true,
+          "seller_id": "006c918b-31c2-4fe4-9a43-f605cbe8a6b8",
+          "gender": "FEMININO",
+          "views_count": 45,
+          "favorites_count": 12,
+          "sales_count": 3,
+          "published_at": "2025-08-05T22:14:57.140569+00:00",
+          "slug": "vestido-upcycling-floral",
+          "category": {
+            "id": "b6523487-4f6d-4f55-8328-ec901a70be74",
+            "name": "Vestidos"
+          },
+          "seller": {
+            "id": "006c918b-31c2-4fe4-9a43-f605cbe8a6b8",
+            "brand_name": "Modify Upcycle Studio"
+          },
+          "images": [
+            {
+              "id": "54df1656-81ac-4c62-a789-3a9713f0f5b8",
+              "image": "https://picsum.photos/600/800?random=25",
+              "is_primary": true
+            }
+          ],
+          "inventory": [
+            {
+              "id": "db0f3083-8bb8-4e54-9bb5-aa8061f2874b",
+              "is_active": true,
+              "size_name": "P",
+              "color_name": "branco",
+              "available_quantity": 5
+            },
+            {
+              "id": "4b3fa8be-3bf4-4856-9721-f25b17fecedc",
+              "is_active": true,
+              "size_name": "M",
+              "color_name": "azul",
+              "available_quantity": 5
+            }
+          ],
+          "exclusivity": {
+            "id": "c33a0b6d-d7a9-4501-bb13-019c6605e278",
+            "display_tag": "Upcycling",
+            "exclusivity_type": "upcycling"
+          }
+        },
+        {
+          "id": "8a90db2b-1a75-4426-b527-7a000a01800e",
+          "name": "Blusa Vintage Anos 90",
+          "price": 189,
+          "sale_price": 0,
+          "short_description": "Blusa vintage autêntica dos anos 90",
+          "status": "ACTIVE",
+          "is_featured": false,
+          "seller_id": "006c918b-31c2-4fe4-9a43-f605cbe8a6b8",
+          "gender": "FEMININO",
+          "views_count": 32,
+          "favorites_count": 8,
+          "sales_count": 2,
+          "published_at": "2025-08-05T22:14:57.140569+00:00",
+          "slug": "blusa-vintage-anos-90",
+          "category": {
+            "id": "a12109da-7b9c-48eb-988c-6416de400765",
+            "name": "Blusas e Camisas"
+          },
+          "seller": {
+            "id": "006c918b-31c2-4fe4-9a43-f605cbe8a6b8",
+            "brand_name": "Modify Upcycle Studio"
+          },
+          "images": [
+            {
+              "id": "34c86367-7dec-4588-a91a-b77b422d613f",
+              "image": "https://picsum.photos/600/800?random=20",
+              "is_primary": true
+            }
+          ],
+          "inventory": [
+            {
+              "id": "75ef38d4-e571-4e98-8ad1-1cb586a2937d",
+              "is_active": true,
+              "size_name": "P",
+              "color_name": "bege",
+              "available_quantity": 6
+            },
+            {
+              "id": "ecdc49d4-bb36-4245-a89a-d06eb2f012a0",
+              "is_active": true,
+              "size_name": "M",
+              "color_name": "caramelo",
+              "available_quantity": 6
+            },
+            {
+              "id": "badf71df-a7a0-4cf6-a643-cac9bcb61651",
+              "is_active": true,
+              "size_name": "G",
+              "color_name": "branco",
+              "available_quantity": 6
+            }
+          ],
+          "exclusivity": {
+            "id": "922b9e5d-dcb7-42d0-96f5-7f9975e7dbe4",
+            "display_tag": "Peça Única",
+            "exclusivity_type": "unique_piece"
+          }
+        }
+      ],
+      "error": null
+    },
+    "newProducts": {
+      "success": true,
+      "count": 2,
+      "products": [
+        {
+          "id": "847fc204-e81a-4ab0-91bb-78eaddb403e1",
+          "name": "Vestido Floral Verão",
+          "price": 129.9,
+          "sale_price": null,
+          "short_description": null,
+          "status": "ACTIVE",
+          "is_featured": false,
+          "seller_id": "006c918b-31c2-4fe4-9a43-f605cbe8a6b8",
+          "gender": "FEMININO",
+          "created_at": "2025-08-30T16:00:45.188976+00:00",
+          "published_at": "2025-09-25T09:43:31.094883+00:00",
+          "slug": null,
+          "category": {
+            "id": "b6523487-4f6d-4f55-8328-ec901a70be74",
+            "name": "Vestidos"
+          },
+          "seller": {
+            "id": "006c918b-31c2-4fe4-9a43-f605cbe8a6b8",
+            "brand_name": "Modify Upcycle Studio"
+          },
+          "images": [
+            {
+              "id": "a895cb59-fb20-481b-9b56-90d1b6b93c92",
+              "image": "https://picsum.photos/600/800?random=24",
+              "is_primary": true
+            }
+          ],
+          "inventory": [
+            {
+              "id": "a1a06c3e-719f-4468-b952-283a138edc4e",
+              "is_active": true,
+              "size_name": "P",
+              "color_name": "branco",
+              "available_quantity": 5
+            },
+            {
+              "id": "1e316342-b3ac-4df0-8555-107279b202a6",
+              "is_active": true,
+              "size_name": "M",
+              "color_name": "azul",
+              "available_quantity": 5
+            }
+          ],
+          "exclusivity": {
+            "id": "ce0118e2-188b-4075-8062-d444db6da5af",
+            "display_tag": "Drop Limitado",
+            "exclusivity_type": "drop"
+          }
+        },
+        {
+          "id": "58bc2540-e289-416e-b330-1ade6678fd09",
+          "name": "Jaqueta Denim Vintage",
+          "price": 199.9,
+          "sale_price": null,
+          "short_description": null,
+          "status": "ACTIVE",
+          "is_featured": false,
+          "seller_id": "006c918b-31c2-4fe4-9a43-f605cbe8a6b8",
+          "gender": "UNISEX",
+          "created_at": "2025-08-30T16:00:45.188976+00:00",
+          "published_at": "2025-09-25T09:43:31.094883+00:00",
+          "slug": null,
+          "category": {
+            "id": "96bc8b46-7aeb-42d4-876f-bed3283e54e2",
+            "name": "Casacos e Jaquetas"
+          },
+          "seller": {
+            "id": "006c918b-31c2-4fe4-9a43-f605cbe8a6b8",
+            "brand_name": "Modify Upcycle Studio"
+          },
+          "images": [
+            {
+              "id": "bc56fce8-9790-40c2-ae9e-60a341b33fa8",
+              "image": "https://picsum.photos/600/800?random=23",
+              "is_primary": true
+            }
+          ],
+          "inventory": [
+            {
+              "id": "5180ba95-d9c8-4c83-9536-7bbb7250d36c",
+              "is_active": true,
+              "size_name": "P",
+              "color_name": "azul",
+              "available_quantity": 4
+            },
+            {
+              "id": "115a9bed-504f-447c-9bf7-a316308b4fab",
+              "is_active": true,
+              "size_name": "M",
+              "color_name": "preto",
+              "available_quantity": 4
+            },
+            {
+              "id": "03bbabdf-8631-4468-a219-23665e22841f",
+              "is_active": true,
+              "size_name": "G",
+              "color_name": "branco",
+              "available_quantity": 4
+            }
+          ],
+          "exclusivity": {
+            "id": "5eb19693-a650-4dd7-ad72-1731125e3b10",
+            "display_tag": "Upcycling",
+            "exclusivity_type": "upcycling"
+          }
+        }
+      ],
+      "error": null
+    },
+    "productQuality": {
+      "success": true,
+      "count": 2,
+      "qualityData": [
+        {
+          "id": "e86beb90-baca-47fe-95b4-a9ce99091150",
+          "product_id": "847fc204-e81a-4ab0-91bb-78eaddb403e1",
+          "finishing_points": 1.5,
+          "performance_points": 1,
+          "construction_points": 2,
+          "grammage_points": 0.5,
+          "total_points": 5,
+          "quality_levels": {
+            "id": "8ab603ed-6f9d-43bc-8121-d5d49a69abea",
+            "name": "alta_qualidade",
+            "description": "Fibras nobres e construção mais refinada (acabamento e ajuste mais cuidados)",
+            "display_name": "Alta Qualidade"
+          },
+          "fabric_matrix": {
+            "id": "50233196-4911-4987-b8ec-11c3998b0483",
+            "name": "algodao_penteado",
+            "description": "Algodão mais macio e uniforme que o comum. Conforto melhor e menos bolinhas.",
+            "fabric_type": "natural",
+            "display_name": "Algodão Penteado"
+          }
+        },
+        {
+          "id": "0536632f-7aec-48fb-bcc2-2d4ec7a07437",
+          "product_id": "02c9e8dd-7815-4b67-b73c-cb3749a12c83",
+          "finishing_points": 1.5,
+          "performance_points": 1,
+          "construction_points": 2,
+          "grammage_points": 0.5,
+          "total_points": 5,
+          "quality_levels": {
+            "id": "8ab603ed-6f9d-43bc-8121-d5d49a69abea",
+            "name": "alta_qualidade",
+            "description": "Fibras nobres e construção mais refinada (acabamento e ajuste mais cuidados)",
+            "display_name": "Alta Qualidade"
+          },
+          "fabric_matrix": {
+            "id": "50233196-4911-4987-b8ec-11c3998b0483",
+            "name": "algodao_penteado",
+            "description": "Algodão mais macio e uniforme que o comum. Conforto melhor e menos bolinhas.",
+            "fabric_type": "natural",
+            "display_name": "Algodão Penteado"
+          }
+        }
+      ],
+      "qualityLevels": [
+        {
+          "id": "089ebd55-662a-4c66-914e-36dcdb4ffcbb",
+          "name": "basico",
+          "display_name": "Básico",
+          "description": "Fibras sintéticas ou básicas focados em preço e praticidade",
+          "is_active": true,
+          "created_at": "2025-09-25T15:33:47.598611+00:00",
+          "updated_at": "2025-09-25T15:33:47.598611+00:00"
+        },
+        {
+          "id": "e700715d-f321-4ed1-82a1-6de0546fb9a2",
+          "name": "qualidade",
+          "display_name": "Qualidade",
+          "description": "Fibras naturais e misturas comuns do dia a dia, com bom custo-benefício",
+          "is_active": true,
+          "created_at": "2025-09-25T15:33:47.598611+00:00",
+          "updated_at": "2025-09-25T15:33:47.598611+00:00"
+        },
+        {
+          "id": "f0bad0bd-6e0d-4b34-8ab1-7d9ea506f74c",
+          "name": "premium",
+          "display_name": "Premium",
+          "description": "Melhor toque e caimento, com materiais superiores e maior estabilidade/durabilidade",
+          "is_active": true,
+          "created_at": "2025-09-25T15:33:47.598611+00:00",
+          "updated_at": "2025-09-25T15:33:47.598611+00:00"
+        },
+        {
+          "id": "8ab603ed-6f9d-43bc-8121-d5d49a69abea",
+          "name": "alta_qualidade",
+          "display_name": "Alta Qualidade",
+          "description": "Fibras nobres e construção mais refinada (acabamento e ajuste mais cuidados)",
+          "is_active": true,
+          "created_at": "2025-09-25T15:33:47.598611+00:00",
+          "updated_at": "2025-09-25T15:33:47.598611+00:00"
+        },
+        {
+          "id": "753ec84b-02a4-490e-81fe-44740fad6c94",
+          "name": "luxo",
+          "display_name": "Luxo",
+          "description": "Materiais raros e/ou alfaiataria de alto padrão; exclusividade e acabamento excepcional",
+          "is_active": true,
+          "created_at": "2025-09-25T15:33:47.598611+00:00",
+          "updated_at": "2025-09-25T15:33:47.598611+00:00"
+        }
+      ],
+      "fabrics": [
+        {
+          "id": "4a060429-c93a-47e3-a1d8-9dfd64e8df49",
+          "name": "poliester",
+          "display_name": "Poliéster",
+          "description": "Resistente, não amassa e seca rápido. Menos respirável. Ótimo para peças do dia a dia.",
+          "quality_level_id": "089ebd55-662a-4c66-914e-36dcdb4ffcbb",
+          "fabric_type": "synthetic",
+          "has_grammage": false,
+          "is_active": true,
+          "created_at": "2025-09-25T15:34:39.000128+00:00",
+          "updated_at": "2025-09-25T15:34:39.000128+00:00"
+        },
+        {
+          "id": "426e3701-a3eb-4634-aabe-acc83703fbc5",
+          "name": "couro_sintetico",
+          "display_name": "Couro Sintético",
+          "description": "Visual de couro por menor preço. Fácil de limpar, esquenta mais e respira menos que o couro natural.",
+          "quality_level_id": "089ebd55-662a-4c66-914e-36dcdb4ffcbb",
+          "fabric_type": "synthetic",
+          "has_grammage": false,
+          "is_active": true,
+          "created_at": "2025-09-25T15:34:39.000128+00:00",
+          "updated_at": "2025-09-25T15:34:39.000128+00:00"
+        },
+        {
+          "id": "a5856014-7231-4ad0-ae1e-7a62948e14d4",
+          "name": "acrilico",
+          "display_name": "Acrílico",
+          "description": "\"Lã\" sintética: esquenta, é leve e barato. Pode formar bolinhas com o tempo.",
+          "quality_level_id": "089ebd55-662a-4c66-914e-36dcdb4ffcbb",
+          "fabric_type": "synthetic",
+          "has_grammage": false,
+          "is_active": true,
+          "created_at": "2025-09-25T15:34:39.000128+00:00",
+          "updated_at": "2025-09-25T15:34:39.000128+00:00"
+        },
+        {
+          "id": "25a48c08-4752-4ddd-b6be-697495f4ba3a",
+          "name": "polipropileno",
+          "display_name": "Polipropileno",
+          "description": "Superleve e seca muito rápido. Usado em segunda pele e peças térmicas.",
+          "quality_level_id": "089ebd55-662a-4c66-914e-36dcdb4ffcbb",
+          "fabric_type": "synthetic",
+          "has_grammage": false,
+          "is_active": true,
+          "created_at": "2025-09-25T15:34:39.000128+00:00",
+          "updated_at": "2025-09-25T15:34:39.000128+00:00"
+        },
+        {
+          "id": "cad6af26-6150-4b16-94ff-2d862387284d",
+          "name": "algodao_comum",
+          "display_name": "Algodão Comum",
+          "description": "Confortável e respirável. Versátil para o uso diário. Pode amassar e encolher um pouco.",
+          "quality_level_id": "089ebd55-662a-4c66-914e-36dcdb4ffcbb",
+          "fabric_type": "natural",
+          "has_grammage": false,
+          "is_active": true,
+          "created_at": "2025-09-25T15:34:39.000128+00:00",
+          "updated_at": "2025-09-25T15:34:39.000128+00:00"
+        },
+        {
+          "id": "31d94bc1-1019-4b00-b9ae-13071ec844ee",
+          "name": "acetato",
+          "display_name": "Acetato",
+          "description": "Toque macio e caimento bonito, com brilho discreto. Bom para peças mais arrumadas.",
+          "quality_level_id": "e700715d-f321-4ed1-82a1-6de0546fb9a2",
+          "fabric_type": "synthetic",
+          "has_grammage": false,
+          "is_active": true,
+          "created_at": "2025-09-25T15:34:39.000128+00:00",
+          "updated_at": "2025-09-25T15:34:39.000128+00:00"
+        },
+        {
+          "id": "50233196-4911-4987-b8ec-11c3998b0483",
+          "name": "algodao_penteado",
+          "display_name": "Algodão Penteado",
+          "description": "Algodão mais macio e uniforme que o comum. Conforto melhor e menos bolinhas.",
+          "quality_level_id": "e700715d-f321-4ed1-82a1-6de0546fb9a2",
+          "fabric_type": "natural",
+          "has_grammage": false,
+          "is_active": true,
+          "created_at": "2025-09-25T15:34:39.000128+00:00",
+          "updated_at": "2025-09-25T15:34:39.000128+00:00"
+        },
+        {
+          "id": "926ca182-55b4-4109-ba10-98dbff707ec0",
+          "name": "viscose",
+          "display_name": "Viscose",
+          "description": "Leve, fresca e com caimento fluido. Ideal para clima quente.",
+          "quality_level_id": "e700715d-f321-4ed1-82a1-6de0546fb9a2",
+          "fabric_type": "synthetic",
+          "has_grammage": false,
+          "is_active": true,
+          "created_at": "2025-09-25T15:34:39.000128+00:00",
+          "updated_at": "2025-09-25T15:34:39.000128+00:00"
+        },
+        {
+          "id": "6a0d3486-cffe-439c-81f5-6a94ee8e7269",
+          "name": "poliamida",
+          "display_name": "Poliamida",
+          "description": "Leve, resistente e de secagem rápida. Comum em moda esportiva e lingerie.",
+          "quality_level_id": "e700715d-f321-4ed1-82a1-6de0546fb9a2",
+          "fabric_type": "synthetic",
+          "has_grammage": false,
+          "is_active": true,
+          "created_at": "2025-09-25T15:34:39.000128+00:00",
+          "updated_at": "2025-09-25T15:34:39.000128+00:00"
+        },
+        {
+          "id": "b00c95a8-c380-4ad8-9bba-11cdd0fa3f20",
+          "name": "la_comum",
+          "display_name": "Lã Comum",
+          "description": "Esquenta bem e é clássica no frio. Pode pinicar em peles sensíveis.",
+          "quality_level_id": "e700715d-f321-4ed1-82a1-6de0546fb9a2",
+          "fabric_type": "natural",
+          "has_grammage": false,
+          "is_active": true,
+          "created_at": "2025-09-25T15:34:39.000128+00:00",
+          "updated_at": "2025-09-25T15:34:39.000128+00:00"
+        }
+      ],
+      "error": null
+    },
+    "tableStructure": {
+      "products": {
+        "exists": true,
+        "error": null,
+        "sampleData": {
+          "id": "847fc204-e81a-4ab0-91bb-78eaddb403e1",
+          "name": "Vestido Floral Verão",
+          "description": "Vestido leve com estampa floral, perfeito para o verão",
+          "price": 129.9,
+          "created_at": "2025-08-30T16:00:45.188976+00:00",
+          "updated_at": "2025-08-30T16:00:45.188976+00:00",
+          "sku": null,
+          "slug": null,
+          "short_description": null,
+          "seller_id": "006c918b-31c2-4fe4-9a43-f605cbe8a6b8",
+          "category_id": "b6523487-4f6d-4f55-8328-ec901a70be74",
+          "sale_price": null,
+          "stock_quantity": 0,
+          "track_inventory": true,
+          "status": "ACTIVE",
+          "is_featured": false,
+          "views_count": 0,
+          "sales_count": 0,
+          "favorites_count": 0,
+          "published_at": "2025-09-25T09:43:31.094883+00:00",
+          "gender": "FEMININO",
+          "cuidados_conservacao": "Consulte as instruções de cuidado na descrição do produto",
+          "tipo_estampa": null,
+          "subcategory_id": "96ce3404-d40e-4a87-8d2e-cc0ec7d3f79a",
+          "size_data": {},
+          "size_chart_id": "01af20e0-1d93-4219-9d3b-f3d0f97c6d4a",
+          "subcategory_size_chart_id": null,
+          "color_data": {
+            "colors": [
+              "branco",
+              "azul",
+              "rosa"
+            ]
+          },
+          "color_images": [],
+          "color_variants": [
+            {
+              "hex": "#FFFFFF",
+              "name": "branco",
+              "image": null
+            },
+            {
+              "hex": "#0066CC",
+              "name": "azul",
+              "image": null
+            },
+            {
+              "hex": "#FF69B4",
+              "name": "rosa",
+              "image": null
+            }
+          ],
+          "inventory_data": {},
+          "exclusivity_type": "OPEN_COLLECTION",
+          "exclusivity_data": {},
+          "exclusivity_metadata": {},
+          "total_stock": 10,
+          "is_in_stock": true,
+          "exclusivity_id": null
+        },
+        "columns": [
+          "id",
+          "name",
+          "description",
+          "price",
+          "created_at",
+          "updated_at",
+          "sku",
+          "slug",
+          "short_description",
+          "seller_id",
+          "category_id",
+          "sale_price",
+          "stock_quantity",
+          "track_inventory",
+          "status",
+          "is_featured",
+          "views_count",
+          "sales_count",
+          "favorites_count",
+          "published_at",
+          "gender",
+          "cuidados_conservacao",
+          "tipo_estampa",
+          "subcategory_id",
+          "size_data",
+          "size_chart_id",
+          "subcategory_size_chart_id",
+          "color_data",
+          "color_images",
+          "color_variants",
+          "inventory_data",
+          "exclusivity_type",
+          "exclusivity_data",
+          "exclusivity_metadata",
+          "total_stock",
+          "is_in_stock",
+          "exclusivity_id"
+        ]
+      },
+      "product_categories": {
+        "exists": true,
+        "error": null,
+        "sampleData": {
+          "id": "c37b637e-6fe6-4b4c-9d55-14cee8c48dae",
+          "name": "Calças",
+          "slug": "calcas",
+          "description": "Calças jeans, sociais e casuais",
+          "gender": "UNISEX",
+          "icon": "👖",
+          "color": "#8B5CF6",
+          "background_color": "bg-purple-50 border-purple-200",
+          "sort_order": 3,
+          "is_active": true,
+          "created_at": "2025-09-21T19:26:24.623309+00:00",
+          "updated_at": "2025-09-21T19:26:24.623309+00:00"
+        },
+        "columns": [
+          "id",
+          "name",
+          "slug",
+          "description",
+          "gender",
+          "icon",
+          "color",
+          "background_color",
+          "sort_order",
+          "is_active",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "seller_profiles": {
+        "exists": true,
+        "error": null,
+        "sampleData": {
+          "id": "006c918b-31c2-4fe4-9a43-f605cbe8a6b8",
+          "user_id": "06608728-c005-42cc-855d-77795d77f2b9",
+          "brand_name": "Modify Upcycle Studio",
+          "bio": "Especialista em upcycling e moda sustentável. Transformando peças vintage em criações únicas e modernas. Adiquirido xabalau shu plow cabralhaou ou sou nou flow cou low moy chow nai fai tai lai mui tai",
+          "specializations": [
+            "upcycling",
+            "vintage",
+            "sustainable_fashion",
+            "custom_design"
+          ],
+          "experience_level": "EXPERIENCED",
+          "years_of_experience": 5,
+          "education": "Design de Moda - Universidade de São Paulo",
+          "certifications": [],
+          "awards": [],
+          "profile_image": "https://picsum.photos/400/400?random=10",
+          "portfolio_images": [],
+          "website_url": null,
+          "instagram_handle": null,
+          "min_price_range": null,
+          "max_price_range": null,
+          "accepts_custom_orders": true,
+          "accepts_upcycling": false,
+          "lead_time_days": 14,
+          "total_orders": 0,
+          "completed_orders": 0,
+          "average_rating": 0,
+          "total_reviews": 0,
+          "is_verified": false,
+          "is_active": true,
+          "is_accepting_orders": true,
+          "verification_date": null,
+          "created_at": "2025-08-05T22:14:57.140569+00:00",
+          "updated_at": "2025-09-15T16:21:25.428+00:00",
+          "category_key": null,
+          "cover_image": "https://picsum.photos/800/400?random=11",
+          "tipo_vendedor": "PESSOA_JURIDICA",
+          "cpf": null,
+          "cnpj": "12.345.678/0001-90",
+          "endereco_completo": null,
+          "cep": null,
+          "profile_image_webp": null,
+          "cover_image_webp": null,
+          "profile_image_thumbnails": {},
+          "cover_image_thumbnails": {}
+        },
+        "columns": [
+          "id",
+          "user_id",
+          "brand_name",
+          "bio",
+          "specializations",
+          "experience_level",
+          "years_of_experience",
+          "education",
+          "certifications",
+          "awards",
+          "profile_image",
+          "portfolio_images",
+          "website_url",
+          "instagram_handle",
+          "min_price_range",
+          "max_price_range",
+          "accepts_custom_orders",
+          "accepts_upcycling",
+          "lead_time_days",
+          "total_orders",
+          "completed_orders",
+          "average_rating",
+          "total_reviews",
+          "is_verified",
+          "is_active",
+          "is_accepting_orders",
+          "verification_date",
+          "created_at",
+          "updated_at",
+          "category_key",
+          "cover_image",
+          "tipo_vendedor",
+          "cpf",
+          "cnpj",
+          "endereco_completo",
+          "cep",
+          "profile_image_webp",
+          "cover_image_webp",
+          "profile_image_thumbnails",
+          "cover_image_thumbnails"
+        ]
+      },
+      "product_images": {
+        "exists": true,
+        "error": null,
+        "sampleData": {
+          "id": "54df1656-81ac-4c62-a789-3a9713f0f5b8",
+          "product_id": "02c9e8dd-7815-4b67-b73c-cb3749a12c83",
+          "image": "https://picsum.photos/600/800?random=25",
+          "image_type": "MAIN",
+          "alt_text": "Vestido Upcycling Floral",
+          "caption": null,
+          "order": 1,
+          "is_primary": true,
+          "width": null,
+          "height": null,
+          "file_size": null,
+          "created_at": "2025-09-01T19:47:23.440211+00:00",
+          "updated_at": "2025-09-01T19:47:23.440211+00:00",
+          "webp_url": null,
+          "thumbnail_urls": {},
+          "compression_ratio": null,
+          "file_hash": null,
+          "security_hash": null
+        },
+        "columns": [
+          "id",
+          "product_id",
+          "image",
+          "image_type",
+          "alt_text",
+          "caption",
+          "order",
+          "is_primary",
+          "width",
+          "height",
+          "file_size",
+          "created_at",
+          "updated_at",
+          "webp_url",
+          "thumbnail_urls",
+          "compression_ratio",
+          "file_hash",
+          "security_hash"
+        ]
+      },
+      "product_inventory": {
+        "exists": true,
+        "error": null,
+        "sampleData": {
+          "id": "db0f3083-8bb8-4e54-9bb5-aa8061f2874b",
+          "product_id": "02c9e8dd-7815-4b67-b73c-cb3749a12c83",
+          "size_table_id": "01af20e0-1d93-4219-9d3b-f3d0f97c6d4a",
+          "subcategory_size_table_id": null,
+          "size_name": "P",
+          "standard_color_id": "39241265-86d3-4798-92a6-33501d0355a6",
+          "seller_custom_color_id": null,
+          "color_name": "branco",
+          "quantity": 5,
+          "reserved_quantity": 0,
+          "available_quantity": 5,
+          "is_active": true,
+          "created_at": "2025-09-26T17:42:22.207594+00:00",
+          "updated_at": "2025-09-26T17:42:22.207594+00:00"
+        },
+        "columns": [
+          "id",
+          "product_id",
+          "size_table_id",
+          "subcategory_size_table_id",
+          "size_name",
+          "standard_color_id",
+          "seller_custom_color_id",
+          "color_name",
+          "quantity",
+          "reserved_quantity",
+          "available_quantity",
+          "is_active",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "product_exclusivity": {
+        "exists": true,
+        "error": null,
+        "sampleData": {
+          "id": "c33a0b6d-d7a9-4501-bb13-019c6605e278",
+          "product_id": "02c9e8dd-7815-4b67-b73c-cb3749a12c83",
+          "exclusivity_type": "upcycling",
+          "display_tag": "Upcycling",
+          "is_highlighted": true,
+          "allow_restock": true,
+          "max_quantity": null,
+          "delivery_days": null,
+          "created_at": "2025-09-25T10:18:51.577412+00:00",
+          "updated_at": "2025-09-25T10:18:51.577412+00:00"
+        },
+        "columns": [
+          "id",
+          "product_id",
+          "exclusivity_type",
+          "display_tag",
+          "is_highlighted",
+          "allow_restock",
+          "max_quantity",
+          "delivery_days",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "quality_levels": {
+        "exists": true,
+        "error": null,
+        "sampleData": {
+          "id": "089ebd55-662a-4c66-914e-36dcdb4ffcbb",
+          "name": "basico",
+          "display_name": "Básico",
+          "description": "Fibras sintéticas ou básicas focados em preço e praticidade",
+          "is_active": true,
+          "created_at": "2025-09-25T15:33:47.598611+00:00",
+          "updated_at": "2025-09-25T15:33:47.598611+00:00"
+        },
+        "columns": [
+          "id",
+          "name",
+          "display_name",
+          "description",
+          "is_active",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "fabric_matrix": {
+        "exists": true,
+        "error": null,
+        "sampleData": {
+          "id": "4a060429-c93a-47e3-a1d8-9dfd64e8df49",
+          "name": "poliester",
+          "display_name": "Poliéster",
+          "description": "Resistente, não amassa e seca rápido. Menos respirável. Ótimo para peças do dia a dia.",
+          "quality_level_id": "089ebd55-662a-4c66-914e-36dcdb4ffcbb",
+          "fabric_type": "synthetic",
+          "has_grammage": false,
+          "is_active": true,
+          "created_at": "2025-09-25T15:34:39.000128+00:00",
+          "updated_at": "2025-09-25T15:34:39.000128+00:00"
+        },
+        "columns": [
+          "id",
+          "name",
+          "display_name",
+          "description",
+          "quality_level_id",
+          "fabric_type",
+          "has_grammage",
+          "is_active",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "product_quality": {
+        "exists": true,
+        "error": null,
+        "sampleData": {
+          "id": "e86beb90-baca-47fe-95b4-a9ce99091150",
+          "product_id": "847fc204-e81a-4ab0-91bb-78eaddb403e1",
+          "quality_level_id": "8ab603ed-6f9d-43bc-8121-d5d49a69abea",
+          "fabric_id": "50233196-4911-4987-b8ec-11c3998b0483",
+          "finishing_points": 1.5,
+          "performance_points": 1,
+          "construction_points": 2,
+          "grammage_points": 0.5,
+          "total_points": 5,
+          "is_verified": true,
+          "created_at": "2025-09-26T17:47:17.95268+00:00",
+          "updated_at": "2025-09-26T17:47:17.95268+00:00"
+        },
+        "columns": [
+          "id",
+          "product_id",
+          "quality_level_id",
+          "fabric_id",
+          "finishing_points",
+          "performance_points",
+          "construction_points",
+          "grammage_points",
+          "total_points",
+          "is_verified",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "category_size_tables": {
+        "exists": true,
+        "error": null,
+        "sampleData": {
+          "id": "2e8d9e0e-4c19-4214-884e-94155105ec29",
+          "category_id": "fa1d791c-8b96-4e7d-b4c8-2a94dba0c057",
+          "is_default": true,
+          "sort_order": 0,
+          "is_active": true,
+          "created_at": "2025-09-22T19:34:06.392679+00:00",
+          "updated_at": "2025-09-22T19:34:06.392679+00:00",
+          "created_by": null,
+          "gender": "UNISEX",
+          "sizes": [
+            {
+              "size": "BR 33",
+              "measurements": "Comprimento do pé 20.8-21.3cm"
+            },
+            {
+              "size": "BR 34",
+              "measurements": "Comprimento do pé 21.4-22cm"
+            },
+            {
+              "size": "BR 35",
+              "measurements": "Comprimento do pé 22.1-22.7cm"
+            },
+            {
+              "size": "BR 36",
+              "measurements": "Comprimento do pé 22.8-23.5cm"
+            },
+            {
+              "size": "BR 37",
+              "measurements": "Comprimento do pé 23.6-24.2cm"
+            },
+            {
+              "size": "BR 38",
+              "measurements": "Comprimento do pé 24.3-25cm"
+            },
+            {
+              "size": "BR 39",
+              "measurements": "Comprimento do pé 25.1-25.7cm"
+            },
+            {
+              "size": "BR 40",
+              "measurements": "Comprimento do pé 25.8-26.6cm"
+            },
+            {
+              "size": "BR 41",
+              "measurements": "Comprimento do pé 26.7-27.3cm"
+            },
+            {
+              "size": "BR 42",
+              "measurements": "Comprimento do pé 27.4-28.2cm"
+            },
+            {
+              "size": "BR 43",
+              "measurements": "Comprimento do pé 28.3-29cm"
+            },
+            {
+              "size": "BR 44",
+              "measurements": "Comprimento do pé 29.1-30cm"
+            },
+            {
+              "size": "BR 45",
+              "measurements": "Comprimento do pé 30.1-30.9cm"
+            },
+            {
+              "size": "BR 46",
+              "measurements": "Comprimento do pé 31-31.7cm"
+            }
+          ],
+          "name": "Tabela de Tamanhos - Calçados",
+          "description": "Tabela padrão de tamanhos para calçados (Unissex)"
+        },
+        "columns": [
+          "id",
+          "category_id",
+          "is_default",
+          "sort_order",
+          "is_active",
+          "created_at",
+          "updated_at",
+          "created_by",
+          "gender",
+          "sizes",
+          "name",
+          "description"
+        ]
+      },
+      "standard_colors": {
+        "exists": true,
+        "error": null,
+        "sampleData": {
+          "id": "3b2b01d6-6e84-4156-9d31-a61c7da9af22",
+          "name": "preto",
+          "hex_code": "#000000",
+          "is_active": true,
+          "is_system_default": true,
+          "created_at": "2025-09-23T14:05:05.84901+00:00"
+        },
+        "columns": [
+          "id",
+          "name",
+          "hex_code",
+          "is_active",
+          "is_system_default",
+          "created_at"
+        ]
+      }
+    }
+  }
+}

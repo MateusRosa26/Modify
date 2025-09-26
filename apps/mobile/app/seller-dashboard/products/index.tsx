@@ -13,7 +13,7 @@ import { Ionicons } from "@expo/vector-icons";
 import {
   useSellerProducts,
   SellerProduct,
-} from "../../../hooks/use-seller-products";
+} from "@modify/hooks/products";
 import { SafeLayout } from "../../../components/SafeLayout";
 
 type ProductStatus = "ACTIVE" | "DRAFT" | "ARCHIVED";

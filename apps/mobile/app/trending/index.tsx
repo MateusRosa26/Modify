@@ -10,11 +10,10 @@ import {
 } from 'react-native';
 import { useRouter, Stack } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { useTrendingProducts } from '../../hooks/use-trending-products';
+import { useTrendingProducts, TrendingProduct } from '@modify/hooks/products';
 import { ProductCard } from '../../components/ProductCard';
 import { ProductModal } from '../../components/ProductModal';
 import { useCart } from '../../hooks/use-cart';
-import { TrendingProduct } from '../../hooks/use-trending-products';
 import { SafeLayout } from '../../components/SafeLayout';
 
 export default function TrendingProductsPage() {
