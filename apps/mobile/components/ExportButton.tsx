@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { View, Text, TouchableOpacity, Alert, Platform } from 'react-native';
 import { useProfile } from '../hooks/use-profile';
+import { supabase } from '../lib/supabase';
+import Constants from 'expo-constants';
 import * as FileSystem from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { Buffer } from 'buffer';
@@ -21,11 +23,21 @@ export const ExportButton = ({ period }: ExportButtonProps) => {
 
     setIsExporting(true);
     try {
-      const response = await fetch(`${process.env.EXPO_PUBLIC_SUPABASE_URL}/functions/v1/analytics-export`, {
+      // Obter token de acesso
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError || !session?.access_token) {
+        throw new Error('Sessão inválida');
+      }
+
+      const supabaseUrl = Constants.expoConfig?.extra?.supabaseUrl;
+      const supabaseAnonKey = Constants.expoConfig?.extra?.supabaseAnonKey;
+
+      const response = await fetch(`${supabaseUrl}/functions/v1/analytics-export`, {
         method: 'POST',
         headers: { 
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY}`
+          'Authorization': `Bearer ${session.access_token}`,
+          'apikey': supabaseAnonKey!,
         },
         body: JSON.stringify({ 
           format, 

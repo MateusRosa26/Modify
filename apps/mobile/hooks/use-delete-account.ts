@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "../lib/supabase";
 import { Alert } from "react-native";
+import Constants from "expo-constants";
 
 interface DeleteAccountData {
   confirmationText: string;
@@ -29,12 +30,15 @@ export function useDeleteAccount() {
       }
 
       // Fazer a requisição para a Edge Function do Supabase
-      const response = await fetch(`${process.env.EXPO_PUBLIC_SUPABASE_URL}/functions/v1/delete-account`, {
+      const supabaseUrl = Constants.expoConfig?.extra?.supabaseUrl;
+      const supabaseAnonKey = Constants.expoConfig?.extra?.supabaseAnonKey;
+      
+      const response = await fetch(`${supabaseUrl}/functions/v1/delete-account`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           "Authorization": `Bearer ${session.access_token}`,
-          "apikey": process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY!,
+          "apikey": supabaseAnonKey!,
         },
         body: JSON.stringify({
           userId: user.id,

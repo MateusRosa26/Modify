@@ -122,7 +122,7 @@ O Sistema de Qualidade é uma funcionalidade opcional que permite aos vendedores
 - 🎯 **Limite por Seção**: 
   - Acabamento: 2 pontos
   - Performance: 2 pontos  
-  - Confecção: 2 pontos
+  - Confecção: 3 pontos
   - **Gramatura: 1 ponto**
 - 🎯 **Total Máximo**: **8 pontos** (2 Acabamento + 2 Performance + 3 Confecção + 1 Gramatura)
 - 🎯 **Upgrade de Categoria**: 
@@ -280,19 +280,19 @@ O Sistema de Qualidade é uma funcionalidade opcional que permite aos vendedores
 
 #### **2. `fabric_matrix` (Matriz de Tecidos)**
 - **Propósito:** Tecidos ligados aos níveis de qualidade
-- **Campos:** id, name, display_name, description, quality_level_id, fabric_type, is_active
+- **Campos:** id, name, display_name, description, quality_level_id, fabric_type, has_grammage, is_active
 
 #### **3. `quality_finishing` (Acabamentos)**
 - **Propósito:** Acabamentos com pontuação
-- **Campos:** id, name, display_name, description, points, is_active
+- **Campos:** id, name, display_name, description, points, category, is_specific_to_category, specific_category, icon, is_active
 
 #### **4. `quality_performance` (Performance)**
 - **Propósito:** Performance com pontuação
-- **Campos:** id, name, display_name, description, points, is_active
+- **Campos:** id, name, display_name, description, points, category, icon, excludes, is_active
 
 #### **5. `quality_construction` (Confecção)**
 - **Propósito:** Confecção com pontuação
-- **Campos:** id, name, display_name, description, points, is_active
+- **Campos:** id, name, display_name, description, points, category, icon, is_active
 
 #### **6. `quality_grammage_rules` (Gramatura)**
 - **Propósito:** Regras de gramatura por subcategoria
@@ -302,25 +302,41 @@ O Sistema de Qualidade é uma funcionalidade opcional que permite aos vendedores
 - **Propósito:** Regras de funcionamento do sistema
 - **Campos:** id, rule_name, rule_type, rule_value, rule_description, is_active
 
-#### **8. `category_shortlists` (Shortlists)**
-- **Propósito:** Shortlists por categoria (fabric, finishing, performance, construction)
-- **Campos:** id, category_id, item_id, item_type, priority, is_active
+#### **8. `category_fabric_shortlist` (Shortlist de Tecidos)**
+- **Propósito:** Shortlist específica de tecidos por categoria
+- **Campos:** id, category_id, fabric_id, priority, is_active
 
-#### **9. `product_quality` (Consolidação)**
+#### **9. `category_finishing_shortlist` (Shortlist de Acabamentos)**
+- **Propósito:** Shortlist específica de acabamentos por categoria
+- **Campos:** id, category_id, finishing_id, priority, is_active
+
+#### **10. `category_performance_shortlist` (Shortlist de Performance)**
+- **Propósito:** Shortlist específica de performance por categoria
+- **Campos:** id, category_id, performance_id, priority, is_active
+
+#### **11. `category_construction_shortlist` (Shortlist de Confecção)**
+- **Propósito:** Shortlist específica de confecção por categoria
+- **Campos:** id, category_id, construction_id, priority, is_active
+
+#### **12. `product_quality` (Consolidação)**
 - **Propósito:** Qualidade final do produto
 - **Campos:** id, product_id, quality_level_id, fabric_id, finishing_points, performance_points, construction_points, grammage_points, total_points, is_verified
 
-#### **10. `product_quality_finishing` (Relacionamento)**
+#### **13. `product_quality_finishing` (Relacionamento)**
 - **Propósito:** Acabamentos selecionados do produto
 - **Campos:** id, product_quality_id, finishing_id
 
-#### **11. `product_quality_performance` (Relacionamento)**
+#### **14. `product_quality_performance` (Relacionamento)**
 - **Propósito:** Performance selecionada do produto
 - **Campos:** id, product_quality_id, performance_id
 
-#### **12. `product_quality_construction` (Relacionamento)**
+#### **15. `product_quality_construction` (Relacionamento)**
 - **Propósito:** Confecção selecionada do produto
 - **Campos:** id, product_quality_id, construction_id
+
+**TOTAL: 15 tabelas** (5 principais + 4 shortlists + 3 relacionamentos + 3 tabelas de regras)
+
+**⚠️ DEPENDÊNCIA:** Este sistema depende da tabela `product_categories` existente no sistema. Se não existir, deve ser criada com as categorias: camisetas_tops, blusas_camisas, casacos_jaquetas, calcas, shorts_bermudas, calcados, vestidos, saias, macacoes, praia, bolsas_acessorios, intima_homewear, infantil, moda_pet.
 
 ---
 
@@ -605,6 +621,8 @@ INSERT INTO quality_finishing (name, display_name, description, points, category
 ('anti_bolinhas', 'Anti-bolinhas', 'Minimiza a formação de bolinhas no tecido', 1.0, 'finishing', false, null, '🔘'),
 ('lavagem_efeito', 'Lavagem com Efeito', 'Processos elaborados (stone, acid, enzyme, destroyer) que diferenciam a peça', 1.0, 'finishing', true, 'jeans', '👖'),
 ('construcao_premium', 'Construção Premium', 'Tecidos de alta complexidade, transparência ou tridimensionalidade, que exigem técnicas de fabricação mais caras e elaboradas', 1.0, 'finishing', false, null, '⭐'),
+('pre_lavado', 'Pré-lavado', 'Tecido pré-lavado para reduzir encolhimento e dar aspecto usado', 1.0, 'finishing', false, null, '🧺'),
+('encerado', 'Encerado', 'Tratamento com cera para dar aspecto encerado e resistência à água', 1.0, 'finishing', false, null, '🕯️'),
 
 -- 0.5 pontos
 ('tingimento_peca', 'Tingimento na peça', 'A peça é tingida pronta, resultando em cores mais vivas/estonaise um toque macio', 0.5, 'finishing', false, null, '🎨'),
@@ -791,7 +809,7 @@ INSERT INTO quality_grammage_rules (clothing_type, display_name, min_weight, wei
 ## 🚀 **ROADMAP DE IMPLEMENTAÇÃO**
 
 ### **Fase 1: Estrutura Base (2 semanas)**
-- [ ] Criar 12 tabelas do banco de dados
+- [ ] Criar 15 tabelas do banco de dados
 - [ ] Inserir seed data (5 níveis + 22 tecidos + regras)
 - [ ] Implementar 5 APIs básicas
 
