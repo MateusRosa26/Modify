@@ -9,8 +9,10 @@ import { CommentsCarousel } from '../../components/CommentsCarousel';
 import { usePublicSellerAdapter } from '../../hooks/use-public-seller-adapter';
 import { PublicSellerProduct } from '../../hooks/use-public-seller-products';
 import { useWishlist } from '../../hooks/use-wishlist';
+import { useAnalyticsUnified } from '../../hooks/use-analytics-unified';
 import { Ionicons } from '@expo/vector-icons';
 import { FontAwesome } from '@expo/vector-icons';
+import { useEffect } from 'react';
 
 export default function SellerStoreScreen() {
   const { sellerId } = useLocalSearchParams<{ sellerId: string }>();
@@ -28,6 +30,16 @@ export default function SellerStoreScreen() {
     error,
     refetch
   } = usePublicSellerAdapter(sellerId!);
+
+  // 🎯 TRACKING DE ANALYTICS: Store View
+  useEffect(() => {
+    if (sellerId && seller) {
+      trackStoreView(sellerId, {
+        seller_name: seller.brand_name,
+        products_count: products?.length || 0
+      });
+    }
+  }, [sellerId, seller, trackStoreView, products?.length]);
 
   // Wishlist para favoritar loja
   const { isInWishlist, addItem, removeItem } = useWishlist();

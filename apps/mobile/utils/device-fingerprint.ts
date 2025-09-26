@@ -259,6 +259,38 @@ export const generateDeviceFingerprint = async (): Promise<DeviceFingerprint> =>
 };
 
 /**
+ * Gera fingerprint ANÔNIMO para conformidade LGPD
+ * Remove todos os dados pessoais e identificadores únicos
+ */
+export const generateAnonymousFingerprint = async (): Promise<string> => {
+  try {
+    const deviceInfo = await getDeviceInfo();
+    
+    // APENAS dados técnicos não-identificáveis para conformidade LGPD
+    const anonymousData = [
+      deviceInfo.platform, // 'android' ou 'ios' - não é pessoal
+      Math.floor(deviceInfo.screenWidth / 100) * 100, // Arredondar para grupos (800, 900, 1000...)
+      Math.floor(deviceInfo.screenHeight / 100) * 100, // Arredondar para grupos
+      deviceInfo.isEmulator.toString(), // true/false - não é pessoal
+      deviceInfo.hasNotch.toString(), // true/false - não é pessoal
+      Math.floor(deviceInfo.pixelDensity), // Arredondar densidade
+      FINGERPRINT_CONFIG.VERSION,
+      'anonymous' // Marcador de fingerprint anônimo
+    ].join('|');
+    
+    // Gerar hash anônimo
+    const anonymousHash = await generateHash(anonymousData);
+    
+    // Adicionar prefixo para identificar como anônimo
+    return `anon_${anonymousHash.substr(0, 16)}`;
+  } catch (error) {
+    console.error('Erro ao gerar fingerprint anônimo:', error);
+    // Fallback completamente anônimo
+    return `anon_fallback_${Math.random().toString(36).substr(2, 12)}`;
+  }
+};
+
+/**
  * Obtém fingerprint em cache
  */
 const getCachedFingerprint = async (): Promise<DeviceFingerprint | null> => {

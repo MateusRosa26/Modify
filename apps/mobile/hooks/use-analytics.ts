@@ -3,6 +3,7 @@ import { supabase } from "../lib/supabase";
 import { Platform } from "react-native";
 import { useRef, useCallback } from "react";
 import { generateSessionId } from "./use-analytics-consent";
+import { getCurrentFingerprint } from "../utils/device-fingerprint";
 
 // Definir __DEV__ se não estiver definido
 declare const __DEV__: boolean;
@@ -184,6 +185,9 @@ export const useAnalytics = () => {
         // Gerar session_id para usuários logados
         const sessionId = await generateSessionId();
         
+        // Obter device fingerprint
+        const deviceFingerprint = await getCurrentFingerprint();
+        
         // Preparar dados do evento
         const eventPayload = {
           seller_id: sellerIdForAnalytics, // ID do vendedor para analytics
@@ -206,7 +210,9 @@ export const useAnalytics = () => {
           created_at: new Date().toISOString(),
           // Campos de consentimento para usuários logados
           consent_given: true, // Usuários logados consentem implicitamente
-          consent_timestamp: new Date().toISOString()
+          consent_timestamp: new Date().toISOString(),
+          // Device fingerprint para cross-device tracking
+          device_fingerprint: deviceFingerprint.fingerprint
         };
 
         // Inserir evento na tabela analytics_events

@@ -12,6 +12,7 @@
 import { useState, useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from '../lib/supabase';
+import { generateAnonymousFingerprint, getCurrentFingerprint } from '../utils/device-fingerprint';
 
 // Funções auxiliares necessárias
 export const generateSessionId = () => {
@@ -105,15 +106,30 @@ export const useAnalyticsConsent = (): AnalyticsConsentState & AnalyticsConsentA
       console.log("📊 [ANALYTICS] Usuário não decidiu - coletando dados 100% anônimos");
       
       try {
+        // Gerar fingerprint anônimo (sem dados pessoais)
+        const anonymousFingerprint = await generateAnonymousFingerprint();
+        
         // Coleta 100% anônima para conformidade legal
-        const result = await supabase.from('analytics_events').insert({
-          ...eventData,
-          session_id: null,
-          user_agent: null,
-          ip_address: null,
+        const anonymousEventData = {
+          seller_id: eventData.seller_id, // ID do vendedor (não é pessoal)
+          event_type: eventData.event_type, // Tipo de evento (não é pessoal)
+          product_id: eventData.product_id, // ID do produto (não é pessoal)
+          // REMOVER dados pessoais do event_data
+          event_data: {
+            platform: eventData.event_data?.platform || null, // android/ios (não é pessoal)
+            app_version: eventData.event_data?.app_version || null, // versão do app (não é pessoal)
+            // REMOVER: user_id, user_type, timezone, locale, deviceId
+            // MANTER apenas dados técnicos não-identificáveis
+          },
+          session_id: null, // Sem session tracking
+          user_agent: null, // Sem user agent
+          ip_address: null, // Sem IP
           consent_given: false, // false = dados anônimos
-          consent_timestamp: null
-        });
+          consent_timestamp: null,
+          device_fingerprint: anonymousFingerprint // Fingerprint anônimo
+        };
+        
+        const result = await supabase.from('analytics_events').insert(anonymousEventData);
         return result;
       } catch (error) {
         console.error('Erro ao rastrear evento anônimo:', error);
@@ -147,25 +163,40 @@ export const useAnalyticsConsent = (): AnalyticsConsentState & AnalyticsConsentA
         // Dados com consentimento (máxima precisão)
         const ipAddress = await getIPAddress();
         const userAgent = typeof navigator !== 'undefined' ? navigator.userAgent : 'React Native App';
+        const deviceFingerprint = await getCurrentFingerprint(); // Fingerprint completo com consentimento
+        
         const result = await supabase.from('analytics_events').insert({
           ...eventData,
           session_id: sessionId,
           user_agent: userAgent,
           ip_address: ipAddress,
           consent_given: true,
-          consent_timestamp: new Date().toISOString()
+          consent_timestamp: new Date().toISOString(),
+          device_fingerprint: deviceFingerprint.fingerprint // Fingerprint completo
         });
         return result;
       } else {
-        // Dados anônimos completos (fallback legal)
-        const result = await supabase.from('analytics_events').insert({
-          ...eventData,
+        // Usuário REJEITOU consentimento - dados anônimos completos (fallback legal)
+        const anonymousFingerprint = await generateAnonymousFingerprint();
+        
+        const anonymousEventData = {
+          seller_id: eventData.seller_id,
+          event_type: eventData.event_type,
+          product_id: eventData.product_id,
+          event_data: {
+            platform: eventData.event_data?.platform || null,
+            app_version: eventData.event_data?.app_version || null,
+            // REMOVER dados pessoais quando consentimento foi negado
+          },
           session_id: null,
           user_agent: null,
           ip_address: null,
           consent_given: false,
-          consent_timestamp: null
-        });
+          consent_timestamp: null,
+          device_fingerprint: anonymousFingerprint
+        };
+        
+        const result = await supabase.from('analytics_events').insert(anonymousEventData);
         return result;
       }
     } catch (error) {

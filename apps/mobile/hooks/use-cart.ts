@@ -5,6 +5,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '../lib/supabase';
+import { useAnalyticsUnified } from './use-analytics-unified';
 
 interface CartItem {
   id: string;
@@ -51,6 +52,7 @@ export function useCart(): UseCartReturn {
   const [items, setItems] = useState<CartItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { trackCartAdd } = useAnalyticsUnified();
 
   // Carregar carrinho do usuário
   const loadCart = useCallback(async () => {
@@ -145,7 +147,11 @@ export function useCart(): UseCartReturn {
       if (cartError && cartError.code === 'PGRST116') {
         const { data: newCart, error: createCartError } = await supabase
           .from('carts')
-          .insert({ user_id: user.id })
+          .insert({ 
+            user_id: user.id,
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString()
+          })
           .select()
           .single();
 
@@ -168,7 +174,9 @@ export function useCart(): UseCartReturn {
           selected_color: item.color,
           is_available: availability?.isAvailable || false,
           availability_reason: availability?.reason || 'Disponível',
-          added_at: new Date().toISOString()
+          added_at: new Date().toISOString(),
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString()
         })
         .select()
         .single();
@@ -192,10 +200,32 @@ export function useCart(): UseCartReturn {
 
       setItems(prev => [...prev, newItem]);
 
+      // 🎯 TRACKING DE ANALYTICS: Cart Add
+      try {
+        // Buscar seller_id do produto
+        const { data: product } = await supabase
+          .from('products')
+          .select('seller_id')
+          .eq('id', item.productId)
+          .single();
+
+        if (product?.seller_id) {
+          await trackCartAdd(item.productId, product.seller_id, item.quantity, {
+            price: item.price,
+            total: item.price * item.quantity,
+            size: item.size,
+            color: item.color
+          });
+        }
+      } catch (trackError) {
+        console.warn('Analytics tracking failed:', trackError);
+        // Não falhar a operação por erro de tracking
+      }
+
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao adicionar item ao carrinho');
     }
-  }, []);
+  }, [trackCartAdd]);
 
   // Remover item do carrinho
   const removeItem = useCallback(async (id: string, size?: string, color?: string) => {
