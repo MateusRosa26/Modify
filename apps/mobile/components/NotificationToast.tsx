@@ -1,11 +1,13 @@
-import React, { useEffect } from "react";
-import { View, Text, TouchableOpacity, Animated } from "react-native";
+import React, { useEffect } from 'react';
+import { View, Text, TouchableOpacity, Dimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+
+const { width: screenWidth } = Dimensions.get('window');
+const isSmallScreen = screenWidth < 375;
 
 interface NotificationToastProps {
   visible: boolean;
-  type: 'success' | 'error' | 'info';
-  title: string;
+  type: 'success' | 'warning' | 'error';
   message: string;
   onClose: () => void;
   duration?: number;
@@ -14,144 +16,85 @@ interface NotificationToastProps {
 export const NotificationToast: React.FC<NotificationToastProps> = ({
   visible,
   type,
-  title,
   message,
   onClose,
-  duration = 4000,
+  duration = 3000
 }) => {
-  const translateY = React.useRef(new Animated.Value(-100)).current;
-  const opacity = React.useRef(new Animated.Value(0)).current;
-
   useEffect(() => {
-    if (visible) {
-      // Mostrar notificação
-      Animated.parallel([
-        Animated.timing(translateY, {
-          toValue: 0,
-          duration: 300,
-          useNativeDriver: true,
-        }),
-        Animated.timing(opacity, {
-          toValue: 1,
-          duration: 300,
-          useNativeDriver: true,
-        }),
-      ]).start();
-
-      // Auto-hide após duration
+    if (visible && duration > 0) {
       const timer = setTimeout(() => {
-        hideNotification();
+        onClose();
       }, duration);
 
       return () => clearTimeout(timer);
-    } else {
-      hideNotification();
     }
-  }, [visible]);
-
-  const hideNotification = () => {
-    Animated.parallel([
-      Animated.timing(translateY, {
-        toValue: -100,
-        duration: 300,
-        useNativeDriver: true,
-      }),
-      Animated.timing(opacity, {
-        toValue: 0,
-        duration: 300,
-        useNativeDriver: true,
-      }),
-    ]).start(() => {
-      onClose();
-    });
-  };
-
-  const getNotificationStyles = () => {
-    switch (type) {
-      case 'success':
-        return {
-          bgColor: 'bg-success-500',
-          iconColor: 'text-white',
-          iconName: 'checkmark-circle' as const,
-          borderColor: 'border-success-600',
-        };
-      case 'error':
-        return {
-          bgColor: 'bg-error-500',
-          iconColor: 'text-white',
-          iconName: 'close-circle' as const,
-          borderColor: 'border-error-600',
-        };
-      case 'info':
-        return {
-          bgColor: 'bg-info-500',
-          iconColor: 'text-white',
-          iconName: 'information-circle' as const,
-          borderColor: 'border-info-600',
-        };
-      default:
-        return {
-          bgColor: 'bg-neutral-500',
-          iconColor: 'text-white',
-          iconName: 'information-circle' as const,
-          borderColor: 'border-neutral-600',
-        };
-    }
-  };
+  }, [visible, duration, onClose]);
 
   if (!visible) return null;
 
-  const styles = getNotificationStyles();
+  const getColors = () => {
+    switch (type) {
+      case 'success':
+        return {
+          bg: 'bg-green-100',
+          border: 'border-green-200',
+          text: 'text-green-800',
+          icon: 'checkmark-circle',
+          iconColor: '#10B981'
+        };
+      case 'warning':
+        return {
+          bg: 'bg-yellow-100',
+          border: 'border-yellow-200',
+          text: 'text-yellow-800',
+          icon: 'warning',
+          iconColor: '#F59E0B'
+        };
+      case 'error':
+        return {
+          bg: 'bg-red-100',
+          border: 'border-red-200',
+          text: 'text-red-800',
+          icon: 'close-circle',
+          iconColor: '#EF4444'
+        };
+    }
+  };
+
+  const colors = getColors();
 
   return (
-    <Animated.View
+    <View 
+      className={`absolute top-16 left-4 right-4 z-50 rounded-lg p-4 flex-row items-center ${colors.bg} border ${colors.border}`}
       style={{
-        transform: [{ translateY }],
-        opacity,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.25,
+        shadowRadius: 4,
+        elevation: 5,
       }}
-      className="absolute top-12 left-4 right-4 z-50"
     >
-      <View
-        className={`${styles.bgColor} ${styles.borderColor} border rounded-xl p-4 shadow-lg`}
-        style={{
-          shadowColor: '#000',
-          shadowOffset: { width: 0, height: 4 },
-          shadowOpacity: 0.3,
-          shadowRadius: 8,
-          elevation: 8,
-        }}
+      <Ionicons 
+        name={colors.icon as any}
+        size={24}
+        color={colors.iconColor}
+      />
+      <Text 
+        className={`ml-3 flex-1 font-medium ${colors.text}`}
+        style={{ fontSize: isSmallScreen ? 14 : 16 }}
       >
-        <View className="flex-row items-start">
-          <View className="mr-3">
-            <Ionicons
-              name={styles.iconName}
-              size={24}
-              color="white"
-            />
-          </View>
-          
-          <View className="flex-1">
-            <Text className="text-white font-semibold text-base mb-1">
-              {title}
-            </Text>
-            <Text className="text-white text-sm opacity-90">
-              {message}
-            </Text>
-          </View>
-          
-          <TouchableOpacity
-            onPress={hideNotification}
-            className="ml-2 p-1"
-            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-          >
-            <Ionicons
-              name="close"
-              size={20}
-              color="white"
-            />
-          </TouchableOpacity>
-        </View>
-      </View>
-    </Animated.View>
+        {message}
+      </Text>
+      <TouchableOpacity
+        onPress={onClose}
+        className="ml-2"
+      >
+        <Ionicons 
+          name="close" 
+          size={20} 
+          color={colors.iconColor}
+        />
+      </TouchableOpacity>
+    </View>
   );
 };

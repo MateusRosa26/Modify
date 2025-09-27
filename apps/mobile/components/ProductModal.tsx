@@ -14,6 +14,8 @@ import { useWishlist } from '../hooks/use-wishlist';
 import { useRouter } from 'expo-router';
 import { useProductExclusivity } from '../hooks/use-product-exclusivity';
 import { ExclusivityBadge } from './ExclusivityBadge';
+import { NotificationToast } from './NotificationToast';
+import { useNotification } from '../hooks/use-notification';
 
 // Helper à prova de bala para garantir que tudo seja JSX válido
 const SafeText = ({ children, ...props }: any) => {
@@ -65,6 +67,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
   const { addItem } = useCart();
   const { isInWishlist, addItem: addToWishlist, removeItem: removeFromWishlist } = useWishlist();
   const { exclusivity } = useProductExclusivity(product?.id || '');
+  const { notification, showWarning, showSuccess, showError, hideNotification } = useNotification();
   
   // Estados locais
   const [selectedSize, setSelectedSize] = useState<string>('');
@@ -100,18 +103,43 @@ export const ProductModal: React.FC<ProductModalProps> = ({
   }, [product?.reviews]);
 
   // Função para adicionar ao carrinho
-  const handleAddToCart = () => {
-    if (product && selectedSize) {
-      addItem({
-        productId: product.id,
-        name: product.name,
-        price: product.sale_price || product.price,
-        size: selectedSize,
-        color: selectedColor,
-        quantity: selectedQuantity,
-        image: productImages[0]?.image,
-      });
-      onClose?.();
+  const handleAddToCart = async () => {
+    if (product) {
+      // Verificar se o produto tem tamanhos e se foi selecionado
+      const hasSizes = product.size_table && product.size_table.sizes && product.size_table.sizes.length > 0;
+      const hasColors = product.color_variants && product.color_variants.length > 0;
+      
+      if (hasSizes && !selectedSize) {
+        showWarning('Selecione um tamanho para continuar');
+        return;
+      }
+      
+      if (hasColors && !selectedColor) {
+        showWarning('Selecione uma cor para continuar');
+        return;
+      }
+      
+      try {
+        await addItem({
+          productId: product.id,
+          name: product.name,
+          price: product.sale_price || product.price,
+          size: selectedSize,
+          color: selectedColor,
+          quantity: selectedQuantity,
+          image: productImages[0]?.image,
+        });
+        
+        showSuccess('Produto adicionado ao carrinho!');
+        
+        // Fechar modal após um pequeno delay para mostrar a notificação
+        setTimeout(() => {
+          onClose?.();
+        }, 1500);
+        
+      } catch (error) {
+        showError('Erro ao adicionar produto ao carrinho');
+      }
     }
   };
 
@@ -782,6 +810,15 @@ export const ProductModal: React.FC<ProductModalProps> = ({
           </TouchableOpacity>
         </View>
       </View>
+
+      {/* Notificação elegante */}
+      <NotificationToast
+        visible={notification.visible}
+        type={notification.type}
+        message={notification.message}
+        onClose={hideNotification}
+        duration={3000}
+      />
     </Modal>
   );
 };

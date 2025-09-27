@@ -56,12 +56,17 @@ export function useCart(): UseCartReturn {
 
   // Carregar carrinho do usuário
   const loadCart = useCallback(async () => {
+    console.log('🔄 loadCart called');
     setIsLoading(true);
     setError(null);
 
     try {
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return;
+      if (!user) {
+        console.log('❌ No user found, skipping cart load');
+        return;
+      }
+      console.log('👤 Loading cart for user:', user.id);
 
       const { data: cartData, error: cartError } = await supabase
         .from('carts')
@@ -89,31 +94,50 @@ export function useCart(): UseCartReturn {
           availability_reason,
           reservation_id,
           added_at,
-          products(name, images)
+          products(name, product_images(image, is_primary))
         `)
         .eq('cart_id', cartData.id)
         .order('added_at', { ascending: false });
 
       if (itemsError) throw itemsError;
 
-      const mappedItems: CartItem[] = cartItems?.map(item => ({
-        id: item.id,
-        productId: item.product_id,
-        name: (item.products as any)?.name || 'Produto',
-        price: item.unit_price,
-        quantity: item.quantity,
-        size: item.selected_size,
-        color: item.selected_color,
-        image: Array.isArray((item.products as any)?.images) ? (item.products as any).images[0] : undefined,
-        isAvailable: item.is_available,
-        availabilityReason: item.availability_reason,
-        reservationId: item.reservation_id,
-        addedAt: item.added_at
-      })) || [];
+      const mappedItems: CartItem[] = cartItems?.map(item => {
+        const product = item.products as any;
+        let image = undefined;
+        
+        // Extrair imagem principal do produto
+        if (product?.product_images && Array.isArray(product.product_images)) {
+          // Buscar imagem principal primeiro
+          const primaryImage = product.product_images.find((img: any) => img.is_primary);
+          if (primaryImage?.image) {
+            image = primaryImage.image;
+          } else if (product.product_images[0]?.image) {
+            // Se não há imagem principal, usar a primeira
+            image = product.product_images[0].image;
+          }
+        }
+        
+        return {
+          id: item.id,
+          productId: item.product_id,
+          name: product?.name || 'Produto',
+          price: item.unit_price,
+          quantity: item.quantity,
+          size: item.selected_size,
+          color: item.selected_color,
+          image: image,
+          isAvailable: item.is_available,
+          availabilityReason: item.availability_reason,
+          reservationId: item.reservation_id,
+          addedAt: item.added_at
+        };
+      }) || [];
 
       setItems(mappedItems);
+      console.log('✅ Cart loaded successfully, items:', mappedItems.length);
 
     } catch (err) {
+      console.error('❌ Error loading cart:', err);
       setError(err instanceof Error ? err.message : 'Erro ao carregar carrinho');
     } finally {
       setIsLoading(false);
@@ -122,22 +146,62 @@ export function useCart(): UseCartReturn {
 
   // Adicionar item ao carrinho
   const addItem = useCallback(async (item: Omit<CartItem, 'id' | 'addedAt' | 'isAvailable' | 'availabilityReason' | 'reservationId'>) => {
+    console.log('🛒 addItem called with:', item);
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error('Usuário não autenticado');
+      console.log('👤 User authenticated:', user.id);
+
+      // Mapear nomes para IDs das tabelas
+      let sizeId = null;
+      let colorId = null;
+
+      if (item.size) {
+        // Buscar ID do tamanho pelo nome
+        const { data: sizeData } = await supabase
+          .from('product_inventory')
+          .select('size_table_id')
+          .eq('product_id', item.productId)
+          .eq('size_name', item.size)
+          .limit(1)
+          .single();
+        
+        sizeId = sizeData?.size_table_id;
+        console.log('🔍 Size mapping:', { sizeName: item.size, sizeId });
+      }
+
+      if (item.color) {
+        // Buscar ID da cor pelo nome
+        const { data: colorData } = await supabase
+          .from('product_inventory')
+          .select('standard_color_id, seller_custom_color_id')
+          .eq('product_id', item.productId)
+          .eq('color_name', item.color)
+          .limit(1)
+          .single();
+        
+        colorId = colorData?.standard_color_id || colorData?.seller_custom_color_id;
+        console.log('🔍 Color mapping:', { colorName: item.color, colorId });
+      }
 
       // Verificar disponibilidade
+      console.log('🔍 Checking availability for:', { productId: item.productId, sizeId, colorId, quantity: item.quantity });
       const { data: availability, error: availabilityError } = await supabase
         .rpc('check_availability', {
-          product_id: item.productId,
-          size_id: item.size,
-          color_id: item.color,
-          quantity: item.quantity
+          p_color_id: colorId || null,
+          p_product_id: item.productId,
+          p_quantity: item.quantity,
+          p_size_id: sizeId || null
         });
 
-      if (availabilityError) throw availabilityError;
+      if (availabilityError) {
+        console.error('❌ Availability check failed:', availabilityError);
+        throw availabilityError;
+      }
+      console.log('✅ Availability check passed:', availability);
 
       // Buscar ou criar carrinho
+      console.log('🛒 Looking for existing cart...');
       let { data: cart, error: cartError } = await supabase
         .from('carts')
         .select('id')
@@ -145,6 +209,7 @@ export function useCart(): UseCartReturn {
         .single();
 
       if (cartError && cartError.code === 'PGRST116') {
+        console.log('🛒 No cart found, creating new one...');
         const { data: newCart, error: createCartError } = await supabase
           .from('carts')
           .insert({ 
@@ -155,13 +220,30 @@ export function useCart(): UseCartReturn {
           .select()
           .single();
 
-        if (createCartError) throw createCartError;
+        if (createCartError) {
+          console.error('❌ Failed to create cart:', createCartError);
+          throw createCartError;
+        }
         cart = newCart;
+        console.log('✅ Cart created:', cart.id);
       } else if (cartError) {
+        console.error('❌ Cart error:', cartError);
         throw cartError;
+      } else {
+        console.log('✅ Found existing cart:', cart.id);
       }
 
       // Adicionar item ao carrinho
+      console.log('🛒 Adding item to cart:', {
+        cart_id: cart.id,
+        product_id: item.productId,
+        quantity: item.quantity,
+        unit_price: item.price,
+        total_price: item.price * item.quantity,
+        selected_size: item.size,
+        selected_color: item.color
+      });
+      
       const { data: cartItem, error: addError } = await supabase
         .from('cart_items')
         .insert({
@@ -181,7 +263,11 @@ export function useCart(): UseCartReturn {
         .select()
         .single();
 
-      if (addError) throw addError;
+      if (addError) {
+        console.error('❌ Failed to add item to cart:', addError);
+        throw addError;
+      }
+      console.log('✅ Item added to cart:', cartItem.id);
 
       // Atualizar estado local
       const newItem: CartItem = {
@@ -198,6 +284,7 @@ export function useCart(): UseCartReturn {
         addedAt: cartItem.added_at
       };
 
+      // Atualizar estado local imediatamente para UX responsiva
       setItems(prev => [...prev, newItem]);
 
       // 🎯 TRACKING DE ANALYTICS: Cart Add
@@ -222,10 +309,16 @@ export function useCart(): UseCartReturn {
         // Não falhar a operação por erro de tracking
       }
 
+      // Recarregar carrinho do banco para garantir consistência
+      console.log('🔄 Reloading cart from database...');
+      await loadCart();
+      console.log('✅ Cart reloaded successfully');
+
     } catch (err) {
+      console.error('❌ Error in addItem:', err);
       setError(err instanceof Error ? err.message : 'Erro ao adicionar item ao carrinho');
     }
-  }, [trackCartAdd]);
+  }, [trackCartAdd, loadCart]);
 
   // Remover item do carrinho
   const removeItem = useCallback(async (id: string, size?: string, color?: string) => {
@@ -406,6 +499,7 @@ export function useCart(): UseCartReturn {
 
   // Carregar carrinho ao montar
   useEffect(() => {
+    console.log('🚀 useCart mounted, loading cart...');
     loadCart();
   }, [loadCart]);
 
