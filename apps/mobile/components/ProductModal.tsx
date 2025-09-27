@@ -12,9 +12,10 @@ import { Ionicons, FontAwesome } from '@expo/vector-icons';
 import { useCart } from '../hooks/use-cart';
 import { useWishlist } from '../hooks/use-wishlist';
 import { useRouter } from 'expo-router';
+import { useProductExclusivity } from '../hooks/use-product-exclusivity';
 import { ExclusivityBadge } from './ExclusivityBadge';
 
-// Helper para garantir que tudo seja JSX válido
+// Helper à prova de bala para garantir que tudo seja JSX válido
 const SafeText = ({ children, ...props }: any) => {
   if (children === null || children === undefined) {
     return <Text {...props}></Text>;
@@ -22,7 +23,24 @@ const SafeText = ({ children, ...props }: any) => {
   if (typeof children === 'string' || typeof children === 'number') {
     return <Text {...props}>{String(children)}</Text>;
   }
-  return <Text {...props}>{children}</Text>;
+  if (React.isValidElement(children)) {
+    return children;
+  }
+  return <Text {...props}>{String(children)}</Text>;
+};
+
+// Helper para garantir que componentes sempre retornem JSX válido
+const SafeComponent = ({ children, fallback = null }: { children: any, fallback?: any }) => {
+  if (children === null || children === undefined) {
+    return fallback;
+  }
+  if (React.isValidElement(children)) {
+    return children;
+  }
+  if (typeof children === 'string' || typeof children === 'number') {
+    return <Text>{String(children)}</Text>;
+  }
+  return fallback;
 };
 
 const { width: screenWidth, height: screenHeight } = Dimensions.get('window');
@@ -46,6 +64,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
   const router = useRouter();
   const { addItem } = useCart();
   const { isInWishlist, addItem: addToWishlist, removeItem: removeFromWishlist } = useWishlist();
+  const { exclusivity } = useProductExclusivity(product?.id || '');
   
   // Estados locais
   const [selectedSize, setSelectedSize] = useState<string>('');
@@ -198,7 +217,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                 <Ionicons name="image-outline" size={64} color="#9CA3AF" />
                 <SafeText className="text-gray-500 mt-2">Sem imagem disponível</SafeText>
                 <SafeText className="text-gray-400 text-xs mt-1">
-                  {productImages ? 'Array vazio (' + productImages.length + ')' : 'Array não existe'}
+                  {productImages && Array.isArray(productImages) ? `Array vazio (${productImages.length})` : 'Array não existe'}
                 </SafeText>
               </View>
             )}
@@ -249,30 +268,32 @@ export const ProductModal: React.FC<ProductModalProps> = ({
             />
           </TouchableOpacity>
 
-          {/* Selo de exclusividade */}
-          {(() => {
-            const exclusivityType = product.exclusivity_type;
-            if (exclusivityType && typeof exclusivityType === 'string' && exclusivityType.trim() !== '') {
-              // Converter OPEN_COLLECTION para open_collection para compatibilidade com o componente
-              const badgeType = exclusivityType === 'OPEN_COLLECTION' ? 'open_collection' : String(exclusivityType).toLowerCase();
-              
-              return (
-                <View className="absolute top-12 left-4">
-                  <ExclusivityBadge
-                    type={badgeType as any}
-                    size="medium"
-                  />
-                </View>
-              );
-            }
-            return null;
-          })()}
+          {/* Selo de exclusividade - Protegido */}
+          {exclusivity && 
+           typeof exclusivity === 'object' && 
+           exclusivity.exclusivity_type && 
+           typeof exclusivity.exclusivity_type === 'string' && 
+           exclusivity.exclusivity_type.trim() !== '' && (
+            <View className="absolute top-12 left-4">
+              <SafeComponent fallback={null}>
+                <ExclusivityBadge
+                  type={exclusivity.exclusivity_type as any}
+                  size="medium"
+                />
+              </SafeComponent>
+            </View>
+          )}
 
-          {/* Nome da qualidade no topo */}
-          {product.quality && typeof product.quality === 'object' && (
+          {/* Nome da qualidade no topo - Protegido */}
+          {product && 
+           product.quality && 
+           typeof product.quality === 'object' && 
+           product.quality.quality_levels && 
+           typeof product.quality.quality_levels === 'object' && (
             <View 
-              className="absolute top-12 left-1/2 transform -translate-x-1/2 bg-black/50 rounded-full"
+              className="absolute top-12 left-1/2 bg-black/50 rounded-full"
               style={{
+                transform: [{ translateX: -50 }],
                 paddingHorizontal: isSmallScreen ? 8 : 12,
                 paddingVertical: isSmallScreen ? 4 : 6,
               }}
@@ -283,7 +304,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                   fontSize: isSmallScreen ? 12 : 14,
                 }}
               >
-                {product.quality.name || product.quality.quality_name || 'Alta Qualidade'}
+                {product.quality.quality_levels.display_name || product.quality.quality_levels.name || 'Qualidade'}
               </SafeText>
             </View>
           )}
@@ -479,165 +500,113 @@ export const ProductModal: React.FC<ProductModalProps> = ({
               </TouchableOpacity>
               
               {expandedSections.sizeTable && (
-              <View className="bg-white border border-gray-200 rounded-lg overflow-hidden">
-                {/* Cabeçalho da tabela dinâmico */}
-                {(() => {
-                  // Extrair medidas do primeiro tamanho para criar o cabeçalho
-                  const firstSize = product.size_table.sizes[0];
-                  const measurementsString = firstSize.measurements || '';
-                  
-                  const parseMeasurements = (str: string) => {
-                    const measures: {[key: string]: {min: string, max: string}} = {};
-                    const measureRegex = /(\w+)\s+(\d+)-(\d+)cm/g;
-                    let match;
-                    while ((match = measureRegex.exec(str)) !== null) {
-                      const measureName = match[1].toLowerCase();
-                      measures[measureName] = {
-                        min: match[2],
-                        max: match[3]
-                      };
-                    }
-                    return measures;
-                  };
-                  
-                  const measurements = parseMeasurements(measurementsString);
-                  const measureNames = Object.keys(measurements);
-                  
-                  return (
-                    <View className="flex-row bg-gray-100">
+                <View className="bg-white border border-gray-200 rounded-lg overflow-hidden">
+                  {/* Cabeçalho com tamanhos na horizontal */}
+                  <View className="flex-row bg-gray-100">
+                    <View 
+                      className="border-r border-gray-200"
+                      style={{ 
+                        width: isSmallScreen ? 60 : 80,
+                        padding: isSmallScreen ? 8 : 12,
+                      }}
+                    >
+                      <SafeText 
+                        className="font-semibold text-gray-900 text-center"
+                        style={{ fontSize: isSmallScreen ? 10 : 12 }}
+                      >
+                        Medida
+                      </SafeText>
+                    </View>
+                    {product.size_table.sizes.map((size: any, index: number) => (
                       <View 
-                        className="border-r border-gray-200"
+                        key={index}
+                        className="flex-1 border-l border-gray-200"
                         style={{ 
-                          width: isSmallScreen ? 48 : 64,
-                          padding: isSmallScreen ? 6 : 8,
+                          padding: isSmallScreen ? 8 : 12,
+                          minWidth: isSmallScreen ? 50 : 60,
                         }}
                       >
                         <SafeText 
                           className="font-semibold text-gray-900 text-center"
                           style={{ fontSize: isSmallScreen ? 10 : 12 }}
                         >
-                          Tam.
+                          {size.size || 'N/A'}
                         </SafeText>
                       </View>
-                      {measureNames.map((measureName, index) => (
-                        <View 
-                          key={index}
-                          className={index < measureNames.length - 1 ? "flex-1 border-r border-gray-200" : "flex-1"}
-                          style={{ padding: isSmallScreen ? 6 : 8 }}
-                        >
-                          <SafeText 
-                            className="font-semibold text-gray-900 text-center"
-                            style={{ fontSize: isSmallScreen ? 10 : 12 }}
-                          >
-                            {measureName.charAt(0).toUpperCase() + measureName.slice(1)}
-                          </SafeText>
-                          <View className="flex-row mt-1">
-                            <View className="flex-1">
-                              <SafeText 
-                                className="text-gray-600 text-center"
-                                style={{ fontSize: isSmallScreen ? 9 : 10 }}
-                              >
-                                Min
-                              </SafeText>
-                            </View>
-                            <View className="flex-1">
-                              <SafeText 
-                                className="text-gray-600 text-center"
-                                style={{ fontSize: isSmallScreen ? 9 : 10 }}
-                              >
-                                Max
-                              </SafeText>
-                            </View>
-                          </View>
-                        </View>
-                      ))}
-                    </View>
-                  );
-                })()}
-
-                {/* Linhas da tabela */}
-                {product.size_table.sizes.map((size: any, index: number) => {
-                  // Processar a string de measurements dinamicamente
-                  const measurementsString = size.measurements || '';
+                    ))}
+                  </View>
                   
-                  // Extrair todas as medidas da string dinamicamente
-                  const parseMeasurements = (str: string) => {
-                    const measures: {[key: string]: {min: string, max: string}} = {};
+                  {/* Linhas de medidas na vertical - baseado nos dados reais do produto */}
+                  {(() => {
+                    // Pegar as medidas que existem nos dados do produto
+                    const firstSize = product.size_table.sizes[0];
+                    if (!firstSize || !firstSize.measurements) return [];
                     
-                    // Regex para capturar qualquer medida no formato "Nome 123-456cm"
+                    // Parsear a string de measurements
+                    const measurementsString = firstSize.measurements;
+                    const measureNames = [];
+                    
+                    // Regex para extrair "Nome Medida-Meda cm"
                     const measureRegex = /(\w+)\s+(\d+)-(\d+)cm/g;
                     let match;
                     
-                    while ((match = measureRegex.exec(str)) !== null) {
-                      const measureName = match[1].toLowerCase();
-                      measures[measureName] = {
-                        min: match[2],
-                        max: match[3]
-                      };
+                    while ((match = measureRegex.exec(measurementsString)) !== null) {
+                      measureNames.push(match[1].toLowerCase());
                     }
                     
-                    return measures;
-                  };
-                  
-                  const measurements = parseMeasurements(measurementsString);
-                  const measureNames = Object.keys(measurements);
-                  
-                  return (
-                    <View 
-                      key={index} 
-                      className={index % 2 === 0 ? 'flex-row bg-white' : 'flex-row bg-gray-50'}
-                    >
+                    return measureNames;
+                  })().map((measure: string) => (
+                    <View key={measure} className="flex-row border-b border-gray-200">
                       <View 
-                        className="border-r border-gray-200"
+                        className="border-r border-gray-200 bg-gray-50"
                         style={{ 
-                          width: isSmallScreen ? 48 : 64,
-                          padding: isSmallScreen ? 6 : 8,
+                          width: isSmallScreen ? 60 : 80,
+                          padding: isSmallScreen ? 8 : 12,
                         }}
                       >
                         <SafeText 
-                          className="text-gray-700 text-center font-medium"
+                          className="font-medium text-gray-900 text-center"
                           style={{ fontSize: isSmallScreen ? 10 : 12 }}
                         >
-                          {size.size || 'PP'}
+                          {measure.charAt(0).toUpperCase() + measure.slice(1)}
                         </SafeText>
                       </View>
-                      {measureNames.map((measureName, measureIndex) => (
-                        <View 
-                          key={measureIndex}
-                          className={measureIndex < measureNames.length - 1 ? "flex-1 border-r border-gray-200" : "flex-1"}
-                          style={{ padding: isSmallScreen ? 6 : 8 }}
-                        >
-                          <View className="flex-row">
-                            <View className="flex-1">
-                              <SafeText 
-                                className="text-gray-700 text-center"
-                                style={{ fontSize: isSmallScreen ? 9 : 10 }}
-                              >
-                                {measurements[measureName]?.min || '-'}
-                              </SafeText>
-                            </View>
-                            <View className="flex-1">
-                              <SafeText 
-                                className="text-gray-700 text-center"
-                                style={{ fontSize: isSmallScreen ? 9 : 10 }}
-                              >
-                                {measurements[measureName]?.max || '-'}
-                              </SafeText>
-                            </View>
+                      {product.size_table.sizes.map((size: any, index: number) => {
+                        // Parsear a string de measurements para extrair o valor da medida específica
+                        const measurementsString = size.measurements || '';
+                        const measureRegex = new RegExp(`${measure}\\s+(\\d+)-(\\d+)cm`, 'i');
+                        const match = measurementsString.match(measureRegex);
+                        
+                        const measureValue = match ? `${match[1]}-${match[2]}` : 'N/A';
+                        
+                        return (
+                          <View 
+                            key={index}
+                            className="flex-1 border-l border-gray-200"
+                            style={{ 
+                              padding: isSmallScreen ? 8 : 12,
+                              minWidth: isSmallScreen ? 50 : 60,
+                            }}
+                          >
+                            <SafeText 
+                              className="text-gray-700 text-center"
+                              style={{ fontSize: isSmallScreen ? 9 : 10 }}
+                            >
+                              {measureValue}
+                            </SafeText>
                           </View>
-                        </View>
-                      ))}
+                        );
+                      })}
                     </View>
-                  );
-                })}
-              </View>
+                  ))}
+                </View>
               )}
             </View>
           )}
 
           {/* Seleção de quantidade */}
           <View className="mb-4">
-            <Text className="text-lg font-semibold mb-3">Quantidade</Text>
+            <SafeText className="text-lg font-semibold mb-3">Quantidade</SafeText>
             <View className="flex-row items-center">
               <TouchableOpacity
                 onPress={() => setSelectedQuantity(Math.max(1, selectedQuantity - 1))}
@@ -645,9 +614,9 @@ export const ProductModal: React.FC<ProductModalProps> = ({
               >
                 <Ionicons name="remove" size={20} color="#374151" />
               </TouchableOpacity>
-              <Text className="text-lg font-semibold mx-6">
+              <SafeText className="text-lg font-semibold mx-6">
                 {selectedQuantity}
-              </Text>
+              </SafeText>
               <TouchableOpacity
                 onPress={() => setSelectedQuantity(selectedQuantity + 1)}
                 className="w-10 h-10 bg-gray-200 rounded-full items-center justify-center"
@@ -660,10 +629,10 @@ export const ProductModal: React.FC<ProductModalProps> = ({
           {/* Descrição */}
           {product.description && typeof product.description === 'string' && product.description.trim() !== '' && (
             <View className="mb-4">
-              <Text className="text-lg font-semibold mb-3">Descrição</Text>
-              <Text className="text-gray-700 leading-6">
-                {String(product.description || '')}
-              </Text>
+              <SafeText className="text-lg font-semibold mb-3">Descrição</SafeText>
+              <SafeText className="text-gray-700 leading-6">
+                {product.description || ''}
+              </SafeText>
             </View>
           )}
 
@@ -674,7 +643,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                 onPress={() => toggleSection('quality')}
                 className="flex-row items-center justify-between mb-3"
               >
-                <Text className="text-lg font-semibold">Qualidade</Text>
+                <SafeText className="text-lg font-semibold">Qualidade</SafeText>
                 <Ionicons 
                   name={expandedSections.quality ? "chevron-up" : "chevron-down"} 
                   size={20} 
@@ -693,13 +662,13 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                     if (!hasQualityData) {
                       return (
                         <View>
-                          <Text className="text-gray-700 leading-6 text-lg">
-                            {String(quality.description || 'Produto de alta qualidade')}
-                          </Text>
+                          <SafeText className="text-gray-700 leading-6 text-lg">
+                            {quality.description || 'Produto de alta qualidade'}
+                          </SafeText>
                           {quality.materials && (
-                            <Text className="text-base text-gray-600 mt-2">
-                              Materiais: {String(quality.materials)}
-                            </Text>
+                            <SafeText className="text-base text-gray-600 mt-2">
+                              Materiais: {quality.materials}
+                            </SafeText>
                           )}
                         </View>
                       );
@@ -713,9 +682,9 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                             <SafeText className="text-lg font-semibold text-gray-800 mb-2">Tecido:</SafeText>
                             <SafeText className="text-gray-700 text-lg leading-6">{quality.fabric_matrix.display_name || quality.fabric_matrix.name || 'N/A'}</SafeText>
                             {quality.fabric_matrix.description && (
-                              <Text className="text-base text-gray-600 mt-2 leading-5">
-                                {String(quality.fabric_matrix.description)}
-                              </Text>
+                              <SafeText className="text-base text-gray-600 mt-2 leading-5">
+                                {quality.fabric_matrix.description}
+                              </SafeText>
                             )}
                           </View>
                         )}
@@ -730,35 +699,35 @@ export const ProductModal: React.FC<ProductModalProps> = ({
           {/* Cuidados de conservação */}
           {product.cuidados_conservacao && typeof product.cuidados_conservacao === 'string' && product.cuidados_conservacao.trim() !== '' && (
             <View className="mb-4">
-              <Text className="text-lg font-semibold mb-3">Cuidados</Text>
-              <Text className="text-gray-700 leading-6">
-                {String(product.cuidados_conservacao || '')}
-              </Text>
+              <SafeText className="text-lg font-semibold mb-3">Cuidados</SafeText>
+              <SafeText className="text-gray-700 leading-6">
+                {product.cuidados_conservacao || ''}
+              </SafeText>
             </View>
           )}
 
           {/* Avaliações */}
           <View className="mb-4">
-            <Text className="text-lg font-semibold mb-3">Avaliações</Text>
+            <SafeText className="text-lg font-semibold mb-3">Avaliações</SafeText>
             {reviews && Array.isArray(reviews) && reviews.length > 0 ? (
               reviews.map((review: any, index: number) => (
                 <View key={index} className="bg-gray-50 rounded-lg p-4 mb-3">
                   <View className="flex-row items-center mb-2">
                     {renderStars(review.rating || 5)}
-                    <Text className="ml-2 text-sm text-gray-600">
-                      {String(review.user_name || 'Usuário')}
-                    </Text>
+                    <SafeText className="ml-2 text-sm text-gray-600">
+                      {review.user_name || 'Usuário'}
+                    </SafeText>
                   </View>
-                  <Text className="text-gray-700">
-                    {String(review.comment || review.text || 'Avaliação positiva')}
-                  </Text>
+                  <SafeText className="text-gray-700">
+                    {review.comment || review.text || 'Avaliação positiva'}
+                  </SafeText>
                 </View>
               ))
             ) : (
               <View className="bg-gray-50 rounded-lg p-4">
-                <Text className="text-gray-600 text-center">
+                <SafeText className="text-gray-600 text-center">
                   Nenhuma avaliação ainda
-                </Text>
+                </SafeText>
               </View>
             )}
           </View>
@@ -779,12 +748,12 @@ export const ProductModal: React.FC<ProductModalProps> = ({
               paddingVertical: isSmallScreen ? 12 : 16,
             }}
           >
-            <Text 
+            <SafeText 
               className="text-white font-semibold"
               style={{ fontSize: isSmallScreen ? 16 : 18 }}
             >
               Adicionar ao Carrinho
-            </Text>
+            </SafeText>
           </TouchableOpacity>
         </View>
       </View>

@@ -2,13 +2,13 @@ import React from 'react';
 import { View } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 
-// Mapeamento dos tipos de exclusividade para classes Tailwind
+// Mapeamento dos tipos de exclusividade para cores
 const EXCLUSIVITY_STYLES = {
-  open_collection: 'bg-exclusivityBadge-common',    // Cinza - Coleção aberta
-  on_demand: 'bg-exclusivityBadge-onDemand',        // Azul - Feito para você
-  drop: 'bg-exclusivityBadge-limited',              // Vermelho - Limitado/urgente  
-  unique_piece: 'bg-exclusivityBadge-unique',       // Dourado - Raridade
-  upcycling: 'bg-exclusivityBadge-sustainable',     // Verde - Sustentável
+  open_collection: '#6B7280',    // Cinza - Coleção aberta
+  on_demand: '#3B82F6',          // Azul - Feito para você
+  drop: '#EF4444',               // Vermelho - Limitado/urgente  
+  unique_piece: '#F59E0B',       // Dourado - Raridade
+  upcycling: '#10B981',          // Verde - Sustentável
 } as const;
 
 interface ExclusivityBadgeProps {
@@ -21,16 +21,16 @@ export const ExclusivityBadge: React.FC<ExclusivityBadgeProps> = ({
   size = 'medium' 
 }) => {
   // Definir tamanhos das bolinhas
-  const sizeClasses = {
-    small: 'w-3 h-3',
-    medium: 'w-4 h-4', 
-    large: 'w-5 h-5',
+  const sizeValues = {
+    small: 12,
+    medium: 16, 
+    large: 20,
   };
 
-  const styleClass = EXCLUSIVITY_STYLES[type];
-  const sizeClass = sizeClasses[size];
+  const color = EXCLUSIVITY_STYLES[type];
+  const sizeValue = sizeValues[size];
 
-  if (!styleClass) {
+  if (!color) {
     return null; // Não renderiza se tipo inválido
   }
 
@@ -43,7 +43,7 @@ export const ExclusivityBadge: React.FC<ExclusivityBadgeProps> = ({
     };
 
     return (
-      <View className="items-center justify-center">
+      <View style={{ alignItems: 'center', justifyContent: 'center' }}>
         <MaterialIcons 
           name="recycling" 
           size={iconSizes[size]} 
@@ -56,7 +56,19 @@ export const ExclusivityBadge: React.FC<ExclusivityBadgeProps> = ({
   // Para outros tipos, mostrar bolinha simples
   return (
     <View 
-      className={`${styleClass} ${sizeClass} rounded-full border border-white/20 shadow-sm`}
+      style={{
+        width: sizeValue,
+        height: sizeValue,
+        borderRadius: sizeValue / 2,
+        backgroundColor: color,
+        borderWidth: 1,
+        borderColor: 'rgba(255, 255, 255, 0.2)',
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 1 },
+        shadowOpacity: 0.1,
+        shadowRadius: 2,
+        elevation: 2,
+      }}
     />
   );
 };
@@ -76,7 +88,7 @@ export const ProductExclusivityBadges: React.FC<ProductExclusivityBadgesProps> =
   }
 
   return (
-    <View className="flex-row gap-1">
+    <View style={{ flexDirection: 'row', gap: 4 }}>
       {types.slice(0, 4).map((type, index) => (
         <ExclusivityBadge 
           key={`${type}-${index}`}

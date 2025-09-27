@@ -423,36 +423,7 @@ export default function Home() {
       <ProductModal
         visible={modalVisible}
         product={selectedProduct}
-        reviews={[]}
-        recommendedProducts={[...productsEmAlta, ...productsNovidades, ...productsRecomendados].filter((p) => p.id !== selectedProduct?.id)}
         onClose={() => {
-          setModalVisible(false);
-          setSelectedProduct(null);
-        }}
-        onBuy={(product, options) => {
-          // Validação flexível: só exige seleção se o produto tem opções disponíveis
-          const hasSizes = product.sizes && product.sizes.length > 0;
-          const hasColors = product.colors && product.colors.length > 0;
-          
-          if (hasSizes && !options?.size) {
-            Alert.alert("Selecione um tamanho");
-            return;
-          }
-          
-          if (hasColors && !options?.color) {
-            Alert.alert("Selecione uma cor");
-            return;
-          }
-          addItem({
-            productId: product.id,
-            name: product.name,
-            price: product.price,
-            quantity: 1,
-            color: options.color,
-            size: options.size,
-            image: product.image,
-          });
-          Alert.alert("Produto adicionado ao carrinho!");
           setModalVisible(false);
           setSelectedProduct(null);
         }}

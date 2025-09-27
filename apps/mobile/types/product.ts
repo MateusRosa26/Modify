@@ -5,13 +5,13 @@ export interface Product {
   price: number;
   sale_price?: number;
   status: string;
-  is_featured: boolean;
-  published_at: string | null;
-  sales_count: number;
-  favorites_count: number;
-  views_count: number;
-  category_id: string;
-  seller_id: string;
+  is_featured?: boolean;
+  published_at?: string | null;
+  sales_count?: number;
+  favorites_count?: number;
+  views_count?: number;
+  category_id?: string;
+  seller_id?: string;
   rating?: number;
   images?: Array<{
     id: string;
