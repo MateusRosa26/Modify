@@ -31,6 +31,9 @@ export default function SellerStoreScreen() {
     refetch
   } = usePublicSellerAdapter(sellerId!);
 
+  // Analytics
+  const { trackStoreView } = useAnalyticsUnified();
+
   // 🎯 TRACKING DE ANALYTICS: Store View
   useEffect(() => {
     if (sellerId && seller) {

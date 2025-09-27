@@ -85,9 +85,6 @@ export default function ExploreProductsScreen() {
           short_description,
           status,
           is_featured,
-          is_upcycled,
-          product_type,
-          condition,
           stock_quantity,
           gender,
           created_at,
@@ -102,11 +99,6 @@ export default function ExploreProductsScreen() {
             id,
             name,
             slug
-          ),
-          brand:brands(
-            id,
-            name,
-            logo
           ),
           size_table:category_size_tables!size_chart_id(
             id,

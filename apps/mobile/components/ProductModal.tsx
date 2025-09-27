@@ -304,7 +304,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                   fontSize: isSmallScreen ? 12 : 14,
                 }}
               >
-                {product.quality.quality_levels.display_name || product.quality.quality_levels.name || 'Qualidade'}
+                {String(product.quality.quality_levels.display_name || product.quality.quality_levels.name || 'Qualidade')}
               </SafeText>
             </View>
           )}
@@ -330,19 +330,43 @@ export const ProductModal: React.FC<ProductModalProps> = ({
               {product.category?.name || ''}
             </SafeText>
             <View className="flex-row items-center mb-2">
-              <SafeText 
+              <Text 
                 className="font-bold text-gray-900"
                 style={{ fontSize: isSmallScreen ? 24 : 28 }}
               >
-                R$ {product.sale_price || product.price || '0,00'}
-              </SafeText>
-              {product.sale_price && (
-                <SafeText 
+                R$ {(() => {
+                  const salePrice = product.sale_price;
+                  const price = product.price || 0;
+                  
+                  // Se sale_price é "0.00" ou 0, trata como null
+                  if (salePrice === "0.00" || salePrice === 0 || salePrice === "0") {
+                    return price.toFixed(2).replace('.', ',');
+                  }
+                  
+                  // Se sale_price é válido e maior que 0, usa ele
+                  if (salePrice && Number(salePrice) > 0) {
+                    return Number(salePrice).toFixed(2).replace('.', ',');
+                  }
+                  
+                  // Senão usa o preço normal
+                  return price.toFixed(2).replace('.', ',');
+                })()}
+              </Text>
+              {(() => {
+                const salePrice = product.sale_price;
+                return salePrice && 
+                       salePrice !== "0.00" && 
+                       salePrice !== 0 && 
+                       salePrice !== "0" && 
+                       Number(salePrice) > 0 && 
+                       Number(salePrice) < Number(product.price);
+              })() && (
+                <Text 
                   className="text-gray-500 line-through ml-2"
                   style={{ fontSize: isSmallScreen ? 14 : 16 }}
                 >
-                  R$ {product.price || '0,00'}
-                </SafeText>
+                  R$ {product.price.toFixed(2).replace('.', ',')}
+                </Text>
               )}
             </View>
             
@@ -659,15 +683,16 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                     // Verificar se há dados específicos de qualidade
                     const hasQualityData = quality.fabric_matrix;
                     
+                    
                     if (!hasQualityData) {
                       return (
                         <View>
                           <SafeText className="text-gray-700 leading-6 text-lg">
-                            {quality.description || 'Produto de alta qualidade'}
+                            {String(quality.description || 'Produto de alta qualidade')}
                           </SafeText>
                           {quality.materials && (
                             <SafeText className="text-base text-gray-600 mt-2">
-                              Materiais: {quality.materials}
+                              Materiais: {String(quality.materials || '')}
                             </SafeText>
                           )}
                         </View>
@@ -680,10 +705,10 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                         {quality.fabric_matrix && (
                           <View className="mb-4">
                             <SafeText className="text-lg font-semibold text-gray-800 mb-2">Tecido:</SafeText>
-                            <SafeText className="text-gray-700 text-lg leading-6">{quality.fabric_matrix.display_name || quality.fabric_matrix.name || 'N/A'}</SafeText>
+                            <SafeText className="text-gray-700 text-lg leading-6">{String(quality.fabric_matrix.display_name || quality.fabric_matrix.name || 'N/A')}</SafeText>
                             {quality.fabric_matrix.description && (
                               <SafeText className="text-base text-gray-600 mt-2 leading-5">
-                                {quality.fabric_matrix.description}
+                                {String(quality.fabric_matrix.description || '')}
                               </SafeText>
                             )}
                           </View>
