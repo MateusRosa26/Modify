@@ -9,7 +9,7 @@ Implementar o **MELHOR SISTEMA DE CADASTRO DE PRODUTO** para vendedores, com flu
 
 ### **🔄 FLUXO PRINCIPAL (GUIDED MODE)**
 ```
-1. GÊNERO → 2. CATEGORIA → 3. SUBCATEGORIA → 4. TAMANHOS → 5. CORES → 6. ESTOQUE
+1. GÊNERO → 2. CATEGORIA → 3. SUBCATEGORIA → 4. INFORMAÇÕES BÁSICAS → 5. TAMANHOS → 6. CORES → 7. ESTOQUE → 8. EXCLUSIVIDADE → 9. QUALIDADE (BETA) → 10. CONFIGURAÇÕES → 11. CONFIRMAÇÃO
 ```
 
 ### **📋 DETALHAMENTO DO FLUXO**
@@ -31,28 +31,59 @@ Implementar o **MELHOR SISTEMA DE CADASTRO DE PRODUTO** para vendedores, com flu
 - **Libera**: Opções de tamanho disponíveis
 - **Exemplo**: Categoria "Camisetas" → Subcategoria "Camiseta Básica" → Tamanhos PP, P, M, G, GG
 
-#### **4. TAMANHOS** (Sistema de Tabelas de Tamanho)
-- ❌ **PRÓXIMO PASSO** - Implementar tabelas de tamanho
+#### **4. INFORMAÇÕES BÁSICAS**
+- ⚡ **OBRIGATÓRIO**
+- **Nome do produto**: Texto livre
+- **Descrição**: Texto livre
+- **Preço**: Valor numérico
+- **Fotos**: Upload de imagens (mínimo 2)
+
+#### **5. TAMANHOS** (Sistema de Tabelas de Tamanho)
+- ⚡ **CONDICIONAL** - Lógica: Subcategoria → Categoria → Sem tamanho
 - **Função**: Vinculado à subcategoria escolhida
-- **Libera**: Opções de cores por tamanho
+- **Fallback**: Se subcategoria não tem tabela, usa categoria
+- **Dispensável**: Se nem categoria tem tabela, torna-se opcional
 - **Flexibilidade**: Vendedor pode escolher quais tamanhos oferecer
 
-#### **5. CORES** (Por tamanho)
-- ❌ **DEPENDENTE** - Após implementação de tamanhos
+#### **6. CORES** (Por tamanho)
+- ⚡ **OBRIGATÓRIO** - Sistema: 30 cores padrão + cores customizadas
 - **Função**: Vendedor escolhe quais cores cada tamanho terá
-- **Flexibilidade**: PP pode ter 4 cores, P pode ter 2 cores, etc.
-- **Exemplo**: 
-  - PP: Vermelho, Azul, Amarelo, Preto
-  - P: Vermelho, Azul
-  - M: Vermelho, Azul, Amarelo, Preto, Verde
+- **Comportamento**: Adicionar cor = adiciona para todos os tamanhos
+- **Flexibilidade**: Vendedor pode remover cores de tamanhos específicos
+- **Validação**: Pelo menos 1 cor por tamanho
+- **Cores customizadas**: Vinculadas ao vendedor (created_by)
 
-#### **6. ESTOQUE** (Por tamanho e cor)
-- ❌ **DEPENDENTE** - Após implementação de cores
+#### **7. ESTOQUE** (Por tamanho e cor)
+- ⚡ **OBRIGATÓRIO** - Sistema: Quantidade por combinação tamanho+cor
 - **Função**: Sistema de estoque granular por combinação
-- **Exemplo**: 
-  - PP: 20 total (5 de cada cor)
-  - P: 10 total (5 de cada cor)
-  - M: 25 total (5 de cada cor)
+- **Validação**: Quantidade > 0 para combinações ativas
+- **Total**: Soma automática do estoque total
+
+#### **8. EXCLUSIVIDADE**
+- ⚡ **OBRIGATÓRIO** - Sistema: Seleção do tipo de exclusividade
+- **Função**: Define tipo de produto que está vendendo
+- **Opções**: Com descrição das regras associadas
+
+#### **9. SISTEMA DE QUALIDADE** (BETA - OPCIONAL)
+- 🔸 **OPCIONAL** - Sistema: Tecido + Acabamento + Confeção + Performance + Gramatura
+- **Tecido**: Dropdown com shortlist por categoria + "Ver mais"
+- **Acabamento**: Checkboxes com shortlist + regras de pontuação
+- **Confeção**: Checkboxes com shortlist + regras de pontuação
+- **Performance**: Checkboxes com shortlist + regras de pontuação
+- **Gramatura**: Input numérico (apenas categorias específicas)
+- **Resultado**: Pontuação + categoria de qualidade automática
+
+#### **10. CONFIGURAÇÕES AVANÇADAS** (OPCIONAL)
+- **Status**: Ativo/Rascunho
+- **Data de publicação**: Agendamento
+- **Destaque**: Algoritmo define (não vendedor)
+- **Rastreamento**: Automático (sem opção manual)
+
+#### **11. REVISÃO E CONFIRMAÇÃO** (OBRIGATÓRIO)
+- **Preview**: Visualização do produto
+- **Resumo**: Total de variações, estoque, SKUs
+- **Validação final**: Todos os campos obrigatórios preenchidos
+- **Confirmação**: Botão "Criar Produto"
 
 ---
 
@@ -91,11 +122,18 @@ Implementar o **MELHOR SISTEMA DE CADASTRO DE PRODUTO** para vendedores, com flu
 #### **Tabelas Principais:**
 - ✅ `product_categories` - 14 categorias
 - ✅ `product_subcategories` - 112 subcategorias
-- ❌ `size_standards` - Padrões de tamanho
-- ❌ `size_tables` - Tabelas de tamanho por vendedor
-- ❌ `standard_colors` - Cores padronizadas
-- ❌ `product_inventory` - Estoque multi-dimensional
-- ❌ `product_exclusivity` - Sistema de exclusividade
+- ✅ `size_standards` - Padrões de tamanho
+- ✅ `size_tables` - Tabelas de tamanho por vendedor
+- ✅ `standard_colors` - Cores padronizadas
+- ✅ `custom_colors` - Cores customizadas por vendedor
+- ✅ `product_inventory` - Estoque multi-dimensional
+- ✅ `product_exclusivity` - Sistema de exclusividade
+- ✅ `quality_levels` - Níveis de qualidade
+- ✅ `fabric_matrix` - Matriz de tecidos
+- ✅ `quality_finishing` - Acabamentos
+- ✅ `quality_performance` - Performance
+- ✅ `quality_construction` - Confecção
+- ✅ `quality_grammage_rules` - Regras de gramatura
 
 #### **Relacionamentos:**
 ```
@@ -103,7 +141,10 @@ product_categories (1) → (N) product_subcategories
 product_subcategories (1) → (N) size_tables
 size_tables (1) → (N) product_inventory
 standard_colors (1) → (N) product_inventory
+custom_colors (1) → (N) product_inventory
 products (1) → (N) product_inventory
+products (1) → (1) product_exclusivity
+products (1) → (1) product_quality
 ```
 
 ### **🎨 INTERFACE DO USUÁRIO**
@@ -116,13 +157,18 @@ products (1) → (N) product_inventory
 - `SizeSelector.tsx` - Seleção de tamanhos
 - `ColorMatrix.tsx` - Matriz de cores por tamanho
 - `InventoryMatrix.tsx` - Matriz de estoque
+- `ExclusivitySelector.tsx` - Seleção de exclusividade
+- `QualitySystemSelector.tsx` - Sistema de qualidade
 - `ProductPreview.tsx` - Preview do produto
 
 #### **Hooks:**
 - `useProductWizard.ts` - Gerenciamento do wizard
 - `useSizeTables.ts` - Tabelas de tamanho
 - `useStandardColors.ts` - Cores padronizadas
+- `useCustomColors.ts` - Cores customizadas
 - `useProductInventory.ts` - Controle de estoque
+- `useProductExclusivity.ts` - Sistema de exclusividade
+- `useQualitySystem.ts` - Sistema de qualidade
 
 ---
 
@@ -140,11 +186,17 @@ products (1) → (N) product_inventory
 - Sistema carrega tabela de tamanho padrão para camisetas femininas
 - Tamanhos disponíveis: PP, P, M, G, GG
 
-#### **4. Tamanhos: PP, P, M, G, GG**
+#### **4. Informações Básicas:**
+- Nome: "Camiseta Básica Algodão"
+- Descrição: "Camiseta confortável para o dia a dia"
+- Preço: R$ 29,90
+- Fotos: 2 imagens
+
+#### **5. Tamanhos: PP, P, M, G, GG**
 - Vendedor seleciona quais tamanhos oferecer
 - Sistema prepara matriz de cores
 
-#### **5. Cores por Tamanho:**
+#### **6. Cores por Tamanho:**
 ```
 PP: [Vermelho, Azul, Amarelo, Preto]
 P:  [Vermelho, Azul]
@@ -153,7 +205,7 @@ G:  [Vermelho, Azul]
 GG: [Vermelho, Azul, Amarelo, Preto]
 ```
 
-#### **6. Estoque:**
+#### **7. Estoque:**
 ```
 PP: 20 total (5 de cada cor)
 P:  10 total (5 de cada cor)
@@ -161,6 +213,24 @@ M:  25 total (5 de cada cor)
 G:  10 total (5 de cada cor)
 GG: 20 total (5 de cada cor)
 ```
+
+#### **8. Exclusividade:**
+- Tipo: "OPEN_COLLECTION"
+- Descrição: "Produto disponível para todos os vendedores"
+
+#### **9. Sistema de Qualidade (Beta):**
+- Tecido: Algodão Comum (Básico)
+- Acabamento: Mercerizado (1.0 pt)
+- Confeção: Costura Reforçada (1.0 pt)
+- Performance: Respirável (0.0 pt)
+- Gramatura: 160 GSM (1.0 pt)
+- **Resultado**: Básico (3.0 pontos)
+
+#### **10. Configurações:**
+- Status: Ativo
+- Data de publicação: Imediata
+- Destaque: Algoritmo define
+- Rastreamento: Automático
 
 #### **Resultado Final:**
 - **Total de variações**: 18 combinações únicas
@@ -178,42 +248,62 @@ GG: 20 total (5 de cada cor)
 - **Controle preciso**: Estoque granular por combinação
 - **Templates**: Reutilização de configurações
 - **Importação**: Cadastro em massa via CSV
+- **Cores customizadas**: Sistema próprio de cores
+- **Sistema de qualidade**: Classificação automática (beta)
 
 ### **🛍️ Para Clientes:**
 - **Navegação clara**: Opções organizadas hierarquicamente
 - **Informações precisas**: Só vê o que está disponível
 - **Experiência fluida**: Seleção intuitiva de variações
 - **Redução de frustrações**: Evita tentativas de compra impossíveis
+- **Qualidade transparente**: Selos de qualidade visíveis
 
 ### **⚙️ Para o Sistema:**
 - **Performance**: Queries otimizadas com índices
 - **Escalabilidade**: Suporta milhões de produtos
 - **Manutenibilidade**: Código organizado e modular
 - **Extensibilidade**: Fácil adicionar novos atributos
+- **Automação**: Cálculos automáticos de estoque e qualidade
 
 ---
 
 ## 🚀 ROADMAP DE IMPLEMENTAÇÃO
 
-### **Fase 1: Tabelas de Tamanho** (Próxima)
-- [ ] Implementar `size_standards`
-- [ ] Implementar `size_tables`
+### **Fase 1: Verificação de Sistemas Existentes** (Próxima)
+- [ ] Verificar tabelas de tamanho existentes
+- [ ] Verificar sistema de cores existente
+- [ ] Verificar sistema de exclusividade
+- [ ] Verificar sistema de qualidade (beta)
+
+### **Fase 2: Implementação de Lógica de Tamanhos**
+- [ ] Implementar lógica: Subcategoria → Categoria → Sem tamanho
 - [ ] Criar interface de seleção de tamanhos
 - [ ] Testes com categorias existentes
 
-### **Fase 2: Sistema de Cores**
-- [ ] Implementar `standard_colors`
-- [ ] Criar matriz de cores por tamanho
+### **Fase 3: Sistema de Cores Aprimorado**
+- [ ] Implementar 30 cores padrão
+- [ ] Sistema de cores customizadas por vendedor
+- [ ] Matriz de cores por tamanho
 - [ ] Interface visual de seleção de cores
-- [ ] Validação de combinações
 
-### **Fase 3: Controle de Estoque**
+### **Fase 4: Sistema de Exclusividade**
+- [ ] Implementar seleção de exclusividade
+- [ ] Descrições das regras associadas
+- [ ] Interface de seleção
+
+### **Fase 5: Sistema de Qualidade (Beta)**
+- [ ] Implementar shortlists por categoria
+- [ ] Sistema de pontuação automática
+- [ ] Interface de seleção de qualidade
+- [ ] Cálculo de pontuação e classificação
+
+### **Fase 6: Controle de Estoque**
 - [ ] Implementar `product_inventory`
 - [ ] Sistema de reserva de estoque
 - [ ] Atualização automática após vendas
 - [ ] Interface de gestão de estoque
 
-### **Fase 4: Modos Avançados**
+### **Fase 7: Modos Avançados**
 - [ ] Modo Expert (cadastro direto)
 - [ ] Modo Importação (CSV)
 - [ ] Modo Template (presets)
@@ -225,9 +315,11 @@ GG: 20 total (5 de cada cor)
 
 ### **Validações:**
 - Gênero deve ser compatível com subcategoria
-- Tamanhos devem existir na tabela de tamanho da subcategoria
+- Tamanhos devem existir na tabela de tamanho da subcategoria/categoria
 - Cores devem ser selecionadas para pelo menos um tamanho
 - Estoque deve ser positivo para combinações ativas
+- Exclusividade deve ser selecionada
+- Mínimo 2 fotos por produto
 
 ### **Performance:**
 - Índices otimizados para queries frequentes
@@ -261,5 +353,8 @@ Este sistema oferece a **melhor experiência possível** para vendedores e clien
 - **Controle preciso** de estoque multi-dimensional
 - **Interface intuitiva** que guia o usuário
 - **Performance otimizada** para escalabilidade
+- **Sistema de qualidade** com classificação automática (beta)
+- **Cores customizadas** por vendedor
+- **Exclusividade** com regras claras
 
 A implementação seguirá o roadmap proposto, garantindo que cada fase seja testada e validada antes de prosseguir para a próxima.
