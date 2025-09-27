@@ -14,7 +14,23 @@ import { useWishlist } from '../hooks/use-wishlist';
 import { useRouter } from 'expo-router';
 import { ExclusivityBadge } from './ExclusivityBadge';
 
+// Helper para garantir que tudo seja JSX válido
+const SafeText = ({ children, ...props }: any) => {
+  if (children === null || children === undefined) {
+    return <Text {...props}></Text>;
+  }
+  if (typeof children === 'string' || typeof children === 'number') {
+    return <Text {...props}>{String(children)}</Text>;
+  }
+  return <Text {...props}>{children}</Text>;
+};
+
 const { width: screenWidth, height: screenHeight } = Dimensions.get('window');
+
+// Breakpoints responsivos
+const isSmallScreen = screenWidth < 375;
+const isMediumScreen = screenWidth >= 375 && screenWidth < 414;
+const isLargeScreen = screenWidth >= 414;
 
 interface ProductModalProps {
   visible: boolean;
@@ -157,7 +173,12 @@ export const ProductModal: React.FC<ProductModalProps> = ({
         {/* Header com imagem e controles */}
         <View className="relative">
           {/* Carrossel de imagens */}
-          <View className="h-80 bg-gray-100">
+          <View 
+            className="bg-gray-100"
+            style={{ 
+              height: isSmallScreen ? 280 : isMediumScreen ? 320 : 360 
+            }}
+          >
             {productImages && productImages.length > 0 ? (
               <View className="w-full h-full">
                 <Image
@@ -175,10 +196,10 @@ export const ProductModal: React.FC<ProductModalProps> = ({
             ) : (
               <View className="w-full h-full bg-gray-200 items-center justify-center">
                 <Ionicons name="image-outline" size={64} color="#9CA3AF" />
-                <Text className="text-gray-500 mt-2">Sem imagem disponível</Text>
-                <Text className="text-gray-400 text-xs mt-1">
+                <SafeText className="text-gray-500 mt-2">Sem imagem disponível</SafeText>
+                <SafeText className="text-gray-400 text-xs mt-1">
                   {productImages ? 'Array vazio (' + productImages.length + ')' : 'Array não existe'}
-                </Text>
+                </SafeText>
               </View>
             )}
           </View>
@@ -198,19 +219,32 @@ export const ProductModal: React.FC<ProductModalProps> = ({
           {/* Botão de fechar */}
           <TouchableOpacity
             onPress={onClose}
-            className="absolute top-12 right-4 w-10 h-10 bg-black/50 rounded-full items-center justify-center"
+            className="absolute top-12 right-4 bg-black/50 rounded-full items-center justify-center"
+            style={{
+              width: isSmallScreen ? 36 : 40,
+              height: isSmallScreen ? 36 : 40,
+            }}
           >
-            <Ionicons name="close" size={24} color="white" />
+            <Ionicons 
+              name="close" 
+              size={isSmallScreen ? 20 : 24} 
+              color="white" 
+            />
           </TouchableOpacity>
 
           {/* Botão de wishlist */}
           <TouchableOpacity
             onPress={handleWishlist}
-            className="absolute top-12 right-16 w-10 h-10 bg-black/50 rounded-full items-center justify-center"
+            className="absolute top-12 bg-black/50 rounded-full items-center justify-center"
+            style={{
+              width: isSmallScreen ? 36 : 40,
+              height: isSmallScreen ? 36 : 40,
+              right: isSmallScreen ? 52 : 64,
+            }}
           >
             <FontAwesome
               name={isFavorited ? "heart" : "heart-o"}
-              size={20}
+              size={isSmallScreen ? 16 : 20}
               color={isFavorited ? "#e63946" : "white"}
             />
           </TouchableOpacity>
@@ -218,7 +252,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
           {/* Selo de exclusividade */}
           {(() => {
             const exclusivityType = product.exclusivity_type;
-            if (exclusivityType) {
+            if (exclusivityType && typeof exclusivityType === 'string' && exclusivityType.trim() !== '') {
               // Converter OPEN_COLLECTION para open_collection para compatibilidade com o componente
               const badgeType = exclusivityType === 'OPEN_COLLECTION' ? 'open_collection' : String(exclusivityType).toLowerCase();
               
@@ -235,11 +269,22 @@ export const ProductModal: React.FC<ProductModalProps> = ({
           })()}
 
           {/* Nome da qualidade no topo */}
-          {product.quality && (
-            <View className="absolute top-12 left-1/2 transform -translate-x-1/2 bg-black/50 rounded-full px-3 py-1">
-              <Text className="text-white text-xs">
+          {product.quality && typeof product.quality === 'object' && (
+            <View 
+              className="absolute top-12 left-1/2 transform -translate-x-1/2 bg-black/50 rounded-full"
+              style={{
+                paddingHorizontal: isSmallScreen ? 8 : 12,
+                paddingVertical: isSmallScreen ? 4 : 6,
+              }}
+            >
+              <SafeText 
+                className="text-white font-medium"
+                style={{
+                  fontSize: isSmallScreen ? 12 : 14,
+                }}
+              >
                 {product.quality.name || product.quality.quality_name || 'Alta Qualidade'}
-              </Text>
+              </SafeText>
             </View>
           )}
         </View>
@@ -247,33 +292,57 @@ export const ProductModal: React.FC<ProductModalProps> = ({
         {/* Conteúdo do modal */}
         <ScrollView className="flex-1 px-4">
           {/* Informações básicas */}
-          <View className="py-4">
-            <Text className="text-2xl font-bold text-gray-900 mb-2">
-              {product.name}
-            </Text>
-            <Text className="text-gray-600 mb-2">{product.category?.name}</Text>
+          <View 
+            className="py-4"
+            style={{ paddingVertical: isSmallScreen ? 12 : 16 }}
+          >
+            <SafeText 
+              className="font-bold text-gray-900 mb-2"
+              style={{ fontSize: isSmallScreen ? 20 : 24 }}
+            >
+              {product.name || 'Produto'}
+            </SafeText>
+            <SafeText 
+              className="text-gray-600 mb-2"
+              style={{ fontSize: isSmallScreen ? 14 : 16 }}
+            >
+              {product.category?.name || ''}
+            </SafeText>
             <View className="flex-row items-center mb-2">
-              <Text className="text-3xl font-bold text-gray-900">
-                R$ {product.sale_price || product.price}
-              </Text>
+              <SafeText 
+                className="font-bold text-gray-900"
+                style={{ fontSize: isSmallScreen ? 24 : 28 }}
+              >
+                R$ {product.sale_price || product.price || '0,00'}
+              </SafeText>
               {product.sale_price && (
-                <Text className="text-lg text-gray-500 line-through ml-2">
-                  R$ {product.price}
-                </Text>
+                <SafeText 
+                  className="text-gray-500 line-through ml-2"
+                  style={{ fontSize: isSmallScreen ? 14 : 16 }}
+                >
+                  R$ {product.price || '0,00'}
+                </SafeText>
               )}
             </View>
             
             {/* Rating embaixo do preço */}
             <View className="flex-row items-center mb-4">
-              <FontAwesome name="star" size={16} color="#FFD700" />
-              <Text className="text-gray-600 ml-1 text-lg">
-                {String((product.average_rating || 0).toFixed(1))}
-              </Text>
+              <FontAwesome 
+                name="star" 
+                size={isSmallScreen ? 14 : 16} 
+                color="#FFD700" 
+              />
+              <SafeText 
+                className="text-gray-600 ml-1"
+                style={{ fontSize: isSmallScreen ? 14 : 16 }}
+              >
+                {(product.average_rating || 0).toFixed(1)}
+              </SafeText>
             </View>
           </View>
 
           {/* Link para loja do vendedor */}
-          {seller && (
+          {seller && typeof seller === 'object' && seller.brand_name && (
             <TouchableOpacity
               onPress={handleGoToStore}
               className="flex-row items-center mb-4 p-3 bg-gray-100 rounded-lg"
@@ -283,39 +352,55 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                 className="w-10 h-10 rounded-full mr-3"
               />
               <View className="flex-1">
-                <Text className="font-semibold text-gray-900">
-                  {seller.brand_name}
-                </Text>
-                <Text className="text-sm text-gray-600">Ver loja completa</Text>
+                <SafeText className="font-semibold text-gray-900">
+                  {seller.brand_name || 'Loja'}
+                </SafeText>
+                <SafeText className="text-sm text-gray-600">Ver loja completa</SafeText>
               </View>
               <Ionicons name="chevron-forward" size={20} color="#6B7280" />
             </TouchableOpacity>
           )}
 
           {/* Seleção de tamanho */}
-          <View className="mb-4">
-            <Text className="text-lg font-semibold mb-3">Tamanho</Text>
+          <View 
+            className="mb-4"
+            style={{ marginBottom: isSmallScreen ? 12 : 16 }}
+          >
+            <SafeText 
+              className="font-semibold mb-3"
+              style={{ fontSize: isSmallScreen ? 16 : 18 }}
+            >
+              Tamanho
+            </SafeText>
             <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-              <View className="flex-row space-x-2">
-                {sizeTable.map((size: any, index: number) => (
+              <View 
+                className="flex-row"
+                style={{ gap: isSmallScreen ? 6 : 8 }}
+              >
+                {product.size_table && product.size_table.sizes && Array.isArray(product.size_table.sizes) && product.size_table.sizes.map((size: any, index: number) => (
                   <TouchableOpacity
                     key={index}
                     onPress={() => setSelectedSize(size.size || size.tamanho)}
-                    className={`px-4 py-2 rounded-lg border ${
+                    className={`rounded-lg border ${
                       selectedSize === (size.size || size.tamanho)
                         ? 'border-blue-500 bg-blue-50'
                         : 'border-gray-300 bg-white'
                     }`}
+                    style={{
+                      paddingHorizontal: isSmallScreen ? 12 : 16,
+                      paddingVertical: isSmallScreen ? 8 : 10,
+                    }}
                   >
-                    <Text
+                    <SafeText
                       className={`font-medium ${
                         selectedSize === (size.size || size.tamanho)
                           ? 'text-blue-600'
                           : 'text-gray-700'
                       }`}
+                      style={{ fontSize: isSmallScreen ? 14 : 16 }}
                     >
-                      {size.size || size.tamanho}
-                    </Text>
+                      {size.size || size.tamanho || 'P'}
+                    </SafeText>
                   </TouchableOpacity>
                 ))}
               </View>
@@ -323,11 +408,22 @@ export const ProductModal: React.FC<ProductModalProps> = ({
           </View>
 
           {/* Seleção de cor */}
-          {product.color_variants && product.color_variants.length > 0 && (
-            <View className="mb-4">
-              <Text className="text-lg font-semibold mb-3">Cor</Text>
+          {product.color_variants && Array.isArray(product.color_variants) && product.color_variants.length > 0 && (
+            <View 
+              className="mb-4"
+              style={{ marginBottom: isSmallScreen ? 12 : 16 }}
+            >
+              <SafeText 
+                className="font-semibold mb-3"
+                style={{ fontSize: isSmallScreen ? 16 : 18 }}
+              >
+                Cor
+              </SafeText>
               <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-                <View className="flex-row space-x-4">
+                <View 
+                  className="flex-row"
+                  style={{ gap: isSmallScreen ? 12 : 16 }}
+                >
                   {product.color_variants.map((color: any, index: number) => (
                     <TouchableOpacity
                       key={index}
@@ -335,16 +431,23 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                       className="items-center"
                     >
                       <View
-                        className={`w-12 h-12 rounded-full border-2 ${
+                        className={`rounded-full border-2 ${
                           selectedColor === color.name
                             ? 'border-blue-500'
                             : 'border-gray-300'
                         }`}
-                        style={{ backgroundColor: color.hex }}
+                        style={{ 
+                          backgroundColor: color.hex,
+                          width: isSmallScreen ? 40 : 48,
+                          height: isSmallScreen ? 40 : 48,
+                        }}
                       />
-                      <Text className="text-sm text-gray-600 mt-1">
-                        {color.name}
-                      </Text>
+                      <SafeText 
+                        className="text-gray-600 mt-1"
+                        style={{ fontSize: isSmallScreen ? 12 : 14 }}
+                      >
+                        {color.name || 'Cor'}
+                      </SafeText>
                     </TouchableOpacity>
                   ))}
                 </View>
@@ -353,126 +456,177 @@ export const ProductModal: React.FC<ProductModalProps> = ({
           )}
 
           {/* Tabela de tamanhos simplificada */}
-          {sizeTable && sizeTable.length > 0 && (
-            <View className="mb-4">
+          {product.size_table && product.size_table.sizes && Array.isArray(product.size_table.sizes) && product.size_table.sizes.length > 0 && (
+            <View 
+              className="mb-4"
+              style={{ marginBottom: isSmallScreen ? 12 : 16 }}
+            >
               <TouchableOpacity 
                 onPress={() => toggleSection('sizeTable')}
                 className="flex-row items-center justify-between mb-3"
               >
-                <Text className="text-lg font-semibold">Tabela de Tamanhos</Text>
+                <SafeText 
+                  className="font-semibold"
+                  style={{ fontSize: isSmallScreen ? 16 : 18 }}
+                >
+                  Tabela de Tamanhos
+                </SafeText>
                 <Ionicons 
                   name={expandedSections.sizeTable ? "chevron-up" : "chevron-down"} 
-                  size={20} 
+                  size={isSmallScreen ? 18 : 20} 
                   color="#6B7280" 
                 />
               </TouchableOpacity>
               
               {expandedSections.sizeTable && (
               <View className="bg-white border border-gray-200 rounded-lg overflow-hidden">
-                {/* Cabeçalho da tabela */}
-                <View className="flex-row bg-gray-100">
-                  <View className="w-16 p-2 border-r border-gray-200">
-                    <Text className="font-semibold text-gray-900 text-center text-xs">Tam.</Text>
-                  </View>
-                  <View className="flex-1 p-2 border-r border-gray-200">
-                    <Text className="font-semibold text-gray-900 text-center text-xs">Busto</Text>
-                    <View className="flex-row mt-1">
-                      <View className="flex-1">
-                        <Text className="text-xs text-gray-600 text-center">Min</Text>
-                      </View>
-                      <View className="flex-1">
-                        <Text className="text-xs text-gray-600 text-center">Max</Text>
-                      </View>
-                    </View>
-                  </View>
-                  <View className="flex-1 p-2 border-r border-gray-200">
-                    <Text className="font-semibold text-gray-900 text-center text-xs">Comp.</Text>
-                    <View className="flex-row mt-1">
-                      <View className="flex-1">
-                        <Text className="text-xs text-gray-600 text-center">Min</Text>
-                      </View>
-                      <View className="flex-1">
-                        <Text className="text-xs text-gray-600 text-center">Max</Text>
-                      </View>
-                    </View>
-                  </View>
-                  <View className="flex-1 p-2">
-                    <Text className="font-semibold text-gray-900 text-center text-xs">Ombro</Text>
-                    <View className="flex-row mt-1">
-                      <View className="flex-1">
-                        <Text className="text-xs text-gray-600 text-center">Min</Text>
-                      </View>
-                      <View className="flex-1">
-                        <Text className="text-xs text-gray-600 text-center">Max</Text>
-                      </View>
-                    </View>
-                  </View>
-                </View>
-
-                {/* Linhas da tabela */}
-                {sizeTable.map((size: any, index: number) => {
-                  // Mostrar exatamente o que está chegando
-                  const measurements = size.measurements || {};
+                {/* Cabeçalho da tabela dinâmico */}
+                {(() => {
+                  // Extrair medidas do primeiro tamanho para criar o cabeçalho
+                  const firstSize = product.size_table.sizes[0];
+                  const measurementsString = firstSize.measurements || '';
                   
-                  // Tentar diferentes formatos de dados
-                  const bustoMin = measurements.busto_min || measurements.bust_min || measurements.chest_min || '78';
-                  const bustoMax = measurements.busto_max || measurements.bust_max || measurements.chest_max || '82';
+                  const parseMeasurements = (str: string) => {
+                    const measures: {[key: string]: {min: string, max: string}} = {};
+                    const measureRegex = /(\w+)\s+(\d+)-(\d+)cm/g;
+                    let match;
+                    while ((match = measureRegex.exec(str)) !== null) {
+                      const measureName = match[1].toLowerCase();
+                      measures[measureName] = {
+                        min: match[2],
+                        max: match[3]
+                      };
+                    }
+                    return measures;
+                  };
                   
-                  const comprimentoMin = measurements.comprimento_min || measurements.length_min || measurements.lenght_min || '58';
-                  const comprimentoMax = measurements.comprimento_max || measurements.length_max || measurements.lenght_max || '60';
-                  
-                  const ombroMin = measurements.ombro_min || measurements.shoulder_min || measurements.shoulders_min || '35';
-                  const ombroMax = measurements.ombro_max || measurements.shoulder_max || measurements.shoulders_max || '37';
+                  const measurements = parseMeasurements(measurementsString);
+                  const measureNames = Object.keys(measurements);
                   
                   return (
-                    <View key={index} className={index % 2 === 0 ? 'flex-row bg-white' : 'flex-row bg-gray-50'}>
-                      <View className="w-16 p-2 border-r border-gray-200">
-                        <Text className="text-gray-700 text-center text-xs font-medium">
-                          {size.size || size.tamanho || 'PP'}
-                        </Text>
+                    <View className="flex-row bg-gray-100">
+                      <View 
+                        className="border-r border-gray-200"
+                        style={{ 
+                          width: isSmallScreen ? 48 : 64,
+                          padding: isSmallScreen ? 6 : 8,
+                        }}
+                      >
+                        <SafeText 
+                          className="font-semibold text-gray-900 text-center"
+                          style={{ fontSize: isSmallScreen ? 10 : 12 }}
+                        >
+                          Tam.
+                        </SafeText>
                       </View>
-                      <View className="flex-1 p-2 border-r border-gray-200">
-                        <View className="flex-row">
-                          <View className="flex-1">
-                            <Text className="text-gray-700 text-center text-xs">
-                              {String(bustoMin || '')}
-                            </Text>
-                          </View>
-                          <View className="flex-1">
-                            <Text className="text-gray-700 text-center text-xs">
-                              {String(bustoMax || '')}
-                            </Text>
+                      {measureNames.map((measureName, index) => (
+                        <View 
+                          key={index}
+                          className={index < measureNames.length - 1 ? "flex-1 border-r border-gray-200" : "flex-1"}
+                          style={{ padding: isSmallScreen ? 6 : 8 }}
+                        >
+                          <SafeText 
+                            className="font-semibold text-gray-900 text-center"
+                            style={{ fontSize: isSmallScreen ? 10 : 12 }}
+                          >
+                            {measureName.charAt(0).toUpperCase() + measureName.slice(1)}
+                          </SafeText>
+                          <View className="flex-row mt-1">
+                            <View className="flex-1">
+                              <SafeText 
+                                className="text-gray-600 text-center"
+                                style={{ fontSize: isSmallScreen ? 9 : 10 }}
+                              >
+                                Min
+                              </SafeText>
+                            </View>
+                            <View className="flex-1">
+                              <SafeText 
+                                className="text-gray-600 text-center"
+                                style={{ fontSize: isSmallScreen ? 9 : 10 }}
+                              >
+                                Max
+                              </SafeText>
+                            </View>
                           </View>
                         </View>
+                      ))}
+                    </View>
+                  );
+                })()}
+
+                {/* Linhas da tabela */}
+                {product.size_table.sizes.map((size: any, index: number) => {
+                  // Processar a string de measurements dinamicamente
+                  const measurementsString = size.measurements || '';
+                  
+                  // Extrair todas as medidas da string dinamicamente
+                  const parseMeasurements = (str: string) => {
+                    const measures: {[key: string]: {min: string, max: string}} = {};
+                    
+                    // Regex para capturar qualquer medida no formato "Nome 123-456cm"
+                    const measureRegex = /(\w+)\s+(\d+)-(\d+)cm/g;
+                    let match;
+                    
+                    while ((match = measureRegex.exec(str)) !== null) {
+                      const measureName = match[1].toLowerCase();
+                      measures[measureName] = {
+                        min: match[2],
+                        max: match[3]
+                      };
+                    }
+                    
+                    return measures;
+                  };
+                  
+                  const measurements = parseMeasurements(measurementsString);
+                  const measureNames = Object.keys(measurements);
+                  
+                  return (
+                    <View 
+                      key={index} 
+                      className={index % 2 === 0 ? 'flex-row bg-white' : 'flex-row bg-gray-50'}
+                    >
+                      <View 
+                        className="border-r border-gray-200"
+                        style={{ 
+                          width: isSmallScreen ? 48 : 64,
+                          padding: isSmallScreen ? 6 : 8,
+                        }}
+                      >
+                        <SafeText 
+                          className="text-gray-700 text-center font-medium"
+                          style={{ fontSize: isSmallScreen ? 10 : 12 }}
+                        >
+                          {size.size || 'PP'}
+                        </SafeText>
                       </View>
-                      <View className="flex-1 p-2 border-r border-gray-200">
-                        <View className="flex-row">
-                          <View className="flex-1">
-                            <Text className="text-gray-700 text-center text-xs">
-                              {String(comprimentoMin || '')}
-                            </Text>
-                          </View>
-                          <View className="flex-1">
-                            <Text className="text-gray-700 text-center text-xs">
-                              {String(comprimentoMax || '')}
-                            </Text>
+                      {measureNames.map((measureName, measureIndex) => (
+                        <View 
+                          key={measureIndex}
+                          className={measureIndex < measureNames.length - 1 ? "flex-1 border-r border-gray-200" : "flex-1"}
+                          style={{ padding: isSmallScreen ? 6 : 8 }}
+                        >
+                          <View className="flex-row">
+                            <View className="flex-1">
+                              <SafeText 
+                                className="text-gray-700 text-center"
+                                style={{ fontSize: isSmallScreen ? 9 : 10 }}
+                              >
+                                {measurements[measureName]?.min || '-'}
+                              </SafeText>
+                            </View>
+                            <View className="flex-1">
+                              <SafeText 
+                                className="text-gray-700 text-center"
+                                style={{ fontSize: isSmallScreen ? 9 : 10 }}
+                              >
+                                {measurements[measureName]?.max || '-'}
+                              </SafeText>
+                            </View>
                           </View>
                         </View>
-                      </View>
-                      <View className="flex-1 p-2">
-                        <View className="flex-row">
-                          <View className="flex-1">
-                            <Text className="text-gray-700 text-center text-xs">
-                              {String(ombroMin || '')}
-                            </Text>
-                          </View>
-                          <View className="flex-1">
-                            <Text className="text-gray-700 text-center text-xs">
-                              {String(ombroMax || '')}
-                            </Text>
-                          </View>
-                        </View>
-                      </View>
+                      ))}
                     </View>
                   );
                 })}
@@ -504,17 +658,17 @@ export const ProductModal: React.FC<ProductModalProps> = ({
           </View>
 
           {/* Descrição */}
-          {product.description && (
+          {product.description && typeof product.description === 'string' && product.description.trim() !== '' && (
             <View className="mb-4">
               <Text className="text-lg font-semibold mb-3">Descrição</Text>
               <Text className="text-gray-700 leading-6">
-                {product.description}
+                {String(product.description || '')}
               </Text>
             </View>
           )}
 
           {/* Qualidade */}
-          {product.quality && (
+          {product.quality && typeof product.quality === 'object' && (
             <View className="mb-4">
               <TouchableOpacity 
                 onPress={() => toggleSection('quality')}
@@ -556,8 +710,8 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                         {/* Tecido - usando fabric_matrix */}
                         {quality.fabric_matrix && (
                           <View className="mb-4">
-                            <Text className="text-lg font-semibold text-gray-800 mb-2">Tecido:</Text>
-                            <Text className="text-gray-700 text-lg leading-6">{String(quality.fabric_matrix.display_name || quality.fabric_matrix.name || 'N/A')}</Text>
+                            <SafeText className="text-lg font-semibold text-gray-800 mb-2">Tecido:</SafeText>
+                            <SafeText className="text-gray-700 text-lg leading-6">{quality.fabric_matrix.display_name || quality.fabric_matrix.name || 'N/A'}</SafeText>
                             {quality.fabric_matrix.description && (
                               <Text className="text-base text-gray-600 mt-2 leading-5">
                                 {String(quality.fabric_matrix.description)}
@@ -574,11 +728,11 @@ export const ProductModal: React.FC<ProductModalProps> = ({
           )}
 
           {/* Cuidados de conservação */}
-          {product.cuidados_conservacao && (
+          {product.cuidados_conservacao && typeof product.cuidados_conservacao === 'string' && product.cuidados_conservacao.trim() !== '' && (
             <View className="mb-4">
               <Text className="text-lg font-semibold mb-3">Cuidados</Text>
               <Text className="text-gray-700 leading-6">
-                {product.cuidados_conservacao}
+                {String(product.cuidados_conservacao || '')}
               </Text>
             </View>
           )}
@@ -586,17 +740,17 @@ export const ProductModal: React.FC<ProductModalProps> = ({
           {/* Avaliações */}
           <View className="mb-4">
             <Text className="text-lg font-semibold mb-3">Avaliações</Text>
-            {reviews && reviews.length > 0 ? (
+            {reviews && Array.isArray(reviews) && reviews.length > 0 ? (
               reviews.map((review: any, index: number) => (
                 <View key={index} className="bg-gray-50 rounded-lg p-4 mb-3">
                   <View className="flex-row items-center mb-2">
                     {renderStars(review.rating || 5)}
                     <Text className="ml-2 text-sm text-gray-600">
-                      {review.user_name || 'Usuário'}
+                      {String(review.user_name || 'Usuário')}
                     </Text>
                   </View>
                   <Text className="text-gray-700">
-                    {review.comment || review.text || 'Avaliação positiva'}
+                    {String(review.comment || review.text || 'Avaliação positiva')}
                   </Text>
                 </View>
               ))
@@ -611,12 +765,24 @@ export const ProductModal: React.FC<ProductModalProps> = ({
         </ScrollView>
 
         {/* Botões de ação */}
-        <View className="px-4 py-4 bg-white border-t border-gray-200">
+        <View 
+          className="px-4 bg-white border-t border-gray-200"
+          style={{ 
+            paddingHorizontal: isSmallScreen ? 12 : 16,
+            paddingVertical: isSmallScreen ? 12 : 16,
+          }}
+        >
           <TouchableOpacity
             onPress={handleAddToCart}
-            className="w-full bg-blue-600 rounded-lg py-4 items-center"
+            className="w-full bg-blue-600 rounded-lg items-center"
+            style={{
+              paddingVertical: isSmallScreen ? 12 : 16,
+            }}
           >
-            <Text className="text-white font-semibold text-lg">
+            <Text 
+              className="text-white font-semibold"
+              style={{ fontSize: isSmallScreen ? 16 : 18 }}
+            >
               Adicionar ao Carrinho
             </Text>
           </TouchableOpacity>
