@@ -7,6 +7,7 @@ import { useState, useCallback } from 'react';
 import { supabase } from '../../lib/supabase';
 
 interface ProductData {
+  // Campos básicos
   name: string;
   description: string;
   price: number;
@@ -14,8 +15,63 @@ interface ProductData {
   subcategoryId?: string;
   sellerId: string;
   images: string[];
-  tags: string[];
   isActive: boolean;
+  
+  // Campos de gênero
+  gender?: 'FEMININO' | 'MASCULINO' | 'UNISEX';
+  
+  // Campos de produto (apenas os que vendedor pode definir)
+  cuidadosConservacao?: string;
+  tipoEstampa?: string;
+  
+  // Campos de tamanhos
+  selectedSizes?: string[];
+  sizeTableId?: string;
+  subcategorySizeTableId?: string;
+  
+  // Campos de cores
+  selectedColors?: string[];
+  customColors?: Array<{
+    id: string;
+    name: string;
+    hex: string;
+  }>;
+  colorImages?: any[];
+  colorVariants?: any[];
+  
+  // Campos de envio (considerar tabela separada product_shipping)
+  weight?: number;                    // products.weight (gramas)
+  packageLength?: number;            // products.package_length (cm)
+  packageWidth?: number;             // products.package_width (cm)
+  packageHeight?: number;            // products.package_height (cm)
+  packageType?: string;             // products.package_type
+  fragility?: string;                // products.fragility
+  
+  // Campos de exclusividade
+  exclusivityType?: 'open_collection' | 'unique_piece' | 'drop' | 'on_demand' | 'upcycling';
+  exclusivityData?: any;
+  exclusivityMetadata?: any;
+  exclusivityId?: string;
+  
+  // Campos de qualidade
+  qualityLevel?: 'basico' | 'qualidade' | 'premium' | 'alta_qualidade' | 'luxo';
+  fabricId?: string;
+  finishingIds?: string[];
+  performanceIds?: string[];
+  constructionIds?: string[];
+  grammage?: number;
+  
+  // Campos de configuração (apenas os que vendedor pode definir)
+  status?: 'DRAFT' | 'ACTIVE' | 'SOLD_OUT' | 'DISCONTINUED' | 'ARCHIVED';
+  publishDate?: Date;
+  
+  // REMOVIDOS: Campos controlados pelo sistema
+  // sku - Gerado automaticamente pelo sistema
+  // slug - Gerado automaticamente pelo sistema  
+  // isFeatured - Lógica interna do sistema
+  // trackInventory - Sempre true, não alterável pelo vendedor
+  // salePrice - Sistema de promoções separado
+  // tags - Tags são do vendedor, não do produto
 }
 
 interface InventoryItem {
@@ -196,6 +252,7 @@ export function useProductCreation(): UseProductCreationReturn {
       const { data, error: createError } = await supabase
         .from('products')
         .insert({
+          // Campos básicos
           name: productData.name,
           description: productData.description,
           price: productData.price,
@@ -203,10 +260,61 @@ export function useProductCreation(): UseProductCreationReturn {
           subcategory_id: productData.subcategoryId,
           seller_id: productData.sellerId,
           images: productData.images,
-          tags: productData.tags,
           is_active: productData.isActive,
           total_stock: 0,
           is_in_stock: false,
+          
+          // Campos de gênero
+          gender: productData.gender,
+          
+          // Campos de produto (apenas os que vendedor pode definir)
+          cuidados_conservacao: productData.cuidadosConservacao,
+          tipo_estampa: productData.tipoEstampa,
+          
+          // Campos de tamanhos
+          size_data: productData.selectedSizes,
+          size_chart_id: productData.sizeTableId,
+          subcategory_size_chart_id: productData.subcategorySizeTableId,
+          
+          // Campos de cores
+          color_data: productData.selectedColors,
+          color_images: productData.colorImages,
+          color_variants: productData.colorVariants,
+          
+          // Campos de envio
+          weight: productData.weight,
+          package_length: productData.packageLength,
+          package_width: productData.packageWidth,
+          package_height: productData.packageHeight,
+          package_type: productData.packageType,
+          fragility: productData.fragility,
+          
+          // Campos de exclusividade
+          exclusivity_type: productData.exclusivityType,
+          exclusivity_data: productData.exclusivityData,
+          exclusivity_metadata: productData.exclusivityMetadata,
+          exclusivity_id: productData.exclusivityId,
+          
+          // Campos de qualidade
+          quality_level: productData.qualityLevel,
+          fabric_id: productData.fabricId,
+          finishing_ids: productData.finishingIds,
+          performance_ids: productData.performanceIds,
+          construction_ids: productData.constructionIds,
+          grammage: productData.grammage,
+          
+          // Campos de configuração (apenas os que vendedor pode definir)
+          status: productData.status || 'DRAFT',
+          published_at: productData.publishDate?.toISOString(),
+          
+          // Campos controlados pelo sistema (não inseridos)
+          // sku - Gerado automaticamente pelo sistema
+          // slug - Gerado automaticamente pelo sistema
+          // is_featured - Lógica interna do sistema
+          // track_inventory - Sempre true, padrão do banco
+          // sale_price - Sistema de promoções separado
+          // tags - Tags são do vendedor, não do produto
+          
           created_at: new Date().toISOString(),
           updated_at: new Date().toISOString()
         })

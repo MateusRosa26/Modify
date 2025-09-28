@@ -1,0 +1,416 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { View, Text, TextInput, TouchableOpacity, ScrollView } from 'react-native';
+// StepNavigation removido - usando navegação global
+
+interface StockStepProps {
+  data: any;
+  onUpdate: (data: any) => void;
+  onNext: () => void;
+  onPrevious: () => void;
+  onCancel: () => void;
+  errors?: Record<string, string>;
+  isLoading?: boolean;
+}
+
+export function StockStep({ 
+  data, 
+  onUpdate, 
+  onNext, 
+  onPrevious, 
+  onCancel,
+  errors, 
+  isLoading = false 
+}: StockStepProps) {
+  // Verificações de segurança
+  if (!data) {
+    return (
+      <View className="flex-1 items-center justify-center p-4">
+        <Text className="text-red-600">Erro: Dados não disponíveis</Text>
+      </View>
+    );
+  }
+
+  // Verificação adicional para dados de cores e tamanhos
+  if (!data.selectedColors || !data.selectedSizes) {
+    return (
+      <View className="flex-1 items-center justify-center p-4">
+        <Text className="text-red-600">Erro: Cores ou tamanhos não selecionados</Text>
+        <Text className="text-gray-500 text-sm mt-2">
+          Volte aos passos anteriores para selecionar cores e tamanhos
+        </Text>
+      </View>
+    );
+  }
+
+
+  // Estado local para estoque - INICIALIZAR COM DADOS EXISTENTES
+  const [stockData, setStockData] = useState<Record<string, number>>(data?.stock || {});
+
+  // Referências para limpeza inteligente
+  const prevCategoryRef = useRef(data?.categoryId || null);
+  const prevSubcategoryRef = useRef(data?.subcategoryId || null);
+  const prevSizesRef = useRef(data?.selectedSizes || []);
+  const prevColorsRef = useRef(data?.selectedColors || []);
+
+  // Função para obter nome do tamanho
+  const getSizeName = (sizeId: string) => {
+    // Verificação de segurança
+    if (!sizeId || typeof sizeId !== 'string') {
+      console.log('⚠️ sizeId inválido:', sizeId);
+      return 'Tam';
+    }
+    
+    // Buscar nos tamanhos selecionados
+    const size = data?.selectedSizes?.find((s: any) => s.id === sizeId || s === sizeId);
+    if (size && size.name) {
+      return size.name;
+    }
+    
+    // Se não encontrar, tentar extrair do ID
+    const nameFromId = sizeId.split('_')[0];
+    if (nameFromId && nameFromId !== sizeId) {
+      return nameFromId;
+    }
+    
+    // Fallback
+    return sizeId;
+  };
+
+  // Função para obter nome da cor
+  const getColorName = (colorId: string) => {
+    // Verificação de segurança
+    if (!colorId || typeof colorId !== 'string') {
+      console.log('⚠️ colorId inválido:', colorId);
+      return 'Cor';
+    }
+    
+    // Buscar nas cores selecionadas (agora são objetos com id, name, hex)
+    const selectedColor = data?.selectedColors?.find((c: any) => c.id === colorId);
+    if (selectedColor && selectedColor.name) {
+      return selectedColor.name;
+    }
+    
+    // Buscar nas cores customizadas
+    const customColor = data?.customColors?.find((c: any) => c.id === colorId);
+    if (customColor && customColor.name) {
+      return customColor.name;
+    }
+    
+    // Fallback
+    return 'Cor';
+  };
+
+  // Função para obter hex da cor
+  const getColorHex = (colorId: string) => {
+    // Verificação de segurança
+    if (!colorId || typeof colorId !== 'string') {
+      console.log('⚠️ colorId inválido para hex:', colorId);
+      return '#cccccc';
+    }
+    
+    // Buscar nas cores selecionadas (agora são objetos com id, name, hex)
+    const selectedColor = data?.selectedColors?.find((c: any) => c.id === colorId);
+    if (selectedColor && selectedColor.hex) {
+      return selectedColor.hex;
+    }
+    
+    // Buscar nas cores customizadas
+    const customColor = data?.customColors?.find((c: any) => c.id === colorId);
+    if (customColor && customColor.hex) {
+      return customColor.hex;
+    }
+    
+    // Fallback - cor baseada no ID
+    const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#96ceb4', '#feca57', '#ff9ff3', '#54a0ff', '#5f27cd'];
+    const hash = colorId.split('').reduce((a, b) => {
+      a = ((a << 5) - a) + b.charCodeAt(0);
+      return a & a;
+    }, 0);
+    return colors[Math.abs(hash) % colors.length];
+  };
+
+  // Gerar combinações com chaves únicas
+  const generateCombinations = () => {
+    const combinations: string[] = [];
+    const seenCombinations = new Set<string>();
+    
+    if (!data.selectedSizes || !data.selectedColors) {
+      return combinations;
+    }
+
+    data.selectedSizes.forEach((size: any, sizeIndex: number) => {
+      data.selectedColors.forEach((color: any, colorIndex: number) => {
+        const sizeId = typeof size === 'string' ? size : size.id;
+        const colorId = typeof color === 'string' ? color : color.id;
+        
+        // Verificação de segurança para evitar IDs undefined
+        if (sizeId && colorId && typeof sizeId === 'string' && typeof colorId === 'string') {
+          // Criar chave única com índice para evitar duplicatas
+          const uniqueKey = `${sizeId}_${colorId}_${sizeIndex}_${colorIndex}`;
+          
+          // Verificar se já existe para evitar duplicatas
+          if (!seenCombinations.has(uniqueKey)) {
+            combinations.push(uniqueKey);
+            seenCombinations.add(uniqueKey);
+          }
+        } else {
+          console.log('⚠️ ID inválido na combinação:', { 
+            sizeId, 
+            colorId, 
+            size, 
+            color,
+            sizeIdType: typeof sizeId,
+            colorIdType: typeof colorId
+          });
+        }
+      });
+    });
+
+    console.log('🔍 DEBUG generateCombinations:', {
+      combinations,
+      selectedSizes: data.selectedSizes,
+      selectedColors: data.selectedColors
+    });
+
+    return combinations;
+  };
+
+  // Inicializar estoque - PERSISTIR DADOS EXISTENTES
+  useEffect(() => {
+    const combinations = generateCombinations();
+    const initialStock: Record<string, number> = {};
+    
+    combinations.forEach(combination => {
+      // MANTER dados existentes se já existirem
+      if (stockData[combination] !== undefined) {
+        initialStock[combination] = stockData[combination];
+      } else {
+        initialStock[combination] = 0;
+      }
+    });
+
+    if (Object.keys(initialStock).length > 0) {
+      setStockData(prev => ({ ...prev, ...initialStock }));
+    }
+  }, [data.selectedSizes, data.selectedColors]);
+
+  // PERSISTIR dados do estoque no wizard
+  useEffect(() => {
+    onUpdate({
+      stock: stockData,
+      stock_quantity: Object.values(stockData).reduce((sum, qty) => sum + qty, 0)
+    });
+  }, [stockData, onUpdate]);
+
+  // Limpeza inteligente de dados
+  useEffect(() => {
+    const currentCategory = data?.categoryId;
+    const currentSubcategory = data?.subcategoryId;
+    const currentSizes = data?.selectedSizes || [];
+    const currentColors = data?.selectedColors || [];
+
+    const categoryChanged = prevCategoryRef.current !== currentCategory;
+    const subcategoryChanged = prevSubcategoryRef.current !== currentSubcategory;
+    const sizesChanged = JSON.stringify(prevSizesRef.current) !== JSON.stringify(currentSizes);
+    const colorsChanged = JSON.stringify(prevColorsRef.current) !== JSON.stringify(currentColors);
+
+    if (categoryChanged || subcategoryChanged || sizesChanged || colorsChanged) {
+      console.log('🧹 Limpando dados dependentes:', {
+        categoryChanged,
+        subcategoryChanged,
+        sizesChanged,
+        colorsChanged
+      });
+      
+      // Limpeza forçada do estoque
+      setStockData({});
+      
+      // Se cores mudaram, forçar re-renderização
+      if (colorsChanged) {
+        console.log('🎨 Cores mudaram, forçando limpeza completa');
+        // Forçar re-renderização limpando todas as referências
+        setTimeout(() => {
+          setStockData({});
+        }, 100);
+      }
+    }
+
+    // Atualizar referências
+    prevCategoryRef.current = currentCategory;
+    prevSubcategoryRef.current = currentSubcategory;
+    prevSizesRef.current = currentSizes;
+    prevColorsRef.current = currentColors;
+  }, [data?.categoryId, data?.subcategoryId, data?.selectedSizes, data?.selectedColors]);
+
+  // Auto-preenchimento para Peça Única
+  useEffect(() => {
+    if (data?.exclusivityType === 'unique_piece' && combinations.length > 0) {
+      // Auto-preenche com 1 para cada combinação
+      const autoStock: Record<string, number> = {};
+      combinations.forEach(combination => {
+        autoStock[combination] = 1;
+      });
+      setStockData(autoStock);
+    }
+  }, [data?.exclusivityType, combinations]);
+
+  // Atualizar estoque (apenas para outros tipos)
+  const updateStock = (combination: string, quantity: number) => {
+    // Para Peça Única, não permite edição manual
+    if (data?.exclusivityType === 'unique_piece') {
+      return; // Não faz nada, mantém 1
+    }
+    
+    // Outros tipos: comportamento normal
+    setStockData(prev => ({
+      ...prev,
+      [combination]: Math.max(0, quantity)
+    }));
+  };
+
+  // Remover combinação
+  const removeCombination = (combination: string) => {
+    setStockData(prev => {
+      const newStock = { ...prev };
+      delete newStock[combination];
+      return newStock;
+    });
+  };
+
+  // Salvar dados
+  useEffect(() => {
+    const totalQuantity = Object.values(stockData).reduce((sum, qty) => sum + qty, 0);
+    
+    onUpdate({
+      stock: stockData,
+      stock_quantity: totalQuantity,
+    });
+  }, [stockData, onUpdate]);
+
+  const combinations = generateCombinations();
+
+  return (
+    <View className="flex-1 bg-gray-50">
+      <ScrollView className="flex-1 p-4">
+
+        {/* Resumo do estoque */}
+        <View className="bg-green-50 p-4 rounded-lg mb-4">
+          <Text className="text-green-800 font-medium">
+            Estoque Total: {Object.values(stockData).reduce((sum, qty) => sum + qty, 0)} peças
+          </Text>
+          <Text className="text-green-700 text-sm">
+            {combinations.length} combinações configuradas
+          </Text>
+          
+          {/* Indicação de restrições baseadas na exclusividade */}
+          {data?.exclusivityType === 'unique_piece' && (
+            <View className="mt-2 p-2 bg-yellow-100 rounded-lg">
+              <Text className="text-yellow-800 text-sm font-medium">
+                ✅ Peça Única: Estoque auto-preenchido com 1 peça por combinação
+              </Text>
+            </View>
+          )}
+          
+          {data?.exclusivityType === 'drop' && (
+            <View className="mt-2 p-2 bg-blue-100 rounded-lg">
+              <Text className="text-blue-800 text-sm font-medium">
+                ℹ️ Drop Limitado: Produto sem reestoque (restrição do sistema)
+              </Text>
+            </View>
+          )}
+        </View>
+
+        {/* Lista de combinações */}
+        <View className="space-y-3">
+          {combinations.map((combination) => {
+            const parts = combination.split('_');
+            const sizeId = parts[0] || 'N/A';
+            const colorId = parts[1] || 'N/A';
+            
+            // Verificação de segurança antes de chamar as funções
+            if (!sizeId || !colorId || sizeId === 'N/A' || colorId === 'N/A') {
+              console.log('⚠️ Combinação inválida:', { combination, sizeId, colorId });
+              return null;
+            }
+            
+            console.log('🔍 DEBUG renderizando combinação:', {
+              combination,
+              sizeId,
+              colorId,
+              parts
+            });
+            
+            const sizeName = getSizeName(sizeId);
+            const colorName = getColorName(colorId);
+            const colorHex = getColorHex(colorId);
+            
+            return (
+              <View key={combination} className="bg-white p-4 rounded-lg border border-gray-200">
+                <View className="flex-row justify-between items-center mb-3">
+                  <View className="flex-1">
+                    <View className="flex-row items-center space-x-3">
+                      <Text className="text-lg font-semibold text-gray-900">
+                        {sizeName}
+                      </Text>
+                      <Text className="text-gray-500">-</Text>
+                      <View className="flex-row items-center space-x-2">
+                        <View 
+                          className="w-5 h-5 rounded-full border-2 border-gray-300 shadow-sm"
+                          style={{ backgroundColor: colorHex }}
+                        />
+                        <Text className="text-lg font-semibold text-gray-900">
+                          {colorName}
+                        </Text>
+                      </View>
+                    </View>
+                    <Text className="text-gray-600 text-sm mt-1">
+                      Combinação de tamanho e cor
+                    </Text>
+                  </View>
+                  <TouchableOpacity
+                    onPress={() => removeCombination(combination)}
+                    className="bg-red-100 p-2 rounded-lg"
+                  >
+                    <Text className="text-red-600 text-sm font-medium">Remover</Text>
+                  </TouchableOpacity>
+                </View>
+                
+                <View className="flex-row items-center space-x-3">
+                  <Text className="text-gray-700 font-medium">Quantidade:</Text>
+                  <TextInput
+                    className={`border rounded-lg px-3 py-2 flex-1 text-center ${
+                      data?.exclusivityType === 'unique_piece' 
+                        ? 'bg-yellow-50 border-yellow-300' 
+                        : 'bg-gray-50 border-gray-300'
+                    }`}
+                    value={((stockData || {})[combination] || 0).toString()}
+                    onChangeText={(text) => {
+                      const quantity = parseInt(text) || 0;
+                      updateStock(combination, quantity);
+                    }}
+                    keyboardType="numeric"
+                    placeholder="0"
+                    maxLength={data?.exclusivityType === 'unique_piece' ? 1 : 4}
+                    editable={data?.exclusivityType !== 'unique_piece'}
+                  />
+                  <Text className="text-gray-600 text-sm">
+                    {data?.exclusivityType === 'unique_piece' ? 'peça' : 'peças'}
+                  </Text>
+                </View>
+                
+                {/* Indicação de restrição para Peça Única */}
+                {data?.exclusivityType === 'unique_piece' && (
+                  <Text className="text-yellow-700 text-xs mt-1">
+                    ✅ Auto-preenchido com 1 peça (Peça Única)
+                  </Text>
+                )}
+              </View>
+            );
+          })}
+        </View>
+      </ScrollView>
+
+      {/* Navegação removida - usando navegação global */}
+    </View>
+  );
+}

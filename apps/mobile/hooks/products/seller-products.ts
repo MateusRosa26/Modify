@@ -19,7 +19,6 @@ export interface SellerProduct extends Omit<ProductBase, 'gender'> {
 export interface CreateProductData {
   name: string;
   description: string;
-  short_description: string;
   price: number;
   stock_quantity: number;
   category_id: string;
@@ -82,7 +81,6 @@ export function useSellerProducts() {
         .insert({
           name: productData.name,
           description: productData.description,
-          short_description: productData.short_description,
           price: productData.price,
           stock_quantity: productData.stock_quantity,
           category_id: productData.category_id,

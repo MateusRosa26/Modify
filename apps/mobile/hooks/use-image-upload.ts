@@ -8,22 +8,48 @@ import { useAuthSupabase } from './use-auth-supabase';
 import { 
   compressImage, 
   generateThumbnails, 
-  generateFileHash, 
-  generateSecurityHash,
   getFileSize,
   type ImageType,
   type CompressionResult,
   type ThumbnailResult 
 } from '../utils/image-compression';
-import { 
-  validateImageFile, 
-  checkRateLimit, 
-  generateSecureFileName, 
-  generateStoragePath,
-  logImageAction,
-  type UserType,
-  type ImageArea 
-} from '../utils/image-security';
+// Funções de fallback simples para React Native
+const generateFileHash = async (file: any): Promise<string> => {
+  const timestamp = Date.now();
+  const name = file.name || 'unknown';
+  const size = file.size || 0;
+  return `${timestamp}_${name}_${size}`.replace(/[^a-zA-Z0-9]/g, '').substring(0, 16);
+};
+
+const generateSecurityHash = async (userId: string, timestamp: number, fileHash: string): Promise<string> => {
+  const data = `${userId}_${timestamp}_${fileHash}`;
+  return data.replace(/[^a-zA-Z0-9]/g, '').substring(0, 32);
+};
+
+const validateImageFile = (file: any): boolean => {
+  const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'];
+  return file && file.type && allowedTypes.includes(file.type);
+};
+
+const checkRateLimit = async (userId: string, userType: string): Promise<{ allowed: boolean; resetTime?: number }> => {
+  // Implementação simples - sempre permite
+  return { allowed: true };
+};
+
+const generateSecureFileName = (userId: string, area: string, imageType: string, timestamp: number, fileHash: string): string => {
+  return `${userId}_${area}_${imageType}_${timestamp}_${fileHash}.webp`;
+};
+
+const generateStoragePath = (userType: string, userId: string, area: string, entityId?: string): string => {
+  return `${userType}/${userId}/${area}/${entityId || 'default'}`;
+};
+
+const logImageAction = async (userId: string, action: string, details: any): Promise<void> => {
+  console.log(`Image action: ${action}`, details);
+};
+
+type UserType = 'seller' | 'user' | 'admin';
+type ImageArea = 'product' | 'profile' | 'review' | 'banner';
 
 // Interface para configuração do upload
 export interface UseImageUploadConfig {

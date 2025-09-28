@@ -266,12 +266,20 @@ export default function SellerProducts() {
               {products?.length || 0} produtos no catálogo
             </Text>
           </View>
-          <TouchableOpacity
-            className="bg-cta rounded-xl p-3"
-            onPress={() => router.push("/seller-dashboard/products/add/")}
-          >
-            <Ionicons name="add" size={24} color="white" />
-          </TouchableOpacity>
+          <View className="flex-row gap-2">
+            <TouchableOpacity
+              className="bg-cta rounded-xl p-3"
+              onPress={() => router.push("/seller-dashboard/products/add/")}
+            >
+              <Ionicons name="add" size={24} color="white" />
+            </TouchableOpacity>
+            <TouchableOpacity
+              className="bg-secondary-500 rounded-xl p-3"
+              onPress={() => router.push("/seller-dashboard/products/wizard/")}
+            >
+              <Ionicons name="sparkles" size={24} color="white" />
+            </TouchableOpacity>
+          </View>
         </View>
       </View>
 

@@ -82,7 +82,6 @@ export default function ExploreProductsScreen() {
           description,
           price,
           sale_price,
-          short_description,
           status,
           is_featured,
           stock_quantity,

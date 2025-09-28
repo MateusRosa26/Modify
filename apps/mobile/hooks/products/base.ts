@@ -11,7 +11,6 @@ export interface ProductBase {
   description: string;
   price: number;
   sale_price?: number | null;
-  short_description?: string | null;
   status: string;
   is_featured?: boolean | null;
   stock_quantity?: number | null;
@@ -295,7 +294,6 @@ export function useProductsBase(options: ProductsOptions = {}): ProductsResult {
       description,
       price,
       sale_price,
-      short_description,
       status,
       is_featured,
       stock_quantity,

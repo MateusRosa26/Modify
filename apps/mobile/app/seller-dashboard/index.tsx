@@ -9,7 +9,7 @@ import {
 } from "react-native";
 import React, { useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
-import { useAuth } from "../../hooks/use-auth";
+import { useAuthSupabase } from "../../hooks/use-auth-supabase";
 import { useSellerAnalytics } from "../../hooks/use-seller-analytics";
 import { useSellerDashboard } from "../../hooks/use-seller-dashboard";
 import { useProfile } from "../../hooks/use-profile";
@@ -160,7 +160,7 @@ const OrderItem = ({ order }: { order: any }) => {
 
 export default function SellerDashboard() {
   const router = useRouter();
-  const { user } = useAuth();
+  const { user } = useAuthSupabase();
   const { profile, isLoading: isLoadingProfile } = useProfile();
   
   // Estado para período selecionado

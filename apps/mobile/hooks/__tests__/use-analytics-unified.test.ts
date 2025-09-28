@@ -1,16 +1,16 @@
 // apps/mobile/hooks/__tests__/use-analytics-unified.test.ts
 import { renderHook } from '@testing-library/react-hooks';
 import { useAnalyticsUnified } from '../use-analytics-unified';
-import { useAuth } from '../use-auth';
+import { useAuthSupabase } from '../use-auth-supabase';
 import { useAnalytics } from '../use-analytics';
 import { useAnalyticsConsent } from '../use-analytics-consent';
 
 // Mock dos hooks
-jest.mock('../use-auth');
+jest.mock('../use-auth-supabase');
 jest.mock('../use-analytics');
 jest.mock('../use-analytics-consent');
 
-const mockUseAuth = useAuth as jest.MockedFunction<typeof useAuth>;
+const mockUseAuth = useAuthSupabase as jest.MockedFunction<typeof useAuthSupabase>;
 const mockUseAnalytics = useAnalytics as jest.MockedFunction<typeof useAnalytics>;
 const mockUseAnalyticsConsent = useAnalyticsConsent as jest.MockedFunction<typeof useAnalyticsConsent>;
 

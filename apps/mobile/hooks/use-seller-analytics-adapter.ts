@@ -3,7 +3,7 @@ import { useSellerAnalytics } from "./use-seller-analytics";
 import { useSellerProducts } from "@modify/hooks/products";
 import { useSellerOrders } from "./use-seller-orders";
 import { supabase } from "../lib/supabase";
-import { useAuth } from "./use-auth";
+import { useAuthSupabase } from "./use-auth-supabase";
 
 // Interface do SellerStats (mantida do useSellerDashboard)
 export interface SellerStats {
@@ -52,7 +52,7 @@ export const useSellerAnalyticsAdapter = (period: '7d' | '30d' | '60d' = '30d') 
   const { data: analytics, isLoading: analyticsLoading, error: analyticsError, refetch: analyticsRefetch } = useSellerAnalytics(period);
   const { products, isLoading: productsLoading, error: productsError, refetch: productsRefetch } = useSellerProducts();
   const { orders, isLoading: ordersLoading, error: ordersError, refetch: ordersRefetch } = useSellerOrders();
-  const { user } = useAuth();
+  const { user } = useAuthSupabase();
   
   // Estados para upgrade to seller
   const [isUpgrading, setIsUpgrading] = useState(false);

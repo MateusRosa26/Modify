@@ -239,10 +239,10 @@ export async function generateThumbnails(
   }
 }
 
-// Função para validar tipo de arquivo
-export function validateImageFile(file: File): boolean {
+// Função para validar tipo de arquivo (adaptada para React Native)
+export function validateImageFile(file: any): boolean {
   const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'];
-  return allowedTypes.includes(file.type);
+  return file && file.type && allowedTypes.includes(file.type);
 }
 
 // Função para calcular tamanho do arquivo
@@ -257,20 +257,56 @@ export async function getFileSize(uri: string): Promise<number> {
   }
 }
 
-// Função para gerar hash de segurança
+// Função para gerar hash de segurança (simplificada para React Native)
 export async function generateSecurityHash(
   userId: string,
   timestamp: number,
   fileHash: string
 ): Promise<string> {
-  const crypto = require('crypto');
+  // Usar uma implementação simples baseada em string para React Native
   const data = `${userId}_${timestamp}_${fileHash}`;
-  return crypto.createHash('sha256').update(data).digest('hex');
+  
+  // Implementação manual de base64 para React Native
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+  let result = '';
+  let i = 0;
+  
+  while (i < data.length) {
+    const a = data.charCodeAt(i++);
+    const b = i < data.length ? data.charCodeAt(i++) : 0;
+    const c = i < data.length ? data.charCodeAt(i++) : 0;
+    
+    const bitmap = (a << 16) | (b << 8) | c;
+    
+    result += chars.charAt((bitmap >> 18) & 63);
+    result += chars.charAt((bitmap >> 12) & 63);
+    result += i - 2 < data.length ? chars.charAt((bitmap >> 6) & 63) : '=';
+    result += i - 1 < data.length ? chars.charAt(bitmap & 63) : '=';
+  }
+  
+  return result.replace(/[^a-zA-Z0-9]/g, '').substring(0, 32);
 }
 
-// Função para gerar hash do arquivo
-export async function generateFileHash(file: File): Promise<string> {
-  const crypto = require('crypto');
-  const buffer = await file.arrayBuffer();
-  return crypto.createHash('sha256').update(new Uint8Array(buffer)).digest('hex');
+// Função para gerar hash do arquivo (simplificada para React Native)
+export async function generateFileHash(file: any): Promise<string> {
+  // Implementação simplificada para React Native
+  try {
+    const buffer = await file.arrayBuffer();
+    const uint8Array = new Uint8Array(buffer);
+    let hash = 0;
+    
+    for (let i = 0; i < uint8Array.length; i++) {
+      const char = uint8Array[i];
+      hash = ((hash << 5) - hash) + char;
+      hash = hash & hash; // Convert to 32-bit integer
+    }
+    
+    return Math.abs(hash).toString(16).padStart(8, '0');
+  } catch (error) {
+    // Fallback: usar timestamp e dados do arquivo
+    const timestamp = Date.now();
+    const name = file.name || 'unknown';
+    const size = file.size || 0;
+    return `${timestamp}_${name}_${size}`.replace(/[^a-zA-Z0-9]/g, '').substring(0, 16);
+  }
 }
