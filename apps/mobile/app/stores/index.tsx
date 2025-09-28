@@ -456,15 +456,15 @@ function StoreCard({ store }: { store: any }) {
               {/* Tags da loja */}
               {store.tags && store.tags.length > 0 && (
                 <View className="flex-row flex-wrap" style={{ gap: 6 }}>
-                  {store.tags.slice(0, 3).map((tag: string, index: number) => {
-                    const tagStyle = getTagStyle(tag);
+                  {store.tags.slice(0, 3).map((tag: any, index: number) => {
+                    const tagStyle = getTagStyle(tag.value || tag);
                     return (
                       <View 
-                        key={tag} 
+                        key={tag.id || tag} 
                         className={`px-2 py-1 rounded-full border ${tagStyle.backgroundColor}`}
                       >
                         <Text className={`text-xs font-medium ${tagStyle.color}`} numberOfLines={1}>
-                          {tag}
+                          {tag.label || tag.value || tag}
                         </Text>
                       </View>
                     );
