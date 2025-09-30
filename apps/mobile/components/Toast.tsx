@@ -1,6 +1,12 @@
-import React, { useEffect } from 'react';
-import { View, Text, Animated, Dimensions } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { View, Text, Dimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import Animated, { 
+  useSharedValue, 
+  useAnimatedStyle, 
+  withTiming,
+  runOnJS 
+} from 'react-native-reanimated';
 
 interface ToastProps {
   visible: boolean;
@@ -17,48 +23,41 @@ export const Toast: React.FC<ToastProps> = ({
   onHide,
   duration = 3000
 }) => {
-  const translateY = new Animated.Value(-100);
-  const opacity = new Animated.Value(0);
+  const translateY = useSharedValue(-100);
+  const opacity = useSharedValue(0);
+  const timerRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Animated styles
+  const animatedStyle = useAnimatedStyle(() => {
+    return {
+      transform: [{ translateY: translateY.value }],
+      opacity: opacity.value,
+    };
+  });
 
   useEffect(() => {
     if (visible) {
       // Show animation
-      Animated.parallel([
-        Animated.timing(translateY, {
-          toValue: 0,
-          duration: 300,
-          useNativeDriver: true,
-        }),
-        Animated.timing(opacity, {
-          toValue: 1,
-          duration: 300,
-          useNativeDriver: true,
-        }),
-      ]).start();
+      translateY.value = withTiming(0, { duration: 300 });
+      opacity.value = withTiming(1, { duration: 300 });
 
       // Auto hide
-      const timer = setTimeout(() => {
+      timerRef.current = setTimeout(() => {
         hideToast();
       }, duration);
 
-      return () => clearTimeout(timer);
+      return () => {
+        if (timerRef.current) {
+          clearTimeout(timerRef.current);
+        }
+      };
     }
   }, [visible]);
 
   const hideToast = () => {
-    Animated.parallel([
-      Animated.timing(translateY, {
-        toValue: -100,
-        duration: 300,
-        useNativeDriver: true,
-      }),
-      Animated.timing(opacity, {
-        toValue: 0,
-        duration: 300,
-        useNativeDriver: true,
-      }),
-    ]).start(() => {
-      onHide();
+    translateY.value = withTiming(-100, { duration: 300 });
+    opacity.value = withTiming(0, { duration: 300 }, () => {
+      runOnJS(onHide)();
     });
   };
 
@@ -97,15 +96,16 @@ export const Toast: React.FC<ToastProps> = ({
 
   return (
     <Animated.View
-      style={{
-        position: 'absolute',
-        top: 50,
-        left: 16,
-        right: 16,
-        zIndex: 9999,
-        transform: [{ translateY }],
-        opacity,
-      }}
+      style={[
+        {
+          position: 'absolute',
+          top: 50,
+          left: 16,
+          right: 16,
+          zIndex: 9999,
+        },
+        animatedStyle
+      ]}
     >
       <View
         style={{

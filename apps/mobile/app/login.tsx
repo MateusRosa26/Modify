@@ -12,6 +12,7 @@ import React, { useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useQueryClient } from "@tanstack/react-query";
 import { SafeLayout } from "../components/SafeLayout";
+import { AnalyticsConsentBanner } from "../components/AnalyticsConsentBanner";
 
 import { supabase } from "../lib/supabase";
 import {
@@ -249,6 +250,9 @@ export default function Login() {
           </TouchableOpacity>
         </View>
       </View>
+
+      {/* Banner de consentimento para analytics */}
+      <AnalyticsConsentBanner />
     </SafeLayout>
   );
 }

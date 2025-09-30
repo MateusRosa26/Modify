@@ -33,7 +33,7 @@ export default function SellerPricingScreen() {
     }
 
     router.push({
-      pathname: '/checkout',
+      pathname: '/subscription-checkout',
       params: {
         planSlug: plan.slug,
         period: selectedPeriod,

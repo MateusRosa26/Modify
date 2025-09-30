@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import {
   ScrollView,
   View,
@@ -10,6 +10,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { UserHeader } from "../../components/UserHeader";
 import { AuthRequiredModal } from "../../components/AuthRequiredModal";
+import { DeleteAccountModal } from "../../components/DeleteAccountModal";
 import { useProfile } from "../../hooks/use-profile";
 import { useAuthNavigation } from "../../hooks/use-auth-navigation";
 import { useOrders } from "../../hooks/use-orders-supabase";
@@ -72,12 +73,23 @@ const navigationItems = [
     route: "/user/legal",
     color: "#6B7280",
   },
+  {
+    id: "delete-account",
+    title: "Deletar Conta",
+    subtitle: "Remover conta permanentemente",
+    icon: "trash-outline",
+    route: null, // Será tratado como ação especial
+    color: "#DC2626",
+    isDestructive: true,
+  },
 ];
 
 // Função adapter removida - usando dados diretos do Supabase
 
 export default function UserProfile() {
   const router = useRouter();
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  
   const { 
     isAuthenticated, 
     showAuthModal, 
@@ -93,6 +105,18 @@ export default function UserProfile() {
   // const { data: unreadNotifications } = useUnreadNotifications();
   // const { data: chats = [] } = useChats();
   const { data: orders } = useOrders();
+
+  // Função para lidar com navegação
+  const handleNavigation = (item: any) => {
+    if (item.id === "delete-account") {
+      setShowDeleteModal(true);
+      return;
+    }
+
+    if (item.route) {
+      router.push(item.route as any);
+    }
+  };
 
   // Se não está autenticado, mostrar tela de login
   if (!isAuthenticated) {
@@ -173,6 +197,11 @@ export default function UserProfile() {
   const unreadCount = 0; // Temporário até implementar notificações reais
 
   const handleNavigationItemPress = (item: (typeof navigationItems)[0]) => {
+    if (item.id === "delete-account") {
+      setShowDeleteModal(true);
+      return;
+    }
+
     switch (item.id) {
       case 'orders':
         navigateToOrders();
@@ -190,7 +219,9 @@ export default function UserProfile() {
         router.push(item.route as any);
         break;
       default:
-        router.push(item.route as any);
+        if (item.route) {
+          router.push(item.route as any);
+        }
     }
   };
 
@@ -201,7 +232,9 @@ export default function UserProfile() {
   }) => (
     <TouchableOpacity
       onPress={() => handleNavigationItemPress(item)}
-      className="bg-cardBg-primary rounded-xl p-4 mb-3 shadow-sm border border-neutral-100 flex-row items-center"
+      className={`bg-cardBg-primary rounded-xl p-4 mb-3 shadow-sm border border-neutral-100 flex-row items-center ${
+        item.isDestructive ? 'border-error-200' : ''
+      }`}
     >
       <View
         className="w-12 h-12 rounded-full items-center justify-center mr-4"
@@ -235,7 +268,7 @@ export default function UserProfile() {
           id: profile.id,
           name: `${profile.first_name} ${profile.last_name}`.trim(),
           email: profile.email,
-          avatar: "https://via.placeholder.com/150",
+          avatar: profile.avatar_url || "https://via.placeholder.com/150",
           phone: profile.phone || "",
           dateOfBirth: profile.birth_date || "",
           joinedDate: profile.created_at,
@@ -382,6 +415,13 @@ export default function UserProfile() {
         onClose={handleAuthModalClose}
         title="Login Necessário"
         message="Para acessar esta funcionalidade, você precisa fazer login ou criar uma conta."
+      />
+
+      {/* Modal de deletar conta */}
+      <DeleteAccountModal
+        visible={showDeleteModal}
+        onClose={() => setShowDeleteModal(false)}
+        userType={profile?.user_type || "CLIENT"}
       />
     </>
   );

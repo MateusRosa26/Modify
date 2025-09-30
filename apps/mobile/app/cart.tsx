@@ -7,6 +7,7 @@ import {
   Image,
   ScrollView,
   Modal,
+  Alert,
 } from "react-native";
 import { useCart } from "../hooks/use-cart";
 import { useRouter } from "expo-router";
@@ -14,17 +15,22 @@ import { Ionicons } from "@expo/vector-icons";
 import { useSearch } from "../hooks/use-search";
 import { ProductModal } from "../components/ProductModal";
 import { CartItemCard } from "../components/CartItemCard";
+import { CartItemDetails } from "../components/CartItemDetails";
 import { Product } from "../mock/types/seller";
 import { SafeLayout } from "../components/SafeLayout";
 
 export default function CartScreen() {
-  const { items, removeItem, clearCart, increaseQuantity, decreaseQuantity } = useCart();
+  const { items, removeItem, clearCart, updateQuantity } = useCart();
   const router = useRouter();
   const { allProducts } = useSearch();
 
   // Estados para o modal de produto
   const [selectedProduct, setSelectedProduct] = React.useState<Product | null>(null);
   const [modalVisible, setModalVisible] = React.useState(false);
+  
+  // Estados para o modal de detalhes do item do carrinho
+  const [selectedCartItem, setSelectedCartItem] = React.useState<any>(null);
+  const [cartItemDetailsVisible, setCartItemDetailsVisible] = React.useState(false);
   
   // Estado para o modal de checkout
   const [checkoutModalVisible, setCheckoutModalVisible] = React.useState(false);
@@ -43,6 +49,20 @@ export default function CartScreen() {
     if (product) {
       setSelectedProduct(product);
       setModalVisible(true);
+    }
+  };
+
+  // Função para lidar com o clique no item do carrinho para ver detalhes
+  const handleCartItemPress = (item: any) => {
+    setSelectedCartItem(item);
+    setCartItemDetailsVisible(true);
+  };
+
+  // Função para atualizar quantidade do item
+  const handleUpdateQuantity = (itemId: string, newQuantity: number) => {
+    const item = items.find(i => i.id === itemId);
+    if (item && newQuantity > 0) {
+      updateQuantity(itemId, newQuantity, item.size, item.color);
     }
   };
 
@@ -98,7 +118,7 @@ export default function CartScreen() {
             {/* CTA Button */}
             <TouchableOpacity
               className="bg-cta px-8 py-4 rounded-full"
-              onPress={() => router.push("/")}
+              onPress={() => router.push("/home")}
             >
               <Text className="text-white font-semibold text-lg">
                 Começar a Comprar
@@ -141,10 +161,10 @@ export default function CartScreen() {
         renderItem={({ item }) => (
           <CartItemCard
             item={item}
-            onIncrease={increaseQuantity}
-            onDecrease={decreaseQuantity}
+            onIncrease={(id, color, size) => updateQuantity(id, item.quantity + 1, size, color)}
+            onDecrease={(id, color, size) => updateQuantity(id, item.quantity - 1, size, color)}
             onRemove={removeItem}
-            onPress={() => handleItemPress(item.id)}
+            onPress={() => handleCartItemPress(item)}
           />
         )}
       />
@@ -174,14 +194,7 @@ export default function CartScreen() {
       <ProductModal
         visible={modalVisible}
         product={selectedProduct}
-        reviews={[]}
-        recommendedProducts={allProducts.filter(p => p.id !== selectedProduct?.id).slice(0, 5)}
         onClose={() => {
-          setModalVisible(false);
-          setSelectedProduct(null);
-        }}
-        onBuy={(product, options) => {
-          console.log('Produto comprado:', product, options);
           setModalVisible(false);
           setSelectedProduct(null);
         }}
@@ -257,6 +270,18 @@ export default function CartScreen() {
           </View>
         </View>
       </Modal>
+
+      {/* Cart Item Details Modal */}
+      <CartItemDetails
+        visible={cartItemDetailsVisible}
+        item={selectedCartItem}
+        onClose={() => {
+          setCartItemDetailsVisible(false);
+          setSelectedCartItem(null);
+        }}
+        onUpdateQuantity={handleUpdateQuantity}
+        onRemoveItem={removeItem}
+      />
     </SafeLayout>
   );
 }

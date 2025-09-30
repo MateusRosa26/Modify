@@ -2,13 +2,29 @@ export interface Seller {
   id: string;
   name: string;
   avatar: string;
+  coverImage?: string; // Foto de capa da loja
   rating: number;
   bio?: string; // Descrição da loja
-  type: 'designer' | 'loja'; // Obrigatório - diferenciação principal
+  type: 'seller' | 'loja'; // Obrigatório - diferenciação principal
   category: 'sustentavel' | 'exclusivo' | 'casual' | 'premium' | 'vintage' | 'streetwear' | 'formal' | 'esportivo'; // Nova categoria baseada no estilo
-  tags?: string[]; // Características específicas (upcycling, eco-friendly, etc.)
+  tags?: Array<{
+    id: string;
+    value: string;
+    label: string;
+    color: string;
+    background_color: string;
+  }>; // Tags com detalhes visuais
   sales?: number; // Número de vendas para scoring
   reviewCount?: number; // Quantidade de avaliações para scoring
+  leadTimeDays?: number; // Tempo de postagem em dias
+  subscription_plan?: 'FREE' | 'PLUS' | 'PRO'; // Plano de assinatura do vendedor
+  active_subscription?: {
+    status: 'active' | 'cancelled' | 'expired' | 'pending';
+    plan: {
+      slug: string;
+      name: string;
+    };
+  }; // Assinatura ativa do vendedor
 }
 
 export interface Product {

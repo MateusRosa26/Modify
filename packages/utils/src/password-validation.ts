@@ -38,7 +38,7 @@ export const validatePassword = (password: string): PasswordValidationResult => 
   }
   
   // Verificar símbolo especial
-  if (!/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password)) {
+  if (!/[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(password)) {
     errors.push("Senha deve conter pelo menos um símbolo (!@#$%^&*...)");
   }
   
@@ -48,9 +48,9 @@ export const validatePassword = (password: string): PasswordValidationResult => 
   if (/[A-Z]/.test(password)) score++;
   if (/[a-z]/.test(password)) score++;
   if (/\d/.test(password)) score++;
-  if (/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password)) score++;
+  if (/[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(password)) score++;
   if (password.length >= 12) score++;
-  if (/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?].*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password)) score++;
+  if (/[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?].*[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(password)) score++;
   
   let strength: 'weak' | 'medium' | 'strong' | 'very-strong';
   if (score <= 3) strength = 'weak';

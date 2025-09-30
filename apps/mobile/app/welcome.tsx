@@ -9,6 +9,7 @@ import {
   Image,
 } from "react-native";
 import { SafeLayout } from "../components/SafeLayout";
+import { AnalyticsConsentBanner } from "../components/AnalyticsConsentBanner";
 import { useAuthNavigation } from "../hooks/use-auth-navigation";
 
 export default function Welcome() {
@@ -82,6 +83,9 @@ export default function Welcome() {
           </View>
         </View>
       </ImageBackground>
+
+      {/* Banner de consentimento para analytics */}
+      <AnalyticsConsentBanner />
     </SafeLayout>
   );
 }

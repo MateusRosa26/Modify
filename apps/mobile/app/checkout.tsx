@@ -13,9 +13,11 @@ import { SafeLayout } from "../components/SafeLayout";
 import { useCart } from "../hooks/use-cart";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import { useAnalyticsUnified } from "../hooks/use-analytics-unified";
 
 export default function CheckoutScreen() {
   const { items, clearCart } = useCart();
+  const { trackOrderReview, trackSale } = useAnalyticsUnified();
   const [formData, setFormData] = useState({
     fullName: "",
     email: "",
@@ -67,6 +69,25 @@ export default function CheckoutScreen() {
       Alert.alert("Campos obrigatórios", "Preencha todos os campos obrigatórios");
       return;
     }
+
+    // Track order review before finalizing
+    trackOrderReview({
+      items: items.map(item => ({
+        id: item.id,
+        name: item.name,
+        price: item.price,
+        quantity: item.quantity
+      })),
+      total: total,
+      address: formData.address,
+      payment: selectedPaymentMethod
+    });
+
+    // Track sale for each item
+    items.forEach(item => {
+      trackSale(item.id, item.price * item.quantity);
+    });
+
     clearCart();
     Alert.alert("Pedido realizado com sucesso!");
     router.replace("/home");

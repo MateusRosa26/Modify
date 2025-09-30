@@ -2,31 +2,22 @@ import React from "react";
 import { View, Image, Text, TouchableOpacity } from "react-native";
 import { FontAwesome } from "@expo/vector-icons";
 import { useWishlist } from "../hooks/use-wishlist";
-
-// Interface para produtos do Supabase
-interface SupabaseProduct {
-  id: string;
-  name: string;
-  price: number;
-  images?: Array<{
-    id: string;
-    image: string;
-    alt_text: string | null;
-    is_primary: boolean;
-  }>;
-  // Fallback para compatibilidade com mock
-  image?: string;
-}
+import { useAnalyticsUnified } from "../hooks/use-analytics-unified";
+import { useProductExclusivity } from "../hooks/use-product-exclusivity";
+import { ExclusivityBadge } from "./ExclusivityBadge";
+import { Product } from "../types/product";
 
 interface Props {
-  product: SupabaseProduct;
+  product: Product;
   onPress?: () => void;
   width: number;
 }
 
 export const ProductCard: React.FC<Props> = ({ product, onPress, width }) => {
   const { isInWishlist, addItem, removeItem } = useWishlist();
-  const favorited = isInWishlist(product.id);
+  const { trackProductView } = useAnalyticsUnified();
+  const { exclusivity } = useProductExclusivity(product?.id || "");
+  const favorited = isInWishlist(product?.id || "");
 
   const handleWishlist = () => {
     if (favorited) {
@@ -41,15 +32,12 @@ export const ProductCard: React.FC<Props> = ({ product, onPress, width }) => {
     }
   };
 
-  // Extrair URL da imagem - prioriza images[] do Supabase, fallback para image direta
+  // Extrair URL da imagem
   let imageUri = "";
   
   if (product.images && Array.isArray(product.images) && product.images.length > 0) {
-    // Produto do Supabase: usar primeira imagem
+    // Formato Supabase: usar primeira imagem
     imageUri = product.images[0].image;
-  } else if (product.image && typeof product.image === "string") {
-    // Fallback para compatibilidade
-    imageUri = product.image;
   }
   
   // Fallback se não houver imagem válida
@@ -57,9 +45,19 @@ export const ProductCard: React.FC<Props> = ({ product, onPress, width }) => {
     imageUri = "https://images.unsplash.com/photo-1521335629791-ce4aec67dd47?auto=format&fit=crop&w=400&q=60";
   }
 
+  const handlePress = () => {
+    // Track product view - seller_id deve ser convertido para user_id
+    if (product.seller_id) {
+      // CORREÇÃO: product.seller_id é seller_profiles.id, mas analytics precisa de users.id
+      // O hook use-analytics.ts já faz essa conversão internamente
+      trackProductView(product.id, product.seller_id);
+    }
+    onPress?.();
+  };
+
   return (
     <TouchableOpacity
-      onPress={onPress}
+      onPress={handlePress}
       activeOpacity={0.8}
       style={{ width }}
       className="mr-3"
@@ -71,6 +69,17 @@ export const ProductCard: React.FC<Props> = ({ product, onPress, width }) => {
           style={{ width: "100%", aspectRatio: 2 / 3 }}
           resizeMode="cover"
         />
+        
+        {/* Selo de exclusividade no canto superior esquerdo */}
+        {exclusivity && (
+          <View className="absolute top-2 left-2">
+            <ExclusivityBadge 
+              type={exclusivity.exclusivity_type as any}
+              size="medium"
+            />
+          </View>
+        )}
+        
         <TouchableOpacity
           className="absolute top-2 right-2 p-1 bg-black/50 rounded-full"
           onPress={handleWishlist}
@@ -86,7 +95,7 @@ export const ProductCard: React.FC<Props> = ({ product, onPress, width }) => {
       <Text numberOfLines={1} className="text-xs text-gray-800 mt-2">
         {product.name}
       </Text>
-      <Text className="text-sm font-semibold text-gray-900">
+      <Text className="text-base font-bold text-gray-900">
         R$ {product.price.toFixed(2)}
       </Text>
     </TouchableOpacity>

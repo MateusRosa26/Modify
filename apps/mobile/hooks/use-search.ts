@@ -8,7 +8,7 @@ const initialFilters: SearchFilters = {
   category: undefined,
   productType: undefined,
   priceRange: undefined,
-  designer: undefined,
+  seller: undefined,
   location: undefined,
   searchText: undefined,
 };
@@ -51,11 +51,7 @@ export function useSearch() {
 
   // Função de busca
   const search = useCallback((filters: SearchFilters) => {
-    // Evitar busca duplicada se já estiver buscando
-    setState(prev => {
-      if (prev.isSearching) return prev;
-      return { ...prev, isSearching: true, filters };
-    });
+    setState(prev => ({ ...prev, isSearching: true, filters }));
 
     // Simular delay de busca para melhor UX
     setTimeout(() => {
@@ -92,9 +88,9 @@ export function useSearch() {
         );
       }
 
-      // Filtro por designer/seller
-      if (filters.designer) {
-        const seller = sellers.find(s => s.name === filters.designer);
+      // Filtro por seller
+      if (filters.seller) {
+        const seller = sellers.find(s => s.name === filters.seller);
         if (seller) {
           filteredProducts = filteredProducts.filter(product => 
             product.sellerId === seller.id
@@ -139,14 +135,9 @@ export function useSearch() {
 
   // Função para busca rápida por categoria
   const searchByCategory = useCallback((category: CategoryType) => {
-    // Evitar busca duplicada se a categoria já estiver selecionada
-    if (state.filters.category === category && state.hasSearched) {
-      return;
-    }
-    
     const filters: SearchFilters = { category };
     search(filters);
-  }, [search, state.filters.category, state.hasSearched]);
+  }, [search]);
 
   return {
     // Estado

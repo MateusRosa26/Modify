@@ -1,0 +1,154 @@
+// WRAPPER FINO - useSellerProducts usando useProductsBase
+// Mantém interface idêntica ao hook original
+import { useProductsBase, type ProductBase, type ProductsOptions } from './base';
+import { useAuthSupabase } from '../use-auth-supabase';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { supabase } from '../../lib/supabase';
+
+export interface SellerProduct extends Omit<ProductBase, 'gender'> {
+  // Manter compatibilidade com interface original
+  slug: string;
+  gender?: "FEMININO" | "MASCULINO" | "UNISEX" | null;
+  categories?: {
+    id: string;
+    name: string;
+    slug: string;
+  } | null;
+}
+
+export interface CreateProductData {
+  name: string;
+  description: string;
+  price: number;
+  stock_quantity: number;
+  category_id: string;
+  // Removido brand_id - tabela brands não existe
+}
+
+export function useSellerProducts() {
+  const { user } = useAuthSupabase();
+  const queryClient = useQueryClient();
+
+  // Buscar seller_id do usuário
+  const { data: sellerProfile } = useQuery({
+    queryKey: ["seller-profile", user?.id],
+    queryFn: async () => {
+      if (!user?.id) return null;
+      
+      const { data, error } = await supabase
+        .from("seller_profiles")
+        .select("id")
+        .eq("user_id", user.id)
+        .single();
+      
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!user?.id,
+  });
+
+  const options: ProductsOptions = {
+    filter: {
+      sellerId: sellerProfile?.id,
+      status: 'ACTIVE', // Incluir todos os status para o vendedor
+    },
+    orderBy: {
+      field: 'created_at',
+      direction: 'desc',
+    },
+    include: {
+      category: true,
+    },
+  };
+
+  const { products, isLoading, error, refetch } = useProductsBase(options);
+
+  // Mapear para interface original
+  const mappedProducts = products.map(product => ({
+    ...product,
+    categories: product.category,
+  })) as SellerProduct[];
+
+  // Mutations originais (manter lógica original)
+  const createProductMutation = useMutation({
+    mutationFn: async (productData: CreateProductData) => {
+      if (!user?.id || !sellerProfile?.id) {
+        throw new Error("Usuário não autenticado");
+      }
+
+      const { data, error } = await supabase
+        .from("products")
+        .insert({
+          name: productData.name,
+          description: productData.description,
+          price: productData.price,
+          stock_quantity: productData.stock_quantity,
+          category_id: productData.category_id,
+          seller_id: sellerProfile.id,
+          slug: productData.name.toLowerCase().replace(/\s+/g, "-"),
+          status: "DRAFT",
+          views_count: 0,
+          sales_count: 0,
+          favorites_count: 0,
+        })
+        .select()
+        .single();
+
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["seller-products"] });
+    },
+  });
+
+  const updateProductMutation = useMutation({
+    mutationFn: async ({
+      id,
+      data,
+    }: {
+      id: string;
+      data: Partial<SellerProduct>;
+    }) => {
+      const { data: updatedProduct, error } = await supabase
+        .from("products")
+        .update(data)
+        .eq("id", id)
+        .select()
+        .single();
+
+      if (error) throw error;
+      return updatedProduct;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["seller-products"] });
+    },
+  });
+
+  const deleteProductMutation = useMutation({
+    mutationFn: async (productId: string) => {
+      const { error } = await supabase
+        .from("products")
+        .delete()
+        .eq("id", productId);
+
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["seller-products"] });
+    },
+  });
+
+  return {
+    products: mappedProducts,
+    isLoading,
+    error,
+    refetch,
+    createProduct: createProductMutation.mutate,
+    updateProduct: updateProductMutation.mutate,
+    deleteProduct: deleteProductMutation.mutate,
+    isCreating: createProductMutation.isPending,
+    isUpdating: updateProductMutation.isPending,
+    isDeleting: deleteProductMutation.isPending,
+  };
+}

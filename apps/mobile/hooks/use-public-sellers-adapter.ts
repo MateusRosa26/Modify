@@ -12,11 +12,18 @@ export function usePublicSellersAdapter() {
     avatar: seller.profile_image || "https://picsum.photos/seed/default/200",
     rating: seller.average_rating || 0,
     bio: seller.bio || "",
-    type: "designer" as const, // Default para designer
+    type: "seller" as const, // Default para seller
     category: "casual" as const, // Default para casual
-    tags: [], // Tags serão adicionadas baseadas em dados reais
+    tags: (seller.tags || []).map((tag: string) => ({ 
+      id: tag, 
+      value: tag, 
+      label: tag, 
+      color: 'text-gray-700', 
+      background_color: 'bg-gray-50 border-gray-200' 
+    })), // Tags reais do banco de dados
     sales: seller.total_orders || 0,
     reviewCount: 0, // Será calculado baseado nos reviews
+    subscription_plan: seller.user?.subscription_plan || 'FREE', // Priorizar users.subscription_plan
   }));
 
   return {

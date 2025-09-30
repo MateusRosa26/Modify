@@ -7,12 +7,14 @@ import {
   Dimensions,
   ActivityIndicator,
 } from "react-native";
-import React from "react";
+import React, { useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
-import { useAuth } from "../../hooks/use-auth";
+import { useAuthSupabase } from "../../hooks/use-auth-supabase";
+import { useSellerAnalytics } from "../../hooks/use-seller-analytics";
 import { useSellerDashboard } from "../../hooks/use-seller-dashboard";
 import { useProfile } from "../../hooks/use-profile";
 import { SafeLayout, ScreenContainer } from "../../components/SafeLayout";
+import { SubscriptionStatusCard } from "../../components/SubscriptionStatusCard";
 
 const { width } = Dimensions.get("window");
 
@@ -48,6 +50,52 @@ const StatCard = ({
     )}
   </TouchableOpacity>
 );
+
+// Componente para seleção de período
+const PeriodSelector = ({
+  selectedPeriod,
+  onPeriodChange,
+}: {
+  selectedPeriod: '7d' | '30d' | '60d';
+  onPeriodChange: (period: '7d' | '30d' | '60d') => void;
+}) => {
+  const periods = [
+    { key: '7d', label: '7 dias' },
+    { key: '30d', label: '30 dias' },
+    { key: '60d', label: '60 dias' },
+  ] as const;
+
+  return (
+    <View className="bg-cardBg-primary rounded-xl p-4 shadow-sm border border-neutral-100 mb-4">
+      <Text className="text-sm font-medium text-text-secondary mb-3">
+        Período de Análise
+      </Text>
+      <View className="flex-row gap-2">
+        {periods.map((period) => (
+          <TouchableOpacity
+            key={period.key}
+            onPress={() => onPeriodChange(period.key)}
+            className={`px-4 py-2 rounded-lg flex-1 items-center ${
+              selectedPeriod === period.key
+                ? 'bg-brand-500'
+                : 'bg-neutral-100'
+            }`}
+          >
+            <Text
+              className={`text-sm font-medium ${
+                selectedPeriod === period.key
+                  ? 'text-white'
+                  : 'text-text-secondary'
+              }`}
+            >
+              {period.label}
+            </Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+    </View>
+  );
+};
 
 const OrderItem = ({ order }: { order: any }) => {
   const getStatusColor = (status: string) => {
@@ -112,13 +160,19 @@ const OrderItem = ({ order }: { order: any }) => {
 
 export default function SellerDashboard() {
   const router = useRouter();
-  const { user } = useAuth();
+  const { user } = useAuthSupabase();
   const { profile, isLoading: isLoadingProfile } = useProfile();
+  
+  // Estado para período selecionado
+  const [selectedPeriod, setSelectedPeriod] = useState<'7d' | '30d' | '60d'>('30d');
+  
+  // Usar analytics FREE reais com período selecionado
+  const { data: analytics, isLoading: isLoadingAnalytics, error: analyticsError } = useSellerAnalytics(selectedPeriod);
+  
   const {
-    stats,
     recentOrders,
-    isLoading,
-    error,
+    isLoading: isLoadingOrders,
+    error: ordersError,
     upgradeToSeller,
     isUpgrading,
     refetch,
@@ -154,7 +208,7 @@ export default function SellerDashboard() {
   const needsUpgrade = profile && profile.user_type !== "SELLER";
 
   // Loading state
-  if (isLoading || isLoadingProfile) {
+  if (isLoadingAnalytics || isLoadingOrders || isLoadingProfile) {
     return (
       <SafeLayout className="flex-1 bg-background items-center justify-center">
         <Text className="text-success-500">
@@ -168,7 +222,7 @@ export default function SellerDashboard() {
   }
 
   // Error state
-  if (error) {
+  if (analyticsError || ordersError) {
     return (
       <SafeLayout className="flex-1 bg-background items-center justify-center p-4">
         <Text className="text-error-500">
@@ -178,7 +232,8 @@ export default function SellerDashboard() {
           Erro ao carregar dashboard
         </Text>
         <Text className="text-text-secondary mt-2 text-center">
-          {error instanceof Error ? error.message : "Erro desconhecido"}
+          {analyticsError instanceof Error ? analyticsError.message : 
+           ordersError instanceof Error ? ordersError.message : "Erro desconhecido"}
         </Text>
         <TouchableOpacity
           className="bg-cta rounded-xl px-6 py-3 mt-4"
@@ -249,6 +304,11 @@ export default function SellerDashboard() {
            </TouchableOpacity>
         </View>
 
+        {/* Status da Assinatura */}
+        <View className="px-4 mb-6">
+          <SubscriptionStatusCard />
+        </View>
+
         {/* Quick Actions */}
         <View className="px-4 mb-6">
                      <Text className="text-lg font-semibold text-text-primary mb-3">
@@ -275,6 +335,14 @@ export default function SellerDashboard() {
           </View>
         </View>
 
+        {/* Period Selector */}
+        <View className="px-4 mb-4">
+          <PeriodSelector
+            selectedPeriod={selectedPeriod}
+            onPeriodChange={setSelectedPeriod}
+          />
+        </View>
+
         {/* Stats Grid */}
         <View className="px-4 mb-6">
                      <Text className="text-lg font-semibold text-text-primary mb-3">
@@ -284,18 +352,16 @@ export default function SellerDashboard() {
           {/* Row 1 */}
           <View className="flex-row mb-3">
             <StatCard
-              title="Vendas Totais"
-              value={stats ? formatCurrency(stats.totalSales) : "R$ 0"}
-              subtitle={
-                stats ? `+${stats.monthlyGrowth}% vs mês anterior` : "Sem dados"
-              }
+              title="Receita Total"
+              value={analytics ? formatCurrency(analytics.sales_revenue) : "R$ 0"}
+              subtitle={`Últimos ${selectedPeriod === '7d' ? '7' : selectedPeriod === '30d' ? '30' : '60'} dias`}
               icon="trending-up-outline"
             />
             <StatCard
-              title="Pendentes"
-              value={stats ? stats.pendingOrders.toString() : "0"}
-              subtitle="Pedidos a enviar"
-              icon="time-outline"
+              title="Vendas"
+              value={analytics ? analytics.sales_count.toString() : "0"}
+              subtitle="Pedidos realizados"
+              icon="bag-outline"
               onPress={() => handleQuickAction("view-orders")}
             />
           </View>
@@ -304,32 +370,43 @@ export default function SellerDashboard() {
           <View className="flex-row mb-3">
             <StatCard
               title="Ticket Médio"
-              value={stats ? formatCurrency(stats.averageTicket) : "R$ 0"}
+              value={analytics ? formatCurrency(analytics.avg_ticket) : "R$ 0"}
               subtitle="Por pedido"
               icon="calculator-outline"
             />
             <StatCard
               title="Visitas"
-              value={stats ? stats.visits.toString() : "0"}
-              subtitle="Últimos 7 dias"
+              value={analytics ? (analytics.product_views + analytics.store_views).toString() : "0"}
+              subtitle="Produtos + Loja"
               icon="eye-outline"
             />
           </View>
 
           {/* Row 3 */}
-          <View className="flex-row">
+          <View className="flex-row mb-3">
             <StatCard
               title="Conversão"
-              value={stats ? formatPercentage(stats.conversion) : "0%"}
+              value={analytics ? formatPercentage(analytics.conversion_rate) : "0%"}
               subtitle="Vendas/Visitas"
               icon="swap-vertical-outline"
             />
             <StatCard
-              title="Produtos Ativos"
-              value={stats ? stats.activeProducts.toString() : "0"}
-              subtitle="No catálogo"
-              icon="cube-outline"
+              title="Avaliação"
+              value={analytics ? analytics.customer_rating.toFixed(1) : "0.0"}
+              subtitle="Média dos clientes"
+              icon="star-outline"
             />
+          </View>
+
+          {/* Row 4 - Saldo a Receber */}
+          <View className="flex-row">
+            <StatCard
+              title="Saldo a Receber"
+              value={analytics ? formatCurrency(analytics.pending_balance) : "R$ 0"}
+              subtitle="Valores pendentes"
+              icon="wallet-outline"
+            />
+            <View className="flex-1 mx-1" />
           </View>
         </View>
 
@@ -345,7 +422,7 @@ export default function SellerDashboard() {
                Pedidos Recentes
              </Text>
             <TouchableOpacity onPress={() => handleQuickAction("view-orders")}>
-                             <Text className="text-text-secondary font-medium">Ver todos</Text>
+              <Text className="text-text-secondary font-medium">Ver todos</Text>
             </TouchableOpacity>
           </View>
 
@@ -371,40 +448,55 @@ export default function SellerDashboard() {
              Mais Ações
            </Text>
           
-          {/* Row 1 */}
+          {/* Row 1 - Configurações da Loja */}
           <View className="flex-row gap-3 mb-3">
-                         <TouchableOpacity
-               className="bg-cardBg-primary border border-brand-500 rounded-xl p-4 flex-1 items-center"
-               onPress={() => router.push("/seller-dashboard/settings")}
-             >
-               <Text className="text-icon-primary">
-                 <Ionicons name="settings-outline" size={24} color="currentColor" />
-               </Text>
-               <Text className="text-text-secondary font-medium mt-1">Configurações</Text>
-             </TouchableOpacity>
+            <TouchableOpacity
+              className="bg-cardBg-primary border border-brand-500 rounded-xl p-4 flex-1 items-center"
+              onPress={() => router.push("/seller-dashboard/settings")}
+            >
+              <Text className="text-icon-primary">
+                <Ionicons name="storefront-outline" size={24} color="currentColor" />
+              </Text>
+              <Text className="text-text-secondary font-medium mt-1">Configurações da Loja</Text>
+            </TouchableOpacity>
 
-             <TouchableOpacity
-               className="bg-cardBg-primary border border-brand-400 rounded-xl p-4 flex-1 items-center"
-               onPress={() => router.push("/seller-dashboard/analytics")}
-             >
-               <Text className="text-icon-primary">
-                 <Ionicons name="analytics-outline" size={24} color="currentColor" />
-               </Text>
-               <Text className="text-text-secondary font-medium mt-1">Analytics</Text>
-             </TouchableOpacity>
+            <TouchableOpacity
+              className="bg-cardBg-primary border border-brand-400 rounded-xl p-4 flex-1 items-center"
+              onPress={() => router.push("/seller-dashboard/personal-data")}
+            >
+              <Text className="text-icon-primary">
+                <Ionicons name="person-outline" size={24} color="currentColor" />
+              </Text>
+              <Text className="text-text-secondary font-medium mt-1">Dados Pessoais</Text>
+            </TouchableOpacity>
           </View>
 
-          {/* Row 2 */}
+          {/* Row 2 - Analytics e Outros */}
           <View className="flex-row gap-3 mb-3">
-                         <TouchableOpacity
-               className="bg-cardBg-primary border border-info-300 rounded-xl p-4 flex-1 items-center"
-               onPress={() => router.push("/seller-dashboard/size-tables")}
-             >
-               <Text className="text-info-600">
-                 <Ionicons name="resize-outline" size={24} color="currentColor" />
-               </Text>
-               <Text className="text-info-700 font-medium mt-1">Tabelas</Text>
-             </TouchableOpacity>
+            <TouchableOpacity
+              className="bg-cardBg-primary border border-brand-400 rounded-xl p-4 flex-1 items-center"
+              onPress={() => router.push("/seller-dashboard/analytics")}
+            >
+              <Text className="text-icon-primary">
+                <Ionicons name="analytics-outline" size={24} color="currentColor" />
+              </Text>
+              <Text className="text-text-secondary font-medium mt-1">Analytics</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              className="bg-cardBg-primary border border-neutral-300 rounded-xl p-4 flex-1 items-center"
+              onPress={() => router.push("/seller-dashboard/support")}
+            >
+              <Text className="text-icon-primary">
+                <Ionicons name="help-circle-outline" size={24} color="currentColor" />
+              </Text>
+              <Text className="text-text-secondary font-medium mt-1">Suporte</Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* Row 3 - Ferramentas */}
+          <View className="flex-row gap-3 mb-3">
+                         {/* Botão Tabelas removido - sistema antigo descontinuado */}
 
              <TouchableOpacity
                className="bg-cardBg-primary border border-neutral-300 rounded-xl p-4 flex-1 items-center"
@@ -417,7 +509,7 @@ export default function SellerDashboard() {
              </TouchableOpacity>
           </View>
 
-          {/* Row 3 */}
+          {/* Row 4 - Gestão */}
           <View className="flex-row gap-3">
                          <TouchableOpacity
                className="bg-cardBg-primary border border-neutral-300 rounded-xl p-4 flex-1 items-center"

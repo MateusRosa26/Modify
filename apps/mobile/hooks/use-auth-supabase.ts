@@ -65,7 +65,7 @@ export function useAuthSupabase() {
       const currentUser = queryClient.getQueryData(["auth", "user"]);
       const newUser = session?.user || null;
       
-      if (currentUser?.id !== newUser?.id) {
+      if ((currentUser as any)?.id !== (newUser as any)?.id) {
         queryClient.setQueryData(["auth", "user"], newUser);
         
         // Invalidar queries dependentes apenas quando necessário

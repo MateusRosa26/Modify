@@ -12,20 +12,27 @@ import { useRouter } from "expo-router";
 import { useCart } from "../hooks/use-cart";
 import { useWishlist } from "../hooks/use-wishlist";
 import { useSearch } from "../hooks/use-search";
+import { useTrendingProducts, useNewProducts, useRecommendedProducts } from "@modify/hooks/products";
 import { useAuthNavigation } from "../hooks/use-auth-navigation";
-import { Product } from "../mock/types/seller";
+// Remover import do tipo mock, usar tipos do Supabase
 import { ProductCard } from "../components/ProductCard";
 import { ProductModal } from "../components/ProductModal";
 import { SearchBar } from "../components/SearchBar";
 import { AuthRequiredModal } from "../components/AuthRequiredModal";
+import { AnalyticsConsentBanner } from "../components/AnalyticsConsentBanner";
+import { InstitutionalCarousel } from "../components/InstitutionalCarousel";
 import { CategoryType } from "../types/search";
 import { SafeLayout, ScreenContainer } from "../components/SafeLayout";
+import { STORAGE_URLS } from "../utils/storage-utils";
 
 export default function Home() {
   const router = useRouter();
   const { items, addItem } = useCart();
   const { items: wishlistItems } = useWishlist();
-  const { allProducts, trendingProducts, search, searchByCategory, filters, results, hasSearched } = useSearch();
+  const { allProducts, search, searchByCategory, filters, results, hasSearched } = useSearch();
+  const { products: trendingProducts, loading: trendingLoading } = useTrendingProducts();
+  const { products: newProducts, loading: newLoading } = useNewProducts();
+  const { products: recommendedProducts, loading: recommendedLoading } = useRecommendedProducts();
   const { 
     showAuthModal, 
     handleAuthModalClose, 
@@ -38,19 +45,48 @@ export default function Home() {
   const wishlistCount = wishlistItems.length;
 
   // Estados locais
-  const [selectedProduct, setSelectedProduct] = React.useState<Product | null>(null);
+  const [selectedProduct, setSelectedProduct] = React.useState<any | null>(null);
   const [modalVisible, setModalVisible] = React.useState(false);
 
   // Produtos para exibir (resultados da busca ou produtos padrão)
   const displayProducts = hasSearched ? results : allProducts;
   
-  // Separar produtos para seções diferentes
+  // Usar produtos do Supabase
   const productsEmAlta = trendingProducts.slice(0, 6);
-  const productsRecomendados = displayProducts.slice(6, 10);
+  const productsNovidades = newProducts.slice(0, 4);
+  const productsRecomendados = recommendedProducts;
+
+  // Dados do carrossel institucional (mockados)
+  const carouselItems = [
+    {
+      id: '1',
+      image: 'https://images.unsplash.com/photo-1521334884684-d80222895322?auto=format&fit=crop&w=800&q=60',
+      title: 'Autumn Collection',
+      subtitle: '2024',
+      actionText: 'Explorar',
+      onPress: () => router.push('/trending'),
+    },
+    {
+      id: '2',
+      image: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=800&q=60',
+      title: 'Moda Sustentável',
+      subtitle: 'Consciência e Estilo',
+      actionText: 'Descobrir',
+      onPress: () => router.push('/stores'),
+    },
+    {
+      id: '3',
+      image: 'https://images.unsplash.com/photo-1469334031218-e382a71b716b?auto=format&fit=crop&w=800&q=60',
+      title: 'Sob Medida',
+      subtitle: 'Personalização Única',
+      actionText: 'Conhecer',
+      onPress: () => router.push('/stores'),
+    },
+  ];
 
   // Função para lidar com busca por categoria
   const handleCategorySelect = (category: CategoryType) => {
-    // A busca já é feita no SearchBar, apenas navegamos
+    searchByCategory(category);
     router.push('/search-results');
   };
 
@@ -74,47 +110,58 @@ export default function Home() {
         showsVerticalScrollIndicator={false}
       >
         <ScreenContainer>
-      {/* Header */}
-      <View className="flex-row items-center justify-between mb-[18px] pt-4">
-        <TouchableOpacity>
-          <Text className="text-icon-primary">
-            <Ionicons name="menu" size={28} color="currentColor" />
-          </Text>
-        </TouchableOpacity>
-        <Text className="text-[22px] font-bold text-text-primary">Modify</Text>
-        <View style={{ flexDirection: "row", alignItems: "center" }}>
-          <TouchableOpacity style={{ marginRight: 12 }}>
-            <Text className="text-icon-primary"><Ionicons name="notifications-outline" size={26} color="currentColor" /></Text>
+      {/* Header Responsivo */}
+      <View className="flex-row items-center mb-[18px] pt-4 px-2">
+        {/* Lado Esquerdo - Notificações (largura fixa) */}
+        <View className="w-12 flex-row justify-start">
+          <TouchableOpacity className="p-2">
+            <Ionicons name="notifications-outline" size={26} color="#1F2937" />
           </TouchableOpacity>
+        </View>
+        
+        {/* Centro - Logo (flex para ocupar espaço restante) */}
+        <View className="flex-1 items-center">
+          <Image
+            source={{ uri: STORAGE_URLS.LOGO_MAIN() }}
+            className="w-24 h-24"
+            resizeMode="contain"
+          />
+        </View>
+        
+        {/* Lado Direito - Wishlist e Cart (largura fixa para 2 ícones) */}
+        <View className="w-24 flex-row justify-end items-center">
           <TouchableOpacity
-            style={{ marginRight: 12 }}
+            className="p-2 mr-1"
             onPress={navigateToWishlist}
           >
             <View>
-              <Text className="text-icon-primary"><Ionicons name="heart-outline" size={26} color="currentColor" /></Text>
-                             {wishlistCount > 0 && (
-                 <View
-                   className="absolute -top-2 -right-2 bg-indicator-counter rounded-full min-w-5 h-5 justify-center items-center px-1"
-                 >
-                   <Text className="text-white text-xs font-bold">
-                     {wishlistCount}
-                   </Text>
-                 </View>
-               )}
+              <Ionicons name="heart-outline" size={26} color="#1F2937" />
+              {wishlistCount > 0 && (
+                <View
+                  className="absolute -top-2 -right-2 bg-indicator-counter rounded-full min-w-5 h-5 justify-center items-center px-1"
+                >
+                  <Text className="text-white text-xs font-bold">
+                    {wishlistCount}
+                  </Text>
+                </View>
+              )}
             </View>
           </TouchableOpacity>
-          <TouchableOpacity onPress={navigateToCart}>
+          <TouchableOpacity 
+            className="p-2"
+            onPress={navigateToCart}
+          >
             <View>
-              <Text className="text-icon-primary"><Ionicons name="cart-outline" size={26} color="currentColor" /></Text>
-                             {cartCount > 0 && (
-                 <View
-                   className="absolute -top-2 -right-2 bg-indicator-counter rounded-full min-w-5 h-5 justify-center items-center px-1"
-                 >
-                   <Text className="text-white text-xs font-bold">
-                     {cartCount}
-                   </Text>
-                 </View>
-               )}
+              <Ionicons name="cart-outline" size={26} color="#1F2937" />
+              {cartCount > 0 && (
+                <View
+                  className="absolute -top-2 -right-2 bg-indicator-counter rounded-full min-w-5 h-5 justify-center items-center px-1"
+                >
+                  <Text className="text-white text-xs font-bold">
+                    {cartCount}
+                  </Text>
+                </View>
+              )}
             </View>
           </TouchableOpacity>
         </View>
@@ -126,22 +173,14 @@ export default function Home() {
         onSearch={handleTextSearch}
         className=""
       />
-      {/* Banner Promocional */}
-      <View className="w-full h-[140px] rounded-[18px] overflow-hidden flex-row items-center mb-[22px] bg-background-surface">
-        <Image
-          source={{ uri: "https://images.unsplash.com/photo-1521334884684-d80222895322?auto=format&fit=crop&w=800&q=60" }}
-          resizeMode="cover"
-          className="flex-1 h-full"
-        />
-        {/* Texto sobreposto */}
-        <View className="absolute left-0 top-0 bottom-0 right-0 bg-black/20" />
-        <View className="absolute left-4 bottom-4">
-          <Text className="text-[18px] font-bold text-white mb-[2px]">
-            Autumn Collection
-          </Text>
-          <Text className="text-[15px] text-white mb-[6px]">2024</Text>
-        </View>
-      </View>
+      {/* Carrossel Institucional */}
+      <InstitutionalCarousel 
+        items={carouselItems}
+        autoPlay={true}
+        autoPlayInterval={5000}
+        showIndicators={true}
+        height={140}
+      />
       {/* Em Alta */}
       <View className="mb-[18px]">
         <View className="flex-row justify-between items-center mb-[10px] px-[2px]">
@@ -153,17 +192,64 @@ export default function Home() {
           </TouchableOpacity>
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-          {productsEmAlta.map((prod) => (
-            <ProductCard
-              key={prod.id}
-              product={prod}
-              width={120}
-              onPress={() => {
-                setSelectedProduct(prod);
-                setModalVisible(true);
-              }}
-            />
-          ))}
+          {trendingLoading ? (
+            <View className="flex-row">
+              {[1, 2, 3, 4, 5, 6].map((i) => (
+                <View key={i} className="w-[120px] mr-3">
+                  <View className="bg-gray-200 rounded-lg h-[180px] mb-2" />
+                  <View className="bg-gray-200 h-4 rounded mb-1" />
+                  <View className="bg-gray-200 h-3 rounded w-16" />
+                </View>
+              ))}
+            </View>
+          ) : (
+            productsEmAlta.map((prod) => (
+              <ProductCard
+                key={prod.id}
+                product={prod}
+                width={120}
+                onPress={() => {
+                  setSelectedProduct(prod);
+                  setModalVisible(true);
+                }}
+              />
+            ))
+          )}
+        </ScrollView>
+      </View>
+
+      {/* Novidades */}
+      <View className="mb-[18px]">
+        <View className="flex-row justify-between items-center mb-[10px] px-[2px]">
+          <Text className="text-[17px] font-bold text-text-primary">Novidades</Text>
+          <TouchableOpacity>
+            <Text className="text-[13px] font-medium text-text-secondary">Show all</Text>
+          </TouchableOpacity>
+        </View>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+          {newLoading ? (
+            <View className="flex-row">
+              {[1, 2, 3, 4].map((i) => (
+                <View key={i} className="w-[120px] mr-3">
+                  <View className="bg-gray-200 rounded-lg h-[180px] mb-2" />
+                  <View className="bg-gray-200 h-4 rounded mb-1" />
+                  <View className="bg-gray-200 h-3 rounded w-16" />
+                </View>
+              ))}
+            </View>
+          ) : (
+            productsNovidades.map((prod) => (
+              <ProductCard
+                key={prod.id}
+                product={prod}
+                width={120}
+                onPress={() => {
+                  setSelectedProduct(prod);
+                  setModalVisible(true);
+                }}
+              />
+            ))
+          )}
         </ScrollView>
       </View>
 
@@ -176,60 +262,37 @@ export default function Home() {
           </TouchableOpacity>
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-          {productsRecomendados.map((prod) => (
-            <ProductCard
-              key={prod.id}
-              product={prod}
-              width={120}
-              onPress={() => {
-                setSelectedProduct(prod);
-                setModalVisible(true);
-              }}
-            />
-          ))}
+          {recommendedLoading ? (
+            <View className="flex-row">
+              {[1, 2, 3, 4].map((i) => (
+                <View key={i} className="w-[120px] mr-3">
+                  <View className="bg-gray-200 rounded-lg h-[180px] mb-2" />
+                  <View className="bg-gray-200 h-4 rounded mb-1" />
+                  <View className="bg-gray-200 h-3 rounded w-16" />
+                </View>
+              ))}
+            </View>
+          ) : (
+            productsRecomendados.map((prod) => (
+              <ProductCard
+                key={prod.id}
+                product={prod}
+                width={120}
+                onPress={() => {
+                  setSelectedProduct(prod);
+                  setModalVisible(true);
+                }}
+              />
+            ))
+          )}
         </ScrollView>
       </View>
 
-      {/* Melhores Designers */}
+      {/* Explorar Lojas */}
       <View className="mb-[18px]">
         <View className="flex-row justify-between items-center mb-[10px] px-[2px]">
           <Text className="text-[17px] font-bold text-text-primary">
-            Melhores Designers
-          </Text>
-          <TouchableOpacity onPress={() => router.push("/designers")}>
-            <Text className="text-[13px] font-medium text-text-secondary">
-              Show all
-            </Text>
-          </TouchableOpacity>
-        </View>
-        <TouchableOpacity 
-          className="mb-[12px] w-full"
-          onPress={() => router.push("/designers")}
-          activeOpacity={0.8}
-        >
-          <View className="w-full h-[100px] bg-background-surface rounded-[14px] flex-row items-center overflow-hidden shadow-md">
-            <Image
-              source={{ uri: "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?auto=format&fit=crop&w=400&q=60" }}
-              resizeMode="cover"
-              className="w-[100px] h-full"
-            />
-            <View className="flex-1 pl-[18px] justify-center">
-              <Text className="text-[13px] text-text-secondary mb-[2px]">
-                Descubra designers exclusivos
-              </Text>
-              <Text className="text-[16px] font-bold text-text-primary">
-                Peças únicas e personalizadas
-              </Text>
-            </View>
-          </View>
-        </TouchableOpacity>
-      </View>
-
-      {/* Melhores Lojas */}
-      <View className="mb-[18px]">
-        <View className="flex-row justify-between items-center mb-[10px] px-[2px]">
-          <Text className="text-[17px] font-bold text-text-primary">
-            Melhores Lojas
+            Explorar Lojas
           </Text>
           <TouchableOpacity onPress={() => router.push("/stores")}>
             <Text className="text-[13px] font-medium text-text-secondary">
@@ -259,21 +322,61 @@ export default function Home() {
           </View>
         </TouchableOpacity>
       </View>
-      {/* Removed old Feature Products section as replaced by Em Alta */}
+
+      {/* Explorar Produtos */}
+      <View className="mb-[18px]">
+        <View className="flex-row justify-between items-center mb-[10px] px-[2px]">
+          <Text className="text-[17px] font-bold text-text-primary">
+            Explorar Produtos
+          </Text>
+          <TouchableOpacity onPress={() => router.push("/explore/products")}>
+            <Text className="text-[13px] font-medium text-text-secondary">
+              Show all
+            </Text>
+          </TouchableOpacity>
+        </View>
+        <TouchableOpacity 
+          className="mb-[12px] w-full"
+          onPress={() => router.push("/explore/products")}
+          activeOpacity={0.8}
+        >
+          <View className="w-full h-[100px] bg-background-surface rounded-[14px] flex-row items-center overflow-hidden shadow-md">
+            <Image
+              source={{ uri: "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?auto=format&fit=crop&w=400&q=60" }}
+              resizeMode="cover"
+              className="w-[100px] h-full"
+            />
+            <View className="flex-1 pl-[18px] justify-center">
+              <Text className="text-[13px] text-text-secondary mb-[2px]">
+                Descubra vendedores exclusivos
+              </Text>
+              <Text className="text-[16px] font-bold text-text-primary">
+                Peças únicas e personalizadas
+              </Text>
+            </View>
+          </View>
+        </TouchableOpacity>
+      </View>
         </ScreenContainer>
       </ScrollView>
       
       {/* Tab Bar fixa - Integrada ao SafeLayout */}
       <View className="h-[68px] bg-background-surface flex-row items-center justify-around border-t border-primary-400 shadow-lg">
         <View className="items-center flex-1">
-          <Text className="text-icon-primary"><Ionicons name="home" size={26} color="currentColor" /></Text>
+          <View className="h-8 items-center justify-center">
+            <Image
+              source={{ uri: STORAGE_URLS.LOGO_SMALL() }}
+              className="w-10 h-10"
+              resizeMode="contain"
+            />
+          </View>
           <Text className="text-[11px] text-text-primary mt-[2px]">Home</Text>
         </View>
         <TouchableOpacity
           className="items-center flex-1"
-          onPress={() => router.push("/sellers")}
+          onPress={() => router.push("/stores")}
         >
-          <Text className="text-icon-secondary"><Ionicons name="search" size={26} color="currentColor" /></Text>
+          <Ionicons name="search" size={26} color="#9CA3AF" />
           <Text className="text-[11px] text-text-secondary mt-[2px]">
             Search
           </Text>
@@ -282,7 +385,7 @@ export default function Home() {
           className="items-center flex-1"
           onPress={() => router.push("/guide" as any)}
         >
-          <Text className="text-icon-secondary"><Ionicons name="library-outline" size={26} color="currentColor" /></Text>
+          <Ionicons name="library-outline" size={26} color="#9CA3AF" />
           <Text className="text-[11px] text-text-secondary mt-[2px]">
             Guia
           </Text>
@@ -292,16 +395,16 @@ export default function Home() {
           onPress={navigateToCart}
         >
           <View>
-            <Text className="text-icon-secondary"><Ionicons name="cart-outline" size={26} color="currentColor" /></Text>
-                         {cartCount > 0 && (
-               <View
-                 className="absolute -top-2 -right-2 bg-indicator-counter rounded-full min-w-5 h-5 justify-center items-center px-1"
-               >
-                 <Text className="text-white text-xs font-bold">
-                   {cartCount}
-                 </Text>
-               </View>
-             )}
+            <Ionicons name="cart-outline" size={26} color="#9CA3AF" />
+            {cartCount > 0 && (
+              <View
+                className="absolute -top-2 -right-2 bg-indicator-counter rounded-full min-w-5 h-5 justify-center items-center px-1"
+              >
+                <Text className="text-white text-xs font-bold">
+                  {cartCount}
+                </Text>
+              </View>
+            )}
           </View>
           <Text className="text-[11px] text-text-secondary mt-[2px]">Cart</Text>
         </TouchableOpacity>
@@ -309,7 +412,7 @@ export default function Home() {
           className="items-center flex-1"
           onPress={navigateToProfile}
         >
-          <Text className="text-icon-secondary"><Ionicons name="person-outline" size={26} color="currentColor" /></Text>
+          <Ionicons name="person-outline" size={26} color="#9CA3AF" />
           <Text className="text-[11px] text-text-secondary mt-[2px]">
             Profile
           </Text>
@@ -320,27 +423,7 @@ export default function Home() {
       <ProductModal
         visible={modalVisible}
         product={selectedProduct}
-        reviews={[]}
-        recommendedProducts={[...productsEmAlta, ...productsRecomendados].filter((p) => p.id !== selectedProduct?.id)}
         onClose={() => {
-          setModalVisible(false);
-          setSelectedProduct(null);
-        }}
-        onBuy={(product, options) => {
-          if (!options?.size || (product.colors?.length && !options?.color)) {
-            Alert.alert("Selecione cor e tamanho");
-            return;
-          }
-          addItem({
-            id: product.id,
-            name: product.name,
-            price: product.price,
-            quantity: 1,
-            color: options.color,
-            size: options.size,
-            image: product.image,
-          });
-          Alert.alert("Produto adicionado ao carrinho!");
           setModalVisible(false);
           setSelectedProduct(null);
         }}
@@ -353,6 +436,10 @@ export default function Home() {
         title="Login Necessário"
         message="Para acessar seu perfil, carrinho ou lista de desejos, você precisa fazer login ou criar uma conta."
       />
+
+      {/* Banner de consentimento para analytics */}
+      <AnalyticsConsentBanner />
     </SafeLayout>
   );
 }
+

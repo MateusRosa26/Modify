@@ -12,7 +12,6 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import CategorySelector from './CategorySelector';
-import SizeTableSelector from './SizeTableSelector';
 import ColorSelector from './ColorSelector';
 
 interface ProductFormProps {
@@ -490,14 +489,8 @@ export default function ProductForm({
         )}
       </View>
 
-      {/* Tabela de Tamanhos */}
-      <SizeTableSelector
-        selectedTableId={formData.size_table_id}
-        selectedSizes={formData.sizes}
-        onTableSelect={handleTableSelect}
-        onSizeToggle={toggleSize}
-        error={errors.size_table_id || errors.sizes}
-      />
+      {/* Tabela de Tamanhos - SISTEMA ANTIGO REMOVIDO */}
+      {/* TODO: Implementar sistema de tamanhos por categoria */}
 
       {/* Cores */}
       <ColorSelector

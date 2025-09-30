@@ -30,7 +30,7 @@ const mapSupabaseOrderToMock = (supabaseOrder: any): Order => {
       id: item.id,
       productId: item.product_id,
       productName: item.product?.name || 'Produto não encontrado',
-      productImage: item.product?.image_url || 'https://via.placeholder.com/150x150?text=Produto',
+      productImage: item.product?.images?.[0]?.image || 'https://via.placeholder.com/150x150?text=Produto',
       sellerId: supabaseOrder.seller_id,
       sellerName: supabaseOrder.seller?.brand_name || 'Loja não encontrada',
       quantity: item.quantity,
@@ -97,7 +97,7 @@ export const useOrders = () => {
           estimated_delivery_date,
           actual_delivery_date,
           customer_notes,
-          designer_notes,
+          seller_notes,
           created_at,
           updated_at,
           items:order_items(
@@ -113,7 +113,7 @@ export const useOrders = () => {
             customization_details,
             item_status,
             customer_notes,
-            designer_notes,
+            seller_notes,
             created_at,
             updated_at,
             product:products(
@@ -121,7 +121,13 @@ export const useOrders = () => {
               name,
               slug,
               price,
-              sale_price
+              sale_price,
+              images:product_images(
+                id,
+                image,
+                alt_text,
+                is_primary
+              )
             )
           ),
           shipping_address:addresses!shipping_address_id(
@@ -199,7 +205,7 @@ export const useOrder = (orderId: string) => {
           estimated_delivery_date,
           actual_delivery_date,
           customer_notes,
-          designer_notes,
+          seller_notes,
           created_at,
           updated_at,
           items:order_items(
@@ -215,7 +221,7 @@ export const useOrder = (orderId: string) => {
             customization_details,
             item_status,
             customer_notes,
-            designer_notes,
+            seller_notes,
             created_at,
             updated_at,
             product:products(
@@ -223,7 +229,13 @@ export const useOrder = (orderId: string) => {
               name,
               slug,
               price,
-              sale_price
+              sale_price,
+              images:product_images(
+                id,
+                image,
+                alt_text,
+                is_primary
+              )
             )
           ),
           shipping_address:addresses!shipping_address_id(

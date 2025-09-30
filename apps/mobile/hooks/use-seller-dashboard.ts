@@ -244,7 +244,7 @@ export const useSellerDashboard = () => {
         const { data: products, error } = await supabase
           .from("products")
           .select("id, name, price, stock, is_active, created_at, updated_at")
-          .eq("designer_id", user.id)
+          .eq("seller_id", user.id)
           .order("created_at", { ascending: false });
 
         if (error) {

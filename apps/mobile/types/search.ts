@@ -8,7 +8,7 @@ export interface SearchFilters {
   category?: CategoryType;
   productType?: ProductType;
   priceRange?: [number, number];
-  designer?: string;
+  seller?: string;
   location?: string;
   searchText?: string;
 }

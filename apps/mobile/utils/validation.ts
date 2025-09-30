@@ -76,7 +76,7 @@ export const validateBirthDate = (date: string): ValidationResult => {
     return { isValid: false, error: "Data de nascimento não pode ser futura" };
   }
 
-  // Verifica se a pessoa tem pelo menos 13 anos
+  // Verifica se a pessoa tem pelo menos 18 anos
   const age = today.getFullYear() - birthDate.getFullYear();
   const monthDiff = today.getMonth() - birthDate.getMonth();
 
@@ -87,8 +87,8 @@ export const validateBirthDate = (date: string): ValidationResult => {
     age--;
   }
 
-  if (age < 13) {
-    return { isValid: false, error: "Você deve ter pelo menos 13 anos" };
+  if (age < 18) {
+    return { isValid: false, error: 'Você deve ter pelo menos 18 anos para se cadastrar' };
   }
 
   // Verifica se não é muito antiga (mais de 120 anos)
@@ -557,8 +557,8 @@ export const validateBirthDateDDMMYYYY = (date: string): ValidationResult => {
   }
 
   // Verificar idade mínima
-  if (finalAge < 13) {
-    return { isValid: false, error: "Você deve ter pelo menos 13 anos" };
+  if (finalAge < 18) {
+    return { isValid: false, error: 'Você deve ter pelo menos 18 anos para se cadastrar' };
   }
 
   // Verificar idade máxima

@@ -31,6 +31,8 @@ export function StoreFilters({
   genderCounts 
 }: StoreFiltersProps) {
   const [isCollapsed, setIsCollapsed] = useState(false);
+  
+  console.log('🎛️ StoreFilters - Categorias recebidas:', categories);
 
   const handleCategoryFilter = (categorySlug: string) => {
     if (filters.category === categorySlug) {

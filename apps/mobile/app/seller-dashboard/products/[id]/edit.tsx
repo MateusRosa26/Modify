@@ -8,7 +8,7 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useSellerProducts } from '../../../../hooks/use-seller-products';
+import { useSellerProducts } from '@modify/hooks/products';
 import ProductForm from '../../../../components/ProductForm';
 import { Ionicons } from '@expo/vector-icons';
 
