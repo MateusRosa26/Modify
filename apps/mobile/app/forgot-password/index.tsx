@@ -26,19 +26,46 @@ export default function ForgotPasswordScreen() {
     setIsLoading(true);
 
     try {
-      const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: "modify://forgot-password/code",
-      });
+      // Usar a RPC personalizada para solicitar reset de senha
+      const { data, error: resetError } = await supabase.rpc(
+        "request_password_reset",
+        {
+          p_email: email.trim(),
+        }
+      );
 
-      if (error) {
-        setError(error);
-        setIsLoading(false);
-        return;
+      if (resetError) {
+        throw resetError;
+      }
+
+      // Se a RPC retornou dados com código, enviar email
+      if (data && data.data && data.data.code) {
+        try {
+          const { data: emailData, error: emailError } =
+            await supabase.functions.invoke("send-email", {
+              body: {
+                to: email.trim(),
+                subject: "Recuperação de Senha - Modify",
+                html: `<h1>Recuperação de Senha</h1><p>Seu código de recuperação é: <strong>${data.data.code}</strong></p><p>Este código expira em 15 minutos.</p><p>Se você não solicitou esta recuperação, ignore este email.</p>`,
+                type: "password_reset",
+                code: data.data.code,
+              },
+            });
+
+          if (emailError) {
+            console.log("Erro ao enviar email:", emailError);
+          } else {
+            console.log("Email enviado com sucesso:", emailData);
+          }
+        } catch (emailErr) {
+          console.log("Erro ao enviar email:", emailErr);
+        }
       }
 
       setSuccess(true);
       router.push({ pathname: "/forgot-password/code", params: { email } });
     } catch (err) {
+      console.error("Erro no reset de senha:", err);
       setError(err);
     } finally {
       setIsLoading(false);
@@ -68,14 +95,10 @@ export default function ForgotPasswordScreen() {
             autoCapitalize="none"
           />
         </View>
-        {error && (
-          <Text className="text-error-500 mb-4">
-            {error.message}
-          </Text>
-        )}
+        {error && <Text className="text-error-500 mb-4">{error.message}</Text>}
         <TouchableOpacity
           className={`rounded-3xl py-3.5 items-center ${
-            isLoading ? 'bg-neutral-400' : 'bg-cta'
+            isLoading ? "bg-neutral-400" : "bg-cta"
           }`}
           onPress={handleNext}
           disabled={!email || isLoading}
@@ -94,7 +117,8 @@ export default function ForgotPasswordScreen() {
           onPress={() => router.push("/login")}
         >
           <Text className="text-text-muted font-medium">
-            <Text className="text-brand-500">←</Text> Voltar para o <Text className="text-brand-500">Login</Text>
+            <Text className="text-brand-500">←</Text> Voltar para o{" "}
+            <Text className="text-brand-500">Login</Text>
           </Text>
         </TouchableOpacity>
       </View>

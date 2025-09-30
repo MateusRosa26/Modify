@@ -1,182 +1,111 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import {
   View,
   Text,
+  TextInput,
   TouchableOpacity,
   KeyboardAvoidingView,
   Platform,
   ActivityIndicator,
+  Alert,
 } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { supabase } from "../../lib/supabase";
-import * as Linking from "expo-linking";
 
 export default function VerificationCodeScreen() {
-  const [isLoading, setIsLoading] = useState(true);
+  const [code, setCode] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
-  const searchParams = useLocalSearchParams();
+  const { email } = useLocalSearchParams<{ email: string }>();
   const { t } = useTranslation();
 
-  useEffect(() => {
-    // Aguardar um pouco para o Supabase processar a sessão
-    const timer = setTimeout(() => {
-      checkAuthStatus();
-    }, 1000);
-
-    return () => clearTimeout(timer);
-  }, []);
-
-  const checkAuthStatus = async () => {
-    try {
-      console.log("🔍 Verificando status de autenticação...");
-
-      // Verificar se o usuário está autenticado (token já foi processado)
-      const {
-        data: { user },
-        error: userError,
-      } = await supabase.auth.getUser();
-
-      if (userError) {
-        console.log("❌ Erro ao verificar usuário:", userError);
-        setError("Erro ao verificar autenticação");
-        setIsLoading(false);
-        return;
-      }
-
-      if (user) {
-        console.log("✅ Usuário autenticado para reset de senha:", user.id);
-
-        // Verificar se é realmente um processo de recovery
-        const { data: session } = await supabase.auth.getSession();
-        console.log(
-          "📱 Sessão atual:",
-          session?.session?.access_token ? "Ativa" : "Inativa"
-        );
-
-        // Redirecionar para tela de nova senha
-        setIsLoading(false);
-        router.replace("/forgot-password/new-password");
-      } else {
-        console.log("❌ Usuário não autenticado");
-
-        // Tentar capturar parâmetros da URL como fallback
-        await handleURLParams();
-      }
-    } catch (err) {
-      console.log("❌ Erro inesperado ao verificar auth:", err);
-      setError("Erro inesperado. Tente novamente.");
-      setIsLoading(false);
-    }
-  };
-
-  const handleURLParams = async () => {
-    try {
-      // Verificar URL inicial
-      const initialURL = await Linking.getInitialURL();
-      console.log("🔗 URL inicial:", initialURL);
-
-      if (initialURL && initialURL.includes("token=")) {
-        parseURLAndProcess(initialURL);
-      } else if (searchParams.token && searchParams.type) {
-        // Fallback para parâmetros de navegação
-        processResetToken(
-          searchParams.token as string,
-          searchParams.type as string
-        );
-      } else {
-        setError(
-          "Token de recuperação não encontrado. Tente solicitar um novo link."
-        );
-        setIsLoading(false);
-      }
-    } catch (err) {
-      console.log("❌ Erro ao processar URL:", err);
-      setError("Erro ao processar link de recuperação");
-      setIsLoading(false);
-    }
-  };
-
-  const parseURLAndProcess = (url: string) => {
-    try {
-      const parsedURL = Linking.parse(url);
-      console.log("📋 URL parseada:", parsedURL);
-
-      const token = parsedURL.queryParams?.token as string;
-      const type = parsedURL.queryParams?.type as string;
-
-      if (token && type) {
-        processResetToken(token, type);
-      } else {
-        setError("Parâmetros inválidos no link");
-        setIsLoading(false);
-      }
-    } catch (err) {
-      console.log("❌ Erro ao fazer parse da URL:", err);
-      setError("Link malformado");
-      setIsLoading(false);
-    }
-  };
-
-  const processResetToken = async (token: string, type: string) => {
-    console.log("🔍 Processando token manualmente:", { token, type });
-
-    if (type !== "recovery") {
-      setError("Tipo de token inválido");
-      setIsLoading(false);
+  const handleVerifyCode = async () => {
+    if (!code.trim()) {
+      setError("Por favor, digite o código");
       return;
     }
 
-    try {
-      setError(null);
+    if (!email) {
+      setError("Email não encontrado");
+      return;
+    }
 
-      // Verificar o token de recuperação com Supabase
-      const { data, error: verifyError } = await supabase.auth.verifyOtp({
-        token_hash: token,
-        type: "recovery",
-      });
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      const { data, error: verifyError } = await supabase.rpc(
+        "verify_password_reset_code",
+        {
+          p_email: email,
+          p_code: code.trim(),
+        }
+      );
 
       if (verifyError) {
-        console.log("❌ Erro ao verificar token:", verifyError);
-        setError("Token inválido ou expirado");
-        setIsLoading(false);
+        console.error("Erro na verificação:", verifyError);
+        setError(verifyError.message || "Erro ao verificar código");
         return;
       }
 
-      console.log("✅ Token verificado manualmente:", data.user?.id);
-      router.replace("/forgot-password/new-password");
+      // A função retorna um objeto direto, não um array
+      if (data && typeof data === "object") {
+        if (data.success) {
+          // Redirecionar para nova senha com o token
+          router.push({
+            pathname: "/forgot-password/new-password",
+            params: { token: data.reset_token },
+          });
+        } else {
+          setError(data.error || "Código inválido");
+        }
+      } else {
+        setError("Código inválido");
+      }
     } catch (err) {
-      console.log("❌ Erro ao processar token:", err);
-      setError("Erro ao processar token");
+      console.error("Erro na verificação:", err);
+      setError("Erro ao verificar código");
+    } finally {
       setIsLoading(false);
     }
   };
 
-  const handleBackToLogin = () => {
-    router.push("/login");
-  };
+  const handleResendCode = async () => {
+    if (!email) {
+      setError("Email não encontrado");
+      return;
+    }
 
-  const handleRequestNewLink = () => {
-    router.push("/forgot-password");
-  };
+    setIsLoading(true);
+    setError(null);
 
-  if (isLoading) {
-    return (
-      <KeyboardAvoidingView
-        className="flex-1 bg-background-surface"
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-      >
-        <View className="flex-1 p-6 justify-center items-center">
-          <ActivityIndicator size="large" color="#111" />
-          <Text className="mt-4 text-text-muted text-center">
-            {t("forgotPassword.verifyingToken") ||
-              "Verificando token de recuperação..."}
-          </Text>
-        </View>
-      </KeyboardAvoidingView>
-    );
-  }
+    try {
+      const { data, error: resetError } = await supabase.rpc(
+        "request_password_reset",
+        {
+          p_email: email,
+        }
+      );
+
+      if (resetError) {
+        console.error("Erro ao reenviar:", resetError);
+        setError(resetError.message || "Erro ao reenviar código");
+        return;
+      }
+
+      Alert.alert(
+        "Código reenviado",
+        "Um novo código foi enviado para seu email."
+      );
+    } catch (err) {
+      console.error("Erro ao reenviar:", err);
+      setError("Erro ao reenviar código");
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   return (
     <KeyboardAvoidingView
@@ -184,29 +113,67 @@ export default function VerificationCodeScreen() {
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <View className="flex-1 p-6 justify-center">
-        <Text className="font-bold text-xl mb-4 text-center text-text-primary">
-          ❌ Erro na Verificação
+        <Text className="font-bold text-xl mb-4 text-text-primary">
+          Digite o código
         </Text>
 
-        <Text className="text-text-muted mb-8 text-center">
-          {error}
+        <Text className="text-text-muted mb-8">
+          Digite o código de 6 dígitos que enviamos para:
         </Text>
+
+        <Text className="text-base font-semibold text-brand-500 mb-8">
+          {email}
+        </Text>
+
+        <View className="flex-row items-center border border-neutral-200 rounded-lg px-3 mb-6">
+          <TextInput
+            className="flex-1 h-12 text-center text-lg font-mono"
+            placeholder="000000"
+            value={code}
+            onChangeText={setCode}
+            keyboardType="number-pad"
+            maxLength={6}
+            autoFocus
+          />
+        </View>
+
+        {error && (
+          <Text className="text-error-500 mb-4 text-center">{error}</Text>
+        )}
 
         <TouchableOpacity
-          className="bg-info-500 rounded-3xl py-3.5 items-center mb-4"
-          onPress={handleRequestNewLink}
+          className={`rounded-3xl py-3.5 items-center mb-4 ${
+            isLoading || !code.trim() ? "bg-neutral-400" : "bg-cta"
+          }`}
+          onPress={handleVerifyCode}
+          disabled={!code.trim() || isLoading}
         >
-          <Text className="text-white font-bold text-base">
-            Solicitar Novo Link
+          {isLoading ? (
+            <ActivityIndicator color="#fff" />
+          ) : (
+            <Text className="text-white font-bold text-base">
+              Verificar Código
+            </Text>
+          )}
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          className="items-center mb-4"
+          onPress={handleResendCode}
+          disabled={isLoading}
+        >
+          <Text className="text-brand-500 font-semibold text-base">
+            Reenviar código
           </Text>
         </TouchableOpacity>
 
         <TouchableOpacity
-          className="bg-cta rounded-3xl py-3.5 items-center"
-          onPress={handleBackToLogin}
+          className="items-center"
+          onPress={() => router.push("/login")}
         >
-          <Text className="text-white font-bold text-base">
-            {t("forgotPassword.backToLogin") || "Voltar ao Login"}
+          <Text className="text-text-muted font-medium">
+            <Text className="text-brand-500">←</Text> Voltar para o{" "}
+            <Text className="text-brand-500">Login</Text>
           </Text>
         </TouchableOpacity>
       </View>

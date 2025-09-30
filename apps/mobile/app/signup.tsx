@@ -16,30 +16,97 @@ import React, { useState, useEffect } from "react";
 import { supabase } from "../lib/supabase";
 import { Ionicons } from "@expo/vector-icons";
 import { SafeLayout } from "../components/SafeLayout";
-import {
-  validateEmail,
-  validateFullName,
-  validatePhone,
-  validateCPF,
-  validateBirthDateDDMMYYYY,
-  validateStrongPassword,
-  validatePasswordConfirmation,
-  formatPhone,
-  formatCPF,
-  formatDateDDMMYYYY,
-  useValidation
-} from "../utils/validation";
 
-// Funções de formatação (mantidas para compatibilidade)
-const applyCPFMask = (value: string) => formatCPF(value);
-const applyPhoneMask = (value: string) => formatPhone(value);
-const applyDateMask = (value: string) => formatDateDDMMYYYY(value);
+// Função para aplicar máscara de CPF
+const applyCPFMask = (value: string) => {
+  const numbers = value.replace(/\D/g, '');
+  return numbers.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
+};
+
+// Função para aplicar máscara de telefone
+const applyPhoneMask = (value: string) => {
+  const numbers = value.replace(/\D/g, '');
+  if (numbers.length <= 11) {
+    return numbers.replace(/(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
+  }
+  return value;
+};
+
+// Função para aplicar máscara de data
+const applyDateMask = (value: string) => {
+  const numbers = value.replace(/\D/g, '');
+  if (numbers.length <= 8) {
+    return numbers.replace(/(\d{2})(\d{2})(\d{4})/, '$1/$2/$3');
+  }
+  return value;
+};
+
+// Função para validar CPF
+const validateCPF = (cpf: string) => {
+  const numbers = cpf.replace(/\D/g, '');
+  if (numbers.length !== 11) return false;
+  
+  // Verificar se todos os dígitos são iguais
+  if (/^(\d)\1{10}$/.test(numbers)) return false;
+  
+  // Validar primeiro dígito verificador
+  let sum = 0;
+  for (let i = 0; i < 9; i++) {
+    sum += parseInt(numbers[i]) * (10 - i);
+  }
+  let remainder = (sum * 10) % 11;
+  if (remainder === 10 || remainder === 11) remainder = 0;
+  if (remainder !== parseInt(numbers[9])) return false;
+  
+  // Validar segundo dígito verificador
+  sum = 0;
+  for (let i = 0; i < 10; i++) {
+    sum += parseInt(numbers[i]) * (11 - i);
+  }
+  remainder = (sum * 10) % 11;
+  if (remainder === 10 || remainder === 11) remainder = 0;
+  if (remainder !== parseInt(numbers[10])) return false;
+  
+  return true;
+};
+
+// Função para validar email
+const validateEmail = (email: string) => {
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  return emailRegex.test(email);
+};
+
+// Função para validar data de nascimento
+const validateBirthDate = (date: string) => {
+  // Converter formato DD/MM/AAAA para AAAA-MM-DD
+  const parts = date.split('/');
+  if (parts.length !== 3) return 0;
+  
+  const day = parseInt(parts[0]);
+  const month = parseInt(parts[1]) - 1; // Mês começa em 0
+  const year = parseInt(parts[2]);
+  
+  const birthDate = new Date(year, month, day);
+  const today = new Date();
+  
+  // Verificar se a data é válida
+  if (birthDate.getDate() !== day || birthDate.getMonth() !== month || birthDate.getFullYear() !== year) {
+    return 0;
+  }
+  
+  const age = today.getFullYear() - birthDate.getFullYear();
+  const monthDiff = today.getMonth() - birthDate.getMonth();
+  
+  if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+    return age - 1;
+  }
+  return age;
+};
 
 export default function SignUp() {
   const router = useRouter();
   const { t } = useTranslation();
   const params = useLocalSearchParams();
-  const { validateForm } = useValidation();
 
   // Estados do formulário
   const [formData, setFormData] = useState({
@@ -81,29 +148,61 @@ export default function SignUp() {
     }
   };
 
+  // Função para validar campos
+  const validateField = (field: string, value: string) => {
+    switch (field) {
+      case 'email':
+        if (!value) return "E-mail é obrigatório";
+        if (!validateEmail(value)) return "E-mail inválido";
+        break;
+      case 'fullName':
+        if (!value) return "Nome completo é obrigatório";
+        if (value.trim().split(' ').length < 2) return "Digite nome e sobrenome";
+        break;
+      case 'whatsapp':
+        if (!value) return "WhatsApp é obrigatório";
+        if (value.replace(/\D/g, '').length < 11) return "WhatsApp inválido";
+        break;
+      case 'cpf':
+        if (!value) return "CPF é obrigatório";
+        if (!validateCPF(value)) return "CPF inválido";
+        break;
+      case 'birthDate':
+        if (!value) return "Data de nascimento é obrigatória";
+        if (value.length < 10) return "Data de nascimento incompleta";
+        const age = validateBirthDate(value);
+        if (age < 18) return "Você deve ter pelo menos 18 anos";
+        if (age > 120) return "Data de nascimento inválida";
+        break;
+      case 'password':
+        if (!value) return "Senha é obrigatória";
+        if (value.length < 6) return "Senha deve ter pelo menos 6 caracteres";
+        break;
+      case 'confirmPassword':
+        if (!value) return "Confirme sua senha";
+        if (value !== formData.password) return "Senhas não coincidem";
+        break;
+    }
+    return "";
+  };
 
   // Função para validar todo o formulário
-  const validateSignupForm = () => {
-    const validationFields = {
-      email: { value: formData.email, validator: validateEmail },
-      fullName: { value: formData.fullName, validator: validateFullName },
-      whatsapp: { value: formData.whatsapp, validator: validatePhone },
-      cpf: { value: formData.cpf, validator: validateCPF },
-      birthDate: { value: formData.birthDate, validator: validateBirthDateDDMMYYYY },
-      password: { value: formData.password, validator: validateStrongPassword },
-      confirmPassword: { 
-        value: formData.confirmPassword, 
-        validator: (value: string) => validatePasswordConfirmation(formData.password, value)
-      },
-    };
+  const validateForm = () => {
+    const newErrors: Record<string, string> = {};
+    
+    Object.keys(formData).forEach(field => {
+      const error = validateField(field, formData[field as keyof typeof formData]);
+      if (error) {
+        newErrors[field] = error;
+      }
+    });
 
-    const { isValid, errors } = validateForm(validationFields);
-    setErrors(errors);
-    return isValid;
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
   };
 
   const handleRegister = async () => {
-    if (!validateSignupForm()) {
+    if (!validateForm()) {
       Alert.alert("Erro", "Por favor, corrija os erros no formulário");
       return;
     }
@@ -337,13 +436,13 @@ export default function SignUp() {
               Senha <Text className="text-error-500">*</Text>
             </Text>
             <View className={`border rounded-lg px-4 py-3 flex-row items-center ${errors.password ? 'border-error-500' : 'border-neutral-300'}`}>
-                             <TextInput
-                 className="flex-1 text-base"
-                 placeholder="Digite sua senha"
-                 secureTextEntry={!showPassword}
-                 value={formData.password}
-                 onChangeText={(value) => handleInputChange('password', value)}
-               />
+              <TextInput
+                className="flex-1 text-base"
+                placeholder="Mínimo 6 caracteres"
+                secureTextEntry={!showPassword}
+                value={formData.password}
+                onChangeText={(value) => handleInputChange('password', value)}
+              />
               <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
                 <Text className="text-icon-neutral">
                   <Ionicons 
@@ -353,94 +452,8 @@ export default function SignUp() {
                   />
                 </Text>
               </TouchableOpacity>
-                         </View>
-             
-                           {/* Indicador de força da senha */}
-              {formData.password.length > 0 && (
-                <View className="mt-2">
-                  {/* Barra de força com cores corretas */}
-                  <View className="flex-row space-x-1 mb-2">
-                    {[1, 2, 3, 4, 5].map((segment) => {
-                      const length = formData.password.length;
-                      const hasUpperCase = /[A-Z]/.test(formData.password);
-                      const hasLowerCase = /[a-z]/.test(formData.password);
-                      const hasNumber = /\d/.test(formData.password);
-                      const hasSymbol = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(formData.password);
-                      
-                      // Calcular força real baseada em critérios
-                      let strength = 0;
-                      if (length >= 1) strength++;
-                      if (length >= 3) strength++;
-                      if (length >= 6) strength++;
-                      if (length >= 8) strength++;
-                      if (length >= 10) strength++;
-                      if (hasUpperCase) strength++;
-                      if (hasLowerCase) strength++;
-                      if (hasNumber) strength++;
-                      if (hasSymbol) strength++;
-                      
-                      // Limitar força máxima a 5
-                      strength = Math.min(strength, 5);
-                      
-                      // Cores baseadas na força usando as cores do Tailwind config
-                      let color = 'bg-neutral-200'; // Cinza visível padrão
-                      if (segment <= strength) {
-                        if (strength <= 2) color = 'bg-passwordStrength-veryWeak';      // Vermelho
-                        else if (strength <= 3) color = 'bg-passwordStrength-weak';    // Laranja
-                        else if (strength <= 4) color = 'bg-passwordStrength-fair';    // Amarelo
-                        else if (strength <= 5) color = 'bg-passwordStrength-good';    // Verde
-                        else color = 'bg-passwordStrength-strong';                     // Esmeralda
-                      }
-                      
-                      return (
-                        <View key={segment} className={`h-2 flex-1 rounded-full ${color}`} />
-                      );
-                    })}
-                  </View>
-                 
-                  {/* Texto descritivo da força */}
-                  <Text className="text-xs text-text-muted mb-1">
-                    {(() => {
-                      const length = formData.password.length;
-                      const hasUpperCase = /[A-Z]/.test(formData.password);
-                      const hasLowerCase = /[a-z]/.test(formData.password);
-                      const hasNumber = /\d/.test(formData.password);
-                      const hasSymbol = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(formData.password);
-                      
-                      let strength = 0;
-                      if (length >= 1) strength++;
-                      if (length >= 3) strength++;
-                      if (length >= 6) strength++;
-                      if (length >= 8) strength++;
-                      if (length >= 10) strength++;
-                      if (hasUpperCase) strength++;
-                      if (hasLowerCase) strength++;
-                      if (hasNumber) strength++;
-                      if (hasSymbol) strength++;
-                      strength = Math.min(strength, 5);
-                      
-                      if (strength <= 2) return "Muito fraca";
-                      if (strength <= 3) return "Fraca";
-                      if (strength <= 4) return "Média";
-                      if (strength === 5) return "Forte";
-                      return "Muito forte";
-                    })()}
-                  </Text>
-                 
-                  {/* Texto de requisitos específicos */}
-                  <Text className="text-xs text-text-muted">
-                    {formData.password.length < 8 ? "Mínimo 8 caracteres" :
-                     !/[A-Z]/.test(formData.password) ? "Adicione uma letra maiúscula" :
-                     !/[a-z]/.test(formData.password) ? "Adicione uma letra minúscula" :
-                     !/\d/.test(formData.password) ? "Adicione um número" :
-                     !/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(formData.password) ? "Adicione um símbolo" :
-                     formData.password.length < 12 ? "Adicione mais caracteres para maior segurança" :
-                     "Senha forte! ✅"}
-                  </Text>
-                </View>
-              )}
-             
-             {errors.password && <Text className="text-error-500 text-sm mt-1">{errors.password}</Text>}
+            </View>
+            {errors.password && <Text className="text-error-500 text-sm mt-1">{errors.password}</Text>}
           </View>
 
           {/* Confirmar Senha */}
