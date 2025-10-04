@@ -22,6 +22,7 @@ import { ExclusivityStep } from './steps/ExclusivityStep';
 import { ShippingStep } from './steps/ShippingStep';
 import { StockStep } from './steps/StockStep';
 import { QualityStep } from './steps/QualityStep';
+import { PreviewStep } from './steps/PreviewStep';
 
 interface ProductWizardProps {
   onComplete?: (data: any) => void;
@@ -109,19 +110,7 @@ export default function ProductWizard({
       case 11:
         return <QualityStep {...stepProps} />;
       case 12:
-        return (
-          <View className="flex-1 items-center justify-center p-4">
-            <Text className="text-xl font-bold text-gray-900 mb-2">
-              Passo {state.currentStep} - Preview
-            </Text>
-            <Text className="text-gray-600 text-center mb-4">
-              Este passo será implementado em breve.
-            </Text>
-            <Text className="text-sm text-gray-500 text-center">
-              Passo {state.currentStep} de 12
-            </Text>
-          </View>
-        );
+        return <PreviewStep {...stepProps} />;
       default:
         return <GenderStep {...stepProps} />;
     }

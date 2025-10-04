@@ -17,6 +17,7 @@ export { BasicInfoStep } from './steps/BasicInfoStep';
 export { SizeStep } from './steps/SizeStep';
 export { ColorStep } from './steps/ColorStep';
 export { ImagesStep } from './steps/ImagesStep';
+export { PreviewStep } from './steps/PreviewStep';
 // TODO: Adicionar outros passos conforme implementados
 // export { CategoryStep } from './steps/CategoryStep';
 // export { SubcategoryStep } from './steps/SubcategoryStep';
@@ -26,4 +27,3 @@ export { ImagesStep } from './steps/ImagesStep';
 // export { InventoryStep } from './steps/InventoryStep';
 // export { ExclusivityStep } from './steps/ExclusivityStep';
 // export { QualityStep } from './steps/QualityStep';
-// export { PreviewStep } from './steps/PreviewStep';

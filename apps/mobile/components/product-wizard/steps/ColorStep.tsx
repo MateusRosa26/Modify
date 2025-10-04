@@ -61,7 +61,14 @@ export function ColorStep({ data, onUpdate, onNext, onPrevious, errors = [] }: S
       // Se for cor customizada
       if (colorId.startsWith('custom_')) {
         const customColor = customColors.find(c => c.id === colorId);
-        return customColor || { id: colorId, name: colorId.replace('custom_', ''), hex: '#cccccc' };
+        if (customColor) {
+          return customColor;
+        }
+        
+        // Se não encontrou pelo ID, buscar pelo nome
+        const colorName = colorId.replace('custom_', '');
+        const customColorByName = customColors.find(c => c.name === colorName);
+        return customColorByName || { id: colorId, name: colorName, hex: '#cccccc' };
       }
       
       // Se for cor padrão
