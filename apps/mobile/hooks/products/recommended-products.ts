@@ -20,7 +20,7 @@ export function useRecommendedProducts() {
       status: 'ACTIVE',
     },
     pagination: {
-      limit: 20, // Manter limite original
+      limit: 50, // Aumentado para páginas dedicadas
     },
     orderBy: {
       field: 'sales_count',

@@ -67,6 +67,11 @@ export default function RootLayout() {
               <Stack.Screen name="wishlist" options={{ headerShown: false }} />
               <Stack.Screen name="guide" options={{ headerShown: false }} />
               <Stack.Screen name="guide/storytelling" options={{ headerShown: false }} />
+              <Stack.Screen name="trending" options={{ headerShown: false }} />
+              <Stack.Screen name="novidades" options={{ headerShown: false }} />
+              <Stack.Screen name="recomendados" options={{ headerShown: false }} />
+              <Stack.Screen name="stores" options={{ headerShown: false }} />
+              <Stack.Screen name="explore" options={{ headerShown: false }} />
             </Stack>
             {/* @ts-ignore */}
             {require("react-native-toast-message").default && (

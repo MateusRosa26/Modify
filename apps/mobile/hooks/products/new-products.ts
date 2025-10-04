@@ -21,7 +21,7 @@ export function useNewProducts() {
       // TODO: Implementar filtro de data se necessário
     },
     pagination: {
-      limit: 10, // Manter limite original
+      limit: 50, // Aumentado para páginas dedicadas
     },
     orderBy: {
       field: 'published_at',
