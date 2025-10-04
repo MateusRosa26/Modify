@@ -528,17 +528,41 @@ function StoreCard({ store }: { store: any }) {
                   className="mr-3"
                   onPress={() => router.push(`/product/${product.id}` as any)}
                 >
-                  <Image
-                    source={{ uri: productImage }}
-                    className="w-20 h-24 rounded-lg mb-2"
-                    resizeMode="cover"
-                  />
+                  <View className="relative">
+                    <Image
+                      source={{ uri: productImage }}
+                      className="w-20 h-24 rounded-lg mb-2"
+                      resizeMode="cover"
+                    />
+                    
+                    {/* Tag de desconto */}
+                    {product.sale_price && product.sale_price > 0 && product.sale_price < product.price && (
+                      <View className="absolute top-1 right-1 bg-red-500 px-1.5 py-0.5 rounded-full">
+                        <Text className="text-white text-xs font-bold">
+                          -{Math.round(((product.price - product.sale_price) / product.price) * 100)}%
+                        </Text>
+                      </View>
+                    )}
+                  </View>
                   <Text className="text-xs font-medium text-gray-700 mb-1" numberOfLines={1}>
                     {product.name}
                   </Text>
-                  <Text className="text-xs font-bold text-gray-900">
-                    R$ {product.price.toFixed(2)}
-                  </Text>
+                  
+                  {/* Preço com desconto */}
+                  {product.sale_price && product.sale_price > 0 ? (
+                    <View>
+                      <Text className="text-xs font-bold text-green-600">
+                        R$ {product.sale_price.toFixed(2).replace('.', ',')}
+                      </Text>
+                      <Text className="text-xs text-gray-500 line-through">
+                        R$ {product.price.toFixed(2).replace('.', ',')}
+                      </Text>
+                    </View>
+                  ) : (
+                    <Text className="text-xs font-bold text-gray-900">
+                      R$ {product.price.toFixed(2).replace('.', ',')}
+                    </Text>
+                  )}
                 </TouchableOpacity>
               );
             })}

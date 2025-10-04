@@ -26,6 +26,11 @@ function CustomNavbar() {
     }] : []),
   ];
 
+  // Rota oculta para descontos (não aparece na navbar)
+  const hiddenRoutes = [
+    { name: 'products-discounts', path: '/seller-dashboard/products/discounts' }
+  ];
+
   return (
     <SafeAreaView edges={['bottom']} className="bg-background-surface">
       <View className="h-[68px] bg-background-surface flex-row items-center justify-around border-t border-primary-400 shadow-lg">
@@ -77,6 +82,7 @@ export default function SellerDashboardLayout() {
         <Stack.Screen name="orders" />
         <Stack.Screen name="products/add" />
         <Stack.Screen name="products/[id]" />
+        <Stack.Screen name="products/discounts" />
         <Stack.Screen name="subscription-management" />
       </Stack>
       

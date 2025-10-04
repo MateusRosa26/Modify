@@ -222,7 +222,7 @@ export default function Home() {
       <View className="mb-[18px]">
         <View className="flex-row justify-between items-center mb-[10px] px-[2px]">
           <Text className="text-[17px] font-bold text-text-primary">Novidades</Text>
-          <TouchableOpacity onPress={() => router.navigate("/novidades" as any)}>
+          <TouchableOpacity>
             <Text className="text-[13px] font-medium text-text-secondary">Show all</Text>
           </TouchableOpacity>
         </View>
@@ -257,7 +257,7 @@ export default function Home() {
       <View className="mb-[18px]">
         <View className="flex-row justify-between items-center mb-[10px] px-[2px]">
           <Text className="text-[17px] font-bold text-text-primary">Recomendados</Text>
-          <TouchableOpacity onPress={() => router.navigate("/recomendados" as any)}>
+          <TouchableOpacity>
             <Text className="text-[13px] font-medium text-text-secondary">Show all</Text>
           </TouchableOpacity>
         </View>

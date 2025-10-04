@@ -7,6 +7,7 @@ import {
   RefreshControl,
   ScrollView,
   Alert,
+  Dimensions,
 } from "react-native";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -15,6 +16,7 @@ import {
   SellerProduct,
 } from "@modify/hooks/products";
 import { SafeLayout } from "../../../components/SafeLayout";
+import { DiscountModal } from "../../../components/discounts/DiscountModal";
 
 type ProductStatus = "ACTIVE" | "DRAFT" | "ARCHIVED";
 
@@ -88,7 +90,29 @@ const ProductItem = ({ product }: { product: SellerProduct }) => {
             >
               {product.name}
             </Text>
-            <Text className="font-bold text-text-primary">{product.price}</Text>
+            <View className="items-end">
+              {product.sale_price && product.sale_price > 0 ? (
+                <>
+                  <Text className="font-bold text-success-600 text-lg">
+                    R$ {product.sale_price.toFixed(2).replace('.', ',')}
+                  </Text>
+                  <Text className="text-error-500 line-through text-sm">
+                    R$ {product.price.toFixed(2).replace('.', ',')}
+                  </Text>
+                  {product.discount_value && (
+                    <View className="bg-success-100 px-2 py-1 rounded-full mt-1">
+                      <Text className="text-success-700 text-xs font-semibold">
+                        -{product.discount_value}%
+                      </Text>
+                    </View>
+                  )}
+                </>
+              ) : (
+                <Text className="font-bold text-text-primary">
+                  R$ {product.price.toFixed(2).replace('.', ',')}
+                </Text>
+              )}
+            </View>
           </View>
 
                                 <View className="flex-row items-center justify-between mb-2">
@@ -207,6 +231,11 @@ const ProductItem = ({ product }: { product: SellerProduct }) => {
 export default function SellerProducts() {
   const { products, isLoading, error, refetch } = useSellerProducts();
   const [filter, setFilter] = useState<"all" | ProductStatus>("all");
+  
+  // Responsividade
+  const { width: screenWidth, height: screenHeight } = Dimensions.get('window');
+  const isTablet = screenWidth > 768;
+  const baseFontSize = screenWidth * 0.04;
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
   const [genderFilter, setGenderFilter] = useState<string>("all");
   const [refreshing, setRefreshing] = useState(false);
@@ -258,25 +287,84 @@ export default function SellerProducts() {
   return (
     <SafeLayout className="flex-1 bg-background">
       {/* Header */}
-      <View className="px-4 pt-2 pb-6 bg-cardBg-primary border-b border-neutral-100">
+      <View 
+        className="bg-cardBg-primary border-b border-neutral-100"
+        style={{
+          paddingHorizontal: screenWidth * 0.04,
+          paddingTop: screenHeight * 0.01,
+          paddingBottom: screenHeight * 0.02,
+        }}
+      >
         <View className="flex-row items-center justify-between">
-          <View>
-            <Text className="text-2xl font-bold text-text-primary">Meus Produtos</Text>
-            <Text className="text-text-secondary">
+          <View style={{ flex: 1, marginRight: 16 }}>
+            <Text className="text-2xl font-bold text-text-primary">
+              Meus Produtos
+            </Text>
+            <Text className="text-text-secondary mt-1">
               {products?.length || 0} produtos no catálogo
             </Text>
           </View>
           <TouchableOpacity
-            className="bg-cta rounded-xl p-3"
+            className="bg-cta rounded-xl px-4 py-3 flex-row items-center"
             onPress={() => router.push("/seller-dashboard/products/wizard/")}
           >
-            <Ionicons name="add" size={24} color="white" />
+            <Ionicons 
+              name="add" 
+              size={20} 
+              color="white" 
+            />
+            <Text className="text-white font-medium ml-2">
+              Criar Produto
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      {/* Tabs Navigation */}
+      <View 
+        className="bg-cardBg-primary border-b border-neutral-100"
+        style={{
+          paddingHorizontal: screenWidth * 0.04,
+          paddingVertical: 12,
+        }}
+      >
+        <View className="flex-row bg-neutral-100 rounded-xl p-1">
+          <TouchableOpacity
+            className="flex-1 py-3 rounded-lg bg-white shadow-sm"
+            onPress={() => router.push("/seller-dashboard/products")}
+          >
+            <View className="flex-row items-center justify-center">
+              <Ionicons 
+                name="cube-outline" 
+                size={20} 
+                color="#3B82F6"
+              />
+              <Text className="ml-2 font-medium text-cta">
+                Produtos
+              </Text>
+            </View>
+          </TouchableOpacity>
+          
+          <TouchableOpacity
+            className="flex-1 py-3 rounded-lg"
+            onPress={() => router.push("/seller-dashboard/products/discounts")}
+          >
+            <View className="flex-row items-center justify-center">
+              <Ionicons 
+                name="pricetag-outline" 
+                size={20} 
+                color="#6B7280"
+              />
+              <Text className="ml-2 font-medium text-text-secondary">
+                Descontos
+              </Text>
+            </View>
           </TouchableOpacity>
         </View>
       </View>
 
       {/* Filter/Sort Bar */}
-      <View className="px-4 py-3 bg-cardBg-primary border-b border-neutral-100">
+          <View className="px-4 py-3 bg-cardBg-primary border-b border-neutral-100">
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
           <View className="flex-row gap-2">
             <TouchableOpacity 

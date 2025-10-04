@@ -27,7 +27,7 @@ export const ProductCard: React.FC<Props> = ({ product, onPress, width }) => {
         id: product.id,
         name: product.name,
         price: product.price,
-        image: product.image || "",
+        image: product.images?.[0]?.image || "",
       });
     }
   };
@@ -79,9 +79,22 @@ export const ProductCard: React.FC<Props> = ({ product, onPress, width }) => {
             />
           </View>
         )}
+
+        {/* Tag de desconto no canto superior direito */}
+        {product.sale_price && product.sale_price > 0 && product.sale_price < product.price && (
+          <View className="absolute top-2 right-2 bg-red-500 px-2 py-1 rounded-full">
+            <Text className="text-white text-xs font-bold">
+              -{Math.round(((product.price - product.sale_price) / product.price) * 100)}%
+            </Text>
+          </View>
+        )}
         
         <TouchableOpacity
-          className="absolute top-2 right-2 p-1 bg-black/50 rounded-full"
+          className={`absolute p-1 bg-black/50 rounded-full ${
+            product.sale_price && product.sale_price > 0 && product.sale_price < product.price 
+              ? 'top-12 right-2' 
+              : 'top-2 right-2'
+          }`}
           onPress={handleWishlist}
         >
           <FontAwesome
@@ -95,9 +108,22 @@ export const ProductCard: React.FC<Props> = ({ product, onPress, width }) => {
       <Text numberOfLines={1} className="text-xs text-gray-800 mt-2">
         {product.name}
       </Text>
-      <Text className="text-base font-bold text-gray-900">
-        R$ {product.price.toFixed(2)}
-      </Text>
+      
+      {/* Preço com desconto */}
+      {product.sale_price && product.sale_price > 0 ? (
+        <View className="flex-row items-center">
+          <Text className="text-base font-bold text-green-600">
+            R$ {product.sale_price.toFixed(2).replace('.', ',')}
+          </Text>
+          <Text className="text-sm text-gray-500 line-through ml-2">
+            R$ {product.price.toFixed(2).replace('.', ',')}
+          </Text>
+        </View>
+      ) : (
+        <Text className="text-base font-bold text-gray-900">
+          R$ {product.price.toFixed(2).replace('.', ',')}
+        </Text>
+      )}
     </TouchableOpacity>
   );
 };

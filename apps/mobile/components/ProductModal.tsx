@@ -312,6 +312,23 @@ export const ProductModal: React.FC<ProductModalProps> = ({
             </View>
           )}
 
+          {/* Tag de desconto */}
+          {(() => {
+            const salePrice = product.sale_price;
+            return salePrice && 
+                   salePrice !== "0.00" && 
+                   salePrice !== 0 && 
+                   salePrice !== "0" && 
+                   Number(salePrice) > 0 && 
+                   Number(salePrice) < Number(product.price);
+          })() && (
+            <View className="absolute top-12 right-16 bg-red-500 px-3 py-2 rounded-full">
+              <Text className="text-white text-sm font-bold">
+                -{Math.round(((product.price - Number(product.sale_price)) / product.price) * 100)}%
+              </Text>
+            </View>
+          )}
+
           {/* Nome da qualidade no topo - Protegido */}
           {product && 
            product.quality && 

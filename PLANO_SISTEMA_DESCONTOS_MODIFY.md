@@ -228,44 +228,186 @@ const useProductDiscounts = () => {
 
 ## 🎨 **INTERFACE E FLUXO**
 
-### **1. Localização: Nova Aba na Página de Produtos**
+### **1. Localização: 2 Abas na Página de Produtos**
 
 **Estrutura proposta:**
 ```
 /seller-dashboard/products/
-├── index.tsx (Lista de produtos)
-├── discounts/ (NOVA ABA)
-│   ├── index.tsx (Lista de descontos ativos)
-│   ├── create.tsx (Criar desconto - 3 passos)
-│   └── [id]/edit.tsx (Editar desconto)
+├── index.tsx (Página principal com 2 abas)
+│   ├── Aba "Produtos" (Lista de produtos + botão +)
+│   └── Aba "Descontos" (Lista de descontos + botão +)
+```
+
+**Interface com 2 Abas:**
+```
+┌─────────────────────────────────────────┐
+│ ← Voltar  Meus Produtos                │
+├─────────────────────────────────────────┤
+│ [Produtos] [Descontos]                  │
+├─────────────────────────────────────────┤
+│                                         │
+│ Conteúdo da aba selecionada             │
+│                                         │
+└─────────────────────────────────────────┘
 ```
 
 ### **2. Fluxo dos 3 Passos**
 
-#### **Passo 1: Selecionar Produto(s)**
-- Página: `/seller-dashboard/products/discounts/create`
-- Lista de produtos do vendedor (filtro por `seller_id`)
-- Apenas produtos `ACTIVE`
-- Checkbox para seleção múltipla
-- Botão "Próximo"
+#### **Aba "Produtos" (Atual)**
+- Lista de produtos do vendedor
+- Botão **+** (ícone de produto) para criar novo produto
+- Ações: Editar, Visualizar, Criar Desconto
+- Filtros: Status, Categoria, etc.
 
-#### **Passo 2: Configurar Desconto**
-- **Opção A: Aplicar mesmo desconto a todos**
-  - Apenas desconto por porcentagem
-  - Um campo de porcentagem para todos os produtos
-  - Preview automático de todos os produtos
-- **Opção B: Configurar cada produto individualmente**
-  - Porcentagem OU valor fixo por produto
-  - Cálculo automático: % → valor final / valor fixo → %
-  - Preview individual de cada produto
-- Definir validade (opcional)
-- Botão "Próximo"
+#### **Aba "Descontos" (Nova)**
+- Lista de descontos ativos
+- Botão **%** (ícone de desconto) para criar novo desconto
+- Ações: Editar, Remover, Ver Detalhes
+- Filtros: Válidos, Expirados, Por Produto
+- **Layout 100% responsivo** com cores centralizadas do app
 
-#### **Passo 3: Confirmar e Salvar**
-- Resumo do desconto
-- Lista de produtos selecionados
-- Cálculo final
-- Botão "Aplicar Desconto"
+#### **Fluxo "Criar Desconto" (Modal/Overlay)**
+- **Passo 1:** Selecionar produtos
+- **Passo 2:** Configurar desconto
+- **Passo 3:** Confirmar e salvar
+
+---
+
+## 🎨 **DESIGN SYSTEM E RESPONSIVIDADE**
+
+### **🎯 Cores Centralizadas (tailwind.config.js)**
+
+#### **Botões de Ação Diferenciados:**
+```typescript
+// Botão Criar Produto
+<TouchableOpacity className="bg-brand-400 rounded-lg p-3 flex-row items-center">
+  <Ionicons name="cube-outline" size={20} color="white" />
+  <Text className="text-white font-semibold ml-2">Criar Produto</Text>
+</TouchableOpacity>
+
+// Botão Criar Desconto
+<TouchableOpacity className="bg-success-500 rounded-lg p-3 flex-row items-center">
+  <Ionicons name="pricetag-outline" size={20} color="white" />
+  <Text className="text-white font-semibold ml-2">Criar Desconto</Text>
+</TouchableOpacity>
+```
+
+#### **Paleta de Cores:**
+- **Brand (Principal):** `#FFA368` (brand-400)
+- **Success (Descontos):** `#10B981` (success-500)
+- **Text Primary:** `#171717` (text-primary)
+- **Text Secondary:** `#404040` (text-secondary)
+- **Background:** `#F5F4EF` (background)
+- **Card Background:** `#F8FAFC` (cardBg-primary)
+
+### **📱 Layout 100% Responsivo**
+
+#### **Breakpoints Mobile-First:**
+```typescript
+// Container responsivo
+<View className="flex-1 bg-background px-4 py-2">
+  {/* Abas responsivas */}
+  <View className="flex-row mb-4">
+    <TouchableOpacity className="flex-1 p-3 rounded-lg mr-2">
+      <Text className="text-center font-semibold">Produtos</Text>
+    </TouchableOpacity>
+    <TouchableOpacity className="flex-1 p-3 rounded-lg">
+      <Text className="text-center font-semibold">Descontos</Text>
+    </TouchableOpacity>
+  </View>
+  
+  {/* Lista responsiva */}
+  <ScrollView className="flex-1">
+    {/* Cards responsivos */}
+  </ScrollView>
+</View>
+```
+
+#### **Cards de Desconto Responsivos:**
+```typescript
+<View className="bg-cardBg-primary rounded-xl p-4 mb-3 shadow-sm border border-neutral-200">
+  <View className="flex-row justify-between items-start mb-2">
+    <View className="flex-1">
+      <Text className="font-semibold text-text-primary text-lg">{product.name}</Text>
+      <View className="flex-row items-center mt-1">
+        <Text className="text-success-600 font-bold text-xl">
+          R$ {salePrice.toFixed(2).replace('.', ',')}
+        </Text>
+        <Text className="text-error-500 line-through ml-2">
+          R$ {originalPrice.toFixed(2).replace('.', ',')}
+        </Text>
+        <View className="bg-success-100 px-2 py-1 rounded-full ml-2">
+          <Text className="text-success-700 text-xs font-semibold">
+            -{discountPercentage}%
+          </Text>
+        </View>
+      </View>
+    </View>
+  </View>
+  
+  {/* Validade */}
+  {validUntil && (
+    <View className="flex-row items-center mt-2">
+      <Ionicons name="time-outline" size={14} color="#737373" />
+      <Text className="text-text-muted text-sm ml-1">
+        Válido até: {formatDate(validUntil)}
+      </Text>
+    </View>
+  )}
+  
+  {/* Ações */}
+  <View className="flex-row justify-end mt-3">
+    <TouchableOpacity className="bg-brand-100 px-4 py-2 rounded-lg mr-2">
+      <Text className="text-brand-600 font-medium">Editar</Text>
+    </TouchableOpacity>
+    <TouchableOpacity className="bg-error-100 px-4 py-2 rounded-lg">
+      <Text className="text-error-600 font-medium">Remover</Text>
+    </TouchableOpacity>
+  </View>
+</View>
+```
+
+### **🔧 Componentes Reutilizáveis**
+
+#### **TabNavigation Component:**
+```typescript
+interface TabNavigationProps {
+  tabs: Array<{
+    id: string;
+    label: string;
+    icon: string;
+    isActive: boolean;
+  }>;
+  onTabChange: (tabId: string) => void;
+}
+
+export function TabNavigation({ tabs, onTabChange }: TabNavigationProps) {
+  return (
+    <View className="flex-row bg-white rounded-lg p-1 mb-4">
+      {tabs.map((tab) => (
+        <TouchableOpacity
+          key={tab.id}
+          onPress={() => onTabChange(tab.id)}
+          className={`flex-1 p-3 rounded-lg flex-row items-center justify-center ${
+            tab.isActive ? 'bg-brand-400' : 'bg-transparent'
+          }`}
+        >
+          <Ionicons 
+            name={tab.icon as any} 
+            size={20} 
+            color={tab.isActive ? 'white' : '#737373'} 
+          />
+          <Text className={`ml-2 font-semibold ${
+            tab.isActive ? 'text-white' : 'text-text-muted'
+          }`}>
+            {tab.label}
+          </Text>
+        </TouchableOpacity>
+      ))}
+    </View>
+  );
+}
+```
 
 ---
 
@@ -407,26 +549,50 @@ const ProductPrice = ({ product }: { product: Product }) => {
 
 ## 📱 **WIREFRAMES E LAYOUT**
 
-### **Página de Descontos (`/discounts`)**
+### **Página de Produtos com 2 Abas (`/products`)**
 
 ```
 ┌─────────────────────────────────────────┐
-│ ← Voltar  Descontos  + Criar Desconto  │
+│ ← Voltar  Meus Produtos                │
+├─────────────────────────────────────────┤
+│ [Produtos] [Descontos]                  │
 ├─────────────────────────────────────────┤
 │                                         │
-│  [Aba: Ativos] [Aba: Expirados]        │
+│ Conteúdo da aba selecionada:            │
 │                                         │
-│  ┌─────────────────────────────────────┐ │
-│  │ Vestido Floral    -17%  R$ 249     │ │
-│  │ Válido até: 31/01/2025             │ │
-│  │ [Editar] [Remover]                  │ │
-│  └─────────────────────────────────────┘ │
+│ ABA "PRODUTOS" (Atual):                 │
+│ ┌─────────────────────────────────────┐ │
+│ │ 📦 + Criar Produto                  │ │
+│ │                                     │ │
+│ │ Vestido Floral    R$ 299  [Editar] │ │
+│ │ Camiseta Básica   R$ 60   [Editar] │ │
+│ │ Calça Jeans       R$ 150  [Editar] │ │
+│ └─────────────────────────────────────┘ │
 │                                         │
-│  ┌─────────────────────────────────────┐ │
-│  │ Camiseta Básica   -25%  R$ 45      │ │
-│  │ Válido até: 15/02/2025             │ │
-│  │ [Editar] [Remover]                  │ │
-│  └─────────────────────────────────────┘ │
+│ ABA "DESCONTOS" (Nova):                 │
+│ ┌─────────────────────────────────────┐ │
+│ │ % + Criar Desconto                  │ │
+│ │                                     │ │
+│ │ Vestido Floral    -17%  R$ 249     │ │
+│ │ Válido até: 31/01/2025             │ │
+│ │ [Editar] [Remover]                  │ │
+│ └─────────────────────────────────────┘ │
+│                                         │
+└─────────────────────────────────────────┘
+```
+
+### **Modal "Criar Desconto" (3 Passos)**
+
+```
+┌─────────────────────────────────────────┐
+│ Criar Desconto                    [×]   │
+├─────────────────────────────────────────┤
+│                                         │
+│ Passo 1: Selecionar Produtos            │
+│ Passo 2: Configurar Desconto            │
+│ Passo 3: Confirmar e Salvar             │
+│                                         │
+│ [Anterior] [Próximo]                    │
 │                                         │
 └─────────────────────────────────────────┘
 ```
@@ -524,13 +690,14 @@ Passo 3: Confirmação
 ## 🚀 **CRONOGRAMA DE IMPLEMENTAÇÃO**
 
 ### **Fase 1: Estrutura Base (2-3 dias)**
-- [ ] Criar tabela `product_discounts`
-- [ ] Criar página `/discounts` com navegação
+- [ ] Adicionar campos de desconto na tabela `products`
+- [ ] Criar sistema de 2 abas na página `/products`
 - [ ] Implementar hooks básicos de desconto
 
 ### **Fase 2: Fluxo de Criação (3-4 dias)**
-- [ ] Passo 1: Configuração do desconto
-- [ ] Passo 2: Seleção de produtos
+- [ ] Modal "Criar Desconto" com 3 passos
+- [ ] Passo 1: Seleção de produtos
+- [ ] Passo 2: Configuração do desconto
 - [ ] Passo 3: Confirmação e salvamento
 - [ ] Validações básicas
 
@@ -592,7 +759,7 @@ Passo 3: Confirmação
 **Última atualização:** 09/01/2025 - v2.0  
 **Próxima revisão:** Após feedback do usuário
 
-### **CHANGELOG v4.0 - 100% COMPLETO E SEGURO:**
+### **CHANGELOG v7.0 - 100% COMPLETO E FINAL:**
 - ✅ Fluxo reorganizado: Produtos → Desconto → Confirmação
 - ✅ "Aplicar a todos": Apenas porcentagem, um campo para todos
 - ✅ "Individual": Porcentagem OU valor fixo por produto
@@ -606,6 +773,13 @@ Passo 3: Confirmação
 - ✅ **VALIDAÇÃO:** Sistema de validade com `discount_valid_until`
 - ✅ **RLS COMPLETO:** Todas as tabelas com Row Level Security configurado
 - ✅ **AUTENTICAÇÃO:** Sistema de segurança baseado em `auth.uid()`
+- ✅ **INTERFACE FINAL:** 2 abas (Produtos + Descontos) com botões diferenciados
+- ✅ **BOTÕES DIFERENCIADOS:** 📦 para produtos, % para descontos
+- ✅ **DESIGN SYSTEM:** Cores centralizadas do tailwind.config.js
+- ✅ **RESPONSIVIDADE:** Layout 100% responsivo mobile-first
+- ✅ **COMPONENTES:** TabNavigation e cards reutilizáveis
+- ✅ **MODAL OTIMIZADO:** Fluxo de 3 passos em modal/overlay
+- ✅ **UX PERFEITA:** Navegação intuitiva e consistente
 - ✅ **100% FUNCIONAL:** Sistema pronto para implementação
 
 ---

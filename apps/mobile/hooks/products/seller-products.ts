@@ -61,13 +61,61 @@ export function useSellerProducts() {
     },
   };
 
-  const { products, isLoading, error, refetch } = useProductsBase(options);
+  // Usar React Query diretamente em vez do useProductsBase
+  const { data: products, isLoading, error, refetch } = useQuery({
+    queryKey: ['seller-products', sellerProfile?.id],
+    queryFn: async () => {
+      if (!sellerProfile?.id) return [];
+      
+      const { data, error } = await supabase
+        .from('products')
+        .select(`
+          id,
+          name,
+          description,
+          price,
+          sale_price,
+          status,
+          is_featured,
+          stock_quantity,
+          track_inventory,
+          total_stock,
+          is_in_stock,
+          gender,
+          cuidados_conservacao,
+          tipo_estampa,
+          size_data,
+          color_data,
+          color_images,
+          color_variants,
+          created_at,
+          updated_at,
+          seller_id,
+          category_id,
+          discount_type,
+          discount_value,
+          discount_valid_until,
+          discount_created_at,
+          categories:category_id(
+            id,
+            name,
+            slug
+          )
+        `)
+        .eq('seller_id', sellerProfile.id)
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+      return data || [];
+    },
+    enabled: !!sellerProfile?.id,
+  });
 
   // Mapear para interface original
-  const mappedProducts = products.map(product => ({
+  const mappedProducts = products?.map(product => ({
     ...product,
-    categories: product.category,
-  })) as SellerProduct[];
+    categories: product.categories,
+  })) as SellerProduct[] || [];
 
   // Mutations originais (manter lógica original)
   const createProductMutation = useMutation({
@@ -98,7 +146,7 @@ export function useSellerProducts() {
       return data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["seller-products"] });
+      queryClient.invalidateQueries({ queryKey: ["seller-products", sellerProfile?.id] });
     },
   });
 
@@ -121,7 +169,7 @@ export function useSellerProducts() {
       return updatedProduct;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["seller-products"] });
+      queryClient.invalidateQueries({ queryKey: ["seller-products", sellerProfile?.id] });
     },
   });
 
@@ -135,7 +183,7 @@ export function useSellerProducts() {
       if (error) throw error;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["seller-products"] });
+      queryClient.invalidateQueries({ queryKey: ["seller-products", sellerProfile?.id] });
     },
   });
 

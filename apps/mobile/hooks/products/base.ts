@@ -1,4 +1,5 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../../lib/supabase';
 
 // ============================================================================
@@ -43,8 +44,20 @@ export interface ProductBase {
   exclusivity_data?: any;
   exclusivity_metadata?: any;
   
+  // Campos de desconto
+  discount_type?: string | null;
+  discount_value?: number | null;
+  discount_valid_until?: string | null;
+  discount_created_at?: string | null;
+  
   // Relacionamentos opcionais (baseados no include)
   category?: {
+    id: string;
+    name: string;
+    slug?: string;
+    gender?: string;
+  } | null;
+  categories?: {
     id: string;
     name: string;
     slug?: string;
@@ -134,7 +147,6 @@ export interface ProductsOptions {
     trending?: boolean;
     recommended?: boolean;
     isFeatured?: boolean;
-    // Removidos campos que não existem na tabela: isUpcycled, productType, condition
     priceMin?: number;
     priceMax?: number;
     stockMin?: number;
@@ -188,65 +200,10 @@ export interface ProductsResult {
 }
 
 // ============================================================================
-// CACHE INTELIGENTE
-// ============================================================================
-
-class ProductsCache {
-  private cache = new Map<string, { data: ProductBase[]; timestamp: number; duration: number }>();
-  private maxSize = 20;
-
-  set(key: string, data: ProductBase[], duration: number = 5 * 60 * 1000) {
-    // Limpar cache antigo se necessário
-    if (this.cache.size >= this.maxSize) {
-      const firstKey = this.cache.keys().next().value;
-      this.cache.delete(firstKey);
-    }
-    
-    this.cache.set(key, {
-      data,
-      timestamp: Date.now(),
-      duration
-    });
-  }
-
-  get(key: string): ProductBase[] | null {
-    const cached = this.cache.get(key);
-    if (!cached) return null;
-    
-    const isExpired = Date.now() - cached.timestamp > cached.duration;
-    if (isExpired) {
-      this.cache.delete(key);
-      return null;
-    }
-    
-    return cached.data;
-  }
-
-  clear() {
-    this.cache.clear();
-  }
-
-  generateKey(options: ProductsOptions): string {
-    return JSON.stringify({
-      filter: options.filter || {},
-      pagination: options.pagination || {},
-      orderBy: options.orderBy || {},
-      include: options.include || {}
-    });
-  }
-}
-
-const productsCache = new ProductsCache();
-
-// ============================================================================
 // HOOK BASE UNIFICADO
 // ============================================================================
 
 export function useProductsBase(options: ProductsOptions = {}): ProductsResult {
-  const [products, setProducts] = useState<ProductBase[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<Error | null>(null);
-
   // Configurações padrão
   const config = useMemo(() => ({
     filter: {
@@ -268,302 +225,124 @@ export function useProductsBase(options: ProductsOptions = {}): ProductsResult {
       seller: true,
       sizeTable: true,
       images: true,
-      inventory: true,
-      exclusivity: true,
-      quality: true,
-      reviews: false,
       ...options.include
     },
     cache: {
       enabled: true,
-      duration: 5 * 60 * 1000, // 5 minutos
       ...options.cache
     }
   }), [options]);
 
-  // Memoizar chave de cache
-  const cacheKey = useMemo(() => {
-    return config.cache?.enabled ? productsCache.generateKey(config) : null;
-  }, [config]);
-
-  // Função para construir query Supabase
-  const buildQuery = useCallback(() => {
-    let selectFields = `
-      id,
-      name,
-      description,
-      price,
-      sale_price,
-      status,
-      is_featured,
-      stock_quantity,
-      track_inventory,
-      total_stock,
-      is_in_stock,
-      gender,
-      cuidados_conservacao,
-      tipo_estampa,
-      size_data,
-      color_data,
-      color_images,
-      color_variants,
-      inventory_data,
-      exclusivity_type,
-      exclusivity_data,
-      exclusivity_metadata,
-      created_at,
-      updated_at,
-      published_at,
-      sales_count,
-      favorites_count,
-      views_count,
-      category_id,
-      seller_id,
-      subcategory_id,
-      size_chart_id,
-      subcategory_size_chart_id,
-      exclusivity_id,
-      sku,
-      slug`;
-
-    if (config.include.category) {
-      selectFields += `,
-        category:product_categories!category_id(
+  // Usar React Query em vez de useState
+  const { data: products = [], isLoading, error, refetch } = useQuery({
+    queryKey: ['products', config],
+    queryFn: async () => {
+      // Função para construir query Supabase
+      const buildQuery = () => {
+        let selectFields = `
           id,
           name,
-          slug,
-          gender
-        )`;
-    }
-    // Removido brand - tabela não existe
-    if (config.include.seller) {
-      selectFields += `,
-        seller:seller_profiles!seller_id(
-          id,
-          brand_name,
-          profile_image,
-          bio,
-          average_rating,
-          total_orders
-        )`;
-    }
-    if (config.include.sizeTable) {
-      selectFields += `,
-        size_table:category_size_tables!size_chart_id(
-          id,
-          name,
-          sizes
-        )`;
-    }
-    if (config.include.images) {
-      selectFields += `,
-        images:product_images(
-          id,
-          image,
-          alt_text,
-          is_primary,
-          image_type,
-          order
-        )`;
-    }
-    if (config.include.inventory) {
-      selectFields += `,
-        inventory:product_inventory(
-          id,
-          size_name,
-          color_name,
-          quantity,
-          available_quantity,
-          is_active,
-          standard_colors!standard_color_id(
-            name,
-            hex_code
-          )
-        )`;
-    }
-    if (config.include.exclusivity) {
-      selectFields += `,
-        exclusivity:product_exclusivity!product_id(
-          id,
-          exclusivity_type,
-          display_tag,
-          is_highlighted,
-          allow_restock,
-          max_quantity,
-          delivery_days
-        )`;
-    }
-    if (config.include.quality) {
-      selectFields += `,
-        quality:product_quality!product_id(
-          id,
-          finishing_points,
-          performance_points,
-          construction_points,
-          grammage_points,
-          total_points,
-          is_verified,
-          quality_levels!quality_level_id(
-            id,
-            name,
-            description,
-            display_name
-          ),
-          fabric_matrix!fabric_id(
-            id,
-            name,
-            description,
-            fabric_type,
-            display_name
-          )
-        )`;
-    }
+          description,
+          price,
+          sale_price,
+          status,
+          is_featured,
+          stock_quantity,
+          track_inventory,
+          total_stock,
+          is_in_stock,
+          gender,
+          cuidados_conservacao,
+          tipo_estampa,
+          size_data,
+          color_data,
+          color_images,
+          color_variants,
+          created_at,
+          updated_at,
+          seller_id,
+          category_id,
+          discount_type,
+          discount_value,
+          discount_valid_until,
+          discount_created_at,
+          sales_count,
+          views_count,
+          favorites_count`;
 
-    let query = supabase.from('products').select(selectFields);
-
-    // Aplicar filtros
-    if (config.filter.sellerId) {
-      query = query.eq('seller_id', config.filter.sellerId);
-    }
-    if (config.filter.categoryId) {
-      query = query.eq('category_id', config.filter.categoryId);
-    }
-    if (config.filter.gender) {
-      query = query.eq('gender', config.filter.gender);
-    }
-    if (config.filter.status) {
-      query = query.eq('status', config.filter.status);
-    }
-    if (config.filter.isFeatured !== undefined) {
-      query = query.eq('is_featured', config.filter.isFeatured);
-    }
-    // Removidos filtros para campos que não existem: isUpcycled, productType, condition
-    if (config.filter.priceMin !== undefined) {
-      query = query.gte('price', config.filter.priceMin);
-    }
-    if (config.filter.priceMax !== undefined) {
-      query = query.lte('price', config.filter.priceMax);
-    }
-    if (config.filter.stockMin !== undefined) {
-      query = query.gte('stock_quantity', config.filter.stockMin);
-    }
-
-    // Aplicar ordenação
-    query = query.order(config.orderBy.field, { ascending: config.orderBy.direction === 'asc' });
-
-    // Aplicar paginação
-    if (config.pagination.limit) {
-      const offset = config.pagination.offset || ((config.pagination.page || 1) - 1) * config.pagination.limit;
-      query = query.range(offset, offset + config.pagination.limit - 1);
-    }
-
-    return query;
-  }, [config]);
-
-  // Função para buscar produtos
-  const fetchProducts = useCallback(async () => {
-    try {
-      setIsLoading(true);
-      setError(null);
-      options.onLoadingChange?.(true);
-
-      // Verificar cache primeiro
-      if (cacheKey && config.cache?.enabled) {
-        const cachedData = productsCache.get(cacheKey);
-        if (cachedData) {
-          console.log('🚀 Usando cache para produtos');
-          setProducts(cachedData);
-          setIsLoading(false);
-          options.onLoadingChange?.(false);
-          return;
+        if (config.include.category) {
+          selectFields += `,
+            categories:category_id(
+              id,
+              name,
+              slug
+            )`;
         }
-      }
 
-      console.log('🛍️ Buscando produtos com configuração:', config);
-
-      const { data: productsData, error: productsError } = await buildQuery();
-
-      if (productsError) {
-        console.error('❌ Erro ao buscar produtos:', productsError);
-        throw productsError;
-      }
-
-      console.log(`✅ ${productsData?.length || 0} produtos encontrados`);
-
-      // Mapear dados para interface unificada
-      const mappedProducts = (productsData || []).map((product: any) => {
-        const mapped: any = { ...product };
-        
-        if (config.include.category && product.category) {
-          mapped.category = Array.isArray(product.category) ? product.category[0] || null : product.category;
+        if (config.include.seller) {
+          selectFields += `,
+            seller:seller_id(
+              id,
+              brand_name,
+              is_verified
+            )`;
         }
-        // Removido brand - tabela não existe
-        if (config.include.seller && product.seller) {
-          mapped.seller = Array.isArray(product.seller) ? product.seller[0] || null : product.seller;
+
+        if (config.include.images) {
+          selectFields += `,
+            images:product_images(
+              id,
+              image,
+              alt_text,
+              is_primary
+            )`;
         }
-        if (config.include.sizeTable && product.size_table) {
-          mapped.size_table = Array.isArray(product.size_table) ? product.size_table[0] || null : product.size_table;
+
+        let query = supabase.from('products').select(selectFields);
+
+        // Aplicar filtros
+        if (config.filter.sellerId) {
+          query = query.eq('seller_id', config.filter.sellerId);
         }
-        if (config.include.images && product.images) {
-          mapped.images = product.images;
+        if (config.filter.categoryId) {
+          query = query.eq('category_id', config.filter.categoryId);
         }
-        
-        return mapped;
-      }) as ProductBase[];
+        if (config.filter.status) {
+          query = query.eq('status', config.filter.status);
+        }
+        if (config.filter.isFeatured !== undefined) {
+          query = query.eq('is_featured', config.filter.isFeatured);
+        }
+        if (config.filter.gender) {
+          query = query.eq('gender', config.filter.gender);
+        }
 
-      // Salvar no cache
-      if (cacheKey && config.cache?.enabled) {
-        productsCache.set(cacheKey, mappedProducts, config.cache.duration);
-      }
+        // Aplicar ordenação
+        if (config.orderBy.field) {
+          query = query.order(config.orderBy.field, { 
+            ascending: config.orderBy.direction === 'asc' 
+          });
+        }
 
-      setProducts(mappedProducts);
-    } catch (err) {
-      console.error('❌ Erro ao buscar produtos:', err);
-      const error = err instanceof Error ? err : new Error('Erro desconhecido');
-      setError(error);
-      options.onError?.(error);
-    } finally {
-      setIsLoading(false);
-      options.onLoadingChange?.(false);
-    }
-  }, [config, buildQuery, cacheKey, options]);
+        // Aplicar paginação
+        const offset = (config.pagination.page - 1) * config.pagination.limit;
+        query = query.range(offset, offset + config.pagination.limit - 1);
 
-  // Função para refetch
-  const refetch = useCallback(() => {
-    if (cacheKey && config.cache?.enabled) {
-      productsCache.clear();
-    }
-    fetchProducts();
-  }, [fetchProducts, cacheKey, config.cache?.enabled]);
+        return query;
+      };
 
-  // Effect para buscar produtos
-  useEffect(() => {
-    const timeoutId = setTimeout(() => {
-      fetchProducts();
-    }, 300); // Debounce de 300ms
+      const { data, error } = await buildQuery();
 
-    return () => clearTimeout(timeoutId);
-  }, [fetchProducts]);
+      if (error) throw error;
+      return data || [];
+    },
+    enabled: config.cache?.enabled,
+  });
 
   return {
     products,
     isLoading,
     error,
-    refetch
-  };
-}
-
-// ============================================================================
-// UTILITÁRIOS
-// ============================================================================
-
-export function clearProductsCache() {
-  productsCache.clear();
-}
-
-export function getCacheStats() {
-  return {
-    size: productsCache['cache'].size,
-    maxSize: productsCache['maxSize']
+    refetch,
   };
 }
