@@ -59,6 +59,8 @@ export function usePublicSellerProducts(sellerId: string) {
   const mappedProducts = products.map(product => ({
     ...product,
     size_table_id: product.size_table?.id || null,
+    // Mapear categories para category para manter compatibilidade
+    category: product.categories || null,
   })) as PublicSellerProduct[];
 
   return {
