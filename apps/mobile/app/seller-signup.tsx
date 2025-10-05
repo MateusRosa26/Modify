@@ -50,6 +50,7 @@ export default function SellerSignUp() {
   // Estados do formulário
   const [currentStep, setCurrentStep] = useState(1);
   const [tipoVendedor, setTipoVendedor] = useState<'PESSOA_FISICA' | 'PESSOA_JURIDICA'>('PESSOA_FISICA');
+  const [mercadoPagoAuthorized, setMercadoPagoAuthorized] = useState(false);
   const [formData, setFormData] = useState({
     // Etapa 1: Dados Pessoais/Empresa
     email: "",
@@ -171,6 +172,14 @@ export default function SellerSignUp() {
           },
         };
         break;
+        
+      case 3:
+        // Validação da terceira fase: autorização do Mercado Pago obrigatória
+        if (!mercadoPagoAuthorized) {
+          setErrors({ mercadoPago: "É necessário autorizar a integração com o Mercado Pago para continuar" });
+          return false;
+        }
+        break;
     }
 
     const { isValid, errors } = validateForm(validationFields);
@@ -181,13 +190,21 @@ export default function SellerSignUp() {
   // Função para próxima etapa
   const nextStep = () => {
     if (validateCurrentStep()) {
-      setCurrentStep(prev => Math.min(prev + 1, 2));
+      setCurrentStep(prev => Math.min(prev + 1, 3));
     }
   };
 
   // Função para etapa anterior
   const prevStep = () => {
     setCurrentStep(prev => Math.max(prev - 1, 1));
+  };
+
+  // Função para autorização do Mercado Pago (placeholder para implementação futura)
+  const handleMercadoPagoAuthorization = async () => {
+    // TODO: Implementar integração real com Mercado Pago
+    // Esta função será implementada pela pessoa responsável pela integração
+    console.log("Iniciando autorização Mercado Pago...");
+    // setMercadoPagoAuthorized(true); // Será chamado após sucesso da autorização
   };
 
   // Função para registrar vendedor
@@ -576,6 +593,122 @@ export default function SellerSignUp() {
           </View>
         );
 
+      case 3:
+        return (
+          <View className="space-y-6">
+            <Text className="text-lg font-bold text-text-primary mb-4">
+              Integração com Mercado Pago
+            </Text>
+            
+            {/* Explicação dos benefícios */}
+            <View className="bg-primary-50 border border-primary-200 rounded-lg p-4 mb-6">
+              <View className="flex-row items-center mb-3">
+                <Ionicons name="card" size={24} color="#10B981" />
+                <Text className="text-lg font-bold text-primary-700 ml-2">
+                  Receba pagamentos automaticamente
+                </Text>
+              </View>
+              
+              <Text className="text-sm text-primary-600 mb-3">
+                Conecte sua conta do Mercado Pago para:
+              </Text>
+              
+              <View className="space-y-2">
+                <View className="flex-row items-center">
+                  <Ionicons name="checkmark-circle" size={16} color="#10B981" />
+                  <Text className="text-sm text-primary-600 ml-2">
+                    Receber pagamentos automaticamente
+                  </Text>
+                </View>
+                <View className="flex-row items-center">
+                  <Ionicons name="checkmark-circle" size={16} color="#10B981" />
+                  <Text className="text-sm text-primary-600 ml-2">
+                    Relatórios financeiros integrados
+                  </Text>
+                </View>
+                <View className="flex-row items-center">
+                  <Ionicons name="checkmark-circle" size={16} color="#10B981" />
+                  <Text className="text-sm text-primary-600 ml-2">
+                    Processamento automático de comissões
+                  </Text>
+                </View>
+                <View className="flex-row items-center">
+                  <Ionicons name="checkmark-circle" size={16} color="#10B981" />
+                  <Text className="text-sm text-primary-600 ml-2">
+                    Split de pagamentos seguro
+                  </Text>
+                </View>
+              </View>
+            </View>
+
+            {/* Status da autorização */}
+            {mercadoPagoAuthorized ? (
+              <View className="bg-success-50 border border-success-200 rounded-lg p-4 mb-6">
+                <View className="flex-row items-center">
+                  <Ionicons name="checkmark-circle" size={24} color="#10B981" />
+                  <Text className="text-lg font-bold text-success-700 ml-2">
+                    Mercado Pago Autorizado
+                  </Text>
+                </View>
+                <Text className="text-sm text-success-600 mt-2">
+                  Sua conta está conectada e pronta para receber pagamentos!
+                </Text>
+              </View>
+            ) : (
+              <View className="bg-warning-50 border border-warning-200 rounded-lg p-4 mb-6">
+                <View className="flex-row items-center">
+                  <Ionicons name="warning" size={24} color="#F59E0B" />
+                  <Text className="text-lg font-bold text-warning-700 ml-2">
+                    Autorização Necessária
+                  </Text>
+                </View>
+                <Text className="text-sm text-warning-600 mt-2">
+                  É obrigatório conectar sua conta do Mercado Pago para finalizar o cadastro.
+                </Text>
+              </View>
+            )}
+
+            {/* Botão de autorização */}
+            <TouchableOpacity
+              onPress={handleMercadoPagoAuthorization}
+              disabled={mercadoPagoAuthorized}
+              className={`py-4 px-6 rounded-lg flex-row items-center justify-center ${
+                mercadoPagoAuthorized 
+                  ? 'bg-success-500' 
+                  : 'bg-primary-500'
+              }`}
+            >
+              <Ionicons 
+                name={mercadoPagoAuthorized ? "checkmark-circle" : "card"} 
+                size={20} 
+                color="white" 
+              />
+              <Text className="text-white font-bold ml-2">
+                {mercadoPagoAuthorized ? 'Mercado Pago Conectado' : 'Conectar com Mercado Pago'}
+              </Text>
+            </TouchableOpacity>
+
+            {/* Informações de segurança */}
+            <View className="bg-neutral-50 border border-neutral-200 rounded-lg p-4">
+              <View className="flex-row items-center mb-2">
+                <Ionicons name="shield-checkmark" size={20} color="#6B7280" />
+                <Text className="text-sm font-bold text-neutral-700 ml-2">
+                  Segurança Garantida
+                </Text>
+              </View>
+              <Text className="text-xs text-neutral-600">
+                Suas informações são protegidas com criptografia de ponta a ponta. 
+                O Mercado Pago é uma plataforma segura e confiável para processamento de pagamentos.
+              </Text>
+            </View>
+
+            {/* Erro de validação */}
+            {errors.mercadoPago && (
+              <Text className="text-error-500 text-sm mt-2">{errors.mercadoPago}</Text>
+            )}
+          </View>
+        );
+
       // Removido - dados da loja são configurados após o cadastro
 
       // Removido - campos de senha movidos para etapa 2
@@ -604,13 +737,13 @@ export default function SellerSignUp() {
             Criar Conta de Vendedor
           </Text>
           <Text className="text-sm text-text-muted text-center mt-2">
-            Etapa {currentStep} de 2
+            Etapa {currentStep} de 3
           </Text>
         </View>
 
         {/* Indicador de Progresso */}
         <View className="flex-row mb-8">
-          {[1, 2].map((step) => (
+          {[1, 2, 3].map((step) => (
             <View key={step} className="flex-1 flex-row items-center">
               <View
                 className={`w-8 h-8 rounded-full items-center justify-center ${
@@ -626,7 +759,7 @@ export default function SellerSignUp() {
                   {step}
                 </Text>
               </View>
-              {step < 2 && (
+              {step < 3 && (
                 <View
                   className={`flex-1 h-1 mx-2 ${
                     step < currentStep ? 'bg-brand-500' : 'bg-neutral-300'
@@ -651,7 +784,7 @@ export default function SellerSignUp() {
             </TouchableOpacity>
           )}
           
-          {currentStep < 2 ? (
+          {currentStep < 3 ? (
             <TouchableOpacity
               onPress={nextStep}
               className="px-6 py-3 bg-cta rounded-lg ml-auto"
