@@ -48,8 +48,7 @@ export const ProductCard: React.FC<Props> = ({ product, onPress, width }) => {
   const handlePress = () => {
     // Track product view - seller_id deve ser convertido para user_id
     if (product.seller_id) {
-      // CORREÇÃO: product.seller_id é seller_profiles.id, mas analytics precisa de users.id
-      // O hook use-analytics.ts já faz essa conversão internamente
+      // product.seller_id é seller_profiles.id, analytics usa seller_profile.id diretamente
       trackProductView(product.id, product.seller_id);
     }
     onPress?.();

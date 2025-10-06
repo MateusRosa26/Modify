@@ -5,3 +5,5 @@ export { PeakHoursChart } from './PeakHoursChart';
 export { CategoryAnalysis } from './CategoryAnalysis';
 export { LoyalCustomers } from './LoyalCustomers';
 export { PeriodComparison } from './PeriodComparison';
+export { PeriodCarousel } from './PeriodCarousel';
+export { TabCarousel } from './TabCarousel';

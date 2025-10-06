@@ -27,6 +27,7 @@ export const AdvancedMetrics = memo(function AdvancedMetrics({ data, periodCompa
   };
 
   const formatPercentage = (value: number) => {
+    if (typeof value !== 'number' || isNaN(value)) return '0.0%';
     return `${value.toFixed(1)}%`;
   };
 

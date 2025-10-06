@@ -59,16 +59,8 @@ export const useSellerDashboard = () => {
         throw new Error("Usuário não autenticado");
       }
 
-      // Verificar se é um vendedor
-      const { data: profile } = await supabase
-        .from("users")
-        .select("user_type")
-        .eq("id", user.id)
-        .single();
-
-      if (!profile || profile.user_type !== "SELLER") {
-        throw new Error("Usuário não é um vendedor");
-      }
+      // Usar user.id diretamente
+      const sellerId = user.id;
 
       // Buscar estatísticas reais (ou mock data se não houver dados)
       try {
@@ -76,7 +68,7 @@ export const useSellerDashboard = () => {
         const { data: orders, error: ordersError } = await supabase
           .from("orders")
           .select("id, total_amount, status, created_at")
-          .eq("seller_id", user.id);
+          .eq("seller_id", sellerId);
 
         if (ordersError)
           console.log("Aviso: Erro ao buscar pedidos:", ordersError);
@@ -85,7 +77,7 @@ export const useSellerDashboard = () => {
         const { data: products, error: productsError } = await supabase
           .from("products")
           .select("id, price, stock, is_active")
-          .eq("seller_id", user.id);
+          .eq("seller_id", sellerId);
 
         if (productsError)
           console.log("Aviso: Erro ao buscar produtos:", productsError);
@@ -167,7 +159,7 @@ export const useSellerDashboard = () => {
             )
           `
           )
-          .eq("seller_id", user.id)
+          .eq("seller_id", sellerId)
           .order("created_at", { ascending: false })
           .limit(5);
 
@@ -244,7 +236,7 @@ export const useSellerDashboard = () => {
         const { data: products, error } = await supabase
           .from("products")
           .select("id, name, price, stock, is_active, created_at, updated_at")
-          .eq("seller_id", user.id)
+          .eq("seller_id", sellerId)
           .order("created_at", { ascending: false });
 
         if (error) {

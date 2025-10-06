@@ -14,10 +14,13 @@ import { useCart } from "../hooks/use-cart";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useAnalyticsUnified } from "../hooks/use-analytics-unified";
+import { supabase } from "../lib/supabase";
+import { useAuthSupabase } from "../hooks/use-auth-supabase";
 
 export default function CheckoutScreen() {
   const { items, clearCart } = useCart();
   const { trackOrderReview, trackSale } = useAnalyticsUnified();
+  const { user } = useAuthSupabase();
   const [formData, setFormData] = useState({
     fullName: "",
     email: "",
@@ -64,33 +67,74 @@ export default function CheckoutScreen() {
     return cleaned;
   };
 
-  const handleFinish = () => {
+  const handleFinish = async () => {
     if (!formData.fullName || !formData.email || !formData.address || !formData.city) {
       Alert.alert("Campos obrigatórios", "Preencha todos os campos obrigatórios");
       return;
     }
 
-    // Track order review before finalizing
-    trackOrderReview({
-      items: items.map(item => ({
-        id: item.id,
-        name: item.name,
-        price: item.price,
-        quantity: item.quantity
-      })),
-      total: total,
-      address: formData.address,
-      payment: selectedPaymentMethod
-    });
+    try {
+      console.log("🛒 Iniciando checkout com analytics...");
+      
+      // Track order review before finalizing
+      console.log("📋 Tracking order review...");
+      
+      // Buscar user_id do seller do primeiro item
+      const { data: product } = await supabase
+        .from('products')
+        .select('seller_id')
+        .eq('id', items[0].productId)
+        .single();
+      
+      if (!product?.seller_id) {
+        throw new Error("Produto não encontrado");
+      }
+      
+      // Buscar user_id do seller_profile
+      const { data: sellerProfile } = await supabase
+        .from('seller_profiles')
+        .select('user_id')
+        .eq('id', product.seller_id)
+        .single();
+      
+      const sellerUserId = sellerProfile?.user_id || "unknown";
+      console.log("📋 Seller User ID:", sellerUserId);
+      
+      await trackOrderReview({
+        items: items.map(item => ({
+          id: item.id,
+          name: item.name,
+          price: item.price,
+          quantity: item.quantity
+        })),
+        total: total,
+        address: formData.address,
+        payment: selectedPaymentMethod
+      }, sellerUserId);
 
-    // Track sale for each item
-    items.forEach(item => {
-      trackSale(item.id, item.price * item.quantity);
-    });
+      console.log("✅ Order review tracked");
 
-    clearCart();
-    Alert.alert("Pedido realizado com sucesso!");
-    router.replace("/home");
+      // Track sale for each item
+      console.log("💰 Tracking sales...");
+      for (const item of items) {
+        const orderId = `order_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+        
+        await trackSale(orderId, item.price * item.quantity, sellerUserId, {
+          product_id: item.productId,
+          quantity: item.quantity,
+          unit_price: item.price,
+          user_id: user?.id // Adicionar user_id para analytics avançadas
+        });
+        console.log(`✅ Sale tracked for product ${item.productId} with seller ${sellerUserId}`);
+      }
+
+      clearCart();
+      Alert.alert("Pedido realizado com sucesso!");
+      router.replace("/home");
+    } catch (error) {
+      console.error("❌ Erro no checkout:", error);
+      Alert.alert("Erro", "Erro ao processar pedido. Tente novamente.");
+    }
   };
 
   return (

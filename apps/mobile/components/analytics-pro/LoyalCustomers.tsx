@@ -28,6 +28,7 @@ export function LoyalCustomers({ data, periodComparison }: LoyalCustomersProps) 
   };
 
   const formatPercentage = (value: number) => {
+    if (typeof value !== 'number' || isNaN(value)) return '0.0%';
     return `${value.toFixed(1)}%`;
   };
 

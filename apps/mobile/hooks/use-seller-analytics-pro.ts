@@ -11,6 +11,7 @@ export interface SellerAnalyticsPro {
   store_views: number;        // Visitas na loja
   sales_count: number;        // Vendas realizadas
   sales_revenue: number;      // Receita total
+  order_reviews: number;      // ✅ ADICIONADO: Pedidos (revisões de carrinho)
   conversion_rate: number;    // Taxa de conversão
   avg_ticket: number;         // Ticket Médio
   customer_rating: number;    // Avaliação Média (90 dias)
@@ -156,24 +157,33 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
   return useQuery({
     queryKey: ["seller", "analytics-pro", period],
     queryFn: async (): Promise<SellerAnalyticsPro> => {
+      const { data: { user } } = await supabase.auth.getUser();
+      
       if (__DEV__) {
         console.log("📊 Buscando analytics PRO do vendedor para período:", period);
+        console.log("📊 User ID:", user.id);
       }
-
-      const { data: { user } } = await supabase.auth.getUser();
       if (!user) {
         throw new Error("Usuário não autenticado");
       }
 
-      // Verificar se é um vendedor
-      const { data: profile } = await supabase
-        .from("users")
-        .select("user_type")
-        .eq("id", user.id)
+      // Buscar seller_profile.id correspondente ao user.id
+      const { data: sellerProfile, error: profileError } = await supabase
+        .from('seller_profiles')
+        .select('id')
+        .eq('user_id', user.id)
         .single();
 
-      if (!profile || profile.user_type !== "SELLER") {
-        throw new Error("Usuário não é um vendedor");
+      if (profileError || !sellerProfile) {
+        throw new Error("Perfil do vendedor não encontrado");
+      }
+
+      const sellerId = user.id; // Para analytics tables (user_id - como está sendo salvo)
+      const sellerProfileId = sellerProfile.id; // Para products JOINs
+
+      if (__DEV__) {
+        console.log("📊 User ID:", user.id);
+        console.log("📊 Seller Profile ID:", sellerProfileId);
       }
 
       try {
@@ -181,26 +191,43 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
         const days = period === '7d' ? 7 : period === '30d' ? 30 : period === '60d' ? 60 : 90;
         const startDate = new Date();
         startDate.setDate(startDate.getDate() - days);
+        startDate.setHours(0, 0, 0, 0); // Zerar horas para comparação correta
+
+
+        if (__DEV__) {
+          console.log("📊 Período calculado:", period, "dias:", days);
+          console.log("📊 Data de início:", startDate.toISOString().split('T')[0]);
+        }
 
         // Buscar dados dos últimos 90 dias (inclui período + avaliação)
         const ratingStartDate = new Date();
         ratingStartDate.setDate(ratingStartDate.getDate() - 90);
+        ratingStartDate.setHours(0, 0, 0, 0);
+
         
         const { data: allMetrics, error: metricsError } = await supabase
           .from('analytics_daily_metrics')
           .select('*')
-          .eq('seller_id', user.id)
+          .eq('seller_id', sellerId)
           .gte('date', ratingStartDate.toISOString().split('T')[0])
           .order('date', { ascending: false });
 
         // Separar dados do período e dados de avaliação
-        const dailyMetrics = allMetrics?.filter(day => 
-          new Date(day.date) >= startDate
-        ) || [];
+        const dailyMetrics = allMetrics?.filter(day => {
+          const dayDate = new Date(day.date);
+          dayDate.setHours(0, 0, 0, 0);
+          return dayDate >= startDate;
+        }) || [];
         
         const ratingMetrics = allMetrics?.filter(day => 
           day.customer_rating && day.customer_rating > 0
         ) || [];
+
+        if (__DEV__) {
+          console.log("📊 Total de métricas encontradas:", allMetrics?.length || 0);
+          console.log("📊 Métricas do período:", dailyMetrics.length);
+          console.log("📊 Dados do período:", dailyMetrics);
+        }
 
         if (metricsError) {
           if (__DEV__) {
@@ -215,18 +242,21 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
           store_views: acc.store_views + (day.store_views || 0),
           sales_count: acc.sales_count + (day.sales_count || 0),
           sales_revenue: acc.sales_revenue + (day.sales_revenue || 0),
+          order_reviews: acc.order_reviews + (day.order_reviews || 0), // ✅ ADICIONADO: order_reviews
           pending_balance: day.pending_balance || acc.pending_balance  // Último valor
         }), {
           product_views: 0,
           store_views: 0,
           sales_count: 0,
           sales_revenue: 0,
+          order_reviews: 0, // ✅ ADICIONADO: order_reviews
           pending_balance: 0
         }) || {
           product_views: 0,
           store_views: 0,
           sales_count: 0,
           sales_revenue: 0,
+          order_reviews: 0, // ✅ ADICIONADO: order_reviews
           pending_balance: 0
         };
 
@@ -247,14 +277,14 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
         const { data: cartEvents } = await supabase
           .from('analytics_events')
           .select('*')
-          .eq('seller_id', user.id)
+          .eq('seller_id', sellerId)
           .eq('event_type', 'cart_add')
           .gte('created_at', startDate.toISOString());
 
         const { data: saleEvents } = await supabase
           .from('analytics_events')
           .select('*')
-          .eq('seller_id', user.id)
+          .eq('seller_id', sellerId)
           .eq('event_type', 'sale')
           .gte('created_at', startDate.toISOString());
 
@@ -266,7 +296,7 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
         const { data: allSales } = await supabase
           .from('analytics_events')
           .select('event_data')
-          .eq('seller_id', user.id)
+          .eq('seller_id', sellerId)
           .eq('event_type', 'sale')
           .gte('created_at', startDate.toISOString());
 
@@ -285,11 +315,13 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
         // 3. CHURN RATE (clientes que não compraram nos últimos 30 dias)
         const thirtyDaysAgo = new Date();
         thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+        thirtyDaysAgo.setHours(0, 0, 0, 0);
+
         
         const { data: recentSales } = await supabase
           .from('analytics_events')
           .select('event_data')
-          .eq('seller_id', user.id)
+          .eq('seller_id', sellerId)
           .eq('event_type', 'sale')
           .gte('created_at', thirtyDaysAgo.toISOString());
 
@@ -299,39 +331,47 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
 
         // ===== PRODUTOS TOP =====
 
-        // Buscar métricas por produto
-        const { data: productMetrics } = await supabase
-          .from('analytics_product_metrics')
-          .select(`
-            product_id,
-            views,
-            sales,
-            revenue,
-            conversion_rate,
-            products!inner(name, created_at)
-          `)
-          .eq('seller_id', user.id)
-          .gte('date', startDate.toISOString().split('T')[0])
-          .order('revenue', { ascending: false });
+        // Buscar eventos de analytics para produtos
+        const { data: productEvents } = await supabase
+          .from('analytics_events')
+          .select('product_id, event_type, event_data, created_at')
+          .eq('seller_id', sellerId)
+          .in('event_type', ['product_view', 'sale'])
+          .gte('created_at', startDate.toISOString());
+
+        // Buscar produtos do vendedor
+        const { data: products } = await supabase
+          .from('products')
+          .select('id, name, created_at')
+          .eq('seller_id', sellerProfileId);
 
         // Agregar métricas por produto
         const productAggregated: { [key: string]: any } = {};
-        productMetrics?.forEach(metric => {
-          const productId = metric.product_id;
-          if (!productAggregated[productId]) {
-            productAggregated[productId] = {
-              product_id: productId,
-              name: (metric.products as any)?.name || 'Produto',
-              views: 0,
-              sales: 0,
-              revenue: 0,
-              conversion_rate: 0,
-              created_at: (metric.products as any)?.created_at
-            };
+        
+        // Inicializar produtos
+        products?.forEach(product => {
+          productAggregated[product.id] = {
+            product_id: product.id,
+            name: product.name,
+            views: 0,
+            sales: 0,
+            revenue: 0,
+            conversion_rate: 0,
+            created_at: product.created_at
+          };
+        });
+
+        // Processar eventos
+        productEvents?.forEach(event => {
+          const productId = event.product_id || event.event_data?.product_id;
+          if (productId && productAggregated[productId]) {
+            if (event.event_type === 'product_view') {
+              productAggregated[productId].views += 1;
+            } else if (event.event_type === 'sale') {
+              productAggregated[productId].sales += 1;
+              productAggregated[productId].revenue += parseFloat(event.event_data?.total || '0');
+            }
           }
-          productAggregated[productId].views += metric.views || 0;
-          productAggregated[productId].sales += metric.sales || 0;
-          productAggregated[productId].revenue += metric.revenue || 0;
         });
 
         // Calcular conversão e ranking
@@ -373,7 +413,7 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
         const { data: hourlyEvents } = await supabase
           .from('analytics_events')
           .select('event_type, created_at, event_data')
-          .eq('seller_id', user.id)
+          .eq('seller_id', sellerId)
           .in('event_type', ['product_view', 'store_view', 'sale'])
           .gte('created_at', startDate.toISOString());
 
@@ -405,7 +445,7 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
         const { data: funnelEvents } = await supabase
           .from('analytics_events')
           .select('event_type')
-          .eq('seller_id', user.id)
+          .eq('seller_id', sellerId)
           .in('event_type', ['store_view', 'product_view', 'cart_add', 'order_review', 'sale'])
           .gte('created_at', startDate.toISOString());
 
@@ -429,24 +469,48 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
 
         // ===== ANÁLISE POR CATEGORIA =====
 
-        const { data: categoryData } = await supabase
-          .from('analytics_product_metrics')
+        // Buscar produtos do vendedor com categorias
+        const { data: categoryProducts } = await supabase
+          .from('products')
           .select(`
-            revenue,
-            sales,
-            products!inner(category)
+            id,
+            category_id,
+            product_categories!inner(name)
           `)
-          .eq('seller_id', user.id)
-          .gte('date', startDate.toISOString().split('T')[0]);
+          .eq('seller_id', sellerProfileId);
+
+        // Buscar eventos de venda
+        const { data: salesEvents } = await supabase
+          .from('analytics_events')
+          .select('product_id, event_data, created_at')
+          .eq('seller_id', sellerId)
+          .eq('event_type', 'sale')
+          .gte('created_at', startDate.toISOString());
 
         const categoryAggregated: { [key: string]: { revenue: number; sales: number; } } = {};
-        categoryData?.forEach(item => {
-          const category = (item.products as any)?.category || 'Sem categoria';
-          if (!categoryAggregated[category]) {
-            categoryAggregated[category] = { revenue: 0, sales: 0 };
+        
+        // Inicializar categorias
+        categoryProducts?.forEach(product => {
+          const categoryName = (product.product_categories as any)?.name || 'Sem categoria';
+          if (!categoryAggregated[categoryName]) {
+            categoryAggregated[categoryName] = { revenue: 0, sales: 0 };
           }
-          categoryAggregated[category].revenue += item.revenue || 0;
-          categoryAggregated[category].sales += item.sales || 0;
+        });
+
+        // Processar eventos de venda
+        salesEvents?.forEach(event => {
+          const productId = event.product_id || event.event_data?.product_id;
+          if (productId) {
+            // Encontrar produto e categoria
+            const product = categoryProducts?.find(p => p.id === productId);
+            if (product) {
+              const categoryName = (product.product_categories as any)?.name || 'Sem categoria';
+              if (categoryAggregated[categoryName]) {
+                categoryAggregated[categoryName].revenue += parseFloat(event.event_data?.total || '0');
+                categoryAggregated[categoryName].sales += 1;
+              }
+            }
+          }
         });
 
         const category_performance = Object.entries(categoryAggregated)
@@ -480,11 +544,13 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
 
         const previousStartDate = new Date(startDate);
         previousStartDate.setDate(previousStartDate.getDate() - days);
+        previousStartDate.setHours(0, 0, 0, 0);
+
         
         const { data: previousMetrics } = await supabase
           .from('analytics_daily_metrics')
           .select('*')
-          .eq('seller_id', user.id)
+          .eq('seller_id', sellerId)
           .gte('date', previousStartDate.toISOString().split('T')[0])
           .lt('date', startDate.toISOString().split('T')[0]);
 
@@ -653,6 +719,7 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
           store_views: aggregated.store_views,
           sales_count: aggregated.sales_count,
           sales_revenue: aggregated.sales_revenue,
+          order_reviews: aggregated.order_reviews, // ✅ ADICIONADO: order_reviews
           conversion_rate: Math.round(conversion_rate * 100) / 100,
           avg_ticket: Math.round(avg_ticket * 100) / 100,
           customer_rating: Math.round(avg_customer_rating * 100) / 100,
@@ -712,6 +779,8 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
 
         if (__DEV__) {
           console.log("✅ Analytics PRO calculadas:", result);
+          console.log("✅ Dados de categoria:", result.category_performance);
+          console.log("✅ Top produtos:", result.top_products);
         }
 
         return result;
@@ -727,6 +796,7 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
           store_views: 0,
           sales_count: 0,
           sales_revenue: 0,
+          order_reviews: 0, // ✅ ADICIONADO: order_reviews
           conversion_rate: 0,
           avg_ticket: 0,
           customer_rating: 0,
@@ -786,10 +856,11 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
         };
       }
     },
-    staleTime: 5 * 60 * 1000, // 5 minutos de cache
-    cacheTime: 10 * 60 * 1000, // 10 minutos no cache
+    staleTime: 30 * 1000, // ✅ CORRIGIDO: 30 segundos de cache (dados quase em tempo real)
+    gcTime: 2 * 60 * 1000, // ✅ CORRIGIDO: 2 minutos no cache (mais curto)
     retry: 2,
-    refetchOnWindowFocus: false, // Não refetch ao focar na tela
-    refetchOnMount: false // Não refetch ao montar se já tem dados
+    refetchOnWindowFocus: true, // ✅ CORRIGIDO: Refetch ao focar na tela
+    refetchOnMount: true, // ✅ CORRIGIDO: Refetch ao montar para dados frescos
+    refetchInterval: 5 * 60 * 1000 // ✅ ADICIONADO: Refetch automático a cada 5 minutos
   });
 };

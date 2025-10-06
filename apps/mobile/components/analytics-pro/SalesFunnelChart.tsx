@@ -32,6 +32,7 @@ export const SalesFunnelChart = memo(function SalesFunnelChart({ data, periodCom
   };
 
   const formatPercentage = (value: number) => {
+    if (typeof value !== 'number' || isNaN(value)) return '0.0%';
     return `${value.toFixed(1)}%`;
   };
 

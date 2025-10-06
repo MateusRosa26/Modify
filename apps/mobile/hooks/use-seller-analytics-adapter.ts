@@ -99,7 +99,7 @@ export const useSellerAnalyticsAdapter = (period: '7d' | '30d' | '60d' = '30d') 
   // Mapear SellerAnalytics para SellerStats (otimizado com useMemo)
   const stats: SellerStats = useMemo(() => ({
     totalSales: analytics?.sales_revenue || 0,
-    totalOrders: analytics?.sales_count || 0,
+    totalOrders: analytics?.order_reviews || 0, // ✅ CORRIGIDO: usar order_reviews como pedidos
     averageTicket: analytics?.avg_ticket || 0,
     activeProducts: products?.filter(p => p.status === 'ACTIVE').length || 0,
     pendingOrders: orders?.filter(o => o.status === 'PENDING_PAYMENT').length || 0,

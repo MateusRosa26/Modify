@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, ScrollView, Dimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+// import { TabCarousel } from './TabCarousel';
 
 const { width } = Dimensions.get('window');
 
@@ -27,6 +28,7 @@ export function PeakHoursChart({ data, periodComparison }: PeakHoursChartProps) 
   };
 
   const formatPercentage = (value: number) => {
+    if (typeof value !== 'number' || isNaN(value)) return '0.0%';
     return `${value.toFixed(1)}%`;
   };
 
@@ -34,8 +36,8 @@ export function PeakHoursChart({ data, periodComparison }: PeakHoursChartProps) 
     return `${hour.toString().padStart(2, '0')}:00`;
   };
 
-  const getMaxValue = () => {
-    switch (selectedMetric) {
+  const getMaxValue = (metric: 'views' | 'sales' | 'conversion') => {
+    switch (metric) {
       case 'views':
         return Math.max(...data.map(item => item.views));
       case 'sales':
@@ -47,8 +49,8 @@ export function PeakHoursChart({ data, periodComparison }: PeakHoursChartProps) 
     }
   };
 
-  const getMetricValue = (item: PeakHourData) => {
-    switch (selectedMetric) {
+  const getMetricValue = (item: PeakHourData, metric: 'views' | 'sales' | 'conversion') => {
+    switch (metric) {
       case 'views':
         return item.views;
       case 'sales':
@@ -60,8 +62,8 @@ export function PeakHoursChart({ data, periodComparison }: PeakHoursChartProps) 
     }
   };
 
-  const getMetricLabel = () => {
-    switch (selectedMetric) {
+  const getMetricLabel = (metric: 'views' | 'sales' | 'conversion') => {
+    switch (metric) {
       case 'views':
         return 'Visualizações';
       case 'sales':
@@ -73,8 +75,8 @@ export function PeakHoursChart({ data, periodComparison }: PeakHoursChartProps) 
     }
   };
 
-  const getMetricIcon = () => {
-    switch (selectedMetric) {
+  const getMetricIcon = (metric: 'views' | 'sales' | 'conversion') => {
+    switch (metric) {
       case 'views':
         return 'eye-outline';
       case 'sales':
@@ -86,36 +88,533 @@ export function PeakHoursChart({ data, periodComparison }: PeakHoursChartProps) 
     }
   };
 
-  const getMetricColor = () => {
-    return '#3b82f6';
+  const getMetricColor = (metric: 'views' | 'sales' | 'conversion') => {
+    switch (metric) {
+      case 'views':
+        return '#3b82f6';
+      case 'sales':
+        return '#10b981';
+      case 'conversion':
+        return '#f59e0b';
+      default:
+        return '#3b82f6';
+    }
   };
 
-  const getPeakHours = () => {
-    const sortedData = [...data].sort((a, b) => getMetricValue(b) - getMetricValue(a));
+  const getPeakHours = (metric: 'views' | 'sales' | 'conversion') => {
+    const sortedData = [...data].sort((a, b) => getMetricValue(b, metric) - getMetricValue(a, metric));
     return sortedData.slice(0, 3);
   };
 
-  const getOffPeakHours = () => {
-    const sortedData = [...data].sort((a, b) => getMetricValue(a) - getMetricValue(b));
+  const getOffPeakHours = (metric: 'views' | 'sales' | 'conversion') => {
+    const sortedData = [...data].sort((a, b) => getMetricValue(a, metric) - getMetricValue(b, metric));
     return sortedData.slice(0, 3);
   };
 
-  const maxValue = getMaxValue();
-  const peakHours = getPeakHours();
-  const offPeakHours = getOffPeakHours();
+  // Componente para aba de Visualizações
+  const ViewsTab = () => {
+    const metric = 'views';
+    const maxValue = getMaxValue(metric);
+    const peakHours = getPeakHours(metric);
+    const offPeakHours = getOffPeakHours(metric);
+
+    return (
+      <View style={{ flex: 1 }}>
+        {/* Gráfico de Barras */}
+        <View style={{ marginBottom: 16 }}>
+          <Text style={{ 
+            fontSize: 14, 
+            fontWeight: '600', 
+            color: '#1f2937', 
+            marginBottom: 12 
+          }}>
+            Gráfico de Visualizações
+          </Text>
+          <View style={{ 
+            height: 150, 
+            backgroundColor: '#f5f5f5', 
+            borderRadius: 8, 
+            padding: 10 
+          }}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+              <View style={{ flexDirection: 'row', alignItems: 'flex-end', height: 120 }}>
+                {data.map((item, index) => {
+                  const value = getMetricValue(item, metric);
+                  const height = maxValue > 0 ? (value / maxValue) * 100 : 10;
+                  const isPeak = peakHours.some(peak => peak.hour === item.hour);
+                  
+                  return (
+                    <View key={index} style={{ 
+                      alignItems: 'center', 
+                      marginHorizontal: 4, 
+                      minWidth: 50 
+                    }}>
+                      <View style={{ alignItems: 'center', marginBottom: 8 }}>
+                        <Text style={{ 
+                          fontSize: 10, 
+                          color: '#6b7280' 
+                        }}>
+                          {formatHour(item.hour)}
+                        </Text>
+                        <Text style={{ 
+                          fontSize: 10, 
+                          fontWeight: '600', 
+                          color: '#1f2937' 
+                        }}>
+                          {formatNumber(value)}
+                        </Text>
+                      </View>
+                      <View
+                        style={{
+                          width: 32,
+                          borderTopLeftRadius: 4,
+                          borderTopRightRadius: 4,
+                          height: Math.max(height, 10),
+                          backgroundColor: isPeak ? getMetricColor(metric) : `${getMetricColor(metric)}80`
+                        }}
+                      />
+                    </View>
+                  );
+                })}
+              </View>
+            </ScrollView>
+          </View>
+        </View>
+
+        {/* Horários de Pico */}
+        <View style={{ 
+          backgroundColor: '#f0fdf4', 
+          borderRadius: 8, 
+          padding: 12, 
+          marginBottom: 12 
+        }}>
+          <Text style={{ 
+            fontSize: 14, 
+            fontWeight: '600', 
+            color: '#166534', 
+            marginBottom: 8 
+          }}>
+            🚀 Horários de Pico
+          </Text>
+          <View>
+            {peakHours.map((item) => (
+              <View key={item.hour} style={{ 
+                flexDirection: 'row', 
+                alignItems: 'center', 
+                justifyContent: 'space-between',
+                marginBottom: 4
+              }}>
+                <Text style={{ 
+                  fontSize: 12, 
+                  color: '#16a34a' 
+                }}>
+                  {formatHour(item.hour)}
+                </Text>
+                <Text style={{ 
+                  fontSize: 12, 
+                  fontWeight: '600', 
+                  color: '#15803d' 
+                }}>
+                  {formatNumber(getMetricValue(item, metric))}
+                </Text>
+              </View>
+            ))}
+          </View>
+        </View>
+
+        {/* Horários de Baixa */}
+        <View style={{ 
+          backgroundColor: '#fef2f2', 
+          borderRadius: 8, 
+          padding: 12 
+        }}>
+          <Text style={{ 
+            fontSize: 14, 
+            fontWeight: '600', 
+            color: '#991b1b', 
+            marginBottom: 8 
+          }}>
+            📉 Horários de Baixa
+          </Text>
+          <View>
+            {offPeakHours.map((item) => (
+              <View key={item.hour} style={{ 
+                flexDirection: 'row', 
+                alignItems: 'center', 
+                justifyContent: 'space-between',
+                marginBottom: 4
+              }}>
+                <Text style={{ 
+                  fontSize: 12, 
+                  color: '#dc2626' 
+                }}>
+                  {formatHour(item.hour)}
+                </Text>
+                <Text style={{ 
+                  fontSize: 12, 
+                  fontWeight: '600', 
+                  color: '#b91c1c' 
+                }}>
+                  {formatNumber(getMetricValue(item, metric))}
+                </Text>
+              </View>
+            ))}
+          </View>
+        </View>
+      </View>
+    );
+  };
+
+  // Componente para aba de Vendas
+  const SalesTab = () => {
+    const metric = 'sales';
+    const maxValue = getMaxValue(metric);
+    const peakHours = getPeakHours(metric);
+    const offPeakHours = getOffPeakHours(metric);
+
+    return (
+      <View style={{ flex: 1 }}>
+        {/* Gráfico de Barras */}
+        <View style={{ marginBottom: 16 }}>
+          <Text style={{ 
+            fontSize: 14, 
+            fontWeight: '600', 
+            color: '#1f2937', 
+            marginBottom: 12 
+          }}>
+            Gráfico de Vendas
+          </Text>
+          <View style={{ 
+            height: 150, 
+            backgroundColor: '#f5f5f5', 
+            borderRadius: 8, 
+            padding: 10 
+          }}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+              <View style={{ flexDirection: 'row', alignItems: 'flex-end', height: 120 }}>
+                {data.map((item, index) => {
+                  const value = getMetricValue(item, metric);
+                  const height = maxValue > 0 ? (value / maxValue) * 100 : 10;
+                  const isPeak = peakHours.some(peak => peak.hour === item.hour);
+                  
+                  return (
+                    <View key={index} style={{ 
+                      alignItems: 'center', 
+                      marginHorizontal: 4, 
+                      minWidth: 50 
+                    }}>
+                      <View style={{ alignItems: 'center', marginBottom: 8 }}>
+                        <Text style={{ 
+                          fontSize: 10, 
+                          color: '#6b7280' 
+                        }}>
+                          {formatHour(item.hour)}
+                        </Text>
+                        <Text style={{ 
+                          fontSize: 10, 
+                          fontWeight: '600', 
+                          color: '#1f2937' 
+                        }}>
+                          {formatNumber(value)}
+                        </Text>
+                      </View>
+                      <View
+                        style={{
+                          width: 32,
+                          borderTopLeftRadius: 4,
+                          borderTopRightRadius: 4,
+                          height: Math.max(height, 10),
+                          backgroundColor: isPeak ? getMetricColor(metric) : `${getMetricColor(metric)}80`
+                        }}
+                      />
+                    </View>
+                  );
+                })}
+              </View>
+            </ScrollView>
+          </View>
+        </View>
+
+        {/* Horários de Pico */}
+        <View style={{ 
+          backgroundColor: '#f0fdf4', 
+          borderRadius: 8, 
+          padding: 12, 
+          marginBottom: 12 
+        }}>
+          <Text style={{ 
+            fontSize: 14, 
+            fontWeight: '600', 
+            color: '#166534', 
+            marginBottom: 8 
+          }}>
+            🚀 Horários de Pico
+          </Text>
+          <View>
+            {peakHours.map((item) => (
+              <View key={item.hour} style={{ 
+                flexDirection: 'row', 
+                alignItems: 'center', 
+                justifyContent: 'space-between',
+                marginBottom: 4
+              }}>
+                <Text style={{ 
+                  fontSize: 12, 
+                  color: '#16a34a' 
+                }}>
+                  {formatHour(item.hour)}
+                </Text>
+                <Text style={{ 
+                  fontSize: 12, 
+                  fontWeight: '600', 
+                  color: '#15803d' 
+                }}>
+                  {formatNumber(getMetricValue(item, metric))}
+                </Text>
+              </View>
+            ))}
+          </View>
+        </View>
+
+        {/* Horários de Baixa */}
+        <View style={{ 
+          backgroundColor: '#fef2f2', 
+          borderRadius: 8, 
+          padding: 12 
+        }}>
+          <Text style={{ 
+            fontSize: 14, 
+            fontWeight: '600', 
+            color: '#991b1b', 
+            marginBottom: 8 
+          }}>
+            📉 Horários de Baixa
+          </Text>
+          <View>
+            {offPeakHours.map((item) => (
+              <View key={item.hour} style={{ 
+                flexDirection: 'row', 
+                alignItems: 'center', 
+                justifyContent: 'space-between',
+                marginBottom: 4
+              }}>
+                <Text style={{ 
+                  fontSize: 12, 
+                  color: '#dc2626' 
+                }}>
+                  {formatHour(item.hour)}
+                </Text>
+                <Text style={{ 
+                  fontSize: 12, 
+                  fontWeight: '600', 
+                  color: '#b91c1c' 
+                }}>
+                  {formatNumber(getMetricValue(item, metric))}
+                </Text>
+              </View>
+            ))}
+          </View>
+        </View>
+      </View>
+    );
+  };
+
+  // Componente para aba de Conversão
+  const ConversionTab = () => {
+    const metric = 'conversion';
+    const maxValue = getMaxValue(metric);
+    const peakHours = getPeakHours(metric);
+    const offPeakHours = getOffPeakHours(metric);
+
+    return (
+      <View style={{ flex: 1 }}>
+        {/* Gráfico de Barras */}
+        <View style={{ marginBottom: 16 }}>
+          <Text style={{ 
+            fontSize: 14, 
+            fontWeight: '600', 
+            color: '#1f2937', 
+            marginBottom: 12 
+          }}>
+            Gráfico de Conversão
+          </Text>
+          <View style={{ 
+            height: 150, 
+            backgroundColor: '#f5f5f5', 
+            borderRadius: 8, 
+            padding: 10 
+          }}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+              <View style={{ flexDirection: 'row', alignItems: 'flex-end', height: 120 }}>
+                {data.map((item, index) => {
+                  const value = getMetricValue(item, metric);
+                  const height = maxValue > 0 ? (value / maxValue) * 100 : 10;
+                  const isPeak = peakHours.some(peak => peak.hour === item.hour);
+                  
+                  return (
+                    <View key={index} style={{ 
+                      alignItems: 'center', 
+                      marginHorizontal: 4, 
+                      minWidth: 50 
+                    }}>
+                      <View style={{ alignItems: 'center', marginBottom: 8 }}>
+                        <Text style={{ 
+                          fontSize: 10, 
+                          color: '#6b7280' 
+                        }}>
+                          {formatHour(item.hour)}
+                        </Text>
+                        <Text style={{ 
+                          fontSize: 10, 
+                          fontWeight: '600', 
+                          color: '#1f2937' 
+                        }}>
+                          {formatPercentage(value)}
+                        </Text>
+                      </View>
+                      <View
+                        style={{
+                          width: 32,
+                          borderTopLeftRadius: 4,
+                          borderTopRightRadius: 4,
+                          height: Math.max(height, 10),
+                          backgroundColor: isPeak ? getMetricColor(metric) : `${getMetricColor(metric)}80`
+                        }}
+                      />
+                    </View>
+                  );
+                })}
+              </View>
+            </ScrollView>
+          </View>
+        </View>
+
+        {/* Horários de Pico */}
+        <View style={{ 
+          backgroundColor: '#f0fdf4', 
+          borderRadius: 8, 
+          padding: 12, 
+          marginBottom: 12 
+        }}>
+          <Text style={{ 
+            fontSize: 14, 
+            fontWeight: '600', 
+            color: '#166534', 
+            marginBottom: 8 
+          }}>
+            🚀 Horários de Pico
+          </Text>
+          <View>
+            {peakHours.map((item) => (
+              <View key={item.hour} style={{ 
+                flexDirection: 'row', 
+                alignItems: 'center', 
+                justifyContent: 'space-between',
+                marginBottom: 4
+              }}>
+                <Text style={{ 
+                  fontSize: 12, 
+                  color: '#16a34a' 
+                }}>
+                  {formatHour(item.hour)}
+                </Text>
+                <Text style={{ 
+                  fontSize: 12, 
+                  fontWeight: '600', 
+                  color: '#15803d' 
+                }}>
+                  {formatPercentage(getMetricValue(item, metric))}
+                </Text>
+              </View>
+            ))}
+          </View>
+        </View>
+
+        {/* Horários de Baixa */}
+        <View style={{ 
+          backgroundColor: '#fef2f2', 
+          borderRadius: 8, 
+          padding: 12 
+        }}>
+          <Text style={{ 
+            fontSize: 14, 
+            fontWeight: '600', 
+            color: '#991b1b', 
+            marginBottom: 8 
+          }}>
+            📉 Horários de Baixa
+          </Text>
+          <View>
+            {offPeakHours.map((item) => (
+              <View key={item.hour} style={{ 
+                flexDirection: 'row', 
+                alignItems: 'center', 
+                justifyContent: 'space-between',
+                marginBottom: 4
+              }}>
+                <Text style={{ 
+                  fontSize: 12, 
+                  color: '#dc2626' 
+                }}>
+                  {formatHour(item.hour)}
+                </Text>
+                <Text style={{ 
+                  fontSize: 12, 
+                  fontWeight: '600', 
+                  color: '#b91c1c' 
+                }}>
+                  {formatPercentage(getMetricValue(item, metric))}
+                </Text>
+              </View>
+            ))}
+          </View>
+        </View>
+      </View>
+    );
+  };
 
   return (
-    <View className="bg-cardBg-primary rounded-xl p-4 mb-4 border border-neutral-100">
-      <View className="flex-row items-center justify-between mb-4">
-        <Text className="text-lg font-semibold text-text-primary">Horários de Pico</Text>
-        <View className="flex-row items-center">
+    <View style={{ 
+      backgroundColor: '#ffffff', 
+      borderRadius: 12, 
+      padding: 16, 
+      marginBottom: 16, 
+      borderWidth: 1, 
+      borderColor: '#e5e7eb' 
+    }}>
+      <View style={{ 
+        flexDirection: 'row', 
+        alignItems: 'center', 
+        justifyContent: 'space-between', 
+        marginBottom: 16 
+      }}>
+        <Text style={{ 
+          fontSize: 18, 
+          fontWeight: '600', 
+          color: '#1f2937' 
+        }}>
+          Horários de Pico
+        </Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <Ionicons name="time-outline" size={20} color="#3b82f6" />
-          <Text className="text-sm text-text-secondary ml-2">Análise Temporal</Text>
+          <Text style={{ 
+            fontSize: 12, 
+            color: '#6b7280', 
+            marginLeft: 8 
+          }}>
+            Análise Temporal
+          </Text>
         </View>
       </View>
 
-      {/* Seletor de Métrica */}
-      <View className="flex-row bg-neutral-100 rounded-lg p-1 mb-4">
+      {/* Seletor de Métrica (abas simples) */}
+      <View style={{ 
+        flexDirection: 'row', 
+        backgroundColor: '#f5f5f5', 
+        borderRadius: 8, 
+        padding: 4, 
+        marginBottom: 16 
+      }}>
         {[
           { key: 'views', label: 'Visualizações', icon: 'eye-outline' },
           { key: 'sales', label: 'Vendas', icon: 'bag-outline' },
@@ -123,25 +622,33 @@ export function PeakHoursChart({ data, periodComparison }: PeakHoursChartProps) 
         ].map((metric) => (
           <TouchableOpacity
             key={metric.key}
-            className={`flex-1 py-2 px-3 rounded-md ${
-              selectedMetric === metric.key
-                ? "bg-white shadow-sm"
-                : "bg-transparent"
-            }`}
+            style={{
+              flex: 1,
+              paddingVertical: 8,
+              paddingHorizontal: 12,
+              borderRadius: 6,
+              backgroundColor: selectedMetric === metric.key ? '#ffffff' : 'transparent',
+              shadowColor: selectedMetric === metric.key ? '#000' : 'transparent',
+              shadowOffset: { width: 0, height: 1 },
+              shadowOpacity: 0.1,
+              shadowRadius: 2,
+              elevation: selectedMetric === metric.key ? 2 : 0,
+            }}
             onPress={() => setSelectedMetric(metric.key as any)}
           >
-            <View className="flex-row items-center justify-center">
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
               <Ionicons 
                 name={metric.icon as any} 
                 size={16} 
                 color={selectedMetric === metric.key ? "#3b82f6" : "#6b7280"} 
               />
               <Text
-                className={`text-xs font-medium ml-1 ${
-                  selectedMetric === metric.key
-                    ? "text-primary-600"
-                    : "text-text-secondary"
-                }`}
+                style={{
+                  fontSize: 12,
+                  fontWeight: '500',
+                  marginLeft: 4,
+                  color: selectedMetric === metric.key ? "#3b82f6" : "#6b7280"
+                }}
               >
                 {metric.label}
               </Text>
@@ -150,108 +657,45 @@ export function PeakHoursChart({ data, periodComparison }: PeakHoursChartProps) 
         ))}
       </View>
 
-      {/* Gráfico de Barras */}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mb-4">
-        <View className="flex-row items-end space-x-2 px-2">
-          {data.map((item, index) => {
-            const value = getMetricValue(item);
-            const height = maxValue > 0 ? (value / maxValue) * 120 : 0;
-            const isPeak = peakHours.some(peak => peak.hour === item.hour);
-            const isOffPeak = offPeakHours.some(off => off.hour === item.hour);
-
-            return (
-              <View key={item.hour} className="items-center">
-                <View className="items-center mb-2">
-                  <Text className="text-xs text-text-secondary">
-                    {formatHour(item.hour)}
-                  </Text>
-                  <Text className="text-xs font-semibold text-text-primary">
-                    {selectedMetric === 'conversion' 
-                      ? formatPercentage(value)
-                      : formatNumber(value)
-                    }
-                  </Text>
-                </View>
-                
-                <View
-                  className="rounded-t-lg w-8"
-                  style={{
-                    height: Math.max(height, 4),
-                    backgroundColor: '#3b82f6'
-                  }}
-                />
-              </View>
-            );
-          })}
-        </View>
-      </ScrollView>
-
-      {/* Análise de Picos */}
-      <View className="space-y-3">
-        {/* Horários de Pico */}
-        <View className="bg-success-50 rounded-lg p-3 border border-success-200">
-          <View className="flex-row items-center mb-2">
-            <Ionicons name="trending-up" size={16} color="#10b981" />
-            <Text className="text-sm font-semibold text-success-700 ml-2">
-              Horários de Pico ({getMetricLabel()})
-            </Text>
-          </View>
-          <View className="space-y-1">
-            {peakHours.map((item, index) => (
-              <View key={item.hour} className="flex-row items-center justify-between">
-                <Text className="text-sm text-success-600">
-                  {formatHour(item.hour)}
-                </Text>
-                <Text className="text-sm font-semibold text-success-700">
-                  {selectedMetric === 'conversion' 
-                    ? formatPercentage(getMetricValue(item))
-                    : formatNumber(getMetricValue(item))
-                  }
-                </Text>
-              </View>
-            ))}
-          </View>
-        </View>
-
-        {/* Horários de Baixa */}
-        <View className="bg-error-50 rounded-lg p-3 border border-error-200">
-          <View className="flex-row items-center mb-2">
-            <Ionicons name="trending-down" size={16} color="#ef4444" />
-            <Text className="text-sm font-semibold text-error-700 ml-2">
-              Horários de Baixa ({getMetricLabel()})
-            </Text>
-          </View>
-          <View className="space-y-1">
-            {offPeakHours.map((item, index) => (
-              <View key={item.hour} className="flex-row items-center justify-between">
-                <Text className="text-sm text-error-600">
-                  {formatHour(item.hour)}
-                </Text>
-                <Text className="text-sm font-semibold text-error-700">
-                  {selectedMetric === 'conversion' 
-                    ? formatPercentage(getMetricValue(item))
-                    : formatNumber(getMetricValue(item))
-                  }
-                </Text>
-              </View>
-            ))}
-          </View>
-        </View>
-      </View>
+      {/* Conteúdo das abas */}
+      {selectedMetric === 'views' && <ViewsTab />}
+      {selectedMetric === 'sales' && <SalesTab />}
+      {selectedMetric === 'conversion' && <ConversionTab />}
 
       {/* Recomendações */}
-      <View className="bg-primary-50 rounded-lg p-3 mt-4">
-        <Text className="text-sm font-semibold text-primary-800 mb-2">
+      <View style={{ 
+        backgroundColor: '#eff6ff', 
+        borderRadius: 8, 
+        padding: 12, 
+        marginTop: 16 
+      }}>
+        <Text style={{ 
+          fontSize: 14, 
+          fontWeight: '600', 
+          color: '#1e40af', 
+          marginBottom: 8 
+        }}>
           💡 Recomendações Baseadas nos Horários
         </Text>
-        <View className="space-y-1">
-          <Text className="text-xs text-primary-700">
+        <View>
+          <Text style={{ 
+            fontSize: 12, 
+            color: '#1d4ed8',
+            marginBottom: 4
+          }}>
             • Foque suas campanhas nos horários de pico
           </Text>
-          <Text className="text-xs text-primary-700">
+          <Text style={{ 
+            fontSize: 12, 
+            color: '#1d4ed8',
+            marginBottom: 4
+          }}>
             • Considere promoções nos horários de baixa
           </Text>
-          <Text className="text-xs text-primary-700">
+          <Text style={{ 
+            fontSize: 12, 
+            color: '#1d4ed8'
+          }}>
             • Ajuste o atendimento conforme a demanda
           </Text>
         </View>

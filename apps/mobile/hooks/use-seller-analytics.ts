@@ -11,6 +11,7 @@ export interface SellerAnalytics {
   store_views: number;        // Visitas na loja
   sales_count: number;        // Vendas realizadas
   sales_revenue: number;      // Receita total
+  order_reviews: number;      // ✅ ADICIONADO: Pedidos (revisões de carrinho)
   
   // Métricas calculadas (7/30/60 dias)
   conversion_rate: number;    // Taxa de conversão
@@ -58,16 +59,8 @@ export const useSellerAnalytics = (period: '7d' | '30d' | '60d' = '30d') => {
         throw new Error("Usuário não autenticado");
       }
 
-      // Verificar se é um vendedor
-      const { data: profile } = await supabase
-        .from("users")
-        .select("user_type")
-        .eq("id", user.id)
-        .single();
-
-      if (!profile || !["SELLER", "ADMIN"].includes(profile.user_type)) {
-        throw new Error("Usuário não é um vendedor");
-      }
+      // Usar user.id diretamente
+      const sellerId = user.id;
 
       try {
         // Determinar período
@@ -88,7 +81,7 @@ export const useSellerAnalytics = (period: '7d' | '30d' | '60d' = '30d') => {
         const { data: allMetrics, error: metricsError } = await supabase
           .from('analytics_daily_metrics')
           .select('*')
-          .eq('seller_id', user.id)
+          .eq('seller_id', sellerId)
           .gte('date', ratingStartDate.toISOString().split('T')[0])
           .order('date', { ascending: false });
 
@@ -119,18 +112,21 @@ export const useSellerAnalytics = (period: '7d' | '30d' | '60d' = '30d') => {
           store_views: acc.store_views + (day.store_views || 0),
           sales_count: acc.sales_count + (day.sales_count || 0),
           sales_revenue: acc.sales_revenue + (day.sales_revenue || 0),
+          order_reviews: acc.order_reviews + (day.order_reviews || 0), // ✅ ADICIONADO: order_reviews
           pending_balance: day.pending_balance || acc.pending_balance  // Último valor
         }), {
           product_views: 0,
           store_views: 0,
           sales_count: 0,
           sales_revenue: 0,
+          order_reviews: 0, // ✅ ADICIONADO: order_reviews
           pending_balance: 0
         }) || {
           product_views: 0,
           store_views: 0,
           sales_count: 0,
           sales_revenue: 0,
+          order_reviews: 0, // ✅ ADICIONADO: order_reviews
           pending_balance: 0
         };
 
@@ -159,6 +155,7 @@ export const useSellerAnalytics = (period: '7d' | '30d' | '60d' = '30d') => {
           store_views: aggregated.store_views,
           sales_count: aggregated.sales_count,
           sales_revenue: finalSalesRevenue,
+          order_reviews: aggregated.order_reviews, // ✅ ADICIONADO: order_reviews
           conversion_rate: Math.round(conversion_rate * 100) / 100, // Arredondar para 2 casas decimais
           avg_ticket: Math.round(finalAvgTicket * 100) / 100, // Arredondar para 2 casas decimais
           customer_rating: Math.round(avg_customer_rating * 100) / 100, // Arredondar para 2 casas decimais

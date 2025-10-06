@@ -9,21 +9,20 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import { useNavigation } from "@react-navigation/native";
 import { SafeLayout, ScreenContainer } from "../../../../components/SafeLayout";
 import { useAnalyticsAccess } from "../../../../hooks/use-analytics-access";
 import { useSellerAnalyticsPro } from "../../../../hooks/use-seller-analytics-pro";
 import { ExportButton } from "../../../../components/ExportButton";
 
-// Importar componentes lazy de analytics pro
+// Importar componentes de analytics pro
 import { 
-  LazySalesFunnelChart,
-  LazyAdvancedMetrics,
-  LazyPeakHoursChart,
-  LazyCategoryAnalysis,
-  LazyLoyalCustomers,
-  LazyPeriodComparison
-} from "../../../../components/analytics-pro/LazyComponents";
+  SalesFunnelChart,
+  AdvancedMetrics,
+  PeakHoursChart,
+  CategoryAnalysis,
+  LoyalCustomers,
+  PeriodComparison
+} from "../../../../components/analytics-pro";
 
 const { width } = Dimensions.get("window");
 
@@ -145,7 +144,6 @@ const MetricCard = ({
 
 export default function Analytics90d() {
   const router = useRouter();
-  const navigation = useNavigation();
   const { canAccessAnalyticsPro, subscriptionPlan } = useAnalyticsAccess();
   
   // Hook para analytics PRO - período fixo 90d
@@ -165,13 +163,11 @@ export default function Analytics90d() {
     try {
       if (stableRouter && typeof stableRouter.push === 'function') {
         stableRouter.push('/seller-dashboard/pricing');
-      } else if (navigation && typeof navigation.navigate === 'function') {
-        (navigation as any).navigate('seller-dashboard/pricing');
       }
     } catch (error) {
       console.warn('Navigation error:', error);
     }
-  }, [stableRouter, navigation]);
+  }, [stableRouter]);
 
   // Função para navegar entre períodos
   const handlePeriodChange = useCallback((period: string) => {
@@ -344,8 +340,8 @@ export default function Analytics90d() {
               <View className="w-[48%]">
                 <MetricCard
                   title="Pedidos"
-                  value={formatNumber(analyticsDataWithFallback.sales_count)}
-                  subtitle="Total de vendas"
+                  value={formatNumber(analyticsDataWithFallback.order_reviews || 0)}
+                  subtitle="Total de pedidos"
                   icon="bag-outline"
                   trend="up"
                   trendValue="+8.3%"
@@ -381,13 +377,13 @@ export default function Analytics90d() {
           </View>
 
           {/* Funil de Vendas */}
-          <LazySalesFunnelChart 
+          <SalesFunnelChart 
             data={analyticsDataWithFallback.sales_funnel}
             periodComparison={analyticsDataWithFallback.period_comparison}
           />
 
           {/* Analytics Avançadas */}
-          <LazyAdvancedMetrics 
+          <AdvancedMetrics 
             data={{
               cart_abandonment: analyticsDataWithFallback.cart_abandonment,
               repeat_customers: analyticsDataWithFallback.repeat_customers,
@@ -399,19 +395,19 @@ export default function Analytics90d() {
           />
 
           {/* Horários de Pico */}
-          <LazyPeakHoursChart 
+          <PeakHoursChart 
             data={analyticsDataWithFallback.peak_hours}
             periodComparison={analyticsDataWithFallback.period_comparison}
           />
 
           {/* Análise por Categoria */}
-          <LazyCategoryAnalysis 
+          <CategoryAnalysis 
             data={analyticsDataWithFallback.category_performance}
             periodComparison={analyticsDataWithFallback.period_comparison}
           />
 
           {/* Clientes Fiéis */}
-          <LazyLoyalCustomers 
+          <LoyalCustomers 
             data={{
               loyal_customers_revenue: analyticsDataWithFallback.loyal_customers_revenue,
               loyal_customers_percentage: analyticsDataWithFallback.loyal_customers_percentage,
@@ -424,7 +420,7 @@ export default function Analytics90d() {
           />
 
           {/* Comparativo de Períodos */}
-          <LazyPeriodComparison 
+          <PeriodComparison 
             data={analyticsDataWithFallback.period_comparison}
           />
 

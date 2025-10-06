@@ -39,6 +39,7 @@ export function PeriodComparison({ data }: PeriodComparisonProps) {
   };
 
   const formatPercentage = (value: number) => {
+    if (typeof value !== 'number' || isNaN(value)) return '0.0%';
     return `${value.toFixed(1)}%`;
   };
 
@@ -148,6 +149,7 @@ export function PeriodComparison({ data }: PeriodComparisonProps) {
       case 'percentage':
         return formatPercentage(value);
       case 'rating':
+        if (typeof value !== 'number' || isNaN(value)) return '0.0';
         return value.toFixed(1);
       default:
         return formatNumber(value);
