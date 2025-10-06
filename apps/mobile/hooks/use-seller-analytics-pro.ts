@@ -152,7 +152,7 @@ export interface SellerAnalyticsPro {
 }
 
 // Hook para analytics PRO do vendedor
-export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' | 'custom' = '30d') => {
+export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30d') => {
   return useQuery({
     queryKey: ["seller", "analytics-pro", period],
     queryFn: async (): Promise<SellerAnalyticsPro> => {
@@ -786,7 +786,10 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' | 'cu
         };
       }
     },
-    staleTime: 2 * 60 * 1000, // 2 minutos
-    retry: 2
+    staleTime: 5 * 60 * 1000, // 5 minutos de cache
+    cacheTime: 10 * 60 * 1000, // 10 minutos no cache
+    retry: 2,
+    refetchOnWindowFocus: false, // Não refetch ao focar na tela
+    refetchOnMount: false // Não refetch ao montar se já tem dados
   });
 };

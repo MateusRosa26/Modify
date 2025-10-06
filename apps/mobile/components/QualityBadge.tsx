@@ -115,3 +115,4 @@ export const QualityBadge: React.FC<QualityBadgeProps> = ({
     </View>
   );
 };
+
