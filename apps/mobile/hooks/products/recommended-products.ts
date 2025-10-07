@@ -28,6 +28,7 @@ export function useRecommendedProducts() {
     },
     include: {
       images: true,
+      quality: true,
     },
   };
 

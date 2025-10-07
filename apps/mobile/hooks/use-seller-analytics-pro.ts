@@ -205,6 +205,7 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
         ratingStartDate.setHours(0, 0, 0, 0);
 
         
+        // ✅ CORRIGIDO: Usar exatamente a mesma consulta do Analytics FREE
         const { data: allMetrics, error: metricsError } = await supabase
           .from('analytics_daily_metrics')
           .select('*')
@@ -212,11 +213,22 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
           .gte('date', ratingStartDate.toISOString().split('T')[0])
           .order('date', { ascending: false });
 
-        // Separar dados do período e dados de avaliação
+        if (__DEV__) {
+          console.log("📊 Analytics PRO - Total de métricas encontradas:", allMetrics?.length || 0);
+          console.log("📊 Analytics PRO - Dados brutos:", allMetrics);
+        }
+
+        // Separar dados do período e dados de avaliação - MESMA LÓGICA DO FREE
         const dailyMetrics = allMetrics?.filter(day => {
           const dayDate = new Date(day.date);
           dayDate.setHours(0, 0, 0, 0);
-          return dayDate >= startDate;
+          const isInPeriod = dayDate >= startDate;
+          
+          if (__DEV__) {
+            console.log(`📊 Analytics PRO - Filtro de data: ${day.date} >= ${startDate.toISOString().split('T')[0]} = ${isInPeriod}`);
+          }
+          
+          return isInPeriod;
         }) || [];
         
         const ratingMetrics = allMetrics?.filter(day => 
@@ -236,10 +248,11 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
           throw metricsError;
         }
 
-        // Agregar dados do período (métricas FREE)
+        // Agregar dados do período (métricas FREE) - MESMA LÓGICA DO FREE
         const aggregated = dailyMetrics?.reduce((acc, day) => ({
           product_views: acc.product_views + (day.product_views || 0),
           store_views: acc.store_views + (day.store_views || 0),
+          cart_adds: acc.cart_adds + (day.cart_adds || 0), // ✅ ADICIONADO: cart_adds
           sales_count: acc.sales_count + (day.sales_count || 0),
           sales_revenue: acc.sales_revenue + (day.sales_revenue || 0),
           order_reviews: acc.order_reviews + (day.order_reviews || 0), // ✅ ADICIONADO: order_reviews
@@ -247,6 +260,7 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
         }), {
           product_views: 0,
           store_views: 0,
+          cart_adds: 0, // ✅ ADICIONADO: cart_adds
           sales_count: 0,
           sales_revenue: 0,
           order_reviews: 0, // ✅ ADICIONADO: order_reviews
@@ -254,11 +268,31 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
         }) || {
           product_views: 0,
           store_views: 0,
+          cart_adds: 0, // ✅ ADICIONADO: cart_adds
           sales_count: 0,
           sales_revenue: 0,
           order_reviews: 0, // ✅ ADICIONADO: order_reviews
           pending_balance: 0
         };
+
+        if (__DEV__) {
+          console.log("📊 Analytics PRO - Dados filtrados para período:", dailyMetrics);
+          console.log("📊 Analytics PRO - Dados agregados:", aggregated);
+          console.log("📊 Analytics PRO - Sales Count:", aggregated.sales_count);
+          console.log("📊 Analytics PRO - Sales Revenue:", aggregated.sales_revenue);
+          
+          // Debug detalhado para identificar discrepâncias
+          console.log("🔍 DEBUG - Período selecionado:", period, "dias:", days);
+          console.log("🔍 DEBUG - Data de início:", startDate.toISOString().split('T')[0]);
+          console.log("🔍 DEBUG - Seller ID:", sellerId);
+          console.log("🔍 DEBUG - Total de registros encontrados:", allMetrics?.length || 0);
+          console.log("🔍 DEBUG - Registros do período:", dailyMetrics.length);
+          
+          // Mostrar cada registro individualmente
+          dailyMetrics.forEach((day, index) => {
+            console.log(`🔍 DEBUG - Dia ${index + 1}: ${day.date} - Sales: ${day.sales_count}, Revenue: ${day.sales_revenue}`);
+          });
+        }
 
         // Calcular métricas derivadas (FREE)
         const totalViews = aggregated.product_views + aggregated.store_views;
@@ -441,21 +475,20 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
           .sort((a, b) => b.views - a.views);
 
         // ===== FUNIL DE VENDAS (COMO UMA PENEIRA) =====
-
-        const { data: funnelEvents } = await supabase
-          .from('analytics_events')
-          .select('event_type')
-          .eq('seller_id', sellerId)
-          .in('event_type', ['store_view', 'product_view', 'cart_add', 'order_review', 'sale'])
-          .gte('created_at', startDate.toISOString());
+        // ✅ CORRIGIDO: Usar dados agregados em vez de eventos brutos
 
         const funnelCounts = {
-          store_views: funnelEvents?.filter(e => e.event_type === 'store_view').length || 0,
-          product_views: funnelEvents?.filter(e => e.event_type === 'product_view').length || 0,
-          cart_adds: funnelEvents?.filter(e => e.event_type === 'cart_add').length || 0,
-          order_reviews: funnelEvents?.filter(e => e.event_type === 'order_review').length || 0,
-          sales_completed: funnelEvents?.filter(e => e.event_type === 'sale').length || 0
+          store_views: aggregated.store_views,
+          product_views: aggregated.product_views,
+          cart_adds: aggregated.cart_adds, // ✅ CORRIGIDO: Usar cart_adds dos dados agregados
+          order_reviews: aggregated.order_reviews,
+          sales_completed: aggregated.sales_count // ✅ CORRIGIDO: Usar sales_count dos dados agregados
         };
+
+        if (__DEV__) {
+          console.log("📊 Funil de Vendas - Dados agregados:", funnelCounts);
+          console.log("📊 Funil de Vendas - Sales Completed:", funnelCounts.sales_completed);
+        }
 
         const sales_funnel = {
           ...funnelCounts,

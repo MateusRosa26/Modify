@@ -298,6 +298,32 @@ export function useProductsBase(options: ProductsOptions = {}): ProductsResult {
             )`;
         }
 
+        if (config.include.quality) {
+          selectFields += `,
+            quality:product_quality(
+              id,
+              finishing_points,
+              performance_points,
+              construction_points,
+              grammage_points,
+              total_points,
+              is_verified,
+              quality_levels:quality_level_id(
+                id,
+                name,
+                description,
+                display_name
+              ),
+              fabric_matrix:fabric_id(
+                id,
+                name,
+                description,
+                fabric_type,
+                display_name
+              )
+            )`;
+        }
+
         let query = supabase.from('products').select(selectFields);
 
         // Aplicar filtros

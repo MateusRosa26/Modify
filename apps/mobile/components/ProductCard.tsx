@@ -5,6 +5,7 @@ import { useWishlist } from "../hooks/use-wishlist";
 import { useAnalyticsUnified } from "../hooks/use-analytics-unified";
 import { useProductExclusivity } from "../hooks/use-product-exclusivity";
 import { ExclusivityBadge } from "./ExclusivityBadge";
+import { QualityBadge } from "./QualityBadge";
 import { Product } from "../types/product";
 
 interface Props {
@@ -69,31 +70,50 @@ export const ProductCard: React.FC<Props> = ({ product, onPress, width }) => {
           resizeMode="cover"
         />
         
-        {/* Selo de exclusividade no canto superior esquerdo */}
-        {exclusivity && (
-          <View className="absolute top-2 left-2">
-            <ExclusivityBadge 
-              type={exclusivity.exclusivity_type as any}
-              size="medium"
-            />
-          </View>
-        )}
+        {/* NOVA HIERARQUIA DE TAGS */}
+        
+        {/* 1. QUALIDADE - Canto superior esquerdo (mais importante) */}
+        {(() => {
+          // Debug: verificar estrutura de qualidade
+          console.log('🔍 ProductCard - Product quality data:', {
+            hasQuality: !!product.quality,
+            qualityData: product.quality,
+            hasQualityLevels: !!(product.quality && product.quality.quality_levels),
+            qualityLevels: product.quality?.quality_levels
+          });
+          
+          return product.quality && product.quality.quality_levels && (
+            <View className="absolute top-2 left-2">
+              <QualityBadge 
+                qualityLevel={product.quality.quality_levels.name || product.quality.quality_levels.display_name || 'basico'}
+                size="small"
+              />
+            </View>
+          );
+        })()}
 
-        {/* Tag de desconto no canto superior direito */}
+        {/* 2. DESCONTO - Canto superior direito */}
         {product.sale_price && product.sale_price > 0 && product.sale_price < product.price && (
-          <View className="absolute top-2 right-2 bg-red-500 px-2 py-1 rounded-full">
-            <Text className="text-white text-xs font-bold">
+          <View className="absolute top-2 right-2">
+            <Text className="text-red-500 text-xs font-bold">
               -{Math.round(((product.price - product.sale_price) / product.price) * 100)}%
             </Text>
           </View>
         )}
+
+        {/* 3. EXCLUSIVIDADE - Embaixo da qualidade */}
+        {exclusivity && (
+          <View className="absolute top-12 left-2">
+            <ExclusivityBadge 
+              type={exclusivity.exclusivity_type as any}
+              size="small"
+            />
+          </View>
+        )}
         
+        {/* 4. WISHLIST - Canto inferior direito (reposicionada) */}
         <TouchableOpacity
-          className={`absolute p-1 bg-black/50 rounded-full ${
-            product.sale_price && product.sale_price > 0 && product.sale_price < product.price 
-              ? 'top-12 right-2' 
-              : 'top-2 right-2'
-          }`}
+          className="absolute bottom-2 right-2 p-1 bg-black/50 rounded-full"
           onPress={handleWishlist}
         >
           <FontAwesome

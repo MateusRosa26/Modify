@@ -91,9 +91,17 @@ export const useSellerAnalytics = (period: '7d' | '30d' | '60d' = '30d') => {
         }
 
         // Separar dados do período e dados de avaliação
-        const dailyMetrics = allMetrics?.filter(day => 
-          new Date(day.date) >= startDate
-        ) || [];
+        const dailyMetrics = allMetrics?.filter(day => {
+          const dayDate = new Date(day.date);
+          dayDate.setHours(0, 0, 0, 0);
+          const isInPeriod = dayDate >= startDate;
+          
+          if (__DEV__) {
+            console.log(`📊 Analytics FREE - Filtro de data: ${day.date} >= ${startDate.toISOString().split('T')[0]} = ${isInPeriod}`);
+          }
+          
+          return isInPeriod;
+        }) || [];
         
         const ratingMetrics = allMetrics?.filter(day => 
           day.customer_rating && day.customer_rating > 0
@@ -131,8 +139,22 @@ export const useSellerAnalytics = (period: '7d' | '30d' | '60d' = '30d') => {
         };
 
         if (__DEV__) {
-          console.log("📊 Dados filtrados para período:", dailyMetrics);
-          console.log("📊 Dados agregados:", aggregated);
+          console.log("📊 Analytics FREE - Dados filtrados para período:", dailyMetrics);
+          console.log("📊 Analytics FREE - Dados agregados:", aggregated);
+          console.log("📊 Analytics FREE - Sales Count:", aggregated.sales_count);
+          console.log("📊 Analytics FREE - Sales Revenue:", aggregated.sales_revenue);
+          
+          // Debug detalhado para identificar discrepâncias
+          console.log("🔍 DEBUG FREE - Período selecionado:", period, "dias:", days);
+          console.log("🔍 DEBUG FREE - Data de início:", startDate.toISOString().split('T')[0]);
+          console.log("🔍 DEBUG FREE - Seller ID:", sellerId);
+          console.log("🔍 DEBUG FREE - Total de registros encontrados:", allMetrics?.length || 0);
+          console.log("🔍 DEBUG FREE - Registros do período:", dailyMetrics.length);
+          
+          // Mostrar cada registro individualmente
+          dailyMetrics.forEach((day, index) => {
+            console.log(`🔍 DEBUG FREE - Dia ${index + 1}: ${day.date} - Sales: ${day.sales_count}, Revenue: ${day.sales_revenue}`);
+          });
         }
 
         // Calcular métricas derivadas

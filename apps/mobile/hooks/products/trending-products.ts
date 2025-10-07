@@ -28,6 +28,7 @@ export function useTrendingProducts() {
     },
     include: {
       images: true,
+      quality: true,
     },
   };
 

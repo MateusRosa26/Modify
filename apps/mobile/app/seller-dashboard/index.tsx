@@ -410,10 +410,6 @@ export default function SellerDashboard() {
           </View>
         </View>
 
-        {/* Gráfico Semanal */}
-        <View className="px-4 mb-8">
-          <ChartWeekly />
-        </View>
 
         {/* Recent Orders */}
         <View className="px-4 mb-6">
@@ -497,16 +493,7 @@ export default function SellerDashboard() {
           {/* Row 3 - Ferramentas */}
           <View className="flex-row gap-3 mb-3">
                          {/* Botão Tabelas removido - sistema antigo descontinuado */}
-
-             <TouchableOpacity
-               className="bg-cardBg-primary border border-neutral-300 rounded-xl p-4 flex-1 items-center"
-               onPress={() => router.push("/seller-dashboard/chat")}
-             >
-               <Text className="text-icon-neutral">
-                 <Ionicons name="chatbubble-outline" size={24} color="currentColor" />
-               </Text>
-               <Text className="text-text-secondary font-medium mt-1">Chat</Text>
-             </TouchableOpacity>
+                         {/* Botão Chat removido - funcionalidade não implementada */}
           </View>
 
           {/* Row 4 - Gestão */}
@@ -521,15 +508,7 @@ export default function SellerDashboard() {
                <Text className="text-text-secondary font-medium mt-1">Avaliações</Text>
              </TouchableOpacity>
 
-             <TouchableOpacity
-               className="bg-cardBg-primary border border-warning-300 rounded-xl p-4 flex-1 items-center"
-               onPress={() => router.push("/seller-dashboard/support")}
-             >
-               <Text className="text-warning-600">
-                 <Ionicons name="headset-outline" size={24} color="currentColor" />
-               </Text>
-               <Text className="text-warning-700 font-medium mt-1">Suporte</Text>
-             </TouchableOpacity>
+             <View className="flex-1" />
           </View>
         </View>
       </ScrollView>
@@ -538,30 +517,3 @@ export default function SellerDashboard() {
   );
 }
 
-// Componente gráfico semanal simples
-const ChartWeekly = () => {
-  const data = [1200, 900, 1500, 700, 2000, 1800, 950];
-  const labels = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
-  const max = Math.max(...data);
-
-     return (
-     <View className="bg-cardBg-primary rounded-xl p-4 shadow-sm border border-neutral-100">
-       <Text className="font-semibold text-text-primary mb-4">
-         Vendas da Semana (R$)
-       </Text>
-       <View className="flex-row items-end justify-between h-48">
-         {data.map((v, idx) => (
-           <View key={idx} className="items-center flex-1 mx-1">
-             <View
-               style={{ height: (v / max) * 160 }}
-               className="w-full bg-brand-500 rounded-t-md"
-             />
-             <Text className="text-xs mt-1 text-text-secondary">
-               {labels[idx]}
-             </Text>
-           </View>
-         ))}
-       </View>
-     </View>
-   );
-};

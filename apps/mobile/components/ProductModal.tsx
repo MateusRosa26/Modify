@@ -14,6 +14,7 @@ import { useWishlist } from '../hooks/use-wishlist';
 import { useRouter } from 'expo-router';
 import { useProductExclusivity } from '../hooks/use-product-exclusivity';
 import { ExclusivityBadge } from './ExclusivityBadge';
+import { QualityBadge } from './QualityBadge';
 import { NotificationToast } from './NotificationToast';
 import { useNotification } from '../hooks/use-notification';
 
@@ -296,21 +297,6 @@ export const ProductModal: React.FC<ProductModalProps> = ({
             />
           </TouchableOpacity>
 
-          {/* Selo de exclusividade - Protegido */}
-          {exclusivity && 
-           typeof exclusivity === 'object' && 
-           exclusivity.exclusivity_type && 
-           typeof exclusivity.exclusivity_type === 'string' && 
-           exclusivity.exclusivity_type.trim() !== '' && (
-            <View className="absolute top-12 left-4">
-              <SafeComponent fallback={null}>
-                <ExclusivityBadge
-                  type={exclusivity.exclusivity_type as any}
-                  size="medium"
-                />
-              </SafeComponent>
-            </View>
-          )}
 
           {/* Tag de desconto */}
           {(() => {
@@ -329,28 +315,38 @@ export const ProductModal: React.FC<ProductModalProps> = ({
             </View>
           )}
 
-          {/* Nome da qualidade no topo - Protegido */}
+          {/* NOVA HIERARQUIA DE TAGS NO MODAL */}
+          
+          {/* 1. QUALIDADE - Canto superior esquerdo */}
           {product && 
            product.quality && 
            typeof product.quality === 'object' && 
            product.quality.quality_levels && 
            typeof product.quality.quality_levels === 'object' && (
-            <View 
-              className="absolute top-12 left-1/2 bg-black/50 rounded-full"
-              style={{
-                transform: [{ translateX: -50 }],
-                paddingHorizontal: isSmallScreen ? 8 : 12,
-                paddingVertical: isSmallScreen ? 4 : 6,
-              }}
-            >
-              <SafeText 
-                className="text-white font-medium"
-                style={{
-                  fontSize: isSmallScreen ? 12 : 14,
-                }}
-              >
-                {String(product.quality.quality_levels.display_name || product.quality.quality_levels.name || 'Qualidade')}
-              </SafeText>
+            <View className="absolute top-2 left-2">
+              <QualityBadge 
+                qualityLevel={product.quality.quality_levels.name || product.quality.quality_levels.display_name || 'basico'}
+                size="small"
+              />
+            </View>
+          )}
+
+          {/* 2. DESCONTO - Canto superior direito */}
+          {product.sale_price && product.sale_price > 0 && product.sale_price < product.price && (
+            <View className="absolute top-2 right-2">
+              <Text className="text-red-500 text-xs font-bold">
+                -{Math.round(((product.price - product.sale_price) / product.price) * 100)}%
+              </Text>
+            </View>
+          )}
+
+          {/* 3. EXCLUSIVIDADE - Embaixo da qualidade */}
+          {exclusivity && (
+            <View className="absolute top-12 left-2">
+              <ExclusivityBadge 
+                type={exclusivity.exclusivity_type as any}
+                size="small"
+              />
             </View>
           )}
         </View>

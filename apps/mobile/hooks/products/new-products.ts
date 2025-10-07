@@ -30,6 +30,7 @@ export function useNewProducts() {
     include: {
       images: true,
       seller: true, // Para buscar subscription_plan
+      quality: true,
     },
   };
 
