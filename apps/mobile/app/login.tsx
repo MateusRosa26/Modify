@@ -15,7 +15,11 @@ import { SafeLayout } from "../components/SafeLayout";
 import { AnalyticsConsentBanner } from "../components/AnalyticsConsentBanner";
 
 import { supabase } from "../lib/supabase";
-import { validateEmailForLogin, validatePasswordForLogin, useValidation } from "../utils/validation";
+import {
+  validateEmailForLogin,
+  validatePasswordForLogin,
+  useValidation,
+} from "../utils/validation";
 
 export default function Login() {
   const router = useRouter();
@@ -33,7 +37,7 @@ export default function Login() {
     setEmail(value);
     // Limpar erro apenas se existir
     if (formErrors.email) {
-      setFormErrors(prev => ({ ...prev, email: '' }));
+      setFormErrors((prev) => ({ ...prev, email: "" }));
     }
   };
 
@@ -41,7 +45,7 @@ export default function Login() {
     setPassword(value);
     // Limpar erro apenas se existir
     if (formErrors.password) {
-      setFormErrors(prev => ({ ...prev, password: '' }));
+      setFormErrors((prev) => ({ ...prev, password: "" }));
     }
   };
 
@@ -56,7 +60,7 @@ export default function Login() {
     };
 
     const { isValid, errors } = validateForm(validationFields);
-    
+
     if (!isValid) {
       setFormErrors(errors);
       return;
@@ -74,11 +78,11 @@ export default function Login() {
         return;
       }
 
-      // Verificar o tipo de usuário na tabela users
+      // Verificar o tipo de usuário e validação na tabela users
       if (data.user) {
         const { data: userProfile, error: profileError } = await supabase
           .from("users")
-          .select("user_type")
+          .select("user_type, is_verified")
           .eq("id", data.user.id)
           .single();
 
@@ -90,6 +94,17 @@ export default function Login() {
         }
 
         console.log("Tipo de usuário:", userProfile?.user_type);
+        console.log("Usuário verificado:", userProfile?.is_verified);
+
+        // Verificar se o email foi validado
+        if (!userProfile?.is_verified) {
+          // Redirecionar para verificação de email
+          router.push({
+            pathname: "/verify-email",
+            params: { email: email.trim() },
+          });
+          return;
+        }
 
         // Redirecionar baseado no tipo de usuário
         if (userProfile?.user_type === "SELLER") {
@@ -107,133 +122,133 @@ export default function Login() {
     }
   };
 
-
-
   return (
     <SafeLayout className="flex-1 bg-background-surface">
       <View className="flex-1 justify-start items-center px-8 pt-4 pb-8">
-                    <View className="w-full items-center mb-12">
-         <Image
-           source={require("../assets/images/logo-modify-green.png")}
-           className="w-48 h-48 mb-8"
-           resizeMode="contain"
-           accessibilityLabel="Logo Modify"
-         />
-       </View>
-             <Text className="text-3xl font-bold mb-8 text-center text-text-primary">
-        {t("login.title").replace(
-          /(\bempresa\b|\bapp\b|\bplataforma\b)/gi,
-          "Modify"
-        )}
-      </Text>
-             <View className="w-full max-w-md mb-5">
-         <TextInput
-           className={`w-full h-14 border-2 rounded-xl px-5 bg-background-surface text-base ${
-             formErrors.email ? 'border-error-500' : 'border-neutral-200'
-           }`}
-           placeholder={t("login.email")}
-           keyboardType="email-address"
-           autoCapitalize="none"
-           value={email}
-           onChangeText={handleEmailChange}
-         />
-         {formErrors.email && (
-           <Text className="text-error-500 text-sm mt-1 ml-1">{formErrors.email}</Text>
-         )}
-       </View>
-       
-       <View className="w-full max-w-md mb-5">
-         <TextInput
-           className={`w-full h-14 border-2 rounded-xl px-5 bg-background-surface text-base ${
-             formErrors.password ? 'border-error-500' : 'border-neutral-200'
-           }`}
-           placeholder={t("login.password")}
-           secureTextEntry
-           value={password}
-           onChangeText={handlePasswordChange}
-         />
-         {formErrors.password && (
-           <Text className="text-error-500 text-sm mt-1 ml-1">{formErrors.password}</Text>
-         )}
-       </View>
-      {loginError && (
-        <Text style={{ color: "red", marginBottom: 8 }}>
-          {loginError instanceof Error ? loginError.message : "Login failed"}
+        <View className="w-full items-center mb-12">
+          <Image
+            source={require("../assets/images/logo-modify-green.png")}
+            className="w-48 h-48 mb-8"
+            resizeMode="contain"
+            accessibilityLabel="Logo Modify"
+          />
+        </View>
+        <Text className="text-3xl font-bold mb-8 text-center text-text-primary">
+          {t("login.title").replace(
+            /(\bempresa\b|\bapp\b|\bplataforma\b)/gi,
+            "Modify"
+          )}
         </Text>
-      )}
-             <View className="w-full max-w-md items-end mb-6">
-        <TouchableOpacity onPress={() => router.push("/forgot-password")}>
-          <Text className="font-semibold text-lg text-brand-500">{t("login.forgot")}</Text>
-        </TouchableOpacity>
-      </View>
-                    <TouchableOpacity
-         className={`w-full max-w-md py-4 px-8 rounded-xl items-center mb-8 ${
-           !email || !password || isLoginLoading
-             ? 'bg-neutral-300' 
-             : 'bg-cta'
-         }`}
-         onPress={handleLogin}
-         disabled={!email || !password || isLoginLoading}
-       >
-        {isLoginLoading ? (
-          <ActivityIndicator color="#fff" />
-        ) : (
-          <Text className="text-white font-bold text-lg">
-            {t("login.button")}
+        <View className="w-full max-w-md mb-5">
+          <TextInput
+            className={`w-full h-14 border-2 rounded-xl px-5 bg-background-surface text-base ${
+              formErrors.email ? "border-error-500" : "border-neutral-200"
+            }`}
+            placeholder={t("login.email")}
+            keyboardType="email-address"
+            autoCapitalize="none"
+            value={email}
+            onChangeText={handleEmailChange}
+          />
+          {formErrors.email && (
+            <Text className="text-error-500 text-sm mt-1 ml-1">
+              {formErrors.email}
+            </Text>
+          )}
+        </View>
+
+        <View className="w-full max-w-md mb-5">
+          <TextInput
+            className={`w-full h-14 border-2 rounded-xl px-5 bg-background-surface text-base ${
+              formErrors.password ? "border-error-500" : "border-neutral-200"
+            }`}
+            placeholder={t("login.password")}
+            secureTextEntry
+            value={password}
+            onChangeText={handlePasswordChange}
+          />
+          {formErrors.password && (
+            <Text className="text-error-500 text-sm mt-1 ml-1">
+              {formErrors.password}
+            </Text>
+          )}
+        </View>
+        {loginError && (
+          <Text style={{ color: "red", marginBottom: 8 }}>
+            {loginError instanceof Error ? loginError.message : "Login failed"}
           </Text>
         )}
-      </TouchableOpacity>
-
-
-      
-                    <View className="flex-row justify-center items-center mb-6">
-         <View className="w-14 h-14 rounded-full overflow-hidden bg-background-surface mx-3 items-center justify-center shadow-md border border-neutral-100">
-          <Image
-            source={require("../assets/images/apple.png")}
-            className="w-full h-full"
-            resizeMode="contain"
-          />
+        <View className="w-full max-w-md items-end mb-6">
+          <TouchableOpacity onPress={() => router.push("/forgot-password")}>
+            <Text className="font-semibold text-lg text-brand-500">
+              {t("login.forgot")}
+            </Text>
+          </TouchableOpacity>
         </View>
-                 <View className="w-14 h-14 rounded-full overflow-hidden bg-background-surface mx-3 items-center justify-center shadow-md border border-neutral-100">
-           <Image
-             source={require("../assets/images/google.png")}
-             className="w-full h-full"
-             resizeMode="contain"
-           />
-         </View>
-         <View className="w-14 h-14 rounded-full overflow-hidden bg-background-surface mx-3 items-center justify-center shadow-md border border-neutral-100">
-          <Image
-            source={require("../assets/images/facebook.png")}
-            className="w-full h-full"
-            resizeMode="contain"
-          />
-        </View>
-      </View>
-             <View className="flex-row items-center justify-center mt-4">
-         <Text className="text-base text-text-muted">
-           {t("login.noAccount").replace(
-             /(\bempresa\b|\bapp\b|\bplataforma\b)/gi,
-             "Modify"
-           )}
-         </Text>
-         <TouchableOpacity onPress={() => router.push("/signup-type")}>
-           <Text className="font-bold ml-2 text-lg text-brand-500">
-             {t("login.signup")}
-           </Text>
-         </TouchableOpacity>
-       </View>
+        <TouchableOpacity
+          className={`w-full max-w-md py-4 px-8 rounded-xl items-center mb-8 ${
+            !email || !password || isLoginLoading ? "bg-neutral-300" : "bg-cta"
+          }`}
+          onPress={handleLogin}
+          disabled={!email || !password || isLoginLoading}
+        >
+          {isLoginLoading ? (
+            <ActivityIndicator color="#fff" />
+          ) : (
+            <Text className="text-white font-bold text-lg">
+              {t("login.button")}
+            </Text>
+          )}
+        </TouchableOpacity>
 
-       {/* Botão para continuar sem login */}
-       <View className="mt-6">
-         <TouchableOpacity
-           onPress={() => router.push("/home")}
-           className="py-3 items-center"
-         >
-           <Text className="text-text-muted font-medium text-base">
-             Continuar sem login
-           </Text>
-         </TouchableOpacity>
-       </View>
+        <View className="flex-row justify-center items-center mb-6">
+          <View className="w-14 h-14 rounded-full overflow-hidden bg-background-surface mx-3 items-center justify-center shadow-md border border-neutral-100">
+            <Image
+              source={require("../assets/images/apple.png")}
+              className="w-full h-full"
+              resizeMode="contain"
+            />
+          </View>
+          <View className="w-14 h-14 rounded-full overflow-hidden bg-background-surface mx-3 items-center justify-center shadow-md border border-neutral-100">
+            <Image
+              source={require("../assets/images/google.png")}
+              className="w-full h-full"
+              resizeMode="contain"
+            />
+          </View>
+          <View className="w-14 h-14 rounded-full overflow-hidden bg-background-surface mx-3 items-center justify-center shadow-md border border-neutral-100">
+            <Image
+              source={require("../assets/images/facebook.png")}
+              className="w-full h-full"
+              resizeMode="contain"
+            />
+          </View>
+        </View>
+        <View className="flex-row items-center justify-center mt-4">
+          <Text className="text-base text-text-muted">
+            {t("login.noAccount").replace(
+              /(\bempresa\b|\bapp\b|\bplataforma\b)/gi,
+              "Modify"
+            )}
+          </Text>
+          <TouchableOpacity onPress={() => router.push("/signup-type")}>
+            <Text className="font-bold ml-2 text-lg text-brand-500">
+              {t("login.signup")}
+            </Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* Botão para continuar sem login */}
+        <View className="mt-6">
+          <TouchableOpacity
+            onPress={() => router.push("/home")}
+            className="py-3 items-center"
+          >
+            <Text className="text-text-muted font-medium text-base">
+              Continuar sem login
+            </Text>
+          </TouchableOpacity>
+        </View>
       </View>
 
       {/* Banner de consentimento para analytics */}
