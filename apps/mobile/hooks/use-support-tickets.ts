@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
 import { useAuthSupabase } from './use-auth-supabase';
+import EmailService from '../utils/email/EmailService';
 
 export interface SupportCategory {
   id: string;
@@ -183,6 +184,7 @@ export function useCreateSupportTicket() {
         throw new Error('Usuário não autenticado');
       }
 
+      // Criar o ticket no banco
       const { data, error } = await supabase
         .from('support_tickets')
         .insert([{
@@ -193,6 +195,26 @@ export function useCreateSupportTicket() {
         .single();
 
       if (error) throw error;
+
+      // Enviar email de notificação para contato@modifybr.com
+      try {
+        const emailService = EmailService.getInstance();
+        await emailService.sendSupportTicketEmail({
+          ticketNumber: data.ticket_number || data.id.slice(-8),
+          subject: ticketData.subject,
+          category: ticketData.category_id || 'Geral',
+          priority: ticketData.priority || 'medium',
+          userName: user.email || 'Usuário',
+          userEmail: user.email || '',
+          userType: 'Usuário',
+          description: ticketData.description,
+          orderId: ticketData.order_id
+        });
+      } catch (emailError) {
+        console.error('Erro ao enviar email de ticket:', emailError);
+        // Não falha o ticket se o email não for enviado
+      }
+
       return data as SupportTicket;
     },
     onSuccess: () => {

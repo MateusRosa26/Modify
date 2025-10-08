@@ -12,6 +12,7 @@ import {
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { supabase } from "../../lib/supabase";
+import { EmailService } from "../../utils/email";
 
 export default function ForgotPasswordScreen() {
   const [email, setEmail] = useState("");
@@ -41,21 +42,16 @@ export default function ForgotPasswordScreen() {
       // Se a RPC retornou dados com código, enviar email
       if (data && data.data && data.data.code) {
         try {
-          const { data: emailData, error: emailError } =
-            await supabase.functions.invoke("send-email", {
-              body: {
-                to: email.trim(),
-                subject: "Recuperação de Senha - Modify",
-                html: `<h1>Recuperação de Senha</h1><p>Seu código de recuperação é: <strong>${data.data.code}</strong></p><p>Este código expira em 15 minutos.</p><p>Se você não solicitou esta recuperação, ignore este email.</p>`,
-                type: "password_reset",
-                code: data.data.code,
-              },
-            });
+          const emailService = EmailService.getInstance();
+          const emailSent = await emailService.sendPasswordResetEmail(
+            email.trim(),
+            data.data.code
+          );
 
-          if (emailError) {
-            console.log("Erro ao enviar email:", emailError);
+          if (emailSent) {
+            console.log("Email enviado com sucesso");
           } else {
-            console.log("Email enviado com sucesso:", emailData);
+            console.log("Erro ao enviar email");
           }
         } catch (emailErr) {
           console.log("Erro ao enviar email:", emailErr);

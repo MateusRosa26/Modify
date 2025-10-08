@@ -16,6 +16,7 @@ import React, { useState, useEffect } from "react";
 import { supabase } from "../lib/supabase";
 import { Ionicons } from "@expo/vector-icons";
 import { SafeLayout } from "../components/SafeLayout";
+import { EmailService } from "../utils/email";
 
 // Função para aplicar máscara de CPF
 const applyCPFMask = (value: string) => {
@@ -230,7 +231,7 @@ export default function SignUp() {
             last_name: lastName,
             user_type: userType,
           },
-          emailRedirectTo: 'https://modify.com.br/verify-email',
+          // Removido emailRedirectTo - usando sistema próprio
         },
       });
 
@@ -280,7 +281,37 @@ export default function SignUp() {
         console.log("Usuário inserido com sucesso na tabela users:", insertData);
       }
 
-      // Solicitar verificação de email
+      // Verificar se o email já foi verificado permanentemente
+      try {
+        const { data: isVerified } = await supabase.rpc("is_email_permanently_verified", {
+          p_email: formData.email,
+        });
+
+        if (isVerified) {
+          console.log("Email já foi verificado permanentemente, pulando verificação");
+          
+          // Marcar como verificado se não estiver
+          await supabase.rpc("mark_email_permanently_verified", {
+            p_email: formData.email,
+          });
+          
+          Alert.alert(
+            "Sucesso!", 
+            "Conta criada com sucesso! Seu email já foi verificado anteriormente.",
+            [
+              {
+                text: "OK",
+                onPress: () => router.push("/login")
+              }
+            ]
+          );
+          return;
+        }
+      } catch (verifyErr) {
+        console.log("Erro ao verificar status de verificação:", verifyErr);
+      }
+
+      // Solicitar verificação de email usando sistema próprio
       try {
         const { error: emailError } = await supabase.rpc("request_email_verification", {
           p_email: formData.email,
@@ -290,6 +321,29 @@ export default function SignUp() {
           console.log("Erro ao solicitar verificação de email:", emailError);
         } else {
           console.log("Email de verificação solicitado com sucesso");
+          
+          // Enviar email usando sistema próprio
+          try {
+            const emailService = EmailService.getInstance();
+            // Obter token real da função RPC
+            const { data: tokenData } = await supabase.rpc("get_user_confirmation_token", {
+              p_email: formData.email
+            });
+            
+            const emailSent = await emailService.sendVerificationEmail(
+              formData.email,
+              tokenData?.token || "generated-token",
+              tokenData?.fallback_code || "123456"
+            );
+
+            if (emailSent) {
+              console.log("Email enviado com sucesso");
+            } else {
+              console.log("Erro ao enviar email");
+            }
+          } catch (emailSendErr) {
+            console.log("Erro ao enviar email:", emailSendErr);
+          }
         }
       } catch (emailErr) {
         console.log("Erro ao solicitar verificação de email:", emailErr);

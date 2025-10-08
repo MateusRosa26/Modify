@@ -4,6 +4,7 @@ import { Platform } from "react-native";
 import { useRef, useCallback } from "react";
 import { generateSessionId } from "./use-analytics-consent";
 import { getCurrentFingerprint } from "../utils/device-fingerprint";
+import { convertSellerIdWithFallback } from "../utils/analytics/seller-id-converter";
 
 // Definir __DEV__ se não estiver definido
 declare const __DEV__: boolean;
@@ -116,35 +117,9 @@ export const useAnalytics = () => {
             throw new Error("seller_id é obrigatório para clientes");
           }
           
-          // CORREÇÃO: Verificar se seller_id existe na tabela users
-          // Usar try-catch para capturar erros de RLS e outros problemas
-          try {
-            const { data: sellerExists, error: sellerError } = await supabase
-              .from("users")
-              .select("id, user_type")
-              .eq("id", eventData.seller_id)
-              .single();
-              
-            if (sellerError) {
-              console.warn(`⚠️ Erro ao verificar seller ID ${eventData.seller_id}:`, sellerError.message);
-              // Não falhar o tracking, apenas logar o warning
-              sellerIdForAnalytics = eventData.seller_id;
-            } else if (!sellerExists) {
-              console.warn(`⚠️ Seller ID ${eventData.seller_id} não existe na tabela users`);
-              // Não falhar o tracking, apenas logar o warning
-              sellerIdForAnalytics = eventData.seller_id;
-            } else if (sellerExists.user_type !== 'SELLER') {
-              console.warn(`⚠️ Seller ID ${eventData.seller_id} não é um vendedor (tipo: ${sellerExists.user_type})`);
-              // Não falhar o tracking, apenas logar o warning
-              sellerIdForAnalytics = eventData.seller_id;
-            } else {
-              sellerIdForAnalytics = eventData.seller_id;
-            }
-          } catch (error) {
-            console.warn(`⚠️ Erro inesperado ao verificar seller ID ${eventData.seller_id}:`, error);
-            // Não falhar o tracking, apenas logar o warning
-            sellerIdForAnalytics = eventData.seller_id;
-          }
+          // CORREÇÃO CRÍTICA: eventData.seller_id é seller_profiles.id, mas analytics_events precisa de users.id
+          // Converter seller_profiles.id para users.id usando função utilitária
+          sellerIdForAnalytics = await convertSellerIdWithFallback(eventData.seller_id, eventData.seller_id);
         } else {
           // Vendedor rastreia próprio evento
           sellerIdForAnalytics = user.id;

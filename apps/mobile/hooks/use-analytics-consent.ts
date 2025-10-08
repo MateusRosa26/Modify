@@ -13,6 +13,7 @@ import { useState, useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from '../lib/supabase';
 import { generateAnonymousFingerprint, getCurrentFingerprint } from '../utils/device-fingerprint';
+import { convertSellerIdWithFallback } from '../utils/analytics/seller-id-converter';
 
 // Funções auxiliares necessárias
 export const generateSessionId = () => {
@@ -165,8 +166,12 @@ export const useAnalyticsConsent = (): AnalyticsConsentState & AnalyticsConsentA
         const userAgent = typeof navigator !== 'undefined' ? navigator.userAgent : 'React Native App';
         const deviceFingerprint = await getCurrentFingerprint(); // Fingerprint completo com consentimento
         
+        // CORREÇÃO CRÍTICA: Converter seller_id de seller_profiles.id para users.id
+        const sellerIdForAnalytics = await convertSellerIdWithFallback(eventData.seller_id, eventData.seller_id);
+        
         const result = await supabase.from('analytics_events').insert({
           ...eventData,
+          seller_id: sellerIdForAnalytics, // Usar o ID convertido
           session_id: sessionId,
           user_agent: userAgent,
           ip_address: ipAddress,
@@ -179,8 +184,11 @@ export const useAnalyticsConsent = (): AnalyticsConsentState & AnalyticsConsentA
         // Usuário REJEITOU consentimento - dados anônimos completos (fallback legal)
         const anonymousFingerprint = await generateAnonymousFingerprint();
         
+        // CORREÇÃO CRÍTICA: Converter seller_id também para dados anônimos
+        const sellerIdForAnalytics = await convertSellerIdWithFallback(eventData.seller_id, eventData.seller_id);
+        
         const anonymousEventData = {
-          seller_id: eventData.seller_id,
+          seller_id: sellerIdForAnalytics, // Usar o ID convertido
           event_type: eventData.event_type,
           product_id: eventData.product_id,
           event_data: {

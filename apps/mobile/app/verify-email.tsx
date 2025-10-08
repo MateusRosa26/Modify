@@ -9,19 +9,74 @@ import {
   ActivityIndicator,
   Alert,
 } from "react-native";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { SafeLayout } from "../components/SafeLayout";
 import { supabase } from "../lib/supabase";
 
 export default function VerifyEmail() {
   const router = useRouter();
   const { t } = useTranslation();
-  const { email } = useLocalSearchParams<{ email: string }>();
+  const { email, token: urlToken } = useLocalSearchParams<{ email: string; token: string }>();
   const [token, setToken] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [isResending, setIsResending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
+
+  // Processar token automaticamente se vier do link
+  useEffect(() => {
+    if (urlToken && urlToken.trim()) {
+      setToken(urlToken.trim());
+      // Verificar automaticamente se veio do link
+      const verifyFromLink = async () => {
+        setIsLoading(true);
+        setError(null);
+
+        try {
+          const { data, error } = await supabase.rpc(
+            "verify_email_confirmation_token",
+            {
+              token: urlToken.trim(),
+            }
+          );
+
+          if (error) {
+            console.error("Erro na verificação:", error);
+            setError(error.message || "Erro ao verificar código");
+            return;
+          }
+
+          if (data && data.length > 0) {
+            const result = data[0];
+            if (result.is_valid) {
+              setSuccess(true);
+              Alert.alert(
+                "Email verificado!",
+                "Seu email foi verificado com sucesso. Você pode fazer login agora.",
+                [
+                  {
+                    text: "OK",
+                    onPress: () => router.push("/login"),
+                  },
+                ]
+              );
+            } else {
+              setError(result.message || "Código inválido");
+            }
+          } else {
+            setError("Código inválido");
+          }
+        } catch (err) {
+          console.error("Erro na verificação:", err);
+          setError("Erro ao verificar código");
+        } finally {
+          setIsLoading(false);
+        }
+      };
+
+      verifyFromLink();
+    }
+  }, [urlToken, router]);
 
   // Função para obter os últimos 6 dígitos do ID do usuário
   const getUserIdLastDigits = async () => {
@@ -37,7 +92,7 @@ export default function VerifyEmail() {
     }
   };
 
-  const handleVerifyToken = async () => {
+  const handleVerifyToken = useCallback(async () => {
     if (!token.trim()) {
       setError("Por favor, digite o código de verificação");
       return;
@@ -87,7 +142,7 @@ export default function VerifyEmail() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [token, router]);
 
   const handleResendCode = async () => {
     if (!email) {
