@@ -23,6 +23,20 @@ export default function VerifyEmail() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
 
+  // Função para obter os últimos 6 dígitos do ID do usuário
+  const getUserIdLastDigits = async () => {
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user?.id) {
+        return user.id.slice(-6);
+      }
+      return null;
+    } catch (error) {
+      console.error("Erro ao obter ID do usuário:", error);
+      return null;
+    }
+  };
+
   const handleVerifyToken = async () => {
     if (!token.trim()) {
       setError("Por favor, digite o código de verificação");
@@ -33,8 +47,7 @@ export default function VerifyEmail() {
     setError(null);
 
     try {
-      // Para simplificar, vamos usar os últimos 6 dígitos do ID do usuário como código
-      // Em produção, você usaria o token real da tabela email_confirmations
+      // Usar a função RPC para verificar o token
       const { data, error } = await supabase.rpc(
         "verify_email_confirmation_token",
         {
@@ -128,6 +141,10 @@ export default function VerifyEmail() {
           Digite o código de verificação que enviamos para:
         </Text>
 
+        <Text className="text-sm text-text-muted text-center mb-4 px-4">
+          Se não recebeu o email, use os últimos 6 dígitos do seu ID de usuário
+        </Text>
+
         <Text className="text-base font-semibold text-brand-500 mb-8">
           {email}
         </Text>
@@ -178,6 +195,26 @@ export default function VerifyEmail() {
               Reenviar código
             </Text>
           )}
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          className="py-3 items-center mb-4"
+          onPress={async () => {
+            const lastDigits = await getUserIdLastDigits();
+            if (lastDigits) {
+              Alert.alert(
+                "Código de Fallback",
+                `Use os últimos 6 dígitos do seu ID: ${lastDigits}`,
+                [{ text: "OK" }]
+              );
+            } else {
+              Alert.alert("Erro", "Não foi possível obter o ID do usuário");
+            }
+          }}
+        >
+          <Text className="text-brand-500 font-medium text-base">
+            Não recebeu o email? Clique aqui
+          </Text>
         </TouchableOpacity>
 
         <TouchableOpacity

@@ -230,6 +230,7 @@ export default function SignUp() {
             last_name: lastName,
             user_type: userType,
           },
+          emailRedirectTo: 'https://modify.com.br/verify-email',
         },
       });
 
@@ -279,13 +280,31 @@ export default function SignUp() {
         console.log("Usuário inserido com sucesso na tabela users:", insertData);
       }
 
+      // Solicitar verificação de email
+      try {
+        const { error: emailError } = await supabase.rpc("request_email_verification", {
+          p_email: formData.email,
+        });
+
+        if (emailError) {
+          console.log("Erro ao solicitar verificação de email:", emailError);
+        } else {
+          console.log("Email de verificação solicitado com sucesso");
+        }
+      } catch (emailErr) {
+        console.log("Erro ao solicitar verificação de email:", emailErr);
+      }
+
       Alert.alert(
         "Sucesso!", 
         "Conta criada com sucesso! Verifique seu e-mail para confirmar a conta.",
         [
           {
             text: "OK",
-            onPress: () => router.replace("/home")
+            onPress: () => router.push({
+              pathname: "/verify-email",
+              params: { email: formData.email }
+            })
           }
         ]
       );
