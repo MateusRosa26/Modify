@@ -3,7 +3,7 @@ import { View, Text } from 'react-native';
 
 interface QualityBadgeProps {
   qualityLevel: string;
-  size?: 'small' | 'medium' | 'large';
+  size?: 'small' | 'medium' | 'large' | 'xlarge';
 }
 
 export const QualityBadge: React.FC<QualityBadgeProps> = ({ 
@@ -28,19 +28,19 @@ export const QualityBadge: React.FC<QualityBadgeProps> = ({
       case 'premium':
         return {
           backgroundColor: 'rgba(197, 143, 92, 0.85)', // #c58f5c com 85% opacidade
-          textColor: '#FFFFFF',
+          textColor: '#0A0A0A', // Preto escuro
           text: 'PREMIUM'
         };
       case 'qualidade':
         return {
           backgroundColor: '#a3b18a', // Verde oliva
-          textColor: '#FFFFFF', // Branco
+          textColor: '#0A0A0A', // Preto escuro
           text: 'QUALIDADE'
         };
       case 'basico':
         return {
           backgroundColor: 'rgba(158, 158, 158, 0.85)', // #9e9e9e com 85% opacidade
-          textColor: '#FFFFFF',
+          textColor: '#0A0A0A', // Preto escuro
           text: 'BÁSICO'
         };
       default:
@@ -76,6 +76,13 @@ export const QualityBadge: React.FC<QualityBadgeProps> = ({
       fontSize: 10,
       borderRadius: 8,
       minHeight: 18
+    },
+    xlarge: {
+      paddingHorizontal: 6,
+      paddingVertical: 4,
+      fontSize: 14,
+      borderRadius: 12,
+      minHeight: 24
     }
   };
 

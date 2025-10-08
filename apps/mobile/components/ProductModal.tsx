@@ -267,7 +267,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
           {/* Botão de fechar */}
           <TouchableOpacity
             onPress={onClose}
-            className="absolute top-12 right-4 bg-black/50 rounded-full items-center justify-center"
+            className="absolute top-4 right-4 bg-black/50 rounded-full items-center justify-center"
             style={{
               width: isSmallScreen ? 36 : 40,
               height: isSmallScreen ? 36 : 40,
@@ -283,7 +283,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
           {/* Botão de wishlist */}
           <TouchableOpacity
             onPress={handleWishlist}
-            className="absolute top-12 bg-black/50 rounded-full items-center justify-center"
+            className="absolute top-4 bg-black/50 rounded-full items-center justify-center"
             style={{
               width: isSmallScreen ? 36 : 40,
               height: isSmallScreen ? 36 : 40,
@@ -298,24 +298,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
           </TouchableOpacity>
 
 
-          {/* Tag de desconto */}
-          {(() => {
-            const salePrice = product.sale_price;
-            return salePrice && 
-                   salePrice !== "0.00" && 
-                   salePrice !== 0 && 
-                   salePrice !== "0" && 
-                   Number(salePrice) > 0 && 
-                   Number(salePrice) < Number(product.price);
-          })() && (
-            <View className="absolute top-12 right-16 bg-red-500 px-3 py-2 rounded-full">
-              <Text className="text-white text-sm font-bold">
-                -{Math.round(((product.price - Number(product.sale_price)) / product.price) * 100)}%
-              </Text>
-            </View>
-          )}
-
-          {/* NOVA HIERARQUIA DE TAGS NO MODAL */}
+          {/* HIERARQUIA DE TAGS NO MODAL */}
           
           {/* 1. QUALIDADE - Canto superior esquerdo */}
           {product && 
@@ -326,15 +309,15 @@ export const ProductModal: React.FC<ProductModalProps> = ({
             <View className="absolute top-2 left-2">
               <QualityBadge 
                 qualityLevel={product.quality.quality_levels.name || product.quality.quality_levels.display_name || 'basico'}
-                size="small"
+                size="xlarge"
               />
             </View>
           )}
 
-          {/* 2. DESCONTO - Canto superior direito */}
+          {/* 2. DESCONTO - Posicionado abaixo dos botões */}
           {product.sale_price && product.sale_price > 0 && product.sale_price < product.price && (
-            <View className="absolute top-2 right-2">
-              <Text className="text-red-500 text-xs font-bold">
+            <View className="absolute top-16 right-2 bg-red-500 px-3 py-1 rounded-full">
+              <Text className="text-white text-sm font-bold">
                 -{Math.round(((product.price - product.sale_price) / product.price) * 100)}%
               </Text>
             </View>
@@ -342,7 +325,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
 
           {/* 3. EXCLUSIVIDADE - Embaixo da qualidade */}
           {exclusivity && (
-            <View className="absolute top-12 left-2">
+            <View className="absolute top-10 left-2">
               <ExclusivityBadge 
                 type={exclusivity.exclusivity_type as any}
                 size="small"
