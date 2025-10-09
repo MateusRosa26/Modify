@@ -10,7 +10,7 @@ export interface SellerProfile {
   profile_image?: string;
   cover_image?: string;
   lead_time_days: number;
-  specializations: string[];
+  specializations: string[];                                                          
   average_rating: number;
   total_orders: number;
   completed_orders: number;
