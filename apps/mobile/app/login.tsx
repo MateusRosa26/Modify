@@ -82,7 +82,7 @@ export default function Login() {
       if (data.user) {
         const { data: userProfile, error: profileError } = await supabase
           .from("users")
-          .select("user_type, is_verified")
+          .select("user_type, is_verified, mp_connected")
           .eq("id", data.user.id)
           .single();
 
@@ -107,7 +107,14 @@ export default function Login() {
         }
 
         // Redirecionar baseado no tipo de usuário
-        if (userProfile?.user_type === "SELLER") {
+        if (userProfile?.user_type === "SELLER" || userProfile?.user_type === "DESIGNER") {
+          // Se é vendedor e não conectou MP, redirecionar para conectar
+          if (!userProfile?.mp_connected) {
+            console.log("Vendedor sem MP conectado, redirecionando para conectar");
+            router.push("/seller-signup-step3");
+            return;
+          }
+          // Se tem MP conectado, ir para dashboard
           router.push("/seller-dashboard");
         } else {
           router.push("/home");

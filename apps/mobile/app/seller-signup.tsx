@@ -52,18 +52,22 @@ export default function SellerSignUp() {
   const [tipoVendedor, setTipoVendedor] = useState<'PESSOA_FISICA' | 'PESSOA_JURIDICA'>('PESSOA_FISICA');
   const [mercadoPagoAuthorized, setMercadoPagoAuthorized] = useState(false);
   const [formData, setFormData] = useState({
-    // Etapa 1: Dados Pessoais/Empresa
+    // Passo 1: Email + Senha + Verificação
     email: "",
+    password: "",
+    confirmPassword: "",
+    
+    // Passo 2: Dados Completos + Inscrição
     fullName: "",
     phone: "",
-    address: "",
-    birthDate: "", // Adicionar campo de data de nascimento
+    birthDate: "",
     
     // Documentos (condicionais)
     cpf: "",
     cnpj: "",
     razaoSocial: "",
     nomeFantasia: "",
+    inscricao_estadual_municipal: "", // Nova campo para inscrição
     
     // Endereço (obrigatório)
     endereco_completo: "",
@@ -73,10 +77,6 @@ export default function SellerSignUp() {
     
     // Instagram (opcional - uso interno)
     instagram: "",
-    
-    // Senha
-    password: "",
-    confirmPassword: "",
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -143,8 +143,20 @@ export default function SellerSignUp() {
     
     switch (currentStep) {
       case 1:
+        // Passo 1: Email + Senha + Verificação
         validationFields = {
           email: { value: formData.email, validator: validateEmail },
+          password: { value: formData.password, validator: validateStrongPassword },
+          confirmPassword: { 
+            value: formData.confirmPassword, 
+            validator: (value: string) => validatePasswordConfirmation(formData.password, value)
+          },
+        };
+        break;
+        
+      case 2:
+        // Passo 2: Dados Completos + Inscrição
+        validationFields = {
           fullName: { value: formData.fullName, validator: validateFullName },
           phone: { value: formData.phone, validator: validatePhone },
           birthDate: { value: formData.birthDate, validator: validateBirthDateDDMMYYYY },
@@ -160,21 +172,16 @@ export default function SellerSignUp() {
           if (formData.nomeFantasia) {
             validationFields.nomeFantasia = { value: formData.nomeFantasia, validator: validateRazaoSocial };
           }
+          // Inscrição obrigatória para CNPJ
+          if (!formData.inscricao_estadual_municipal) {
+            setErrors({ inscricao_estadual_municipal: "Inscrição estadual ou municipal é obrigatória para CNPJ" });
+            return false;
+          }
         }
         break;
         
-      case 2:
-        validationFields = {
-          password: { value: formData.password, validator: validateStrongPassword },
-          confirmPassword: { 
-            value: formData.confirmPassword, 
-            validator: (value: string) => validatePasswordConfirmation(formData.password, value)
-          },
-        };
-        break;
-        
       case 3:
-        // Validação da terceira fase: autorização do Mercado Pago obrigatória
+        // Passo 3: Mercado Pago
         if (!mercadoPagoAuthorized) {
           setErrors({ mercadoPago: "É necessário autorizar a integração com o Mercado Pago para continuar" });
           return false;
@@ -207,138 +214,207 @@ export default function SellerSignUp() {
     // setMercadoPagoAuthorized(true); // Será chamado após sucesso da autorização
   };
 
-  // Função para registrar vendedor
-  const handleRegister = async () => {
+  // Função para processar cada passo
+  const handleStepAction = async () => {
     if (!validateCurrentStep()) {
       Alert.alert("Erro", "Por favor, corrija os erros no formulário");
       return;
     }
 
     setIsRegisterLoading(true);
+    
     try {
-      // Separar nome completo em primeiro e último nome
-      const nameParts = formData.fullName.trim().split(' ');
-      const firstName = nameParts[0];
-      const lastName = nameParts.slice(1).join(' ');
-
-      // Converter data de nascimento para formato ISO
-      const dateParts = formData.birthDate.split('/');
-      const birthDateISO = `${dateParts[2]}-${dateParts[1]}-${dateParts[0]}`;
-
-      console.log("Iniciando registro de vendedor com email:", formData.email);
-
-      const { error, data } = await supabase.auth.signUp({
-        email: formData.email,
-        password: formData.password,
-        options: {
-          data: {
-            username: formData.email,
-            first_name: firstName,
-            last_name: lastName,
-            user_type: "DESIGNER", // Usando DESIGNER no backend
-          },
-        },
-      });
-
-      if (error) {
-        console.log("Erro no signUp:", error);
-        Alert.alert("Erro", error.message || "Erro ao criar conta");
-        setIsRegisterLoading(false);
-        return;
+      if (currentStep === 1) {
+        // Passo 1: Criar usuário básico + verificação de email
+        await handleStep1();
+      } else if (currentStep === 2) {
+        // Passo 2: Atualizar dados completos
+        await handleStep2();
+      } else if (currentStep === 3) {
+        // Passo 3: Conectar Mercado Pago
+        await handleStep3();
       }
-
-      console.log("Vendedor criado no Auth:", data.user?.id);
-
-      // Sincronizar perfil na tabela users
-      if (data.user) {
-        const { id } = data.user;
-        console.log("Tentando inserir na tabela users com ID:", id);
-
-        const { error: insertError, data: insertData } = await supabase
-          .from("users")
-          .insert([
-            {
-              id,
-              email: formData.email,
-              username: formData.email,
-              first_name: firstName,
-              last_name: lastName,
-              user_type: "DESIGNER",
-              phone: formData.phone.replace(/\D/g, ''),
-              birth_date: birthDateISO,
-              is_verified: false,
-              is_email_verified: false,
-              is_active: true,
-              created_at: new Date().toISOString(),
-              updated_at: new Date().toISOString(),
-            },
-          ])
-          .select();
-
-        if (insertError) {
-          console.log("Erro ao inserir na tabela users:", insertError);
-          Alert.alert("Erro", "Erro ao salvar dados do usuário");
-          setIsRegisterLoading(false);
-          return;
-        }
-
-        console.log("Vendedor inserido com sucesso na tabela users:", insertData);
-
-                 // Criar perfil de designer/vendedor
-         const { error: profileError } = await supabase
-           .from("seller_profiles")
-           .insert([
-             {
-               user_id: id,
-               brand_name: formData.nomeFantasia || formData.fullName,
-               razao_social: formData.fullName,
-               nome_fantasia: formData.nomeFantasia,
-               store_address: formData.endereco_completo,
-               bio: "",
-               specializations: [],
-               experience_level: "BEGINNER",
-               tipo_vendedor: tipoVendedor,
-               cpf: tipoVendedor === 'PESSOA_FISICA' ? formData.cpf : null,
-               cnpj: tipoVendedor === 'PESSOA_JURIDICA' ? formData.cnpj : null,
-               endereco_completo: formData.endereco_completo,
-               cep: formData.cep,
-               instagram_handle: formData.instagram,
-               profile_image: null,
-               cover_image: null,
-               portfolio_images: [],
-               min_price_range: null,
-               is_verified: false,
-               is_active: true,
-               created_at: new Date().toISOString(),
-               updated_at: new Date().toISOString(),
-             },
-           ]);
-
-        if (profileError) {
-          console.log("Erro ao criar perfil de designer:", profileError);
-          Alert.alert("Erro", "Erro ao criar perfil de vendedor");
-          setIsRegisterLoading(false);
-          return;
-        }
-      }
-
-      Alert.alert(
-        "Sucesso!", 
-        "Conta de vendedor criada com sucesso! Verifique seu e-mail para confirmar a conta.",
-        [
-          {
-            text: "OK",
-            onPress: () => router.replace("/seller-dashboard")
-          }
-        ]
-      );
-
     } catch (err) {
       console.log("Erro inesperado:", err);
-      Alert.alert("Erro", "Erro inesperado ao criar conta");
+      Alert.alert("Erro", "Erro inesperado ao processar etapa");
     } finally {
       setIsRegisterLoading(false);
     }
+  };
+
+  // Passo 1: Criar usuário básico
+  const handleStep1 = async () => {
+    console.log("Passo 1: Criando usuário básico com email:", formData.email);
+
+    const { error, data } = await supabase.auth.signUp({
+      email: formData.email,
+      password: formData.password,
+      options: {
+        data: {
+          username: formData.email,
+          user_type: "SELLER",
+        },
+      },
+    });
+
+    if (error) {
+      console.log("Erro no signUp:", error);
+      Alert.alert("Erro", error.message || "Erro ao criar conta");
+      return;
+    }
+
+    if (data.user) {
+      // Criar registro básico na tabela users
+      const { error: insertError } = await supabase
+        .from("users")
+        .insert([
+        {
+          id: data.user.id,
+          email: formData.email,
+          username: formData.email,
+          user_type: "SELLER",
+          first_name: 'Temporário', // Campo obrigatório temporário
+          last_name: 'Usuário', // Campo obrigatório temporário
+          phone: '11999999999', // Campo obrigatório temporário
+          birth_date: '1990-01-01', // Campo obrigatório temporário
+          cpf: '00000000000', // Campo obrigatório temporário
+          is_verified: false,
+          is_email_verified: false,
+          is_active: true,
+          mp_connected: false, // Novo campo
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        },
+        ]);
+
+      if (insertError) {
+        console.log("Erro ao inserir na tabela users:", insertError);
+        // ROLLBACK: Deletar usuário da tabela users para evitar órfão
+        try {
+          await supabase.from('users').delete().eq('id', data.user.id);
+        } catch (deleteError) {
+          console.log("Erro ao deletar usuário órfão:", deleteError);
+        }
+        Alert.alert("Erro", "Erro ao salvar dados do usuário");
+        return;
+      }
+
+      // Seller_profile é criado automaticamente pelo trigger
+      console.log("Seller_profile será criado automaticamente pelo trigger");
+
+      Alert.alert(
+        "Sucesso!", 
+        "Conta criada! Verifique seu e-mail para confirmar.",
+        [
+          {
+            text: "OK",
+            onPress: () => setCurrentStep(2)
+          }
+        ]
+      );
+    }
+  };
+
+  // Passo 2: Atualizar dados completos
+  const handleStep2 = async () => {
+    console.log("Passo 2: Atualizando dados completos");
+
+    // Separar nome completo
+    const nameParts = formData.fullName.trim().split(' ');
+    const firstName = nameParts[0];
+    const lastName = nameParts.slice(1).join(' ');
+
+    // Converter data de nascimento
+    const dateParts = formData.birthDate.split('/');
+    const birthDateISO = `${dateParts[2]}-${dateParts[1]}-${dateParts[0]}`;
+
+    // Atualizar tabela users
+    const { error: userError } = await supabase
+      .from("users")
+      .update({
+        first_name: firstName,
+        last_name: lastName,
+        phone: formData.phone.replace(/\D/g, ''),
+        birth_date: birthDateISO,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('email', formData.email);
+
+    if (userError) {
+      console.log("Erro ao atualizar usuário:", userError);
+      Alert.alert("Erro", "Erro ao atualizar dados do usuário");
+      return;
+    }
+
+    // Atualizar seller_profile
+    const { error: profileError } = await supabase
+      .from("seller_profiles")
+      .update({
+        brand_name: formData.nomeFantasia || formData.fullName,
+        razao_social: formData.fullName,
+        nome_fantasia: formData.nomeFantasia,
+        store_address: formData.endereco_completo,
+        cpf: tipoVendedor === 'PESSOA_FISICA' ? formData.cpf : null,
+        cnpj: tipoVendedor === 'PESSOA_JURIDICA' ? formData.cnpj : null,
+        endereco_completo: formData.endereco_completo,
+        cep: formData.cep,
+        instagram_handle: formData.instagram,
+        inscricao_estadual_municipal: tipoVendedor === 'PESSOA_JURIDICA' ? formData.inscricao_estadual_municipal : null,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('user_id', (await supabase.auth.getUser()).data.user?.id);
+
+    if (profileError) {
+      console.log("Erro ao atualizar perfil:", profileError);
+      Alert.alert("Erro", "Erro ao atualizar perfil de vendedor");
+      return;
+    }
+
+    Alert.alert(
+      "Sucesso!", 
+      "Dados atualizados! Agora vamos conectar com o Mercado Pago.",
+      [
+        {
+          text: "OK",
+          onPress: () => setCurrentStep(3)
+        }
+      ]
+    );
+  };
+
+  // Passo 3: Conectar Mercado Pago
+  const handleStep3 = async () => {
+    console.log("Passo 3: Conectando Mercado Pago");
+    
+    // TODO: Implementar integração real com Mercado Pago
+    // Por enquanto, simular sucesso
+    setMercadoPagoAuthorized(true);
+    
+    // Atualizar mp_connected = true
+    const { error } = await supabase
+      .from("users")
+      .update({
+        mp_connected: true,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('email', formData.email);
+
+    if (error) {
+      console.log("Erro ao atualizar MP:", error);
+      Alert.alert("Erro", "Erro ao conectar Mercado Pago");
+      return;
+    }
+
+    Alert.alert(
+      "Sucesso!", 
+      "Mercado Pago conectado! Sua conta está ativa.",
+      [
+        {
+          text: "OK",
+          onPress: () => router.replace("/seller-dashboard")
+        }
+      ]
+    );
   };
 
   // Renderizar etapa atual
@@ -348,30 +424,11 @@ export default function SellerSignUp() {
         return (
           <View className="space-y-4">
             <Text className="text-lg font-bold text-text-primary mb-4">
-              Tipo de Vendedor
+              Passo 1: Email e Senha
             </Text>
             
-            {/* Seleção de Tipo */}
-            <View className="space-y-3">
-              <TouchableOpacity 
-                onPress={() => setTipoVendedor('PESSOA_FISICA')}
-                className={`p-4 border rounded-lg ${tipoVendedor === 'PESSOA_FISICA' ? 'border-primary-500 bg-primary-50' : 'border-neutral-300'}`}
-              >
-                <Text className="font-medium text-base">Pessoa Física (CPF)</Text>
-                <Text className="text-sm text-neutral-600 mt-1">Vendedor individual</Text>
-              </TouchableOpacity>
-              
-              <TouchableOpacity 
-                onPress={() => setTipoVendedor('PESSOA_JURIDICA')}
-                className={`p-4 border rounded-lg ${tipoVendedor === 'PESSOA_JURIDICA' ? 'border-primary-500 bg-primary-50' : 'border-neutral-300'}`}
-              >
-                <Text className="font-medium text-base">Pessoa Jurídica (CNPJ)</Text>
-                <Text className="text-sm text-neutral-600 mt-1">Empresa ou MEI</Text>
-              </TouchableOpacity>
-            </View>
-
-            <Text className="text-lg font-bold text-text-primary mb-4 mt-6">
-              Dados {tipoVendedor === 'PESSOA_FISICA' ? 'Pessoais' : 'Empresariais'}
+            <Text className="text-sm text-neutral-600 mb-6">
+              Vamos começar criando sua conta de vendedor
             </Text>
             
             {/* E-mail */}
@@ -390,6 +447,91 @@ export default function SellerSignUp() {
                 />
               </View>
               {errors.email && <Text className="text-error-500 text-sm mt-1">{errors.email}</Text>}
+            </View>
+
+            {/* Senha */}
+            <View>
+              <Text className="text-sm font-medium text-text-secondary mb-2">
+                Senha <Text className="text-error-500">*</Text>
+              </Text>
+              <View className={`border rounded-lg px-4 py-3 flex-row items-center ${errors.password ? 'border-error-500' : 'border-neutral-300'}`}>
+                <TextInput
+                  className="flex-1 text-base"
+                  placeholder="Mínimo 8 caracteres"
+                  secureTextEntry={!showPassword}
+                  value={formData.password}
+                  onChangeText={(value) => handleInputChange('password', value)}
+                />
+                <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
+                  <Ionicons 
+                    name={showPassword ? "eye-off" : "eye"} 
+                    size={20} 
+                    color="#666" 
+                  />
+                </TouchableOpacity>
+              </View>
+              {errors.password && <Text className="text-error-500 text-sm mt-1">{errors.password}</Text>}
+            </View>
+
+            {/* Confirmar Senha */}
+            <View>
+              <Text className="text-sm font-medium text-text-secondary mb-2">
+                Confirmar Senha <Text className="text-error-500">*</Text>
+              </Text>
+              <View className={`border rounded-lg px-4 py-3 flex-row items-center ${errors.confirmPassword ? 'border-error-500' : 'border-neutral-300'}`}>
+                <TextInput
+                  className="flex-1 text-base"
+                  placeholder="Digite a senha novamente"
+                  secureTextEntry={!showConfirmPassword}
+                  value={formData.confirmPassword}
+                  onChangeText={(value) => handleInputChange('confirmPassword', value)}
+                />
+                <TouchableOpacity onPress={() => setShowConfirmPassword(!showConfirmPassword)}>
+                  <Ionicons 
+                    name={showConfirmPassword ? "eye-off" : "eye"} 
+                    size={20} 
+                    color="#666" 
+                  />
+                </TouchableOpacity>
+              </View>
+              {errors.confirmPassword && <Text className="text-error-500 text-sm mt-1">{errors.confirmPassword}</Text>}
+            </View>
+          </View>
+        );
+
+      case 2:
+        return (
+          <View className="space-y-4">
+            <Text className="text-lg font-bold text-text-primary mb-4">
+              Passo 2: Dados Completos
+            </Text>
+            
+            <Text className="text-sm text-neutral-600 mb-6">
+              Agora vamos completar suas informações
+            </Text>
+
+            {/* Tipo de Vendedor */}
+            <View>
+              <Text className="text-sm font-medium text-text-secondary mb-2">
+                Tipo de Vendedor
+              </Text>
+              <View className="space-y-3">
+                <TouchableOpacity 
+                  onPress={() => setTipoVendedor('PESSOA_FISICA')}
+                  className={`p-4 border rounded-lg ${tipoVendedor === 'PESSOA_FISICA' ? 'border-primary-500 bg-primary-50' : 'border-neutral-300'}`}
+                >
+                  <Text className="font-medium text-base">Pessoa Física (CPF)</Text>
+                  <Text className="text-sm text-neutral-600 mt-1">Vendedor individual</Text>
+                </TouchableOpacity>
+                
+                <TouchableOpacity 
+                  onPress={() => setTipoVendedor('PESSOA_JURIDICA')}
+                  className={`p-4 border rounded-lg ${tipoVendedor === 'PESSOA_JURIDICA' ? 'border-primary-500 bg-primary-50' : 'border-neutral-300'}`}
+                >
+                  <Text className="font-medium text-base">Pessoa Jurídica (CNPJ)</Text>
+                  <Text className="text-sm text-neutral-600 mt-1">Empresa ou MEI</Text>
+                </TouchableOpacity>
+              </View>
             </View>
 
             {/* Nome Completo / Razão Social */}
@@ -441,6 +583,25 @@ export default function SellerSignUp() {
                     onChangeText={(value) => handleInputChange('nomeFantasia', value)}
                   />
                 </View>
+              </View>
+            )}
+
+            {/* Inscrição Estadual/Municipal (só para CNPJ) */}
+            {tipoVendedor === 'PESSOA_JURIDICA' && (
+              <View>
+                <Text className="text-sm font-medium text-text-secondary mb-2">
+                  Inscrição Estadual ou Municipal <Text className="text-error-500">*</Text>
+                </Text>
+                <View className={`border rounded-lg px-4 py-3 ${errors.inscricao_estadual_municipal ? 'border-error-500' : 'border-neutral-300'}`}>
+                  <TextInput
+                    className="text-base"
+                    placeholder="Inscrição estadual ou municipal"
+                    autoCapitalize="characters"
+                    value={formData.inscricao_estadual_municipal}
+                    onChangeText={(value) => handleInputChange('inscricao_estadual_municipal', value)}
+                  />
+                </View>
+                {errors.inscricao_estadual_municipal && <Text className="text-error-500 text-sm mt-1">{errors.inscricao_estadual_municipal}</Text>}
               </View>
             )}
 
@@ -537,58 +698,6 @@ export default function SellerSignUp() {
                   onChangeText={(value) => handleInputChange('instagram', value)}
                 />
               </View>
-            </View>
-          </View>
-        );
-
-      case 2:
-        return (
-          <View className="space-y-4">
-            <Text className="text-lg font-bold text-text-primary mb-4">
-              Finalizar Cadastro
-            </Text>
-            
-            {/* Senha */}
-            <View>
-              <Text className="text-sm font-medium text-text-secondary mb-2">
-                Senha <Text className="text-error-500">*</Text>
-              </Text>
-              <View className={`border rounded-lg px-4 py-3 flex-row items-center ${errors.password ? 'border-error-500' : 'border-neutral-300'}`}>
-                <TextInput
-                  className="flex-1 text-base"
-                  placeholder="Mínimo 8 caracteres"
-                  secureTextEntry={!showPassword}
-                  value={formData.password}
-                  onChangeText={(value) => handleInputChange('password', value)}
-                />
-              </View>
-              {errors.password && <Text className="text-error-500 text-sm mt-1">{errors.password}</Text>}
-            </View>
-
-            {/* Confirmar Senha */}
-            <View>
-              <Text className="text-sm font-medium text-text-secondary mb-2">
-                Confirmar Senha <Text className="text-error-500">*</Text>
-              </Text>
-              <View className={`border rounded-lg px-4 py-3 flex-row items-center ${errors.confirmPassword ? 'border-error-500' : 'border-neutral-300'}`}>
-                <TextInput
-                  className="flex-1 text-base"
-                  placeholder="Digite a senha novamente"
-                  secureTextEntry={!showConfirmPassword}
-                  value={formData.confirmPassword}
-                  onChangeText={(value) => handleInputChange('confirmPassword', value)}
-                />
-                <TouchableOpacity onPress={() => setShowConfirmPassword(!showConfirmPassword)}>
-                  <Text className="text-icon-neutral">
-                    <Ionicons 
-                      name={showConfirmPassword ? "eye-off" : "eye"} 
-                      size={20} 
-                      color="currentColor" 
-                    />
-                  </Text>
-                </TouchableOpacity>
-              </View>
-              {errors.confirmPassword && <Text className="text-error-500 text-sm mt-1">{errors.confirmPassword}</Text>}
             </View>
           </View>
         );
@@ -784,26 +893,21 @@ export default function SellerSignUp() {
             </TouchableOpacity>
           )}
           
-          {currentStep < 3 ? (
-            <TouchableOpacity
-              onPress={nextStep}
-              className="px-6 py-3 bg-cta rounded-lg ml-auto"
-            >
-              <Text className="text-white font-medium">Próximo</Text>
-            </TouchableOpacity>
-          ) : (
-            <TouchableOpacity
-              onPress={handleRegister}
-              disabled={isRegisterLoading}
-              className={`px-6 py-3 rounded-lg ml-auto ${isRegisterLoading ? 'bg-neutral-400' : 'bg-cta'}`}
-            >
-              {isRegisterLoading ? (
-                <ActivityIndicator color="currentColor" />
-              ) : (
-                <Text className="text-white font-medium">Criar Conta</Text>
-              )}
-            </TouchableOpacity>
-          )}
+          <TouchableOpacity
+            onPress={handleStepAction}
+            disabled={isRegisterLoading}
+            className={`px-6 py-3 rounded-lg ml-auto ${isRegisterLoading ? 'bg-neutral-400' : 'bg-cta'}`}
+          >
+            {isRegisterLoading ? (
+              <ActivityIndicator color="currentColor" />
+            ) : (
+              <Text className="text-white font-medium">
+                {currentStep === 1 ? 'Criar Conta' : 
+                 currentStep === 2 ? 'Atualizar Dados' : 
+                 'Conectar Mercado Pago'}
+              </Text>
+            )}
+          </TouchableOpacity>
         </View>
 
         {/* Link para Login */}
