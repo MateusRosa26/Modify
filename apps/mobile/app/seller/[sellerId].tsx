@@ -6,6 +6,7 @@ import { ProductCard } from '../../components/ProductCard';
 import { ProductModal } from '../../components/ProductModal';
 import { StoreFilters, StoreFilter } from '../../components/StoreFilters';
 import { CommentsCarousel } from '../../components/CommentsCarousel';
+import { ReportSellerButton } from '../../components/ReportSellerButton';
 import { usePublicSellerAdapter } from '../../hooks/use-public-seller-adapter';
 import { PublicSellerProduct } from '@modify/hooks/products';
 import { useWishlist } from '../../hooks/use-wishlist';
@@ -311,6 +312,7 @@ export default function SellerStoreScreen() {
               />
             </TouchableOpacity>
           </View>
+
           
                      {/* Card com informações da loja */}
            <View 
@@ -325,6 +327,14 @@ export default function SellerStoreScreen() {
                paddingBottom: screenHeight * 0.012 // Reduzir ainda mais o padding inferior
              }}
            >
+           
+           {/* Botão de Denúncia - Canto superior direito do card */}
+           <View className="absolute top-4 right-4 z-50">
+             <ReportSellerButton
+               sellerId={sellerId!}
+               sellerName={seller?.brand_name || 'Loja'}
+             />
+           </View>
            
            {/* Avatar SOBREPOSTO NA FRENTE do card */}
            <View 
@@ -523,6 +533,7 @@ export default function SellerStoreScreen() {
         onClose={handleCloseModal}
         onBuy={handleBuyProduct}
       />
+
     </View>
     </>
   );
