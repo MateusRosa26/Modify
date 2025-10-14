@@ -386,6 +386,11 @@ export default function SellerStoreScreen() {
             <View className="h-px bg-neutral-300 mx-4" style={{ marginBottom: screenHeight * 0.015 }} />
             
             {/* Tags */}
+            {(() => {
+              console.log("🏷️ Seller tags no render:", seller?.tags);
+              console.log("🏷️ Tags length:", seller?.tags?.length);
+              return null;
+            })()}
             {seller.tags && seller.tags.length > 0 && (
               <View 
                 className="flex-row flex-wrap justify-center"

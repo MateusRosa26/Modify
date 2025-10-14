@@ -82,6 +82,8 @@ export function usePublicSeller(sellerId: string) {
       }
 
       // Buscar tags do vendedor
+      console.log("🔍 Buscando tags para seller_profile_id:", sellerData.id);
+      
       const { data: tagsData, error: tagsError } = await supabase
         .from("seller_profile_tags")
         .select(`
@@ -89,16 +91,26 @@ export function usePublicSeller(sellerId: string) {
         `)
         .eq("seller_profile_id", sellerData.id);
 
+      console.log("📊 Tags data:", tagsData);
+      console.log("❌ Tags error:", tagsError);
+
       let tagsWithDetails = [];
       if (tagsData && tagsData.length > 0) {
         // Buscar detalhes das tags
         const tagValues = tagsData.map(tag => tag.tag_value);
-        const { data: tagDetailsData } = await supabase
+        console.log("🏷️ Tag values:", tagValues);
+        
+        const { data: tagDetailsData, error: tagDetailsError } = await supabase
           .from("seller_tags")
           .select("id, value, label, color, background_color")
           .in("value", tagValues);
 
+        console.log("📋 Tag details data:", tagDetailsData);
+        console.log("❌ Tag details error:", tagDetailsError);
+        
         tagsWithDetails = tagDetailsData || [];
+      } else {
+        console.log("⚠️ Nenhuma tag encontrada para o vendedor");
       }
 
       if (tagsError) {
@@ -112,6 +124,8 @@ export function usePublicSeller(sellerId: string) {
       };
 
       console.log("✅ Vendedor encontrado:", sellerData.brand_name);
+      console.log("🏷️ Tags encontradas:", tagsWithDetails);
+      console.log("🔍 Dados completos do vendedor:", sellerWithTags);
       return sellerWithTags as unknown as PublicSeller;
     },
     enabled: !!sellerId,
