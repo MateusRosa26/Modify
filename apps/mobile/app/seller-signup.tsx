@@ -296,7 +296,6 @@ export default function SellerSignUp() {
                store_address: formData.endereco_completo,
                bio: "",
                specializations: [],
-               experience_level: "BEGINNER",
                tipo_vendedor: tipoVendedor,
                cpf: tipoVendedor === 'PESSOA_FISICA' ? formData.cpf : null,
                cnpj: tipoVendedor === 'PESSOA_JURIDICA' ? formData.cnpj : null,

@@ -128,6 +128,13 @@ export const ProductCard: React.FC<Props> = ({ product, onPress, width }) => {
         {product.name}
       </Text>
       
+      {/* Nome da loja */}
+      {product.seller?.brand_name && (
+        <Text numberOfLines={1} className="text-xs text-gray-500 mt-1">
+          {product.seller.brand_name}
+        </Text>
+      )}
+      
       {/* Preço com desconto */}
       {product.sale_price && product.sale_price > 0 ? (
         <View className="flex-row items-center">

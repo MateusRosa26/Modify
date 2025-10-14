@@ -256,13 +256,13 @@ export default function SellerStoreScreen() {
   
   // Dimensões responsivas
   const heroHeight = screenHeight * 0.20; // 20% da altura da tela
-  const baseCardHeight = screenHeight * 0.25; // 25% da altura da tela (altura base)
-  const expandedCardHeight = screenHeight * 0.30; // 30% da altura da tela (quando expandido - mais conciso)
+  const baseCardHeight = screenHeight * 0.26; // 26% da altura da tela (altura base - mais reduzida)
+  const expandedCardHeight = screenHeight * 0.33; // 33% da altura da tela (quando expandido)
   const cardHeight = isDescriptionExpanded ? expandedCardHeight : baseCardHeight; // Altura dinâmica
   const cardStartPosition = heroHeight * 0.7; // Card começa aos 70% da foto
   
   // Distância responsiva dos filtros - sempre mantém a mesma distância do CARD
-  const spacingFromCard = screenHeight * 0.02; // Distância menor entre card e filtros
+  const spacingFromCard = screenHeight * 0.06; // Aumentar bastante a distância entre card e filtros
   
   // Posição do card no final (para calcular onde os filtros devem ficar)
   const cardEndPosition = cardStartPosition + cardHeight;
@@ -319,10 +319,10 @@ export default function SellerStoreScreen() {
                left: screenWidth * 0.04,
                right: screenWidth * 0.04,
                top: cardStartPosition,
-               height: cardHeight,
+               minHeight: cardHeight, // Usar minHeight em vez de height fixo
                paddingHorizontal: screenWidth * 0.05,
                paddingTop: screenHeight * 0.06,
-               paddingBottom: screenHeight * 0.025
+               paddingBottom: screenHeight * 0.012 // Reduzir ainda mais o padding inferior
              }}
            >
            
@@ -408,18 +408,6 @@ export default function SellerStoreScreen() {
               </View>
             )}
             
-            {/* Tempo de Postagem */}
-            {seller.leadTimeDays && (
-              <View 
-                className="flex-row items-center justify-center"
-                style={{ marginBottom: screenHeight * 0.012 }}
-              >
-                <Ionicons name="time-outline" size={16} color="#6B7280" />
-                <Text className="text-text-secondary text-sm ml-1">
-                  Postagem em até {seller.leadTimeDays} dias
-                </Text>
-              </View>
-            )}
 
             {/* Linha separadora */}
             <View className="h-px bg-gray-200 mx-4 mb-3" />
@@ -427,10 +415,15 @@ export default function SellerStoreScreen() {
             {/* Descrição - DENTRO DO CARD BRANCO */}
             <View style={{ 
               paddingHorizontal: screenWidth * 0.02,
-              paddingBottom: screenHeight * 0.008, // Reduzido para card mais conciso
-              paddingTop: screenHeight * 0.005
+              paddingBottom: screenHeight * 0.003, // Reduzir ainda mais o padding inferior da descrição
+              paddingTop: screenHeight * 0.005,
+              flex: 1 // Permitir que o container se expanda
             }}>
-              <Text className="text-text-secondary text-center text-sm">
+              <Text 
+                className="text-text-secondary text-center text-sm"
+                numberOfLines={isDescriptionExpanded ? undefined : 2}
+                ellipsizeMode="tail"
+              >
                 {isDescriptionExpanded ? getDescriptionText() : getTruncatedText(getDescriptionText())}
                 {isDescriptionLong(getDescriptionText()) && (
                   <Text

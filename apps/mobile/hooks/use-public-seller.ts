@@ -11,8 +11,6 @@ export interface PublicSeller {
   average_rating: number; // Campo real da tabela
   total_orders: number; // Campo real da tabela
   lead_time_days: number; // Campo real da tabela
-  experience_level: string | null;
-  years_of_experience: number | null;
   is_verified: boolean;
   is_active: boolean;
   created_at: string;
@@ -58,8 +56,6 @@ export function usePublicSeller(sellerId: string) {
           average_rating,
           total_orders,
           lead_time_days,
-          experience_level,
-          years_of_experience,
           is_verified,
           is_active,
           created_at,
