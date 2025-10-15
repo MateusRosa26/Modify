@@ -10,7 +10,9 @@ import {
   KeyboardAvoidingView,
   Platform,
   Alert,
+  Modal,
 } from "react-native";
+import { WebView } from 'react-native-webview';
 import React, { useState, useEffect } from "react";
 import { supabase } from "../lib/supabase";
 import { Ionicons } from "@expo/vector-icons";
@@ -30,6 +32,7 @@ import {
   formatCNPJCPF,
   useValidation
 } from "../utils/validation";
+import { useMPOAuth } from "@/hooks/use-mp-oauth";
 
 // Função para aplicar máscara de CNPJ/CPF (mantida para compatibilidade)
 const applyCNPJCPFMask = (value: string) => {
@@ -46,6 +49,7 @@ const applyPhoneMask = (value: string) => {
 export default function SellerSignUp() {
   const router = useRouter();
   const { validateForm } = useValidation();
+  const { getMPOAuthURL } = useMPOAuth();
   const { step } = useLocalSearchParams<{ step?: string }>();
   
   // Estados do formulário
@@ -62,7 +66,6 @@ export default function SellerSignUp() {
     }
   }, [step]);
   const [tipoVendedor, setTipoVendedor] = useState<'PESSOA_FISICA' | 'PESSOA_JURIDICA'>('PESSOA_FISICA');
-  const [mercadoPagoAuthorized, setMercadoPagoAuthorized] = useState(false);
   const [formData, setFormData] = useState({
     // Passo 1: Email + Senha + Verificação
     email: "",
@@ -95,6 +98,9 @@ export default function SellerSignUp() {
   const [isRegisterLoading, setIsRegisterLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [mercadoPagoAuthorized, setMercadoPagoAuthorized] = useState(false);
+  const [showWebView, setShowWebView] = useState(false);
+  const [webViewUrl, setWebViewUrl] = useState('');
 
   // Função para atualizar campos do formulário
   const handleInputChange = (field: string, value: string) => {
@@ -194,10 +200,7 @@ export default function SellerSignUp() {
         
       case 3:
         // Passo 3: Mercado Pago
-        if (!mercadoPagoAuthorized) {
-          setErrors({ mercadoPago: "É necessário autorizar a integração com o Mercado Pago para continuar" });
-          return false;
-        }
+        // TODO: implementar validação
         break;
     }
 
@@ -228,6 +231,7 @@ export default function SellerSignUp() {
 
   // Função para processar cada passo
   const handleStepAction = async () => {
+    // TODO: descomentar linhas abaixo
     if (!validateCurrentStep()) {
       Alert.alert("Erro", "Por favor, corrija os erros no formulário");
       return;
@@ -397,16 +401,52 @@ export default function SellerSignUp() {
   // Passo 3: Conectar Mercado Pago
   const handleStep3 = async () => {
     console.log("Passo 3: Conectando Mercado Pago");
+    const mpOAuthURL = await getMPOAuthURL();
+    console.log("mpOAuthURL:", mpOAuthURL);
+
+    if (mpOAuthURL) {
+      setWebViewUrl(mpOAuthURL);
+      setShowWebView(true);
+    } else {
+      Alert.alert("Erro", "Não foi possível obter a URL de autorização do Mercado Pago");
+    }
+  };
+
+  // Handler para quando a WebView carrega
+  const handleWebViewLoad = () => {
+    console.log("WebView carregada");
+  };
+
+  // Handler para mudanças de navegação na WebView
+  const handleWebViewNavigationStateChange = (navState: any) => {
+    console.log("Navegação WebView:", navState.url);
     
-    // TODO: Implementar integração real com Mercado Pago
-    // Por enquanto, simular sucesso
-    setMercadoPagoAuthorized(true);
-    
-    // Atualizar mp_connected = true
+    // Verificar se a URL contém indicadores de sucesso ou erro
+    if (navState.url.includes('success') || navState.url.includes('authorized')) {
+      // Sucesso na autorização
+      setShowWebView(false);
+      setMercadoPagoAuthorized(true);
+      
+      // Atualizar mp_connected = true
+      updateMercadoPagoConnection(true);
+    } else if (navState.url.includes('error') || navState.url.includes('denied')) {
+      // Erro na autorização
+      setShowWebView(false);
+      Alert.alert("Erro", "Autorização do Mercado Pago foi negada ou ocorreu um erro");
+    }
+  };
+
+  // Handler para fechar a WebView
+  const handleCloseWebView = () => {
+    setShowWebView(false);
+  };
+
+  // Função para atualizar conexão do Mercado Pago
+  const updateMercadoPagoConnection = async (connected: boolean) => {
     const { error } = await supabase
       .from("users")
       .update({
-        mp_connected: true,
+        mp_connected: connected,
         updated_at: new Date().toISOString(),
       })
       .eq('email', formData.email);
@@ -417,16 +457,18 @@ export default function SellerSignUp() {
       return;
     }
 
-    Alert.alert(
-      "Sucesso!", 
-      "Mercado Pago conectado! Sua conta está ativa.",
-      [
-        {
-          text: "OK",
-          onPress: () => router.replace("/seller-dashboard")
-        }
-      ]
-    );
+    if (connected) {
+      Alert.alert(
+        "Sucesso!", 
+        "Mercado Pago conectado! Sua conta está ativa.",
+        [
+          {
+            text: "OK",
+            onPress: () => router.replace("/seller-dashboard")
+          }
+        ]
+      );
+    }
   };
 
   // Renderizar etapa atual
@@ -837,10 +879,11 @@ export default function SellerSignUp() {
   };
 
   return (
-    <KeyboardAvoidingView 
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-      className="flex-1 bg-background-surface"
-    >
+    <>
+      <KeyboardAvoidingView 
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        className="flex-1 bg-background-surface"
+      >
       <ScrollView 
         className="flex-1 px-6"
         showsVerticalScrollIndicator={false}
@@ -935,5 +978,51 @@ export default function SellerSignUp() {
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
+
+    {/* Modal com WebView para autorização do Mercado Pago */}
+    <Modal
+      visible={showWebView}
+      animationType="slide"
+      presentationStyle="pageSheet"
+      onRequestClose={handleCloseWebView}
+    >
+      <View className="flex-1 bg-background-surface">
+        {/* Header do Modal */}
+        <View className="flex-row items-center justify-between p-4 border-b border-neutral-200 bg-background-surface">
+          <Text className="text-lg font-bold text-text-primary">
+            Autorizar Mercado Pago
+          </Text>
+          <TouchableOpacity
+            onPress={handleCloseWebView}
+            className="p-2"
+          >
+            <Ionicons name="close" size={24} color="#737373" />
+          </TouchableOpacity>
+        </View>
+
+        {/* WebView */}
+        <WebView
+          source={{ uri: webViewUrl }}
+          onLoad={handleWebViewLoad}
+          onNavigationStateChange={handleWebViewNavigationStateChange}
+          style={{ flex: 1 }}
+          startInLoadingState={true}
+          renderLoading={() => (
+            <View className="flex-1 justify-center items-center">
+              <ActivityIndicator size="large" color="#10B981" />
+              <Text className="text-text-secondary mt-4">
+                Carregando autorização...
+              </Text>
+            </View>
+          )}
+          onError={(syntheticEvent) => {
+            const { nativeEvent } = syntheticEvent;
+            console.log('Erro na WebView:', nativeEvent);
+            Alert.alert("Erro", "Erro ao carregar a página de autorização");
+          }}
+        />
+      </View>
+    </Modal>
+    </>
   );
 }
