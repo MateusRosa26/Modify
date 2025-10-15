@@ -1,4 +1,4 @@
-import { useRouter } from "expo-router";
+import { useRouter, useLocalSearchParams } from "expo-router";
 import {
   Image,
   Text,
@@ -11,7 +11,7 @@ import {
   Platform,
   Alert,
 } from "react-native";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { supabase } from "../lib/supabase";
 import { Ionicons } from "@expo/vector-icons";
 // Removido - ImagePicker não é mais necessário
@@ -46,9 +46,21 @@ const applyPhoneMask = (value: string) => {
 export default function SellerSignUp() {
   const router = useRouter();
   const { validateForm } = useValidation();
+  const { step } = useLocalSearchParams<{ step?: string }>();
   
   // Estados do formulário
   const [currentStep, setCurrentStep] = useState(1);
+
+  // Definir step inicial baseado no parâmetro da URL
+  useEffect(() => {
+    if (step) {
+      const stepNumber = parseInt(step, 10);
+      if (stepNumber >= 1 && stepNumber <= 3) {
+        console.warn("🎯 Redirecionamento para step:", stepNumber);
+        setCurrentStep(stepNumber);
+      }
+    }
+  }, [step]);
   const [tipoVendedor, setTipoVendedor] = useState<'PESSOA_FISICA' | 'PESSOA_JURIDICA'>('PESSOA_FISICA');
   const [mercadoPagoAuthorized, setMercadoPagoAuthorized] = useState(false);
   const [formData, setFormData] = useState({

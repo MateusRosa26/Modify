@@ -82,19 +82,38 @@ export default function Login() {
       if (data.user) {
         const { data: userProfile, error: profileError } = await supabase
           .from("users")
-          .select("user_type, is_verified, mp_connected")
+          .select(`
+            user_type, 
+            is_verified,
+            seller_profiles!left(
+              id,
+              seller_payment_credentials!left(
+                id, 
+                status, 
+                token_expires_at
+              )
+            )
+          `)
           .eq("id", data.user.id)
           .single();
 
         if (profileError) {
-          console.log("Erro ao buscar perfil:", profileError);
-          // Se não conseguir buscar o perfil, redireciona para home
-          router.push("/home");
+          console.warn("❌ ERRO ao buscar perfil:", profileError);
+          // Se não conseguir buscar o perfil, verificar se é vendedor
+          // Se for vendedor, redirecionar para step 3, senão para home
+          if (userProfile?.user_type === "SELLER" || userProfile?.user_type === "DESIGNER") {
+            console.warn("🏪 Vendedor com erro na query, redirecionando para step 3");
+            router.push("/seller-signup?step=3");
+          } else {
+            console.warn("❌ Erro na query, redirecionando para home");
+            router.push("/home");
+          }
           return;
         }
 
-        console.log("Tipo de usuário:", userProfile?.user_type);
-        console.log("Usuário verificado:", userProfile?.is_verified);
+        console.warn("📋 Query executada com sucesso!");
+        console.warn("👤 Tipo de usuário:", userProfile?.user_type);
+        console.warn("✅ Usuário verificado:", userProfile?.is_verified);
 
         // Verificar se o email foi validado
         if (!userProfile?.is_verified) {
@@ -107,16 +126,36 @@ export default function Login() {
         }
 
         // Redirecionar baseado no tipo de usuário
+        console.warn("🔍 === DEBUG LOGIN ===");
+        console.warn("👤 User type:", userProfile?.user_type);
+        console.warn("📊 Seller profiles:", userProfile?.seller_profiles);
+        
         if (userProfile?.user_type === "SELLER" || userProfile?.user_type === "DESIGNER") {
-          // Se é vendedor e não conectou MP, redirecionar para conectar
-          if (!userProfile?.mp_connected) {
-            console.log("Vendedor sem MP conectado, redirecionando para conectar");
-            router.push("/seller-signup-step3");
+          console.warn("🏪 === VENDEDOR DETECTADO ===");
+          
+          // Acessar credenciais através do seller_profiles
+          const sellerProfile = userProfile?.seller_profiles; // É um objeto, não array
+          const paymentCredentials = sellerProfile?.seller_payment_credentials?.[0];
+          
+          console.warn("🏪 Seller profile:", sellerProfile);
+          console.warn("💳 Payment credentials:", paymentCredentials);
+          
+          const hasValidPaymentCredentials = 
+            paymentCredentials?.status === 'active' && 
+            paymentCredentials?.token_expires_at > new Date().toISOString();
+
+          console.warn("✅ Has valid payment credentials:", hasValidPaymentCredentials);
+
+          if (!hasValidPaymentCredentials) {
+            console.warn("❌ Vendedor sem MP conectado ou credenciais expiradas, redirecionando para conectar");
+            router.push("/seller-signup?step=3");
             return;
           }
-          // Se tem MP conectado, ir para dashboard
+          // Se tem MP conectado e válido, ir para dashboard
+          console.warn("✅ Vendedor com MP válido, redirecionando para dashboard");
           router.push("/seller-dashboard");
         } else {
+          console.warn("❌ Usuário não é vendedor, redirecionando para home");
           router.push("/home");
         }
       } else {
