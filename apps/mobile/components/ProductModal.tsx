@@ -75,6 +75,9 @@ export const ProductModal: React.FC<ProductModalProps> = ({
   const [selectedColor, setSelectedColor] = useState<string>('');
   const [selectedQuantity, setSelectedQuantity] = useState(1);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [imageDimensions, setImageDimensions] = useState<{width: number, height: number} | null>(null);
+  const [showFullImage, setShowFullImage] = useState(false); // Toggle para imagem completa vs crop
+  const [showModeIndicator, setShowModeIndicator] = useState(false); // Indicador de modo ativo
   const [expandedSections, setExpandedSections] = useState<{[key: string]: boolean}>({
     quality: false,
     description: false,
@@ -102,6 +105,78 @@ export const ProductModal: React.FC<ProductModalProps> = ({
   const reviews = useMemo(() => {
     return product?.reviews || [];
   }, [product?.reviews]);
+
+  // Função para calcular o melhor modo de redimensionamento
+  const getOptimalResizeMode = (imageWidth: number, imageHeight: number, containerWidth: number, containerHeight: number) => {
+    const imageAspectRatio = imageWidth / imageHeight;
+    const containerAspectRatio = containerWidth / containerHeight;
+    
+    // Se as proporções são muito diferentes (diferença > 30%), use 'contain' para evitar cortes excessivos
+    const aspectRatioDifference = Math.abs(imageAspectRatio - containerAspectRatio) / Math.max(imageAspectRatio, containerAspectRatio);
+    
+    if (aspectRatioDifference > 0.3) {
+      return 'contain';
+    }
+    
+    // Para proporções similares, use 'cover' para preencher o espaço sem barras
+    return 'cover';
+  };
+
+  // Função para lidar com o carregamento da imagem
+  const handleImageLoad = (event: any) => {
+    const { width, height } = event.nativeEvent.source;
+    setImageDimensions({ width, height });
+  };
+
+  // Função para determinar o melhor estilo baseado no toggle
+  const getImageStyle = () => {
+    if (showFullImage) {
+      // Modo imagem completa - sem cortes, pode ter barras
+      return {
+        width: '100%',
+        height: '100%',
+        resizeMode: 'contain' as const,
+        backgroundColor: '#f9fafb',
+      };
+    } else {
+      // Modo crop inteligente - preenche espaço, pode cortar
+      if (!imageDimensions) return {
+        width: '100%',
+        height: '100%',
+        resizeMode: 'cover' as const,
+      };
+      
+      const { width, height } = imageDimensions;
+      const imageAspectRatio = width / height;
+      
+      // Para imagens muito verticais (roupas), usar cover com foco no centro
+      if (imageAspectRatio < 0.8) {
+        return {
+          width: '100%',
+          height: '100%',
+          resizeMode: 'cover' as const,
+          alignSelf: 'center' as const,
+        };
+      }
+      
+      // Para imagens muito horizontais, usar cover com foco no centro
+      if (imageAspectRatio > 1.3) {
+        return {
+          width: '100%',
+          height: '100%',
+          resizeMode: 'cover' as const,
+          alignSelf: 'center' as const,
+        };
+      }
+      
+      // Para proporções normais, usar cover padrão
+      return {
+        width: '100%',
+        height: '100%',
+        resizeMode: 'cover' as const,
+      };
+    }
+  };
 
   // Função para adicionar ao carrinho
   const handleAddToCart = async () => {
@@ -228,17 +303,14 @@ export const ProductModal: React.FC<ProductModalProps> = ({
             }}
           >
             {productImages && productImages.length > 0 ? (
-              <View className="w-full h-full">
+              <View className="w-full h-full overflow-hidden bg-gray-50">
                 <Image
-                  source={{ uri: productImages[0]?.image }}
-                  className="w-full h-full"
-                  resizeMode="cover"
+                  source={{ uri: productImages[currentImageIndex]?.image }}
+                  style={getImageStyle()}
                   onError={(error) => {
                     // Erro ao carregar imagem
                   }}
-                  onLoad={() => {
-                    // Imagem carregada com sucesso
-                  }}
+                  onLoad={handleImageLoad}
                 />
               </View>
             ) : (
@@ -252,16 +324,52 @@ export const ProductModal: React.FC<ProductModalProps> = ({
             )}
           </View>
 
-          {/* Indicadores de imagem */}
+          {/* Navegação entre imagens */}
           {productImages.length > 1 && (
-            <View className="absolute bottom-4 left-0 right-0 flex-row justify-center">
-              {productImages.map((_, index) => (
-                <View
-                  key={index}
-                  className={index === currentImageIndex ? 'w-2 h-2 rounded-full mx-1 bg-white' : 'w-2 h-2 rounded-full mx-1 bg-white/50'}
+            <>
+              {/* Botão anterior */}
+              <TouchableOpacity
+                onPress={() => setCurrentImageIndex(prev => prev > 0 ? prev - 1 : productImages.length - 1)}
+                className="absolute left-4 top-1/2 -translate-y-1/2 bg-black/50 rounded-full items-center justify-center"
+                style={{
+                  width: isSmallScreen ? 36 : 40,
+                  height: isSmallScreen ? 36 : 40,
+                }}
+              >
+                <Ionicons 
+                  name="chevron-back" 
+                  size={isSmallScreen ? 20 : 24} 
+                  color="white" 
                 />
-              ))}
-            </View>
+              </TouchableOpacity>
+
+              {/* Botão próximo */}
+              <TouchableOpacity
+                onPress={() => setCurrentImageIndex(prev => prev < productImages.length - 1 ? prev + 1 : 0)}
+                className="absolute right-4 top-1/2 -translate-y-1/2 bg-black/50 rounded-full items-center justify-center"
+                style={{
+                  width: isSmallScreen ? 36 : 40,
+                  height: isSmallScreen ? 36 : 40,
+                }}
+              >
+                <Ionicons 
+                  name="chevron-forward" 
+                  size={isSmallScreen ? 20 : 24} 
+                  color="white" 
+                />
+              </TouchableOpacity>
+
+              {/* Indicadores de imagem */}
+              <View className="absolute bottom-4 left-0 right-0 flex-row justify-center">
+                {productImages.map((_, index) => (
+                  <TouchableOpacity
+                    key={index}
+                    onPress={() => setCurrentImageIndex(index)}
+                    className={index === currentImageIndex ? 'w-2 h-2 rounded-full mx-1 bg-white' : 'w-2 h-2 rounded-full mx-1 bg-white/50'}
+                  />
+                ))}
+              </View>
+            </>
           )}
 
           {/* Botão de fechar */}
@@ -297,6 +405,36 @@ export const ProductModal: React.FC<ProductModalProps> = ({
             />
           </TouchableOpacity>
 
+          {/* Botão toggle para alternar entre imagem completa e crop */}
+          <TouchableOpacity
+            onPress={() => {
+              setShowFullImage(!showFullImage);
+              setShowModeIndicator(true);
+              setTimeout(() => setShowModeIndicator(false), 2000);
+            }}
+            className="absolute top-4 bg-black/50 rounded-full items-center justify-center"
+            style={{
+              width: isSmallScreen ? 36 : 40,
+              height: isSmallScreen ? 36 : 40,
+              right: isSmallScreen ? 88 : 104,
+            }}
+          >
+            <Ionicons
+              name={showFullImage ? "scan" : "crop"}
+              size={isSmallScreen ? 16 : 20}
+              color="white"
+            />
+          </TouchableOpacity>
+
+
+          {/* Indicador de modo ativo */}
+          {showModeIndicator && (
+            <View className="absolute top-16 left-1/2 -translate-x-1/2 bg-black/70 rounded-lg px-3 py-2">
+              <SafeText className="text-white text-sm font-medium">
+                {showFullImage ? 'Imagem Completa' : 'Crop Inteligente'}
+              </SafeText>
+            </View>
+          )}
 
           {/* HIERARQUIA DE TAGS NO MODAL */}
           
