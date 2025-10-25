@@ -116,29 +116,38 @@ export const useAnalytics = () => {
             throw new Error("seller_id é obrigatório para clientes");
           }
           
-          // CORREÇÃO: Verificar se seller_id existe na tabela users
-          // Usar try-catch para capturar erros de RLS e outros problemas
+          // CORREÇÃO: Converter seller_profiles.id para auth.users.id
           try {
-            const { data: sellerExists, error: sellerError } = await supabase
-              .from("users")
-              .select("id, user_type")
+            // Primeiro, verificar se é um seller_profile.id
+            const { data: sellerProfile, error: profileError } = await supabase
+              .from("seller_profiles")
+              .select("user_id")
               .eq("id", eventData.seller_id)
               .single();
               
-            if (sellerError) {
-              console.warn(`⚠️ Erro ao verificar seller ID ${eventData.seller_id}:`, sellerError.message);
-              // Não falhar o tracking, apenas logar o warning
-              sellerIdForAnalytics = eventData.seller_id;
-            } else if (!sellerExists) {
-              console.warn(`⚠️ Seller ID ${eventData.seller_id} não existe na tabela users`);
-              // Não falhar o tracking, apenas logar o warning
-              sellerIdForAnalytics = eventData.seller_id;
-            } else if (sellerExists.user_type !== 'SELLER') {
-              console.warn(`⚠️ Seller ID ${eventData.seller_id} não é um vendedor (tipo: ${sellerExists.user_type})`);
-              // Não falhar o tracking, apenas logar o warning
-              sellerIdForAnalytics = eventData.seller_id;
+            if (profileError || !sellerProfile) {
+              // Se não for seller_profile.id, verificar se é auth.users.id diretamente
+              const { data: sellerExists, error: sellerError } = await supabase
+                .from("users")
+                .select("id, user_type")
+                .eq("id", eventData.seller_id)
+                .single();
+                
+              if (sellerError || !sellerExists) {
+                console.warn(`⚠️ Seller ID ${eventData.seller_id} não encontrado em seller_profiles nem users`);
+                // Não falhar o tracking, apenas logar o warning
+                sellerIdForAnalytics = eventData.seller_id;
+              } else if (sellerExists.user_type !== 'SELLER') {
+                console.warn(`⚠️ Seller ID ${eventData.seller_id} não é um vendedor (tipo: ${sellerExists.user_type})`);
+                // Não falhar o tracking, apenas logar o warning
+                sellerIdForAnalytics = eventData.seller_id;
+              } else {
+                sellerIdForAnalytics = eventData.seller_id;
+              }
             } else {
-              sellerIdForAnalytics = eventData.seller_id;
+              // É seller_profile.id, usar o user_id correspondente
+              sellerIdForAnalytics = sellerProfile.user_id;
+              console.log(`✅ Convertido seller_profile.id ${eventData.seller_id} para user.id ${sellerProfile.user_id}`);
             }
           } catch (error) {
             console.warn(`⚠️ Erro inesperado ao verificar seller ID ${eventData.seller_id}:`, error);
@@ -177,7 +186,8 @@ export const useAnalytics = () => {
               // Não falhar, apenas logar o warning
             } else {
               // Comparar com o seller_id do evento (que é auth.users.id)
-              if (sellerProfile.id !== eventData.seller_id) {
+              // sellerProfile.user_id é auth.users.id, eventData.seller_id também é auth.users.id após conversão
+              if (sellerProfile.user_id !== sellerIdForAnalytics) {
                 console.warn("⚠️ Produto não pertence ao vendedor especificado, continuando sem validação");
                 // Não falhar, apenas logar o warning
               }
@@ -236,16 +246,23 @@ export const useAnalytics = () => {
           console.log("✅ Evento de analytics rastreado:", data.id);
         }
         
-        // ✅ INVALIDAÇÃO AUTOMÁTICA: Invalidar cache de analytics quando novo evento é rastreado
-        queryClient.invalidateQueries({
-          queryKey: ["seller", "analytics"]
-        });
-        queryClient.invalidateQueries({
-          queryKey: ["seller", "analytics-pro"]
-        });
-        
-        if (__DEV__) {
-          console.log("🔄 Cache de analytics invalidado automaticamente");
+        // ✅ INVALIDAÇÃO INTELIGENTE: Invalidar cache apenas se necessário
+        // Só invalidar se o evento for de um vendedor visualizando seus próprios dados
+        if (profile.user_type === 'SELLER') {
+          queryClient.invalidateQueries({
+            queryKey: ["seller", "analytics"]
+          });
+          queryClient.invalidateQueries({
+            queryKey: ["seller", "analytics-pro"]
+          });
+          
+          if (__DEV__) {
+            console.log("🔄 Cache de analytics invalidado automaticamente (vendedor próprio)");
+          }
+        } else {
+          if (__DEV__) {
+            console.log("⏭️ Cache não invalidado (cliente visualizando produto)");
+          }
         }
         
         return {
