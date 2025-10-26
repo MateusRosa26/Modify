@@ -16,6 +16,7 @@ interface CartItem {
   name: string; // Adicionado para analytics
   sizeId?: string;
   colorId?: string;
+  inventoryId?: string; // ✅ Novo campo para variant_id
   quantity: number;
   price: number;
   isAvailable: boolean;
@@ -196,39 +197,67 @@ export function useCheckout(): UseCheckoutReturn {
 
         console.log('🔒 Reserving item:', {
           productId: item.productId,
+          inventoryId: item.inventoryId,
           sizeId: item.sizeId,
           colorId: item.colorId,
           quantity: item.quantity,
           clientRequestId
         });
 
-        const { data, error: reserveError } = await supabase
-          .rpc('reserve_inventory', {
-            client_request_id: clientRequestId,
-            color_id: item.colorId || null,
-            expires_in_minutes: 15,
-            product_id: item.productId,
-            quantity: item.quantity,
-            size_id: item.sizeId || null,
-            user_id: userId
-          });
+        // ✅ NOVA ABORDAGEM: Usar inventory_id quando disponível
+        let reservationResult;
+        
+        if (item.inventoryId) {
+          // Usar nova função com inventory_id (mais eficiente)
+          console.log('✅ Using inventory_id for reservation:', item.inventoryId);
+          const { data, error: reserveError } = await supabase
+            .rpc('reserve_inventory_v2', {
+              inventory_id: item.inventoryId,
+              quantity: item.quantity,
+              user_id: userId,
+              client_request_id: clientRequestId,
+              expires_in_minutes: 15
+            });
 
-        if (reserveError) {
-          console.error('❌ Reserve error:', reserveError);
-          throw reserveError;
+          if (reserveError) {
+            console.error('❌ Reserve error (v2):', reserveError);
+            throw reserveError;
+          }
+
+          reservationResult = data;
+        } else {
+          // Fallback para função antiga (compatibilidade)
+          console.log('⚠️ Using legacy reservation method');
+          const { data, error: reserveError } = await supabase
+            .rpc('reserve_inventory', {
+              client_request_id: clientRequestId,
+              color_id: item.colorId || null,
+              expires_in_minutes: 15,
+              product_id: item.productId,
+              quantity: item.quantity,
+              size_id: item.sizeId || null,
+              user_id: userId
+            });
+
+          if (reserveError) {
+            console.error('❌ Reserve error (legacy):', reserveError);
+            throw reserveError;
+          }
+
+          reservationResult = data;
         }
 
-        if (data?.success) {
-          console.log('✅ Item reserved successfully:', data);
+        if (reservationResult?.success) {
+          console.log('✅ Item reserved successfully:', reservationResult);
           reservations.push({
             cartItemId: item.id,
-            reservationId: data.reservationId,
-            expiresAt: data.expiresAt
+            reservationId: reservationResult.reservationId,
+            expiresAt: reservationResult.expiresAt
           });
         } else {
           // Tratar caso de falha sem erro de rede
-          console.warn('⚠️ Reservation failed:', data?.error);
-          throw new Error(data?.error || 'Falha ao reservar item');
+          console.warn('⚠️ Reservation failed:', reservationResult?.error);
+          throw new Error(reservationResult?.error || 'Falha ao reservar item');
         }
       }
 

@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import {
   Modal,
   View,
@@ -72,6 +72,30 @@ export const ProductModal: React.FC<ProductModalProps> = ({
   const { notification, showWarning, showSuccess, showError, hideNotification } = useNotification();
   const { inventory, isSizeAvailable, getAvailableQuantity } = useProductInventory(product?.id || '');
   
+  // ✅ DEBUG: Log inventory data
+  useEffect(() => {
+    if (inventory && inventory.length > 0) {
+      console.log('📦 ProductModal - Inventory loaded:', {
+        productId: product?.id,
+        productName: product?.name,
+        inventoryCount: inventory.length,
+        inventory: inventory.map(item => ({
+          id: item.id,
+          size: item.sizeName,
+          color: item.colorName,
+          available: item.availableQuantity
+        }))
+      });
+    } else {
+      console.log('⚠️ ProductModal - No inventory data:', {
+        productId: product?.id,
+        productName: product?.name,
+        inventoryLength: inventory?.length || 0,
+        inventory: inventory
+      });
+    }
+  }, [inventory, product?.id, product?.name]);
+  
   // Estados locais
   const [selectedSize, setSelectedSize] = useState<string>('');
   const [selectedColor, setSelectedColor] = useState<string>('');
@@ -90,6 +114,29 @@ export const ProductModal: React.FC<ProductModalProps> = ({
 
   // Verificar se produto está nos favoritos
   const isFavorited = isInWishlist(product?.id || '');
+
+  // ✅ CORREÇÃO: Resetar seleções quando o produto muda
+  useEffect(() => {
+    if (product?.id) {
+      console.log('🔄 Product changed, resetting selections:', {
+        productId: product.id,
+        productName: product.name,
+        previousSelectedSize: selectedSize,
+        previousSelectedColor: selectedColor
+      });
+      setSelectedSize('');
+      setSelectedColor('');
+      setSelectedQuantity(1);
+      setCurrentImageIndex(0);
+      setExpandedSections({
+        quality: false,
+        description: false,
+        care: false,
+        reviews: false,
+        sizeTable: false
+      });
+    }
+  }, [product?.id]);
 
   // Dados do produto
   const productImages = useMemo(() => {
@@ -119,40 +166,150 @@ export const ProductModal: React.FC<ProductModalProps> = ({
     return [];
   }, [product?.size_table]);
 
-  // Função para verificar se um tamanho está disponível
-  const isSizeAvailableForProduct = useCallback((sizeName: string): boolean => {
+  // ✅ NOVA FUNÇÃO: Verificar se uma combinação tamanho+cor existe no inventory
+  const isCombinationAvailable = useCallback((sizeName: string, colorName: string): boolean => {
     if (!inventory || inventory.length === 0) {
-      // Se não há dados de inventário, assumir que está disponível
+      console.log('⚠️ isCombinationAvailable: No inventory data, returning true');
       return true;
     }
 
-    // Verificar se há estoque disponível para este tamanho
+    // Verificar se existe a combinação exata no inventory
+    const hasCombo = inventory.some(item => 
+      item.sizeName === sizeName && 
+      item.colorName === colorName &&
+      item.isActive && 
+      item.availableQuantity > 0
+    );
+
+    console.log('🔍 isCombinationAvailable:', {
+      sizeName,
+      colorName,
+      hasCombo,
+      inventory: inventory.map(item => ({
+        size: item.sizeName,
+        color: item.colorName,
+        available: item.availableQuantity
+      }))
+    });
+
+    return hasCombo;
+  }, [inventory]);
+
+  // ✅ NOVA FUNÇÃO: Obter cores disponíveis para um tamanho específico
+  const getAvailableColorsForSize = useCallback((sizeName: string): string[] => {
+    if (!inventory || inventory.length === 0) {
+      return [];
+    }
+
+    const colors = inventory
+      .filter(item => 
+        item.sizeName === sizeName && 
+        item.isActive && 
+        item.availableQuantity > 0
+      )
+      .map(item => item.colorName)
+      .filter((color): color is string => color !== null && color !== undefined);
+
+    return [...new Set(colors)]; // Remove duplicatas
+  }, [inventory]);
+
+  // ✅ NOVA FUNÇÃO: Obter tamanhos disponíveis para uma cor específica
+  const getAvailableSizesForColor = useCallback((colorName: string): string[] => {
+    if (!inventory || inventory.length === 0) {
+      return [];
+    }
+
+    const sizes = inventory
+      .filter(item => 
+        item.colorName === colorName && 
+        item.isActive && 
+        item.availableQuantity > 0
+      )
+      .map(item => item.sizeName)
+      .filter((size): size is string => size !== null && size !== undefined);
+
+    return [...new Set(sizes)]; // Remove duplicatas
+  }, [inventory]);
+
+  // Função para verificar se um tamanho está disponível (NÃO restringir por cor)
+  const isSizeAvailableForProduct = useCallback((sizeName: string): boolean => {
+    if (!inventory || inventory.length === 0) {
+      console.log('⚠️ isSizeAvailableForProduct: No inventory data, returning true for', sizeName);
+      return true;
+    }
+
+    // ✅ TAMANHO NÃO RESTRINGE - sempre mostrar tamanhos que existem no inventory
     const hasStock = inventory.some(item => 
       item.sizeName === sizeName && 
       item.isActive && 
       item.availableQuantity > 0
     );
 
+    console.log('🔍 isSizeAvailableForProduct (no restriction):', {
+      sizeName,
+      hasStock,
+      matchingItems: inventory.filter(item => item.sizeName === sizeName)
+    });
+
     return hasStock;
   }, [inventory]);
 
-  // Função para obter a quantidade disponível de um tamanho
+  // ✅ NOVA FUNÇÃO: Verificar se uma cor está disponível (SIM restringir por tamanho)
+  const isColorAvailableForProduct = useCallback((colorName: string): boolean => {
+    if (!inventory || inventory.length === 0) {
+      console.log('⚠️ isColorAvailableForProduct: No inventory data, returning true for', colorName);
+      return true;
+    }
+
+    let result: boolean;
+
+    // Se há tamanho selecionado, verificar combinação
+    if (selectedSize) {
+      result = isCombinationAvailable(selectedSize, colorName);
+      console.log('🔍 isColorAvailableForProduct (with size):', {
+        colorName,
+        selectedSize,
+        result
+      });
+      return result;
+    }
+
+    // Se não há tamanho selecionado, verificar se a cor existe no inventory
+    const hasStock = inventory.some(item => 
+      item.colorName === colorName && 
+      item.isActive && 
+      item.availableQuantity > 0
+    );
+    
+    console.log('🔍 isColorAvailableForProduct (no size):', {
+      colorName,
+      hasStock,
+      matchingItems: inventory.filter(item => item.colorName === colorName)
+    });
+
+    return hasStock;
+  }, [inventory, selectedSize, isCombinationAvailable]);
+
+  // Função para obter a quantidade disponível de um tamanho (considerando cor selecionada)
   const getSizeAvailableQuantity = useCallback((sizeName: string): number => {
     if (!inventory || inventory.length === 0) {
       return 0;
     }
 
-    const sizeItems = inventory.filter(item => 
-      item.sizeName === sizeName && 
-      item.isActive
-    );
+    const sizeItems = inventory.filter(item => {
+      const sizeMatches = item.sizeName === sizeName;
+      const colorMatches = !selectedColor || item.colorName === selectedColor;
+      return sizeMatches && colorMatches && item.isActive;
+    });
 
     return sizeItems.reduce((total, item) => total + item.availableQuantity, 0);
-  }, [inventory]);
+  }, [inventory, selectedColor]);
 
   const seller = useMemo(() => {
     return product?.seller || {};
   }, [product?.seller]);
+
+  // ✅ REMOVIDO: useEffect de reset automático (agora está nos onPress)
 
   const reviews = useMemo(() => {
     return product?.reviews || [];
@@ -233,27 +390,49 @@ export const ProductModal: React.FC<ProductModalProps> = ({
   // Função para adicionar ao carrinho
   const handleAddToCart = async () => {
     if (product) {
+      console.log('🛒 handleAddToCart called:', {
+        productId: product.id,
+        productName: product.name,
+        selectedSize,
+        selectedColor,
+        selectedQuantity,
+        sizeTable: sizeTable?.length || 0,
+        colorVariants: product.color_variants?.length || 0
+      });
+      
       // Verificar se o produto tem tamanhos e se foi selecionado
       const hasSizes = sizeTable && sizeTable.length > 0;
       const hasColors = product.color_variants && product.color_variants.length > 0;
       
+      console.log('🔍 Validation checks:', {
+        hasSizes,
+        hasColors,
+        selectedSize,
+        selectedColor,
+        sizeTableLength: sizeTable?.length || 0,
+        colorVariantsLength: product.color_variants?.length || 0
+      });
+      
       if (hasSizes && !selectedSize) {
+        console.log('❌ Size validation failed: hasSizes=true, selectedSize=', selectedSize);
         showWarning('Selecione um tamanho para continuar');
         return;
       }
       
       if (hasSizes && selectedSize && !isSizeAvailableForProduct(selectedSize)) {
+        console.log('❌ Size availability check failed:', selectedSize);
         showWarning('Este tamanho não está disponível no momento');
         return;
       }
       
       if (hasColors && !selectedColor) {
+        console.log('❌ Color validation failed: hasColors=true, selectedColor=', selectedColor);
         showWarning('Selecione uma cor para continuar');
         return;
       }
       
       try {
-        await addItem({
+        const itemToAdd = {
           productId: product.id,
           name: product.name,
           price: product.sale_price || product.price,
@@ -261,7 +440,19 @@ export const ProductModal: React.FC<ProductModalProps> = ({
           color: selectedColor,
           quantity: selectedQuantity,
           image: productImages[0]?.image,
+        };
+        
+        console.log('📦 Calling addItem with:', itemToAdd);
+        console.log('📦 Item details:', {
+          hasSize: !!selectedSize,
+          hasColor: !!selectedColor,
+          sizeValue: selectedSize,
+          colorValue: selectedColor,
+          sizeType: typeof selectedSize,
+          colorType: typeof selectedColor
         });
+        
+        await addItem(itemToAdd);
         
         showSuccess('Produto adicionado ao carrinho!');
         
@@ -652,7 +843,22 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                       key={index}
                       onPress={() => {
                         if (isAvailable) {
-                          setSelectedSize(sizeName);
+                          // ✅ NOVA LÓGICA: Permitir desmarcar ou trocar tamanho
+                          if (selectedSize === sizeName) {
+                            // Desmarcar tamanho atual
+                            console.log('🔄 Desmarcando tamanho:', sizeName);
+                            setSelectedSize('');
+                            // ✅ RESETAR COR quando desmarcar tamanho
+                            if (selectedColor) {
+                              console.log('⚠️ Desmarcando tamanho, resetando cor:', selectedColor);
+                              setSelectedColor('');
+                            }
+                          } else {
+                            // Selecionar novo tamanho
+                            console.log('🔄 Selecionando tamanho:', sizeName, 'anterior:', selectedSize);
+                            setSelectedSize(sizeName);
+                            // ✅ NÃO resetar cor - manter seleção se for compatível
+                          }
                         }
                       }}
                       disabled={!isAvailable}
@@ -721,32 +927,63 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                   className="flex-row"
                   style={{ gap: isSmallScreen ? 12 : 16 }}
                 >
-                  {product.color_variants.map((color: any, index: number) => (
-                    <TouchableOpacity
-                      key={index}
-                      onPress={() => setSelectedColor(color.name)}
-                      className="items-center"
-                    >
-                      <View
-                        className={`rounded-full border-2 ${
-                          selectedColor === color.name
-                            ? 'border-blue-500'
-                            : 'border-gray-300'
-                        }`}
-                        style={{ 
-                          backgroundColor: color.hex,
-                          width: isSmallScreen ? 40 : 48,
-                          height: isSmallScreen ? 40 : 48,
+                  {product.color_variants.map((color: any, index: number) => {
+                    const isAvailable = isColorAvailableForProduct(color.name);
+                    
+                    return (
+                      <TouchableOpacity
+                        key={index}
+                        onPress={() => {
+                          if (isAvailable) {
+                            // ✅ NOVA LÓGICA: Permitir desmarcar cor (NÃO resetar tamanho)
+                            if (selectedColor === color.name) {
+                              // Desmarcar cor atual
+                              console.log('🔄 Desmarcando cor:', color.name);
+                              setSelectedColor('');
+                              // ✅ NÃO resetar tamanho - manter seleção
+                            } else {
+                              // Selecionar nova cor
+                              console.log('🔄 Selecionando cor:', color.name, 'anterior:', selectedColor);
+                              setSelectedColor(color.name);
+                              // ✅ NÃO resetar tamanho - cor não restringe tamanho
+                            }
+                          }
                         }}
-                      />
-                      <SafeText 
-                        className="text-gray-600 mt-1"
-                        style={{ fontSize: isSmallScreen ? 12 : 14 }}
+                        disabled={!isAvailable}
+                        className="items-center"
+                        style={{ opacity: isAvailable ? 1 : 0.4 }}
                       >
-                        {color.name || 'Cor'}
-                      </SafeText>
-                    </TouchableOpacity>
-                  ))}
+                        <View
+                          className={`rounded-full border-2 ${
+                            !isAvailable
+                              ? 'border-gray-300'
+                              : selectedColor === color.name
+                              ? 'border-blue-500'
+                              : 'border-gray-300'
+                          }`}
+                          style={{ 
+                            backgroundColor: color.hex,
+                            width: isSmallScreen ? 40 : 48,
+                            height: isSmallScreen ? 40 : 48,
+                          }}
+                        />
+                        <SafeText 
+                          className={`mt-1 ${!isAvailable ? 'text-gray-400' : 'text-gray-600'}`}
+                          style={{ fontSize: isSmallScreen ? 12 : 14 }}
+                        >
+                          {color.name || 'Cor'}
+                        </SafeText>
+                        {!isAvailable && (
+                          <SafeText 
+                            className="text-xs text-gray-400"
+                            style={{ fontSize: isSmallScreen ? 10 : 11 }}
+                          >
+                            Indisponível
+                          </SafeText>
+                        )}
+                      </TouchableOpacity>
+                    );
+                  })}
                 </View>
               </ScrollView>
             </View>

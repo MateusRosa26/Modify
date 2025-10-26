@@ -6,6 +6,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAnalyticsUnified } from './use-analytics-unified';
+import { generateSessionId } from './use-analytics-consent';
 
 interface CartItem {
   id: string;
@@ -20,6 +21,7 @@ interface CartItem {
   availabilityReason?: string;
   reservationId?: string;
   addedAt: string;
+  inventoryId?: string; // ✅ Novo campo para variant_id
 }
 
 interface UseCartReturn {
@@ -90,6 +92,7 @@ export function useCart(): UseCartReturn {
           total_price,
           selected_size,
           selected_color,
+          inventory_id,
           is_available,
           availability_reason,
           reservation_id,
@@ -129,7 +132,8 @@ export function useCart(): UseCartReturn {
           isAvailable: item.is_available,
           availabilityReason: item.availability_reason,
           reservationId: item.reservation_id,
-          addedAt: item.added_at
+          addedAt: item.added_at,
+          inventoryId: item.inventory_id // ✅ Novo campo
         };
       }) || [];
 
@@ -180,36 +184,87 @@ export function useCart(): UseCartReturn {
 
       console.log('✅ Frontend validations passed');
 
-      // Mapear nomes para IDs das tabelas
+      // ✅ CORREÇÃO: Buscar inventory_id com correspondência real de nomes
+      let inventoryId = null;
       let sizeId = null;
       let colorId = null;
 
-      if (item.size) {
-        // Buscar ID do tamanho pelo nome
-        const { data: sizeData } = await supabase
-          .from('product_inventory')
-          .select('size_table_id')
-          .eq('product_id', item.productId)
-          .eq('size_name', item.size)
-          .limit(1)
-          .single();
-        
-        sizeId = sizeData?.size_table_id;
-        console.log('🔍 Size mapping:', { sizeName: item.size, sizeId });
+      // Buscar o registro de inventory - os nomes já estão na tabela
+      const { data: inventoryData, error: inventoryError } = await supabase
+        .from('product_inventory')
+        .select(`
+          id,
+          size_table_id,
+          subcategory_size_table_id,
+          size_name,
+          standard_color_id,
+          seller_custom_color_id,
+          color_name,
+          available_quantity,
+          quantity
+        `)
+        .eq('product_id', item.productId)
+        .eq('is_active', true);
+
+      if (inventoryError) {
+        console.error('❌ Error fetching inventory:', inventoryError);
+        throw inventoryError;
       }
 
-      if (item.color) {
-        // Buscar ID da cor pelo nome
-        const { data: colorData } = await supabase
-          .from('product_inventory')
-          .select('standard_color_id, seller_custom_color_id')
-          .eq('product_id', item.productId)
-          .eq('color_name', item.color)
-          .limit(1)
-          .single();
+      console.log('🔍 Inventory data:', inventoryData);
+      console.log('🎯 Looking for:', { size: item.size, color: item.color });
+
+      // Encontrar o registro que corresponde ao size e color selecionados
+      const matchingInventory = inventoryData?.find(inv => {
+        // Verificar tamanho - usar campo direto da tabela (case-insensitive)
+        const sizeMatches = !item.size || 
+          (inv.size_name && inv.size_name.toLowerCase().trim() === item.size.toLowerCase().trim());
         
-        colorId = colorData?.standard_color_id || colorData?.seller_custom_color_id;
-        console.log('🔍 Color mapping:', { colorName: item.color, colorId });
+        // Verificar cor - usar campo direto da tabela (case-insensitive)
+        const colorMatches = !item.color || 
+          (inv.color_name && inv.color_name.toLowerCase().trim() === item.color.toLowerCase().trim());
+        
+        console.log('🔍 Checking inventory:', {
+          inventoryId: inv.id,
+          sizeName: inv.size_name,
+          colorName: inv.color_name,
+          sizeNameNormalized: inv.size_name?.toLowerCase().trim(),
+          colorNameNormalized: inv.color_name?.toLowerCase().trim(),
+          selectedSizeNormalized: item.size?.toLowerCase().trim(),
+          selectedColorNormalized: item.color?.toLowerCase().trim(),
+          sizeMatches,
+          colorMatches,
+          selectedSize: item.size,
+          selectedColor: item.color
+        });
+        
+        return sizeMatches && colorMatches;
+      });
+
+      if (matchingInventory) {
+        inventoryId = matchingInventory.id;
+        sizeId = matchingInventory.size_table_id || matchingInventory.subcategory_size_table_id;
+        colorId = matchingInventory.standard_color_id || matchingInventory.seller_custom_color_id;
+        
+        console.log('✅ Inventory found:', {
+          inventoryId,
+          sizeId,
+          colorId,
+          availableQuantity: matchingInventory.available_quantity,
+          matchedSize: matchingInventory.size_name,
+          matchedColor: matchingInventory.color_name
+        });
+      } else {
+        console.warn('⚠️ No matching inventory found for:', {
+          productId: item.productId,
+          size: item.size,
+          color: item.color,
+          availableInventories: inventoryData?.map(inv => ({
+            id: inv.id,
+            size: inv.size_name,
+            color: inv.color_name
+          }))
+        });
       }
 
       // Verificar disponibilidade
@@ -261,55 +316,50 @@ export function useCart(): UseCartReturn {
         console.log('✅ Found existing cart:', cart.id);
       }
 
-      // Adicionar item ao carrinho
-      console.log('🛒 Adding item to cart:', {
-        cart_id: cart.id,
+      // ✅ NOVA ABORDAGEM: Usar função add_to_cart corrigida
+      console.log('🛒 Adding item to cart using add_to_cart function:', {
         product_id: item.productId,
+        size_id: sizeId,
+        color_id: colorId,
         quantity: item.quantity,
-        unit_price: item.price,
-        total_price: item.price * item.quantity,
-        selected_size: item.size,
-        selected_color: item.color
+        user_id: user.id
       });
       
-      const { data: cartItem, error: addError } = await supabase
-        .from('cart_items')
-        .insert({
-          cart_id: cart.id,
-          product_id: item.productId,
-          quantity: item.quantity,
-          unit_price: item.price,
-          total_price: item.price * item.quantity,
-          selected_size: item.size,
-          selected_color: item.color,
-          is_available: availability?.isAvailable || false,
-          availability_reason: availability?.reason || 'Disponível',
-          added_at: new Date().toISOString(),
-          created_at: new Date().toISOString(),
-          updated_at: new Date().toISOString()
-        })
-        .select()
-        .single();
+      const { data: addResult, error: addError } = await supabase.rpc('add_to_cart', {
+        product_id: item.productId,
+        size_id: sizeId,
+        color_id: colorId,
+        quantity: item.quantity,
+        user_id: user.id,
+        client_request_id: generateSessionId()
+      });
 
       if (addError) {
         console.error('❌ Failed to add item to cart:', addError);
         throw addError;
       }
-      console.log('✅ Item added to cart:', cartItem.id);
+
+      if (!addResult.success) {
+        console.error('❌ Add to cart failed:', addResult.error);
+        throw new Error(addResult.error || 'Erro ao adicionar item ao carrinho');
+      }
+
+      console.log('✅ Item added to cart successfully:', addResult);
 
       // Atualizar estado local
       const newItem: CartItem = {
-        id: cartItem.id,
+        id: addResult.cartItemId,
         productId: item.productId,
         name: item.name,
         price: item.price,
         quantity: item.quantity,
-        size: item.size,
-        color: item.color,
+        size: addResult.sizeName || item.size,
+        color: addResult.colorName || item.color,
         image: item.image,
-        isAvailable: availability?.isAvailable || false,
-        availabilityReason: availability?.reason,
-        addedAt: cartItem.added_at
+        isAvailable: true, // A função já valida disponibilidade
+        availabilityReason: 'Disponível',
+        addedAt: new Date().toISOString(),
+        inventoryId: addResult.inventoryId // ✅ Novo campo
       };
 
       // Atualizar estado local imediatamente para UX responsiva

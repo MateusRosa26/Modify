@@ -56,8 +56,12 @@ export function useProductInventory(productId: string): UseProductInventoryRetur
 
   // Carregar estoque do produto
   const loadInventory = useCallback(async () => {
-    if (!productId) return;
+    if (!productId) {
+      console.log('⚠️ useProductInventory: No productId provided');
+      return;
+    }
 
+    console.log('🔄 useProductInventory: Loading inventory for productId:', productId);
     setIsLoading(true);
     setError(null);
 
@@ -76,41 +80,66 @@ export function useProductInventory(productId: string): UseProductInventoryRetur
           quantity,
           reserved_quantity,
           available_quantity,
-          is_active,
-          category_size_tables(name),
-          subcategory_size_tables(name),
-          standard_colors(name, display_name),
-          seller_custom_colors(name, display_name)
+          is_active
         `)
         .eq('product_id', productId)
         .eq('is_active', true)
         .order('size_name', { ascending: true })
         .order('color_name', { ascending: true });
 
-      if (fetchError) throw fetchError;
+      console.log('📊 useProductInventory: Raw query result:', {
+        productId,
+        dataLength: data?.length || 0,
+        data: data,
+        error: fetchError
+      });
 
-      const mappedInventory: ProductInventoryItem[] = data?.map(item => ({
-        id: item.id,
-        productId: item.product_id,
-        sizeId: item.size_table_id || item.subcategory_size_table_id,
-        colorId: item.standard_color_id || item.seller_custom_color_id,
-        sizeName: item.category_size_tables?.name || 
-                 item.subcategory_size_tables?.name || 
-                 item.size_name || 'N/A',
-        colorName: item.standard_colors?.display_name || 
-                  item.seller_custom_colors?.display_name ||
-                  item.standard_colors?.name ||
-                  item.seller_custom_colors?.name ||
-                  item.color_name || 'N/A',
-        quantity: item.quantity,
-        reservedQuantity: item.reserved_quantity,
-        availableQuantity: item.available_quantity,
-        isActive: item.is_active
-      })) || [];
+      if (fetchError) {
+        console.error('❌ useProductInventory: Query error:', fetchError);
+        throw fetchError;
+      }
+
+      const mappedInventory: ProductInventoryItem[] = data?.map(item => {
+        // ✅ CORREÇÃO: Usar campos diretos da tabela product_inventory
+        const sizeName = item.size_name || 'N/A';
+        const colorName = item.color_name || 'N/A';
+        
+        console.log('📦 Mapping inventory item:', {
+          id: item.id,
+          sizeName,
+          colorName,
+          availableQuantity: item.available_quantity
+        });
+        
+        return {
+          id: item.id,
+          productId: item.product_id,
+          sizeId: item.size_table_id || item.subcategory_size_table_id,
+          colorId: item.standard_color_id || item.seller_custom_color_id,
+          sizeName,
+          colorName,
+          quantity: item.quantity,
+          reservedQuantity: item.reserved_quantity,
+          availableQuantity: item.available_quantity,
+          isActive: item.is_active
+        };
+      }) || [];
+
+      console.log('✅ useProductInventory: Mapped inventory:', {
+        productId,
+        mappedCount: mappedInventory.length,
+        mappedInventory: mappedInventory.map(item => ({
+          id: item.id,
+          size: item.sizeName,
+          color: item.colorName,
+          available: item.availableQuantity
+        }))
+      });
 
       setInventory(mappedInventory);
 
     } catch (err) {
+      console.error('❌ useProductInventory: Error loading inventory:', err);
       setError(err instanceof Error ? err.message : 'Erro ao carregar estoque');
     } finally {
       setIsLoading(false);
