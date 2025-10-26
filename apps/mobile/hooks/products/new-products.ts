@@ -31,6 +31,8 @@ export function useNewProducts() {
       images: true,
       seller: true, // Para buscar subscription_plan
       quality: true,
+      sizeTable: true,
+      inventory: true,
     },
   };
 

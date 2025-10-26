@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import {
   Modal,
   View,
@@ -17,6 +17,7 @@ import { ExclusivityBadge } from './ExclusivityBadge';
 import { QualityBadge } from './QualityBadge';
 import { NotificationToast } from './NotificationToast';
 import { useNotification } from '../hooks/use-notification';
+import { useProductInventory } from '../hooks/inventory/use-product-inventory';
 
 // Helper à prova de bala para garantir que tudo seja JSX válido
 const SafeText = ({ children, ...props }: any) => {
@@ -69,12 +70,16 @@ export const ProductModal: React.FC<ProductModalProps> = ({
   const { isInWishlist, addItem: addToWishlist, removeItem: removeFromWishlist } = useWishlist();
   const { exclusivity } = useProductExclusivity(product?.id || '');
   const { notification, showWarning, showSuccess, showError, hideNotification } = useNotification();
+  const { inventory, isSizeAvailable, getAvailableQuantity } = useProductInventory(product?.id || '');
   
   // Estados locais
   const [selectedSize, setSelectedSize] = useState<string>('');
   const [selectedColor, setSelectedColor] = useState<string>('');
   const [selectedQuantity, setSelectedQuantity] = useState(1);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [imageDimensions, setImageDimensions] = useState<{width: number, height: number} | null>(null);
+  const [showFullImage, setShowFullImage] = useState(false); // Toggle para imagem completa vs crop
+  const [showModeIndicator, setShowModeIndicator] = useState(false); // Indicador de modo ativo
   const [expandedSections, setExpandedSections] = useState<{[key: string]: boolean}>({
     quality: false,
     description: false,
@@ -92,8 +97,58 @@ export const ProductModal: React.FC<ProductModalProps> = ({
   }, [product?.images]);
 
   const sizeTable = useMemo(() => {
-    return product?.size_table?.sizes || [];
-  }, [product?.size_table?.sizes]);
+    // Verificar diferentes estruturas possíveis de size_table
+    if (!product?.size_table) return [];
+    
+    // Se size_table.sizes é um array, usar diretamente
+    if (Array.isArray(product.size_table.sizes)) {
+      return product.size_table.sizes;
+    }
+    
+    // Se size_table é um objeto com propriedades de tamanhos
+    if (typeof product.size_table === 'object' && product.size_table !== null) {
+      // Verificar se tem propriedades que indicam tamanhos
+      const possibleSizeKeys = ['sizes', 'size_list', 'available_sizes', 'tamanhos'];
+      for (const key of possibleSizeKeys) {
+        if (Array.isArray(product.size_table[key])) {
+          return product.size_table[key];
+        }
+      }
+    }
+    
+    return [];
+  }, [product?.size_table]);
+
+  // Função para verificar se um tamanho está disponível
+  const isSizeAvailableForProduct = useCallback((sizeName: string): boolean => {
+    if (!inventory || inventory.length === 0) {
+      // Se não há dados de inventário, assumir que está disponível
+      return true;
+    }
+
+    // Verificar se há estoque disponível para este tamanho
+    const hasStock = inventory.some(item => 
+      item.sizeName === sizeName && 
+      item.isActive && 
+      item.availableQuantity > 0
+    );
+
+    return hasStock;
+  }, [inventory]);
+
+  // Função para obter a quantidade disponível de um tamanho
+  const getSizeAvailableQuantity = useCallback((sizeName: string): number => {
+    if (!inventory || inventory.length === 0) {
+      return 0;
+    }
+
+    const sizeItems = inventory.filter(item => 
+      item.sizeName === sizeName && 
+      item.isActive
+    );
+
+    return sizeItems.reduce((total, item) => total + item.availableQuantity, 0);
+  }, [inventory]);
 
   const seller = useMemo(() => {
     return product?.seller || {};
@@ -103,15 +158,92 @@ export const ProductModal: React.FC<ProductModalProps> = ({
     return product?.reviews || [];
   }, [product?.reviews]);
 
+  // Função para calcular o melhor modo de redimensionamento
+  const getOptimalResizeMode = (imageWidth: number, imageHeight: number, containerWidth: number, containerHeight: number) => {
+    const imageAspectRatio = imageWidth / imageHeight;
+    const containerAspectRatio = containerWidth / containerHeight;
+    
+    // Se as proporções são muito diferentes (diferença > 30%), use 'contain' para evitar cortes excessivos
+    const aspectRatioDifference = Math.abs(imageAspectRatio - containerAspectRatio) / Math.max(imageAspectRatio, containerAspectRatio);
+    
+    if (aspectRatioDifference > 0.3) {
+      return 'contain';
+    }
+    
+    // Para proporções similares, use 'cover' para preencher o espaço sem barras
+    return 'cover';
+  };
+
+  // Função para lidar com o carregamento da imagem
+  const handleImageLoad = (event: any) => {
+    const { width, height } = event.nativeEvent.source;
+    setImageDimensions({ width, height });
+  };
+
+  // Função para determinar o melhor estilo baseado no toggle
+  const getImageStyle = () => {
+    if (showFullImage) {
+      // Modo imagem completa - sem cortes, pode ter barras
+      return {
+        width: '100%' as const,
+        height: '100%' as const,
+        resizeMode: 'contain' as const,
+        backgroundColor: '#f9fafb',
+      };
+    } else {
+      // Modo crop inteligente - preenche espaço, pode cortar
+      if (!imageDimensions) return {
+        width: '100%' as const,
+        height: '100%' as const,
+        resizeMode: 'cover' as const,
+      };
+      
+      const { width, height } = imageDimensions;
+      const imageAspectRatio = width / height;
+      
+      // Para imagens muito verticais (roupas), usar cover com foco no centro
+      if (imageAspectRatio < 0.8) {
+        return {
+          width: '100%' as const,
+          height: '100%' as const,
+          resizeMode: 'cover' as const,
+          alignSelf: 'center' as const,
+        };
+      }
+      
+      // Para imagens muito horizontais, usar cover com foco no centro
+      if (imageAspectRatio > 1.3) {
+        return {
+          width: '100%' as const,
+          height: '100%' as const,
+          resizeMode: 'cover' as const,
+          alignSelf: 'center' as const,
+        };
+      }
+      
+      // Para proporções normais, usar cover padrão
+      return {
+        width: '100%' as const,
+        height: '100%' as const,
+        resizeMode: 'cover' as const,
+      };
+    }
+  };
+
   // Função para adicionar ao carrinho
   const handleAddToCart = async () => {
     if (product) {
       // Verificar se o produto tem tamanhos e se foi selecionado
-      const hasSizes = product.size_table && product.size_table.sizes && product.size_table.sizes.length > 0;
+      const hasSizes = sizeTable && sizeTable.length > 0;
       const hasColors = product.color_variants && product.color_variants.length > 0;
       
       if (hasSizes && !selectedSize) {
         showWarning('Selecione um tamanho para continuar');
+        return;
+      }
+      
+      if (hasSizes && selectedSize && !isSizeAvailableForProduct(selectedSize)) {
+        showWarning('Este tamanho não está disponível no momento');
         return;
       }
       
@@ -228,17 +360,14 @@ export const ProductModal: React.FC<ProductModalProps> = ({
             }}
           >
             {productImages && productImages.length > 0 ? (
-              <View className="w-full h-full">
+              <View className="w-full h-full overflow-hidden bg-gray-50">
                 <Image
-                  source={{ uri: productImages[0]?.image }}
-                  className="w-full h-full"
-                  resizeMode="cover"
+                  source={{ uri: productImages[currentImageIndex]?.image }}
+                  style={getImageStyle()}
                   onError={(error) => {
                     // Erro ao carregar imagem
                   }}
-                  onLoad={() => {
-                    // Imagem carregada com sucesso
-                  }}
+                  onLoad={handleImageLoad}
                 />
               </View>
             ) : (
@@ -252,16 +381,52 @@ export const ProductModal: React.FC<ProductModalProps> = ({
             )}
           </View>
 
-          {/* Indicadores de imagem */}
+          {/* Navegação entre imagens */}
           {productImages.length > 1 && (
-            <View className="absolute bottom-4 left-0 right-0 flex-row justify-center">
-              {productImages.map((_, index) => (
-                <View
-                  key={index}
-                  className={index === currentImageIndex ? 'w-2 h-2 rounded-full mx-1 bg-white' : 'w-2 h-2 rounded-full mx-1 bg-white/50'}
+            <>
+              {/* Botão anterior */}
+              <TouchableOpacity
+                onPress={() => setCurrentImageIndex(prev => prev > 0 ? prev - 1 : productImages.length - 1)}
+                className="absolute left-4 top-1/2 -translate-y-1/2 bg-black/50 rounded-full items-center justify-center"
+                style={{
+                  width: isSmallScreen ? 36 : 40,
+                  height: isSmallScreen ? 36 : 40,
+                }}
+              >
+                <Ionicons 
+                  name="chevron-back" 
+                  size={isSmallScreen ? 20 : 24} 
+                  color="white" 
                 />
-              ))}
-            </View>
+              </TouchableOpacity>
+
+              {/* Botão próximo */}
+              <TouchableOpacity
+                onPress={() => setCurrentImageIndex(prev => prev < productImages.length - 1 ? prev + 1 : 0)}
+                className="absolute right-4 top-1/2 -translate-y-1/2 bg-black/50 rounded-full items-center justify-center"
+                style={{
+                  width: isSmallScreen ? 36 : 40,
+                  height: isSmallScreen ? 36 : 40,
+                }}
+              >
+                <Ionicons 
+                  name="chevron-forward" 
+                  size={isSmallScreen ? 20 : 24} 
+                  color="white" 
+                />
+              </TouchableOpacity>
+
+              {/* Indicadores de imagem */}
+              <View className="absolute bottom-4 left-0 right-0 flex-row justify-center">
+                {productImages.map((_, index) => (
+                  <TouchableOpacity
+                    key={index}
+                    onPress={() => setCurrentImageIndex(index)}
+                    className={index === currentImageIndex ? 'w-2 h-2 rounded-full mx-1 bg-white' : 'w-2 h-2 rounded-full mx-1 bg-white/50'}
+                  />
+                ))}
+              </View>
+            </>
           )}
 
           {/* Botão de fechar */}
@@ -297,6 +462,36 @@ export const ProductModal: React.FC<ProductModalProps> = ({
             />
           </TouchableOpacity>
 
+          {/* Botão toggle para alternar entre imagem completa e crop */}
+          <TouchableOpacity
+            onPress={() => {
+              setShowFullImage(!showFullImage);
+              setShowModeIndicator(true);
+              setTimeout(() => setShowModeIndicator(false), 2000);
+            }}
+            className="absolute top-4 bg-black/50 rounded-full items-center justify-center"
+            style={{
+              width: isSmallScreen ? 36 : 40,
+              height: isSmallScreen ? 36 : 40,
+              right: isSmallScreen ? 88 : 104,
+            }}
+          >
+            <Ionicons
+              name={showFullImage ? "scan" : "crop"}
+              size={isSmallScreen ? 16 : 20}
+              color="white"
+            />
+          </TouchableOpacity>
+
+
+          {/* Indicador de modo ativo */}
+          {showModeIndicator && (
+            <View className="absolute top-16 left-1/2 -translate-x-1/2 bg-black/70 rounded-lg px-3 py-2">
+              <SafeText className="text-white text-sm font-medium">
+                {showFullImage ? 'Imagem Completa' : 'Crop Inteligente'}
+              </SafeText>
+            </View>
+          )}
 
           {/* HIERARQUIA DE TAGS NO MODAL */}
           
@@ -446,32 +641,65 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                 className="flex-row"
                 style={{ gap: isSmallScreen ? 6 : 8 }}
               >
-                {product.size_table && product.size_table.sizes && Array.isArray(product.size_table.sizes) && product.size_table.sizes.map((size: any, index: number) => (
-                  <TouchableOpacity
-                    key={index}
-                    onPress={() => setSelectedSize(size.size || size.tamanho)}
-                    className={`rounded-lg border ${
-                      selectedSize === (size.size || size.tamanho)
-                        ? 'border-blue-500 bg-blue-50'
-                        : 'border-gray-300 bg-white'
-                    }`}
-                    style={{
-                      paddingHorizontal: isSmallScreen ? 12 : 16,
-                      paddingVertical: isSmallScreen ? 8 : 10,
-                    }}
-                  >
-                    <SafeText
-                      className={`font-medium ${
-                        selectedSize === (size.size || size.tamanho)
-                          ? 'text-blue-600'
-                          : 'text-gray-700'
+                {sizeTable && sizeTable.length > 0 && sizeTable.map((size: any, index: number) => {
+                  // Extrair o nome do tamanho de diferentes estruturas possíveis
+                  const sizeName = size.size || size.tamanho || size.name || size.label || size;
+                  const isAvailable = isSizeAvailableForProduct(sizeName);
+                  const availableQuantity = getSizeAvailableQuantity(sizeName);
+                  
+                  return (
+                    <TouchableOpacity
+                      key={index}
+                      onPress={() => {
+                        if (isAvailable) {
+                          setSelectedSize(sizeName);
+                        }
+                      }}
+                      disabled={!isAvailable}
+                      className={`rounded-lg border ${
+                        !isAvailable
+                          ? 'border-gray-200 bg-gray-100'
+                          : selectedSize === sizeName
+                          ? 'border-blue-500 bg-blue-50'
+                          : 'border-gray-300 bg-white'
                       }`}
-                      style={{ fontSize: isSmallScreen ? 14 : 16 }}
+                      style={{
+                        paddingHorizontal: isSmallScreen ? 12 : 16,
+                        paddingVertical: isSmallScreen ? 8 : 10,
+                        opacity: isAvailable ? 1 : 0.5,
+                      }}
                     >
-                      {size.size || size.tamanho || 'P'}
-                    </SafeText>
-                  </TouchableOpacity>
-                ))}
+                      <SafeText
+                        className={`font-medium ${
+                          !isAvailable
+                            ? 'text-gray-400'
+                            : selectedSize === sizeName
+                            ? 'text-blue-600'
+                            : 'text-gray-700'
+                        }`}
+                        style={{ fontSize: isSmallScreen ? 14 : 16 }}
+                      >
+                        {sizeName}
+                      </SafeText>
+                      {!isAvailable && (
+                        <SafeText
+                          className="text-xs text-gray-400 mt-1"
+                          style={{ fontSize: isSmallScreen ? 10 : 12 }}
+                        >
+                          Esgotado
+                        </SafeText>
+                      )}
+                      {isAvailable && availableQuantity > 0 && availableQuantity <= 5 && (
+                        <SafeText
+                          className="text-xs text-orange-500 mt-1"
+                          style={{ fontSize: isSmallScreen ? 10 : 12 }}
+                        >
+                          {availableQuantity} restantes
+                        </SafeText>
+                      )}
+                    </TouchableOpacity>
+                  );
+                })}
               </View>
             </ScrollView>
           </View>
@@ -525,7 +753,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
           )}
 
           {/* Tabela de tamanhos simplificada */}
-          {product.size_table && product.size_table.sizes && Array.isArray(product.size_table.sizes) && product.size_table.sizes.length > 0 && (
+          {sizeTable && sizeTable.length > 0 && (
             <View 
               className="mb-4"
               style={{ marginBottom: isSmallScreen ? 12 : 16 }}
@@ -565,44 +793,57 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                         Medida
                       </SafeText>
                     </View>
-                    {product.size_table.sizes.map((size: any, index: number) => (
-                      <View 
-                        key={index}
-                        className="flex-1 border-l border-gray-200"
-                        style={{ 
-                          padding: isSmallScreen ? 8 : 12,
-                          minWidth: isSmallScreen ? 50 : 60,
-                        }}
-                      >
-                        <SafeText 
-                          className="font-semibold text-gray-900 text-center"
-                          style={{ fontSize: isSmallScreen ? 10 : 12 }}
+                    {sizeTable.map((size: any, index: number) => {
+                      const sizeName = size.size || size.tamanho || size.name || size.label || size;
+                      return (
+                        <View 
+                          key={index}
+                          className="flex-1 border-l border-gray-200"
+                          style={{ 
+                            padding: isSmallScreen ? 8 : 12,
+                            minWidth: isSmallScreen ? 50 : 60,
+                          }}
                         >
-                          {size.size || 'N/A'}
-                        </SafeText>
-                      </View>
-                    ))}
+                          <SafeText 
+                            className="font-semibold text-gray-900 text-center"
+                            style={{ fontSize: isSmallScreen ? 10 : 12 }}
+                          >
+                            {sizeName}
+                          </SafeText>
+                        </View>
+                      );
+                    })}
                   </View>
                   
                   {/* Linhas de medidas na vertical - baseado nos dados reais do produto */}
                   {(() => {
                     // Pegar as medidas que existem nos dados do produto
-                    const firstSize = product.size_table.sizes[0];
-                    if (!firstSize || !firstSize.measurements) return [];
+                    const firstSize = sizeTable[0];
+                    if (!firstSize) return [];
                     
-                    // Parsear a string de measurements
-                    const measurementsString = firstSize.measurements;
-                    const measureNames = [];
+                    // Verificar diferentes estruturas de measurements
+                    let measurements = null;
                     
-                    // Regex para extrair "Nome Medida-Meda cm"
-                    const measureRegex = /(\w+)\s+(\d+)-(\d+)cm/g;
-                    let match;
-                    
-                    while ((match = measureRegex.exec(measurementsString)) !== null) {
-                      measureNames.push(match[1].toLowerCase());
+                    if (firstSize.measurements) {
+                      if (typeof firstSize.measurements === 'string') {
+                        // Parsear string de measurements
+                        const measurementsString = firstSize.measurements;
+                        const measureNames = [];
+                        const measureRegex = /(\w+)\s+(\d+)-(\d+)cm/g;
+                        let match;
+                        
+                        while ((match = measureRegex.exec(measurementsString)) !== null) {
+                          measureNames.push(match[1].toLowerCase());
+                        }
+                        return measureNames;
+                      } else if (typeof firstSize.measurements === 'object') {
+                        // Se measurements é um objeto, usar as chaves
+                        return Object.keys(firstSize.measurements);
+                      }
                     }
                     
-                    return measureNames;
+                    // Fallback: usar medidas padrão se não houver dados específicos
+                    return ['bust', 'waist', 'hips', 'length'];
                   })().map((measure: string) => (
                     <View key={measure} className="flex-row border-b border-gray-200">
                       <View 
@@ -619,13 +860,26 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                           {measure.charAt(0).toUpperCase() + measure.slice(1)}
                         </SafeText>
                       </View>
-                      {product.size_table.sizes.map((size: any, index: number) => {
-                        // Parsear a string de measurements para extrair o valor da medida específica
-                        const measurementsString = size.measurements || '';
-                        const measureRegex = new RegExp(`${measure}\\s+(\\d+)-(\\d+)cm`, 'i');
-                        const match = measurementsString.match(measureRegex);
+                      {sizeTable.map((size: any, index: number) => {
+                        let measureValue = 'N/A';
                         
-                        const measureValue = match ? `${match[1]}-${match[2]}` : 'N/A';
+                        if (size.measurements) {
+                          if (typeof size.measurements === 'string') {
+                            // Parsear string de measurements
+                            const measurementsString = size.measurements;
+                            const measureRegex = new RegExp(`${measure}\\s+(\\d+)-(\\d+)cm`, 'i');
+                            const match = measurementsString.match(measureRegex);
+                            measureValue = match ? `${match[1]}-${match[2]}` : 'N/A';
+                          } else if (typeof size.measurements === 'object' && size.measurements[measure]) {
+                            // Se measurements é um objeto, usar o valor diretamente
+                            const measureData = size.measurements[measure];
+                            if (typeof measureData === 'object' && measureData.min && measureData.max) {
+                              measureValue = `${measureData.min}-${measureData.max}`;
+                            } else if (typeof measureData === 'string' || typeof measureData === 'number') {
+                              measureValue = String(measureData);
+                            }
+                          }
+                        }
                         
                         return (
                           <View 

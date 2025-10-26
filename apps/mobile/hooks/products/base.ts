@@ -298,6 +298,31 @@ export function useProductsBase(options: ProductsOptions = {}): ProductsResult {
             )`;
         }
 
+        if (config.include.sizeTable) {
+          selectFields += `,
+            size_table:size_chart_id(
+              id,
+              name,
+              sizes
+            )`;
+        }
+
+        if (config.include.inventory) {
+          selectFields += `,
+            inventory:product_inventory(
+              id,
+              size_name,
+              color_name,
+              quantity,
+              available_quantity,
+              is_active,
+              size_table_id,
+              subcategory_size_table_id,
+              standard_color_id,
+              seller_custom_color_id
+            )`;
+        }
+
         if (config.include.quality) {
           selectFields += `,
             quality:product_quality(

@@ -29,6 +29,9 @@ export function useRecommendedProducts() {
     include: {
       images: true,
       quality: true,
+      seller: true,
+      sizeTable: true,
+      inventory: true,
     },
   };
 

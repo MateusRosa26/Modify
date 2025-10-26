@@ -315,19 +315,10 @@ export default function SellerSignUp() {
         return;
       }
 
-      // Seller_profile é criado automaticamente pelo trigger
-      console.log("Seller_profile será criado automaticamente pelo trigger");
-
-      Alert.alert(
-        "Sucesso!", 
-        "Conta criada! Verifique seu e-mail para confirmar.",
-        [
-          {
-            text: "OK",
-            onPress: () => setCurrentStep(2)
-          }
-        ]
-      );
+      console.log("Usuário criado com sucesso! Verifique seu email para confirmar a conta.");
+      
+      // Avançar para próxima etapa
+      setCurrentStep(2);
     }
   };
 

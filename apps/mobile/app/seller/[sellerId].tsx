@@ -6,6 +6,7 @@ import { ProductCard } from '../../components/ProductCard';
 import { ProductModal } from '../../components/ProductModal';
 import { StoreFilters, StoreFilter } from '../../components/StoreFilters';
 import { CommentsCarousel } from '../../components/CommentsCarousel';
+import { ReportSellerButton } from '../../components/ReportSellerButton';
 import { usePublicSellerAdapter } from '../../hooks/use-public-seller-adapter';
 import { PublicSellerProduct } from '@modify/hooks/products';
 import { useWishlist } from '../../hooks/use-wishlist';
@@ -256,13 +257,13 @@ export default function SellerStoreScreen() {
   
   // Dimensões responsivas
   const heroHeight = screenHeight * 0.20; // 20% da altura da tela
-  const baseCardHeight = screenHeight * 0.25; // 25% da altura da tela (altura base)
-  const expandedCardHeight = screenHeight * 0.30; // 30% da altura da tela (quando expandido - mais conciso)
+  const baseCardHeight = screenHeight * 0.26; // 26% da altura da tela (altura base - mais reduzida)
+  const expandedCardHeight = screenHeight * 0.33; // 33% da altura da tela (quando expandido)
   const cardHeight = isDescriptionExpanded ? expandedCardHeight : baseCardHeight; // Altura dinâmica
   const cardStartPosition = heroHeight * 0.7; // Card começa aos 70% da foto
   
   // Distância responsiva dos filtros - sempre mantém a mesma distância do CARD
-  const spacingFromCard = screenHeight * 0.02; // Distância menor entre card e filtros
+  const spacingFromCard = screenHeight * 0.06; // Aumentar bastante a distância entre card e filtros
   
   // Posição do card no final (para calcular onde os filtros devem ficar)
   const cardEndPosition = cardStartPosition + cardHeight;
@@ -311,6 +312,7 @@ export default function SellerStoreScreen() {
               />
             </TouchableOpacity>
           </View>
+
           
                      {/* Card com informações da loja */}
            <View 
@@ -319,12 +321,20 @@ export default function SellerStoreScreen() {
                left: screenWidth * 0.04,
                right: screenWidth * 0.04,
                top: cardStartPosition,
-               height: cardHeight,
+               minHeight: cardHeight, // Usar minHeight em vez de height fixo
                paddingHorizontal: screenWidth * 0.05,
                paddingTop: screenHeight * 0.06,
-               paddingBottom: screenHeight * 0.025
+               paddingBottom: screenHeight * 0.012 // Reduzir ainda mais o padding inferior
              }}
            >
+           
+           {/* Botão de Denúncia - Canto superior direito do card */}
+           <View className="absolute top-4 right-4 z-50">
+             <ReportSellerButton
+               sellerId={sellerId!}
+               sellerName={seller?.brand_name || 'Loja'}
+             />
+           </View>
            
            {/* Avatar SOBREPOSTO NA FRENTE do card */}
            <View 
@@ -386,6 +396,11 @@ export default function SellerStoreScreen() {
             <View className="h-px bg-neutral-300 mx-4" style={{ marginBottom: screenHeight * 0.015 }} />
             
             {/* Tags */}
+            {(() => {
+              console.log("🏷️ Seller tags no render:", seller?.tags);
+              console.log("🏷️ Tags length:", seller?.tags?.length);
+              return null;
+            })()}
             {seller.tags && seller.tags.length > 0 && (
               <View 
                 className="flex-row flex-wrap justify-center"
@@ -408,18 +423,6 @@ export default function SellerStoreScreen() {
               </View>
             )}
             
-            {/* Tempo de Postagem */}
-            {seller.leadTimeDays && (
-              <View 
-                className="flex-row items-center justify-center"
-                style={{ marginBottom: screenHeight * 0.012 }}
-              >
-                <Ionicons name="time-outline" size={16} color="#6B7280" />
-                <Text className="text-text-secondary text-sm ml-1">
-                  Postagem em até {seller.leadTimeDays} dias
-                </Text>
-              </View>
-            )}
 
             {/* Linha separadora */}
             <View className="h-px bg-gray-200 mx-4 mb-3" />
@@ -427,10 +430,15 @@ export default function SellerStoreScreen() {
             {/* Descrição - DENTRO DO CARD BRANCO */}
             <View style={{ 
               paddingHorizontal: screenWidth * 0.02,
-              paddingBottom: screenHeight * 0.008, // Reduzido para card mais conciso
-              paddingTop: screenHeight * 0.005
+              paddingBottom: screenHeight * 0.003, // Reduzir ainda mais o padding inferior da descrição
+              paddingTop: screenHeight * 0.005,
+              flex: 1 // Permitir que o container se expanda
             }}>
-              <Text className="text-text-secondary text-center text-sm">
+              <Text 
+                className="text-text-secondary text-center text-sm"
+                numberOfLines={isDescriptionExpanded ? undefined : 2}
+                ellipsizeMode="tail"
+              >
                 {isDescriptionExpanded ? getDescriptionText() : getTruncatedText(getDescriptionText())}
                 {isDescriptionLong(getDescriptionText()) && (
                   <Text
@@ -525,6 +533,7 @@ export default function SellerStoreScreen() {
         onClose={handleCloseModal}
         onBuy={handleBuyProduct}
       />
+
     </View>
     </>
   );

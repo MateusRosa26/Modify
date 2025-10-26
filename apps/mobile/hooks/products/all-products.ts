@@ -61,6 +61,7 @@ export function useAllProducts(filters?: ProductFilters, onLoadingChange?: (load
       seller: true,
       sizeTable: true,
       images: true,
+      inventory: true,
     },
     onLoadingChange,
   };

@@ -110,9 +110,28 @@ export const useAnalyticsConsent = (): AnalyticsConsentState & AnalyticsConsentA
         // Gerar fingerprint anônimo (sem dados pessoais)
         const anonymousFingerprint = await generateAnonymousFingerprint();
         
+        // CORREÇÃO: Converter seller_profiles.id para auth.users.id antes de inserir
+        let sellerIdForAnalytics = eventData.seller_id;
+        
+        try {
+          // Verificar se é um seller_profile.id e converter para user_id
+          const { data: sellerProfile, error: profileError } = await supabase
+            .from("seller_profiles")
+            .select("user_id")
+            .eq("id", eventData.seller_id)
+            .single();
+            
+          if (!profileError && sellerProfile) {
+            sellerIdForAnalytics = sellerProfile.user_id;
+            console.log(`✅ [ANONIMO] Convertido seller_profile.id ${eventData.seller_id} para user.id ${sellerProfile.user_id}`);
+          }
+        } catch (error) {
+          console.warn(`⚠️ [ANONIMO] Erro ao converter seller ID ${eventData.seller_id}:`, error);
+        }
+
         // Coleta 100% anônima para conformidade legal
         const anonymousEventData = {
-          seller_id: eventData.seller_id, // ID do vendedor (não é pessoal)
+          seller_id: sellerIdForAnalytics, // ID do vendedor convertido (não é pessoal)
           event_type: eventData.event_type, // Tipo de evento (não é pessoal)
           product_id: eventData.product_id, // ID do produto (não é pessoal)
           // REMOVER dados pessoais do event_data
@@ -161,13 +180,29 @@ export const useAnalyticsConsent = (): AnalyticsConsentState & AnalyticsConsentA
 
       // Usuário não logado - rastrear com consentimento
       if (consent === true) {
+        // CORREÇÃO: Converter seller_profiles.id para auth.users.id antes de inserir
+        let sellerIdForAnalytics = eventData.seller_id;
+        
+        try {
+          // Verificar se é um seller_profile.id e converter para user_id
+          const { data: sellerProfile, error: profileError } = await supabase
+            .from("seller_profiles")
+            .select("user_id")
+            .eq("id", eventData.seller_id)
+            .single();
+            
+          if (!profileError && sellerProfile) {
+            sellerIdForAnalytics = sellerProfile.user_id;
+            console.log(`✅ [CONSENTIDO] Convertido seller_profile.id ${eventData.seller_id} para user.id ${sellerProfile.user_id}`);
+          }
+        } catch (error) {
+          console.warn(`⚠️ [CONSENTIDO] Erro ao converter seller ID ${eventData.seller_id}:`, error);
+        }
+
         // Dados com consentimento (máxima precisão)
         const ipAddress = await getIPAddress();
         const userAgent = typeof navigator !== 'undefined' ? navigator.userAgent : 'React Native App';
         const deviceFingerprint = await getCurrentFingerprint(); // Fingerprint completo com consentimento
-        
-        // CORREÇÃO CRÍTICA: Converter seller_id de seller_profiles.id para users.id
-        const sellerIdForAnalytics = await convertSellerIdWithFallback(eventData.seller_id, eventData.seller_id);
         
         const result = await supabase.from('analytics_events').insert({
           ...eventData,
@@ -186,6 +221,8 @@ export const useAnalyticsConsent = (): AnalyticsConsentState & AnalyticsConsentA
         
         // CORREÇÃO CRÍTICA: Converter seller_id também para dados anônimos
         const sellerIdForAnalytics = await convertSellerIdWithFallback(eventData.seller_id, eventData.seller_id);
+        
+        // CORREÇÃO: Converter seller_profiles.id para auth.users.id antes de inserir
         
         const anonymousEventData = {
           seller_id: sellerIdForAnalytics, // Usar o ID convertido
