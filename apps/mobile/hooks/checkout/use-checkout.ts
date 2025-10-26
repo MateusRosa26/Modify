@@ -7,6 +7,7 @@ import { useState, useCallback } from 'react';
 import { supabase } from '../../lib/supabase';
 import { useAnalyticsUnified } from '../use-analytics-unified';
 import { useCartSync } from '../use-cart-sync';
+import { generateSessionId } from '../use-analytics-consent';
 
 interface CartItem {
   id: string;
@@ -191,7 +192,7 @@ export function useCheckout(): UseCheckoutReturn {
         if (!item.isAvailable) continue;
 
         // Gerar UUID único para idempotência
-        const clientRequestId = crypto.randomUUID();
+        const clientRequestId = generateSessionId();
 
         console.log('🔒 Reserving item:', {
           productId: item.productId,
@@ -203,13 +204,13 @@ export function useCheckout(): UseCheckoutReturn {
 
         const { data, error: reserveError } = await supabase
           .rpc('reserve_inventory', {
-            product_id: item.productId,
-            size_id: item.sizeId,
-            color_id: item.colorId,
-            quantity: item.quantity,
-            user_id: userId,
             client_request_id: clientRequestId,
-            expires_in_minutes: 15
+            color_id: item.colorId || null,
+            expires_in_minutes: 15,
+            product_id: item.productId,
+            quantity: item.quantity,
+            size_id: item.sizeId || null,
+            user_id: userId
           });
 
         if (reserveError) {
