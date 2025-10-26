@@ -1,5 +1,5 @@
-import { useAuthSupabase } from "./use-auth-supabase";
-import { supabase } from '../lib/supabase';
+import { useAuthSupabase } from "../use-auth-supabase";
+import { supabase } from '../../lib/supabase';
 import { Alert } from 'react-native';
 import * as Linking from 'expo-linking';
 

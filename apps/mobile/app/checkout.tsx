@@ -16,10 +16,13 @@ import { Ionicons } from "@expo/vector-icons";
 import { useAnalyticsUnified } from "../hooks/use-analytics-unified";
 import { supabase } from "../lib/supabase";
 import { useAuthSupabase } from "../hooks/use-auth-supabase";
+import { useMPCheckout } from "@/hooks/mercado-pago/use-mp-checkout";
+import { useCheckout } from "@/hooks/checkout/use-checkout";
 
 export default function CheckoutScreen() {
-  const { items, clearCart } = useCart();
-  const { trackOrderReview, trackSale } = useAnalyticsUnified();
+  const { items } = useCart();
+  const { createPreference } = useMPCheckout();
+  const { handleCheckout } = useCheckout();
   const { user } = useAuthSupabase();
   const [formData, setFormData] = useState({
     fullName: "",
@@ -35,7 +38,6 @@ export default function CheckoutScreen() {
     cardExpiry: "",
     cardCvv: "",
   });
-  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<'credit' | 'pix'>('credit');
   const router = useRouter();
 
   const subtotal = items.reduce(
@@ -68,69 +70,60 @@ export default function CheckoutScreen() {
   };
 
   const handleFinish = async () => {
-    if (!formData.fullName || !formData.email || !formData.address || !formData.city) {
-      Alert.alert("Campos obrigatórios", "Preencha todos os campos obrigatórios");
-      return;
-    }
+    // if (!formData.fullName || !formData.email || !formData.address || !formData.city) {
+    //   Alert.alert("Campos obrigatórios", "Preencha todos os campos obrigatórios");
+    //   return;
+    // }
 
     try {
-      console.log("🛒 Iniciando checkout com analytics...");
-      
-      // Track order review before finalizing
-      console.log("📋 Tracking order review...");
-      
-      // Buscar user_id do seller do primeiro item
-      const { data: product } = await supabase
-        .from('products')
-        .select('seller_id')
-        .eq('id', items[0].productId)
-        .single();
-      
-      if (!product?.seller_id) {
-        throw new Error("Produto não encontrado");
+      const { data: firstProduct, error: firstProductError } = await supabase
+      .from('products')
+      .select('seller_id')
+      .eq('id', items[0].productId)
+      .single();
+
+      if (firstProductError) {
+        console.error("❌ Erro ao buscar produto:", firstProductError);
+        return;
       }
-      
-      // Buscar user_id do seller_profile
-      const { data: sellerProfile } = await supabase
-        .from('seller_profiles')
-        .select('user_id')
-        .eq('id', product.seller_id)
-        .single();
-      
-      const sellerUserId = sellerProfile?.user_id || "unknown";
-      console.log("📋 Seller User ID:", sellerUserId);
-      
-      await trackOrderReview({
-        items: items.map(item => ({
-          id: item.id,
-          name: item.name,
-          price: item.price,
-          quantity: item.quantity
+      const sellerId = firstProduct?.seller_id;
+      console.log('sellerId:', sellerId)
+
+      const result = await handleCheckout({
+        cartItems: items.map(item => ({
+          ...item,
+          sellerId:sellerId,
         })),
-        total: total,
-        address: formData.address,
-        payment: selectedPaymentMethod
-      }, sellerUserId);
+        userId: user?.id,
+        paymentData: {
+          provider: 'mercado_pago',
+          amount: total,
+        }
+      });
 
-      console.log("✅ Order review tracked");
+      console.log('Checkout result:', result);
 
-      // Track sale for each item
-      console.log("💰 Tracking sales...");
-      for (const item of items) {
-        const orderId = `order_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+      if (result.success) {
+        console.log('✅ Checkout successful, orderId:', result.orderId);
+        Alert.alert("Pedido realizado com sucesso!", `Seu pedido foi criado com sucesso. ID: ${result.orderId}`);
+        // router.replace("/home");
+      } else {
+        console.error('❌ Checkout failed:', result.error);
         
-        await trackSale(orderId, item.price * item.quantity, sellerUserId, {
-          product_id: item.productId,
-          quantity: item.quantity,
-          unit_price: item.price,
-          user_id: user?.id // Adicionar user_id para analytics avançadas
-        });
-        console.log(`✅ Sale tracked for product ${item.productId} with seller ${sellerUserId}`);
+        // Tratamento específico para itens indisponíveis
+        if (result.unavailableItems && result.unavailableItems.length > 0) {
+          const unavailableItemsText = result.unavailableItems.map(item => 
+            `• ${item.productId}: ${item.reason}`
+          ).join('\n');
+          
+          Alert.alert(
+            "Itens Indisponíveis", 
+            `Os seguintes itens não estão mais disponíveis:\n\n${unavailableItemsText}\n\nPor favor, remova os itens indisponíveis e tente novamente.`
+          );
+        } else {
+          Alert.alert("Erro no Checkout", result.error || "Erro ao processar pedido. Tente novamente.");
+        }
       }
-
-      clearCart();
-      Alert.alert("Pedido realizado com sucesso!");
-      router.replace("/home");
     } catch (error) {
       console.error("❌ Erro no checkout:", error);
       Alert.alert("Erro", "Erro ao processar pedido. Tente novamente.");
@@ -310,7 +303,7 @@ export default function CheckoutScreen() {
         </View>
 
         {/* Payment Method */}
-        <View className="mx-6 mt-6">
+        {/* <View className="mx-6 mt-6">
           <Text className="text-xl font-bold text-text-primary mb-4">
             Forma de Pagamento
           </Text>
@@ -367,7 +360,6 @@ export default function CheckoutScreen() {
             </TouchableOpacity>
           </View>
 
-          {/* Credit Card Fields */}
           {selectedPaymentMethod === 'credit' && (
             <View className="mt-4 space-y-4">
               <TextInput
@@ -411,7 +403,7 @@ export default function CheckoutScreen() {
               </View>
             </View>
           )}
-        </View>
+        </View> */}
 
         {/* Finalize Button */}
         <View className="mx-6 mt-8 mb-8">
