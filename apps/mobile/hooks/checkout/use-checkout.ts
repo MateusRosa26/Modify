@@ -95,7 +95,6 @@ interface UseCheckoutReturn {
   error: string | null;
   
   // Operações de checkout
-  processCheckout: (cartItems: CartItem[], userId: string, paymentData?: PaymentData) => Promise<CheckoutResult>;
   validateCheckout: (cartItems: CartItem[]) => Promise<ValidationResult>;
   
   // Verificações de disponibilidade
@@ -108,7 +107,7 @@ interface UseCheckoutReturn {
   // Analytics integrados
   reviewOrder: (cartItems: CartItem[]) => Promise<void>;
   
-  // Função completa de checkout
+  // Função completa de checkout (recomendada)
   handleCheckout: (params: HandleCheckoutParams) => Promise<HandleCheckoutResult>;
 }
 
@@ -116,7 +115,7 @@ export function useCheckout(): UseCheckoutReturn {
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { trackOrderReview, trackSale } = useAnalyticsUnified();
-  const { syncCartAvailability, validateCartBeforeCheckout, checkCheckoutAvailability } = useCartSync();
+  const {validateCartBeforeCheckout, checkCheckoutAvailability } = useCartSync();
 
   // 🎯 ANALYTICS: Revisar pedido (ORDER_REVIEW)
   const reviewOrder = useCallback(async (cartItems: CartItem[]): Promise<void> => {
@@ -365,128 +364,41 @@ export function useCheckout(): UseCheckoutReturn {
     }
   }, []);
 
-  // Processar checkout completo
-  const processCheckout = useCallback(async (cartItems: CartItem[], userId: string, paymentData?: PaymentData): Promise<CheckoutResult> => {
-    setIsProcessing(true);
-    setError(null);
-
-    try {
-      // 1. Validar checkout
-      const validation = await validateCheckout(cartItems);
-      if (!validation.isValid) {
-        return {
-          success: false,
-          error: validation.errors.join(', '),
-          unavailableItems: validation.unavailableItems
-        };
-      }
-
-      // 2. Reservar itens
-      const reservation = await reserveCartItems(cartItems, userId);
-      if (!reservation.success) {
-        return {
-          success: false,
-          error: reservation.error || 'Erro ao reservar itens'
-        };
-      }
-
-      // 3. Criar pedido
-      const totalAmount = cartItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-      
-      const { data: order, error: orderError } = await supabase
-        .from('orders')
-        .insert({
-          user_id: userId,
-          total_amount: totalAmount,
-          status: 'pending',
-          created_at: new Date().toISOString(),
-          updated_at: new Date().toISOString()
-        })
-        .select()
-        .single();
-
-      if (orderError) throw orderError;
-
-      // 4. Criar itens do pedido
-      const orderItems = cartItems.map(item => ({
-        order_id: order.id,
-        product_id: item.productId,
-        size_id: item.sizeId,
-        color_id: item.colorId,
-        quantity: item.quantity,
-        unit_price: item.price,
-        total_price: item.price * item.quantity,
-        created_at: new Date().toISOString()
-      }));
-
-      const { error: orderItemsError } = await supabase
-        .from('order_items')
-        .insert(orderItems);
-
-      if (orderItemsError) throw orderItemsError;
-
-      // 5. Processar vendas de estoque
-      for (const item of cartItems) {
-        if (item.isAvailable) {
-          await supabase
-            .rpc('process_inventory_sale', {
-              product_id: item.productId,
-              size_id: item.sizeId,
-              color_id: item.colorId,
-              quantity: item.quantity,
-              order_id: order.id,
-              user_id: userId
-            });
-        }
-      }
-
-      // 6. 🎯 ANALYTICS: Tracking de vendas (SALE)
-      for (const item of cartItems) {
-        if (item.isAvailable) {
-          await trackSale(
-            order.id,
-            item.price * item.quantity,
-            item.sellerId,
-            {
-              product_id: item.productId,
-              quantity: item.quantity,
-              unit_price: item.price,
-              product_name: item.name,
-              size: item.sizeId,
-              color: item.colorId,
-              payment_method: paymentData?.provider || 'mercado_pago'
-            }
-          );
-        }
-      }
-
-      // 7. Limpar carrinho
-      await supabase
-        .from('cart_items')
-        .delete()
-        .eq('cart_id', (await supabase.from('carts').select('id').eq('user_id', userId).single()).data?.id);
-
-      console.log('Checkout completed successfully with analytics, order:', order.id);
-      return {
-        success: true,
-        orderId: order.id
-      };
-
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erro ao processar checkout';
-      setError(errorMessage);
-      return {
-        success: false,
-        error: errorMessage
-      };
-    } finally {
-      setIsProcessing(false);
-    }
-  }, [validateCheckout, reserveCartItems]);
 
   // 🚀 FUNÇÃO COMPLETA DE CHECKOUT
   const handleCheckout = useCallback(async (params: HandleCheckoutParams): Promise<HandleCheckoutResult> => {
     const { cartItems, userId, paymentData } = params;
+    
+    // Validações iniciais
+    if (!cartItems || cartItems.length === 0) {
+      return {
+        success: false,
+        error: 'Carrinho vazio'
+      };
+    }
+
+    if (!userId) {
+      return {
+        success: false,
+        error: 'Usuário não autenticado'
+      };
+    }
+
+    if (!paymentData) {
+      return {
+        success: false,
+        error: 'Dados de pagamento não fornecidos'
+      };
+    }
+
+    // Validar se todos os itens têm sellerId
+    const itemsWithoutSeller = cartItems.filter(item => !item.sellerId);
+    if (itemsWithoutSeller.length > 0) {
+      return {
+        success: false,
+        error: 'Alguns itens não possuem vendedor associado'
+      };
+    }
     
     setIsProcessing(true);
     setError(null);
@@ -494,31 +406,7 @@ export function useCheckout(): UseCheckoutReturn {
     try {
       console.log('🛒 Starting complete checkout process...');
 
-      // 1. 🔄 SINCRONIZAÇÃO AUTOMÁTICA: Sincronizar disponibilidade do carrinho
-      console.log('🔄 Step 1: Syncing cart availability...');
-      try {
-        const { data: cart } = await supabase
-          .from('carts')
-          .select('id')
-          .eq('user_id', userId)
-          .single();
-
-        if (cart) {
-          const syncResult = await syncCartAvailability(cart.id);
-          console.log('✅ Cart synced:', {
-            updatedItems: syncResult.updatedItems,
-            unavailableItems: syncResult.unavailableItems
-          });
-          
-          if (syncResult.unavailableItems > 0) {
-            console.log('⚠️ Some items became unavailable during sync');
-            // Não bloquear o checkout, apenas log
-          }
-        }
-      } catch (syncError) {
-        console.warn('⚠️ Cart sync failed (non-critical):', syncError);
-        // Não bloquear o checkout por erro de sincronização
-      }
+      
 
       // 2. 🎯 ANALYTICS: Revisar pedido
       console.log('📊 Step 2: Order review analytics...');
@@ -684,12 +572,11 @@ export function useCheckout(): UseCheckoutReturn {
     } finally {
       setIsProcessing(false);
     }
-  }, [reviewOrder, validateCheckout, checkCartAvailability, reserveCartItems, processPayment, trackSale, syncCartAvailability]);
+  }, [reviewOrder, validateCheckout, reserveCartItems, trackSale]);
 
   return {
     isProcessing,
     error,
-    processCheckout,
     validateCheckout,
     checkCartAvailability,
     reserveCartItems,

@@ -22,7 +22,7 @@ import { useCheckout } from "@/hooks/checkout/use-checkout";
 export default function CheckoutScreen() {
   const { items } = useCart();
   const { createPreference } = useMPCheckout();
-  const { handleCheckout } = useCheckout();
+  const { handleCheckout, isProcessing } = useCheckout();
   const { user } = useAuthSupabase();
   const [formData, setFormData] = useState({
     fullName: "",
@@ -92,9 +92,9 @@ export default function CheckoutScreen() {
       const result = await handleCheckout({
         cartItems: items.map(item => ({
           ...item,
-          sellerId:sellerId,
+          sellerId: sellerId,
         })),
-        userId: user?.id,
+        userId: user?.id || '',
         paymentData: {
           provider: 'mercado_pago',
           amount: total,
@@ -409,7 +409,12 @@ export default function CheckoutScreen() {
         <View className="mx-6 mt-8 mb-8">
           <TouchableOpacity
             onPress={handleFinish}
-            className="bg-brand-400 py-5 rounded-2xl shadow-lg"
+            disabled={isProcessing}
+            className={`py-5 rounded-2xl shadow-lg ${
+              isProcessing 
+                ? 'bg-gray-400' 
+                : 'bg-brand-400'
+            }`}
             style={{
               shadowColor: '#000',
               shadowOffset: { width: 0, height: 4 },
@@ -419,7 +424,10 @@ export default function CheckoutScreen() {
             }}
           >
             <Text className="text-cta-contrast text-center font-bold text-xl">
-              Finalizar Pedido - R$ {total.toFixed(2)}
+              {isProcessing 
+                ? 'Processando...' 
+                : `Finalizar Pedido - R$ ${total.toFixed(2)}`
+              }
             </Text>
           </TouchableOpacity>
         </View>
