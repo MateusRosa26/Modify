@@ -152,6 +152,34 @@ export function useCart(): UseCartReturn {
       if (!user) throw new Error('Usuário não autenticado');
       console.log('👤 User authenticated:', user.id);
 
+      // ✅ VALIDAÇÕES DE LIMITE NO FRONTEND
+      const MAX_TOTAL_ITEMS = 25; // Limite total de itens no carrinho
+      const MAX_ITEMS_PER_PRODUCT = 5; // Limite por produto
+
+      // Verificar limite total do carrinho
+      const currentTotalItems = getTotalItems();
+      if (currentTotalItems + item.quantity > MAX_TOTAL_ITEMS) {
+        throw new Error(`Limite de ${MAX_TOTAL_ITEMS} itens no carrinho atingido`);
+      }
+
+      // Verificar limite por produto (mesmo produto + tamanho + cor)
+      const existingItem = items.find(existingItem => 
+        existingItem.productId === item.productId &&
+        existingItem.size === item.size &&
+        existingItem.color === item.color
+      );
+
+      if (existingItem) {
+        const newTotalQuantity = existingItem.quantity + item.quantity;
+        if (newTotalQuantity > MAX_ITEMS_PER_PRODUCT) {
+          throw new Error(`Limite de ${MAX_ITEMS_PER_PRODUCT} unidades por produto atingido`);
+        }
+      } else if (item.quantity > MAX_ITEMS_PER_PRODUCT) {
+        throw new Error(`Limite de ${MAX_ITEMS_PER_PRODUCT} unidades por produto atingido`);
+      }
+
+      console.log('✅ Frontend validations passed');
+
       // Mapear nomes para IDs das tabelas
       let sizeId = null;
       let colorId = null;
@@ -344,6 +372,29 @@ export function useCart(): UseCartReturn {
         await removeItem(id, size, color);
         return;
       }
+
+      // ✅ VALIDAÇÕES DE LIMITE NO FRONTEND
+      const MAX_TOTAL_ITEMS = 25; // Limite total de itens no carrinho
+      const MAX_ITEMS_PER_PRODUCT = 5; // Limite por produto
+
+      const currentItem = items.find(item => item.id === id);
+      if (!currentItem) return;
+
+      // Calcular nova quantidade total do carrinho
+      const currentTotalItems = getTotalItems();
+      const quantityDifference = quantity - currentItem.quantity;
+      const newTotalItems = currentTotalItems + quantityDifference;
+
+      if (newTotalItems > MAX_TOTAL_ITEMS) {
+        throw new Error(`Limite de ${MAX_TOTAL_ITEMS} itens no carrinho atingido`);
+      }
+
+      // Verificar limite por produto
+      if (quantity > MAX_ITEMS_PER_PRODUCT) {
+        throw new Error(`Limite de ${MAX_ITEMS_PER_PRODUCT} unidades por produto atingido`);
+      }
+
+      console.log('✅ Frontend validations passed for updateQuantity');
 
       const { error: updateError } = await supabase
         .from('cart_items')

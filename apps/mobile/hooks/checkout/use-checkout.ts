@@ -190,6 +190,17 @@ export function useCheckout(): UseCheckoutReturn {
       for (const item of cartItems) {
         if (!item.isAvailable) continue;
 
+        // Gerar UUID único para idempotência
+        const clientRequestId = crypto.randomUUID();
+
+        console.log('🔒 Reserving item:', {
+          productId: item.productId,
+          sizeId: item.sizeId,
+          colorId: item.colorId,
+          quantity: item.quantity,
+          clientRequestId
+        });
+
         const { data, error: reserveError } = await supabase
           .rpc('reserve_inventory', {
             product_id: item.productId,
@@ -197,26 +208,41 @@ export function useCheckout(): UseCheckoutReturn {
             color_id: item.colorId,
             quantity: item.quantity,
             user_id: userId,
+            client_request_id: clientRequestId,
             expires_in_minutes: 15
           });
 
-        if (reserveError) throw reserveError;
+        if (reserveError) {
+          console.error('❌ Reserve error:', reserveError);
+          throw reserveError;
+        }
 
         if (data?.success) {
+          console.log('✅ Item reserved successfully:', data);
           reservations.push({
             cartItemId: item.id,
             reservationId: data.reservationId,
             expiresAt: data.expiresAt
           });
+        } else {
+          // Tratar caso de falha sem erro de rede
+          console.warn('⚠️ Reservation failed:', data?.error);
+          throw new Error(data?.error || 'Falha ao reservar item');
         }
       }
 
+      if (reservations.length === 0) {
+        throw new Error('Nenhum item foi reservado');
+      }
+
+      console.log('✅ All items reserved:', reservations.length);
       return {
         success: true,
         reservationId: reservations[0]?.reservationId,
         expiresAt: reservations[0]?.expiresAt
       };
     } catch (err) {
+      console.error('❌ Error in reserveCartItems:', err);
       return {
         success: false,
         error: err instanceof Error ? err.message : 'Erro ao reservar itens'
@@ -585,3 +611,4 @@ export function useCheckout(): UseCheckoutReturn {
     handleCheckout
   };
 }
+
