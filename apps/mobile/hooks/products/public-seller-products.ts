@@ -50,6 +50,7 @@ export function usePublicSellerProducts(sellerId: string) {
       category: true,
       sizeTable: true,
       images: true,
+      inventory: true,
     },
   };
 

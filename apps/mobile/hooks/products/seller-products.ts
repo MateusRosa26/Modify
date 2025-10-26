@@ -100,6 +100,23 @@ export function useSellerProducts() {
             id,
             name,
             slug
+          ),
+          size_table:size_chart_id(
+            id,
+            name,
+            sizes
+          ),
+          inventory:product_inventory(
+            id,
+            size_name,
+            color_name,
+            quantity,
+            available_quantity,
+            is_active,
+            size_table_id,
+            subcategory_size_table_id,
+            standard_color_id,
+            seller_custom_color_id
           )
         `)
         .eq('seller_id', sellerProfile.id)

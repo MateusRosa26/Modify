@@ -30,6 +30,8 @@ export function useTrendingProducts() {
       images: true,
       quality: true,
       seller: true,
+      sizeTable: true,
+      inventory: true,
     },
   };
 
