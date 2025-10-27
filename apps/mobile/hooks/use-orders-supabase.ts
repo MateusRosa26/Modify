@@ -82,7 +82,6 @@ export const useOrders = () => {
         .select(`
           id,
           order_number,
-          customer_id,
           seller_id,
           status,
           order_type,
@@ -190,7 +189,6 @@ export const useOrder = (orderId: string) => {
         .select(`
           id,
           order_number,
-          customer_id,
           seller_id,
           status,
           order_type,
