@@ -5,7 +5,7 @@ import { useAuthSupabase } from "./use-auth-supabase";
 export interface SellerOrder {
   id: string;
   order_number: string;
-  customer_id: string;
+  user_id: string;
   seller_id: string;
   status:
     | "PENDING_PAYMENT"
@@ -118,7 +118,7 @@ export function useSellerOrders() {
           `
           id,
           order_number,
-          customer_id,
+          user_id,
           seller_id,
           status,
           order_type,

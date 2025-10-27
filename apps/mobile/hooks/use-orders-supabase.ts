@@ -21,7 +21,7 @@ const STATUS_MAPPING = {
 const mapSupabaseOrderToMock = (supabaseOrder: any): Order => {
   return {
     id: supabaseOrder.id,
-    userId: supabaseOrder.customer_id,
+    userId: supabaseOrder.user_id,
     status: STATUS_MAPPING[supabaseOrder.status as keyof typeof STATUS_MAPPING] || 'pending',
     orderDate: supabaseOrder.order_date,
     totalAmount: supabaseOrder.total_amount,
@@ -55,7 +55,7 @@ const mapSupabaseOrderToMock = (supabaseOrder: any): Order => {
     },
     paymentMethod: {
       id: 'default',
-      userId: supabaseOrder.customer_id,
+      userId: supabaseOrder.user_id,
       type: supabaseOrder.payment_method || 'credit_card',
       isDefault: true
     },
@@ -153,7 +153,7 @@ export const useOrders = () => {
             bio
           )
         `)
-        .eq('customer_id', user.id)
+        .eq('user_id', user.id)
         .order('order_date', { ascending: false });
 
       if (error) {
@@ -262,7 +262,7 @@ export const useOrder = (orderId: string) => {
           )
         `)
         .eq('id', orderId)
-        .eq('customer_id', user.id)
+        .eq('user_id', user.id)
         .single();
 
       if (error) {
@@ -302,7 +302,7 @@ export const useCancelOrder = () => {
           updated_at: new Date().toISOString()
         })
         .eq('id', orderId)
-        .eq('customer_id', user.id);
+        .eq('user_id', user.id);
 
       if (error) {
         console.error('❌ Erro ao cancelar pedido:', error);

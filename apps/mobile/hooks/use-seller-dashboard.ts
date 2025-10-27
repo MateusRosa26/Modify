@@ -148,7 +148,7 @@ export const useSellerDashboard = () => {
             status,
             created_at,
             updated_at,
-            customer:users!customer_id (
+            customer:users!user_id (
               first_name,
               last_name
             ),

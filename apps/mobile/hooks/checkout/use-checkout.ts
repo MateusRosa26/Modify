@@ -425,6 +425,10 @@ export function useCheckout(): UseCheckoutReturn {
   const handleCheckout = useCallback(async (params: HandleCheckoutParams): Promise<HandleCheckoutResult> => {
     const { cartItems, userId, paymentData } = params;
     
+    // Obter sellerId do primeiro item do carrinho
+    const sellerId = cartItems[0]?.sellerId;
+    console.log('🔍 Debug sellerId:', { sellerId, cartItems: cartItems.map(item => ({ id: item.id, sellerId: item.sellerId })) });
+    
     // Validações iniciais
     if (!cartItems || cartItems.length === 0) {
       return {
@@ -444,6 +448,13 @@ export function useCheckout(): UseCheckoutReturn {
       return {
         success: false,
         error: 'Dados de pagamento não fornecidos'
+      };
+    }
+
+    if (!sellerId) {
+      return {
+        success: false,
+        error: 'Produto sem vendedor associado'
       };
     }
 
@@ -498,16 +509,78 @@ export function useCheckout(): UseCheckoutReturn {
 
       // 5. Criar pedido no banco de dados
       console.log('📝 Step 6: Creating order in database...');
-      const totalAmount = cartItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+      
+      // Calcular subtotal e desconto total
+      let subtotalOriginal = 0;
+      let subtotalFinal = 0;
+      
+      // Buscar informações de preço dos produtos
+      const productIds = [...new Set(cartItems.map(item => item.productId))];
+      const { data: products, error: productsError } = await supabase
+        .from('products')
+        .select('id, price, sale_price')
+        .in('id', productIds);
+      
+      if (productsError) {
+        console.error('❌ Error fetching products:', productsError);
+        return {
+          success: false,
+          error: 'Failed to fetch product information'
+        };
+      }
+      
+      // Criar mapa de produtos para acesso rápido
+      const productMap = new Map(products?.map(p => [p.id, p]) || []);
+      
+      // Calcular subtotais
+      cartItems.forEach(item => {
+        const product = productMap.get(item.productId);
+        if (product) {
+          const originalPrice = Number(product.price) || 0;
+          const salePrice = product.sale_price && Number(product.sale_price) > 0 
+            ? Number(product.sale_price) 
+            : null;
+          
+          const finalPrice = salePrice || originalPrice;
+          
+          subtotalOriginal += originalPrice * item.quantity;
+          subtotalFinal += finalPrice * item.quantity;
+        } else {
+          // Fallback: usar preço do carrinho
+          subtotalFinal += item.price * item.quantity;
+          subtotalOriginal += item.price * item.quantity;
+        }
+      });
+      
+      // Calcular desconto total (diferença entre original e final)
+      const totalDiscount = subtotalOriginal - subtotalFinal;
+      
+      // Calcular valores do pedido
+      const shippingCost = 0;  // Placeholder para frete futuro
+      const taxAmount = 0;     // Impostos já incluídos no preço
+      const totalAmount = subtotalFinal + shippingCost;
+      
+      console.log('💰 Order calculation:', {
+        subtotalOriginal: subtotalOriginal.toFixed(2),
+        subtotalFinal: subtotalFinal.toFixed(2),
+        totalDiscount: totalDiscount.toFixed(2),
+        shippingCost: shippingCost.toFixed(2),
+        totalAmount: totalAmount.toFixed(2)
+      });
       
       const { data: order, error: orderError } = await supabase
         .from('orders')
         .insert({
           user_id: userId,
+          seller_id: sellerId,
+          subtotal: subtotalFinal,
+          shipping_cost: shippingCost,
+          tax_amount: taxAmount,
+          discount_amount: totalDiscount,
           total_amount: totalAmount,
           status: 'PENDING_PAYMENT',
           payment_status: 'PENDING',
-          payment_method: 'mercado_pago',
+          payment_method: 'MERCADO_PAGO',
           created_at: new Date().toISOString(),
           updated_at: new Date().toISOString()
         })
