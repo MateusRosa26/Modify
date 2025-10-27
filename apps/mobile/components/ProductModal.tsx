@@ -72,6 +72,25 @@ export const ProductModal: React.FC<ProductModalProps> = ({
   const { notification, showWarning, showSuccess, showError, hideNotification } = useNotification();
   const { inventory, isSizeAvailable, getAvailableQuantity } = useProductInventory(product?.id || '');
   
+  // ✅ DEBUG: Log quality data
+  useEffect(() => {
+    if (product?.quality) {
+      console.log('🔍 ProductModal - Quality data (FULL):', JSON.stringify({
+        productId: product?.id,
+        productName: product?.name,
+        qualityObject: product.quality,
+        hasFinishing: !!product.quality.finishing,
+        hasPerformance: !!product.quality.performance,
+        hasConstruction: !!product.quality.construction,
+        finishingCount: product.quality.finishing?.length || 0,
+        performanceCount: product.quality.performance?.length || 0,
+        constructionCount: product.quality.construction?.length || 0,
+        finishingFirstItem: product.quality.finishing?.[0],
+        finishingKeys: product.quality.finishing?.[0] ? Object.keys(product.quality.finishing[0]) : []
+      }, null, 2));
+    }
+  }, [product?.quality, product?.id, product?.name]);
+  
   // ✅ DEBUG: Log inventory data
   useEffect(() => {
     if (inventory && inventory.length > 0) {
@@ -1198,34 +1217,99 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                     // Verificar se há dados específicos de qualidade
                     const hasQualityData = quality.fabric_matrix;
                     
-                    
                     if (!hasQualityData) {
                       return (
                         <View>
                           <SafeText className="text-gray-700 leading-6 text-lg">
-                            {String(quality.description || 'Produto de alta qualidade')}
+                            Produto de alta qualidade
                           </SafeText>
-                          {quality.materials && (
-                            <SafeText className="text-base text-gray-600 mt-2">
-                              Materiais: {String(quality.materials || '')}
-                            </SafeText>
-                          )}
                         </View>
                       );
                     }
                     
                     return (
                       <View>
-                        {/* Tecido - usando fabric_matrix */}
+                        {/* Tecido */}
                         {quality.fabric_matrix && (
                           <View className="mb-4">
                             <SafeText className="text-lg font-semibold text-gray-800 mb-2">Tecido:</SafeText>
-                            <SafeText className="text-gray-700 text-lg leading-6">{String(quality.fabric_matrix.display_name || quality.fabric_matrix.name || 'N/A')}</SafeText>
+                            <SafeText className="text-gray-700 text-base font-medium">
+                              {quality.fabric_matrix.display_name || quality.fabric_matrix.name || 'N/A'}
+                            </SafeText>
                             {quality.fabric_matrix.description && (
-                              <SafeText className="text-base text-gray-600 mt-2 leading-5">
-                                {String(quality.fabric_matrix.description || '')}
+                              <SafeText className="text-sm text-gray-600 mt-1 leading-4">
+                                {quality.fabric_matrix.description}
                               </SafeText>
                             )}
+                          </View>
+                        )}
+
+                        {/* Acabamentos */}
+                        {quality.finishing && quality.finishing.length > 0 && (
+                          <View className="mb-4">
+                            <SafeText className="text-lg font-semibold text-gray-800 mb-2">Acabamentos:</SafeText>
+                            {quality.finishing.map((item: any, index: number) => {
+                              // A estrutura retornada pelo Supabase é aninhada
+                              const finishingData = item.quality_finishing || {};
+                              return (
+                                <View key={index} className="mb-2">
+                                  <SafeText className="text-gray-700 text-base font-medium">
+                                    • {finishingData.display_name || finishingData.name || 'N/A'}
+                                  </SafeText>
+                                  {finishingData.description && (
+                                    <SafeText className="text-sm text-gray-600 ml-4 leading-4">
+                                      {finishingData.description}
+                                    </SafeText>
+                                  )}
+                                </View>
+                              );
+                            })}
+                          </View>
+                        )}
+
+                        {/* Performance */}
+                        {quality.performance && quality.performance.length > 0 && (
+                          <View className="mb-4">
+                            <SafeText className="text-lg font-semibold text-gray-800 mb-2">Performance:</SafeText>
+                            {quality.performance.map((item: any, index: number) => {
+                              // A estrutura retornada pelo Supabase é aninhada
+                              const performanceData = item.quality_performance || {};
+                              return (
+                                <View key={index} className="mb-2">
+                                  <SafeText className="text-gray-700 text-base font-medium">
+                                    • {performanceData.display_name || performanceData.name || 'N/A'}
+                                  </SafeText>
+                                  {performanceData.description && (
+                                    <SafeText className="text-sm text-gray-600 ml-4 leading-4">
+                                      {performanceData.description}
+                                    </SafeText>
+                                  )}
+                                </View>
+                              );
+                            })}
+                          </View>
+                        )}
+
+                        {/* Confecção */}
+                        {quality.construction && quality.construction.length > 0 && (
+                          <View className="mb-4">
+                            <SafeText className="text-lg font-semibold text-gray-800 mb-2">Confecção:</SafeText>
+                            {quality.construction.map((item: any, index: number) => {
+                              // A estrutura retornada pelo Supabase é aninhada
+                              const constructionData = item.quality_construction || {};
+                              return (
+                                <View key={index} className="mb-2">
+                                  <SafeText className="text-gray-700 text-base font-medium">
+                                    • {constructionData.display_name || constructionData.name || 'N/A'}
+                                  </SafeText>
+                                  {constructionData.description && (
+                                    <SafeText className="text-sm text-gray-600 ml-4 leading-4">
+                                      {constructionData.description}
+                                    </SafeText>
+                                  )}
+                                </View>
+                              );
+                            })}
                           </View>
                         )}
                       </View>

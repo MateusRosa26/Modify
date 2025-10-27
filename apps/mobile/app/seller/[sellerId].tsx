@@ -51,6 +51,12 @@ export default function SellerStoreScreen() {
 
   // Função para abrir modal do produto
   const handleProductPress = (product: PublicSellerProduct) => {
+    console.log('🔍 Opening product modal:', {
+      productId: product.id,
+      productName: product.name,
+      hasQuality: !!product.quality,
+      quality: product.quality
+    });
     setSelectedProduct(product);
     setModalVisible(true);
   };

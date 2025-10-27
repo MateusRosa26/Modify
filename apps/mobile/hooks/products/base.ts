@@ -126,6 +126,30 @@ export interface ProductBase {
       fabric_type?: string | null;
       display_name?: string | null;
     } | null;
+    finishing?: Array<{
+      quality_finishing: {
+        id: string;
+        name: string;
+        display_name: string;
+        description: string;
+      };
+    }>;
+    performance?: Array<{
+      quality_performance: {
+        id: string;
+        name: string;
+        display_name: string;
+        description: string;
+      };
+    }>;
+    construction?: Array<{
+      quality_construction: {
+        id: string;
+        name: string;
+        display_name: string;
+        description: string;
+      };
+    }>;
   } | null;
   
   // Campos calculados
@@ -345,6 +369,21 @@ export function useProductsBase(options: ProductsOptions = {}): ProductsResult {
                 description,
                 fabric_type,
                 display_name
+              ),
+              finishing:product_quality_finishing(
+                id,
+                finishing_id,
+                quality_finishing(id, name, display_name, description)
+              ),
+              performance:product_quality_performance(
+                id,
+                performance_id,
+                quality_performance(id, name, display_name, description)
+              ),
+              construction:product_quality_construction(
+                id,
+                construction_id,
+                quality_construction(id, name, display_name, description)
               )
             )`;
         }

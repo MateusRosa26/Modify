@@ -51,6 +51,7 @@ export function usePublicSellerProducts(sellerId: string) {
       sizeTable: true,
       images: true,
       inventory: true,
+      quality: true,
     },
   };
 
