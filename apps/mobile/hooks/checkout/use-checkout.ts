@@ -620,7 +620,8 @@ export function useCheckout(): UseCheckoutReturn {
         quantity: item.quantity,
         unit_price: item.price,
         total_price: item.price * item.quantity,
-        created_at: new Date().toISOString()
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString() // ✅ CORRIGIDO: adicionar updated_at obrigatório
       }));
 
       const { error: orderItemsError } = await supabase
