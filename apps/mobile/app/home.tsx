@@ -44,6 +44,13 @@ export default function Home() {
   const cartCount = items.reduce((sum, item) => sum + item.quantity, 0);
   const wishlistCount = wishlistItems.length;
 
+  // Debug: Verificar carrinho
+  React.useEffect(() => {
+    console.log('🛒 Home - Cart items:', items.length);
+    console.log('🛒 Home - Cart count:', cartCount);
+    console.log('🛒 Home - Wishlist count:', wishlistCount);
+  }, [items, cartCount, wishlistCount]);
+
   // Estados locais
   const [selectedProduct, setSelectedProduct] = React.useState<any | null>(null);
   const [modalVisible, setModalVisible] = React.useState(false);

@@ -161,7 +161,7 @@ export function useCart(): UseCartReturn {
       const MAX_ITEMS_PER_PRODUCT = 5; // Limite por produto
 
       // Verificar limite total do carrinho
-      const currentTotalItems = getTotalItems();
+      const currentTotalItems = items.reduce((sum, item) => sum + item.quantity, 0);
       if (currentTotalItems + item.quantity > MAX_TOTAL_ITEMS) {
         throw new Error(`Limite de ${MAX_TOTAL_ITEMS} itens no carrinho atingido`);
       }
@@ -396,7 +396,7 @@ export function useCart(): UseCartReturn {
       console.error('❌ Error in addItem:', err);
       setError(err instanceof Error ? err.message : 'Erro ao adicionar item ao carrinho');
     }
-  }, [trackCartAdd, loadCart]);
+  }, [trackCartAdd, loadCart, items]);
 
   // Remover item do carrinho
   const removeItem = useCallback(async (id: string, size?: string, color?: string) => {
@@ -431,7 +431,7 @@ export function useCart(): UseCartReturn {
       if (!currentItem) return;
 
       // Calcular nova quantidade total do carrinho
-      const currentTotalItems = getTotalItems();
+      const currentTotalItems = items.reduce((sum, item) => sum + item.quantity, 0);
       const quantityDifference = quantity - currentItem.quantity;
       const newTotalItems = currentTotalItems + quantityDifference;
 
@@ -465,7 +465,7 @@ export function useCart(): UseCartReturn {
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao atualizar quantidade');
     }
-  }, [removeItem]);
+  }, [removeItem, items]);
 
   // Limpar carrinho
   const clearCart = useCallback(async () => {
