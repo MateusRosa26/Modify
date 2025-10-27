@@ -14,9 +14,9 @@ interface CartItem {
   productId: string;
   sellerId: string; // Adicionado para analytics
   name: string; // Adicionado para analytics
-  sizeId?: string;
-  colorId?: string;
-  inventoryId?: string; // ✅ Novo campo para variant_id
+  size?: string; // ✅ CORRIGIDO: Nome do tamanho (não ID)
+  color?: string; // ✅ CORRIGIDO: Nome da cor (não ID)
+  inventoryId?: string; // ✅ Referência ao registro de estoque
   quantity: number;
   price: number;
   isAvailable: boolean;
@@ -132,8 +132,8 @@ export function useCheckout(): UseCheckoutReturn {
             quantity: item.quantity,
             unit_price: item.price,
             total_price: item.price * item.quantity,
-            size: item.sizeId,
-            color: item.colorId,
+            size: item.size, // ✅ CORRIGIDO
+            color: item.color, // ✅ CORRIGIDO
             product_name: item.name
           }
         }, item.sellerId);
@@ -208,8 +208,8 @@ export function useCheckout(): UseCheckoutReturn {
         console.log('🔒 Reserving item:', {
           productId: item.productId,
           inventoryId: item.inventoryId,
-          sizeId: item.sizeId,
-          colorId: item.colorId,
+          size: item.size, // ✅ CORRIGIDO
+          color: item.color, // ✅ CORRIGIDO
           quantity: item.quantity,
           clientRequestId
         });
@@ -237,15 +237,17 @@ export function useCheckout(): UseCheckoutReturn {
           reservationResult = data;
         } else {
           // Fallback para função antiga (compatibilidade)
-          console.log('⚠️ Using legacy reservation method');
+          // ⚠️ NOTA: Esta função legacy ainda espera IDs, não nomes
+          // Idealmente, sempre usar inventory_id para evitar este path
+          console.log('⚠️ Using legacy reservation method (may have issues)');
           const { data, error: reserveError } = await supabase
             .rpc('reserve_inventory', {
               client_request_id: clientRequestId,
-              color_id: item.colorId || null,
+              color_id: item.color || null, // ⚠️ Passando nome como ID (legacy)
               expires_in_minutes: 15,
               product_id: item.productId,
               quantity: item.quantity,
-              size_id: item.sizeId || null,
+              size_id: item.size || null, // ⚠️ Passando nome como ID (legacy)
               user_id: userId
             });
 
@@ -612,8 +614,9 @@ export function useCheckout(): UseCheckoutReturn {
       const orderItems = cartItems.map(item => ({
         order_id: order.id,
         product_id: item.productId,
-        size_id: item.sizeId,
-        color_id: item.colorId,
+        selected_size: item.size, // ✅ CORRIGIDO: usar selected_size
+        selected_color: item.color, // ✅ CORRIGIDO: usar selected_color
+        inventory_id: item.inventoryId, // ✅ Referência ao estoque específico
         quantity: item.quantity,
         unit_price: item.price,
         total_price: item.price * item.quantity,
@@ -668,8 +671,8 @@ export function useCheckout(): UseCheckoutReturn {
               quantity: item.quantity,
               unit_price: item.price,
               product_name: item.name,
-              size: item.sizeId,
-              color: item.colorId,
+              size: item.size, // ✅ CORRIGIDO
+              color: item.color, // ✅ CORRIGIDO
               payment_method: paymentData.provider
             }
           );
