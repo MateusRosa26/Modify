@@ -187,6 +187,16 @@ export function useCheckout(): UseCheckoutReturn {
   // Reservar itens do carrinho
   const reserveCartItems = useCallback(async (cartItems: CartItem[], userId: string): Promise<ReservationResult> => {
     try {
+      // 🧹 LIMPEZA PRÉVIA: Limpar reservas expiradas antes de fazer novas reservas
+      console.log('🧹 Cleaning expired reservations before new reservations...');
+      try {
+        await supabase.rpc('expire_reservations');
+        console.log('✅ Expired reservations cleaned successfully');
+      } catch (cleanupError) {
+        console.warn('⚠️ Failed to clean expired reservations (non-critical):', cleanupError);
+        // Não falha o checkout se a limpeza falhar
+      }
+
       const reservations = [];
 
       for (const item of cartItems) {
