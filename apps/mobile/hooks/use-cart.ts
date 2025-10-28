@@ -213,33 +213,12 @@ export function useCartInternal(): UseCartReturn {
         throw inventoryError;
       }
 
-      console.log('🔍 Inventory data:', inventoryData);
-      console.log('🎯 Looking for:', { size: item.size, color: item.color });
-
       // Encontrar o registro que corresponde ao size e color selecionados
       const matchingInventory = inventoryData?.find(inv => {
-        // Verificar tamanho - usar campo direto da tabela (case-insensitive)
         const sizeMatches = !item.size || 
           (inv.size_name && inv.size_name.toLowerCase().trim() === item.size.toLowerCase().trim());
-        
-        // Verificar cor - usar campo direto da tabela (case-insensitive)
         const colorMatches = !item.color || 
           (inv.color_name && inv.color_name.toLowerCase().trim() === item.color.toLowerCase().trim());
-        
-        console.log('🔍 Checking inventory:', {
-          inventoryId: inv.id,
-          sizeName: inv.size_name,
-          colorName: inv.color_name,
-          sizeNameNormalized: inv.size_name?.toLowerCase().trim(),
-          colorNameNormalized: inv.color_name?.toLowerCase().trim(),
-          selectedSizeNormalized: item.size?.toLowerCase().trim(),
-          selectedColorNormalized: item.color?.toLowerCase().trim(),
-          sizeMatches,
-          colorMatches,
-          selectedSize: item.size,
-          selectedColor: item.color
-        });
-        
         return sizeMatches && colorMatches;
       });
 
@@ -248,42 +227,8 @@ export function useCartInternal(): UseCartReturn {
         sizeId = matchingInventory.size_table_id || matchingInventory.subcategory_size_table_id;
         colorId = matchingInventory.standard_color_id || matchingInventory.seller_custom_color_id;
         
-        console.log('✅ Inventory found:', {
-          inventoryId,
-          sizeId,
-          colorId,
-          availableQuantity: matchingInventory.available_quantity,
-          matchedSize: matchingInventory.size_name,
-          matchedColor: matchingInventory.color_name
-        });
-      } else {
-        console.warn('⚠️ No matching inventory found for:', {
-          productId: item.productId,
-          size: item.size,
-          color: item.color,
-          availableInventories: inventoryData?.map(inv => ({
-            id: inv.id,
-            size: inv.size_name,
-            color: inv.color_name
-          }))
-        });
+        console.log('✅ Inventory found:', inventoryId);
       }
-
-      // Verificar disponibilidade
-      console.log('🔍 Checking availability for:', { productId: item.productId, sizeId, colorId, quantity: item.quantity });
-      const { data: availability, error: availabilityError } = await supabase
-        .rpc('check_availability', {
-          p_color_id: colorId || null,
-          p_product_id: item.productId,
-          p_quantity: item.quantity,
-          p_size_id: sizeId || null
-        });
-
-      if (availabilityError) {
-        console.error('❌ Availability check failed:', availabilityError);
-        throw availabilityError;
-      }
-      console.log('✅ Availability check passed:', availability);
 
       // Buscar ou criar carrinho
       console.log('🛒 Looking for existing cart...');
@@ -364,35 +309,30 @@ export function useCartInternal(): UseCartReturn {
         inventoryId: addResult.inventoryId // ✅ Novo campo
       };
 
-      // Atualizar estado local imediatamente para UX responsiva
+      // Atualizar estado local imediatamente
       setItems(prev => [...prev, newItem]);
 
-      // 🎯 TRACKING DE ANALYTICS: Cart Add
-      try {
-        // Buscar seller_id do produto
-        const { data: product } = await supabase
-          .from('products')
-          .select('seller_id')
-          .eq('id', item.productId)
-          .single();
+      // 🎯 Analytics em background (non-blocking)
+      setTimeout(async () => {
+        try {
+          const { data: product } = await supabase
+            .from('products')
+            .select('seller_id')
+            .eq('id', item.productId)
+            .single();
 
-        if (product?.seller_id) {
-          await trackCartAdd(item.productId, product.seller_id, item.quantity, {
-            price: item.price,
-            total: item.price * item.quantity,
-            size: item.size,
-            color: item.color
-          });
+          if (product?.seller_id) {
+            await trackCartAdd(item.productId, product.seller_id, item.quantity, {
+              price: item.price,
+              total: item.price * item.quantity,
+              size: item.size,
+              color: item.color
+            });
+          }
+        } catch (trackError) {
+          console.warn('Analytics tracking failed:', trackError);
         }
-      } catch (trackError) {
-        console.warn('Analytics tracking failed:', trackError);
-        // Não falhar a operação por erro de tracking
-      }
-
-      // Recarregar carrinho do banco para garantir consistência
-      console.log('🔄 Reloading cart from database...');
-      await loadCart();
-      console.log('✅ Cart reloaded successfully');
+      }, 0);
 
     } catch (err) {
       console.error('❌ Error in addItem:', err);
