@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { FontAwesome } from '@expo/vector-icons';
 import { SafeLayout } from '../../components/SafeLayout';
 import { usePublicSellersAdapter } from '../../hooks/use-public-sellers-adapter';
-import { usePublicSellerProducts } from '@modify/hooks/products';
+import { usePublicSellerProducts } from '../../hooks/products';
 import { useWishlist } from '../../hooks/use-wishlist';
 import { useSellerTags } from '../../hooks/use-seller-tags';
 import { getTagStyle } from '../../constants/seller-tags';

@@ -32,7 +32,7 @@ import {
   formatCNPJCPF,
   useValidation
 } from "../utils/validation";
-import { useMPOAuth } from "@/hooks/mercado-pago/use-mp-oauth";
+import { useMPOAuth } from "../hooks/mercado-pago/use-mp-oauth";
 
 // Função para aplicar máscara de CNPJ/CPF (mantida para compatibilidade)
 const applyCNPJCPFMask = (value: string) => {

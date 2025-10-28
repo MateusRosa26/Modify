@@ -1,5 +1,5 @@
 import { usePublicSeller } from "./use-public-seller";
-import { usePublicSellerProducts } from "@modify/hooks/products";
+import { usePublicSellerProducts } from "./products";
 import { usePublicSellerPortfolio } from "./use-public-seller-portfolio";
 import { Seller } from "../mock/types/seller";
 

@@ -8,7 +8,7 @@ import { StoreFilters, StoreFilter } from '../../components/StoreFilters';
 import { CommentsCarousel } from '../../components/CommentsCarousel';
 import { ReportSellerButton } from '../../components/ReportSellerButton';
 import { usePublicSellerAdapter } from '../../hooks/use-public-seller-adapter';
-import { PublicSellerProduct } from '@modify/hooks/products';
+import { PublicSellerProduct } from '../../hooks/products';
 import { useWishlist } from '../../hooks/use-wishlist';
 import { useAnalyticsUnified } from '../../hooks/use-analytics-unified';
 import { Ionicons } from '@expo/vector-icons';

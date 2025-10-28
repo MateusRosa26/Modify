@@ -8,7 +8,7 @@ import {
   Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useSellerProducts } from '@modify/hooks/products';
+import { useSellerProducts } from '../../hooks/products';
 import { useDiscounts } from '../../hooks/discounts/useDiscounts';
 import { SafeLayout } from '../SafeLayout';
 

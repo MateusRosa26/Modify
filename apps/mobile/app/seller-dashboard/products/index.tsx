@@ -14,7 +14,7 @@ import { Ionicons } from "@expo/vector-icons";
 import {
   useSellerProducts,
   SellerProduct,
-} from "@modify/hooks/products";
+} from "../../../hooks/products";
 import { SafeLayout } from "../../../components/SafeLayout";
 import { DiscountModal } from "../../../components/discounts/DiscountModal";
 

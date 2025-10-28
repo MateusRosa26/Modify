@@ -20,9 +20,6 @@
     "paths": {
       "@/*": [
         "./*"
-      ],
-      "@modify/hooks/products": [
-        "./hooks/products"
       ]
     }
   },

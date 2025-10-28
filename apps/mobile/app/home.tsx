@@ -12,7 +12,7 @@ import { useRouter } from "expo-router";
 import { useCart } from "../hooks/use-cart";
 import { useWishlist } from "../hooks/use-wishlist";
 import { useSearch } from "../hooks/use-search";
-import { useTrendingProducts, useNewProducts, useRecommendedProducts } from "@modify/hooks/products";
+import { useTrendingProducts, useNewProducts, useRecommendedProducts } from "../hooks/products";
 import { useAuthNavigation } from "../hooks/use-auth-navigation";
 // Remover import do tipo mock, usar tipos do Supabase
 import { ProductCard } from "../components/ProductCard";

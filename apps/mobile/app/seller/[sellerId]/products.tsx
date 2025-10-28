@@ -2,7 +2,7 @@ import React from 'react';
 import { View, FlatList, Dimensions, ActivityIndicator, Text, TouchableOpacity } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ProductCard } from '../../../components/ProductCard';
-import { usePublicSellerProducts } from '@modify/hooks/products';
+import { usePublicSellerProducts } from '../../../hooks/products';
 import { Product } from '../../../mock/types/seller';
 import { ProductModal } from '../../../components/ProductModal';
 

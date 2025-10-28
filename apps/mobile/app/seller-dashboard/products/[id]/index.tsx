@@ -9,7 +9,7 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useSellerProducts } from '@modify/hooks/products';
+import { useSellerProducts } from '../../../../hooks/products';
 import { Ionicons } from '@expo/vector-icons';
 
 export default function ProductDetailsScreen() {

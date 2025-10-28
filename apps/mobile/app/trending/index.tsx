@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { useRouter, Stack } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { useTrendingProducts, TrendingProduct } from '@modify/hooks/products';
+import { useTrendingProducts, TrendingProduct } from '../../hooks/products';
 import { ProductCard } from '../../components/ProductCard';
 import { ProductModal } from '../../components/ProductModal';
 import { useCart } from '../../hooks/use-cart';

@@ -16,8 +16,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { useAnalyticsUnified } from "../hooks/use-analytics-unified";
 import { supabase } from "../lib/supabase";
 import { useAuthSupabase } from "../hooks/use-auth-supabase";
-import { useMPCheckout } from "@/hooks/mercado-pago/use-mp-checkout";
-import { useCheckout } from "@/hooks/checkout/use-checkout";
+import { useMPCheckout } from "../hooks/mercado-pago/use-mp-checkout";
+import { useCheckout } from "../hooks/checkout/use-checkout";
 
 export default function CheckoutScreen() {
   const { items } = useCart();
