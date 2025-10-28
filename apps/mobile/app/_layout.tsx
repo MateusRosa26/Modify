@@ -6,6 +6,7 @@ import "../i18n";
 import i18n from "../i18n";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { WishlistProvider } from "../contexts/WishlistContext";
+import { CartProvider } from "../contexts/CartContext";
 import { StatusBarConfig } from "../components/StatusBarConfig";
 import "../lib/supabase";
 
@@ -14,7 +15,8 @@ const queryClient = new QueryClient();
 export default function RootLayout() {
   return (
     <QueryClientProvider client={queryClient}>
-      <WishlistProvider>
+      <CartProvider>
+        <WishlistProvider>
           <I18nextProvider i18n={i18n}>
             <StatusBarConfig style="dark" />
             <Stack initialRouteName="welcome">
@@ -79,6 +81,7 @@ export default function RootLayout() {
             )}
           </I18nextProvider>
         </WishlistProvider>
+      </CartProvider>
     </QueryClientProvider>
   );
 }

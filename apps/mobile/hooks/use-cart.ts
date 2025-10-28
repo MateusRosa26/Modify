@@ -7,6 +7,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAnalyticsUnified } from './use-analytics-unified';
 import { generateSessionId } from './use-analytics-consent';
+import { useCartContext } from '../contexts/CartContext';
 
 interface CartItem {
   id: string;
@@ -50,7 +51,8 @@ interface UseCartReturn {
   getUnavailableItems: () => CartItem[];
 }
 
-export function useCart(): UseCartReturn {
+// Hook interno (usado pelo Context)
+export function useCartInternal(): UseCartReturn {
   const [items, setItems] = useState<CartItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -621,4 +623,9 @@ export function useCart(): UseCartReturn {
     getAvailableItems,
     getUnavailableItems
   };
+}
+
+// Hook público (usa Context para estado compartilhado)
+export function useCart(): UseCartReturn {
+  return useCartContext();
 }
