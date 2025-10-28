@@ -19,6 +19,7 @@ import { ProductCard } from "../components/ProductCard";
 import { ProductModal } from "../components/ProductModal";
 import { SearchBar } from "../components/SearchBar";
 import { AuthRequiredModal } from "../components/AuthRequiredModal";
+import { SellerBlockedModal } from "../components/SellerBlockedModal";
 import { AnalyticsConsentBanner } from "../components/AnalyticsConsentBanner";
 import { InstitutionalCarousel } from "../components/InstitutionalCarousel";
 import { CategoryType } from "../types/search";
@@ -35,8 +36,10 @@ export default function Home() {
   const { products: recommendedProducts, loading: recommendedLoading } = useRecommendedProducts();
   const { 
     showAuthModal, 
+    showSellerModal,
     handleAuthModalClose, 
-    navigateToCart, 
+    setShowSellerModal,
+    navigateToCartForUsers, 
     navigateToWishlist,
     navigateToProfile
   } = useAuthNavigation();
@@ -156,7 +159,7 @@ export default function Home() {
           </TouchableOpacity>
           <TouchableOpacity 
             className="p-2"
-            onPress={navigateToCart}
+            onPress={navigateToCartForUsers}
           >
             <View>
               <Ionicons name="cart-outline" size={26} color="#1F2937" />
@@ -399,7 +402,7 @@ export default function Home() {
         </TouchableOpacity>
         <TouchableOpacity
           className="items-center flex-1"
-          onPress={navigateToCart}
+          onPress={navigateToCartForUsers}
         >
           <View>
             <Ionicons name="cart-outline" size={26} color="#9CA3AF" />
@@ -442,6 +445,12 @@ export default function Home() {
         onClose={handleAuthModalClose}
         title="Login Necessário"
         message="Para acessar seu perfil, carrinho ou lista de desejos, você precisa fazer login ou criar uma conta."
+      />
+
+      {/* Modal de bloqueio para sellers */}
+      <SellerBlockedModal
+        visible={showSellerModal}
+        onClose={() => setShowSellerModal(false)}
       />
 
       {/* Banner de consentimento para analytics */}
