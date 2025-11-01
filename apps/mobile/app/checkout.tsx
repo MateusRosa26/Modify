@@ -8,6 +8,7 @@ import {
   Alert,
   Image,
   ScrollView,
+  ActivityIndicator,
 } from "react-native";
 import { SafeLayout } from "../components/SafeLayout";
 import { useCart } from "../hooks/use-cart";
@@ -18,6 +19,7 @@ import { supabase } from "../lib/supabase";
 import { useAuthSupabase } from "../hooks/use-auth-supabase";
 import { useMPCheckout } from "@/hooks/mercado-pago/use-mp-checkout";
 import { useCheckout } from "@/hooks/checkout/use-checkout";
+import { openBrowserAsync } from "expo-web-browser";
 
 export default function CheckoutScreen() {
   const { items } = useCart();
@@ -38,6 +40,7 @@ export default function CheckoutScreen() {
     cardExpiry: "",
     cardCvv: "",
   });
+  
   const router = useRouter();
 
   const subtotal = items.reduce(
@@ -88,6 +91,7 @@ export default function CheckoutScreen() {
       }
       const sellerId = firstProduct?.seller_id;
       console.log('sellerId:', sellerId)
+      console.log('items:', items)
 
       const result = await handleCheckout({
         cartItems: items.map(item => ({
@@ -103,11 +107,7 @@ export default function CheckoutScreen() {
 
       console.log('Checkout result:', result);
 
-      if (result.success) {
-        console.log('✅ Checkout successful, orderId:', result.orderId);
-        Alert.alert("Pedido realizado com sucesso!", `Seu pedido foi criado com sucesso. ID: ${result.orderId}`);
-        // router.replace("/home");
-      } else {
+      if (!result.success) {
         console.error('❌ Checkout failed:', result.error);
         
         // Tratamento específico para itens indisponíveis
@@ -123,7 +123,76 @@ export default function CheckoutScreen() {
         } else {
           Alert.alert("Erro no Checkout", result.error || "Erro ao processar pedido. Tente novamente.");
         }
+        return
       }
+
+      console.info('✅ Checkout no banco successful, orderId:', result.orderId);
+      console.info('Seguindo para o Checkout PRO do Mercado Pago...')
+
+      const mpResult = await createPreference(result.orderId, items.map(item => ({
+        id: item.productId,
+        title: item.name,
+        quantity: item.quantity,
+        unit_price: item.price,
+      })));
+
+      if (!mpResult.success) {
+        console.error('❌ Create preference failed:', mpResult.data);
+        Alert.alert("Erro", "Não foi possível criar a preferência de pagamento. Tente novamente.");
+        return;
+      }
+
+      console.log('✅ Preference created successfully:', mpResult.data);
+      
+      // Extrair URL do checkout da resposta
+      const checkoutUrl = mpResult.data?.init_point || mpResult.data?.checkout_url;
+      
+      if (!checkoutUrl) {
+        console.error('❌ No checkout URL found in response:', mpResult.data);
+        Alert.alert("Erro", "URL de checkout não encontrada na resposta do Mercado Pago.");
+        return;
+      }
+
+      console.log('🌐 Opening browser with URL:', checkoutUrl);
+      
+      // Abrir o checkout do Mercado Pago usando expo-web-browser
+      try {
+        const result = await openBrowserAsync(checkoutUrl, {
+          // Configurações para melhor UX
+          presentationStyle: 'pageSheet' as any,
+          controlsColor: '#FFA368',
+          showTitle: true,
+          enableBarCollapsing: false,
+        });
+
+        console.log('🔒 Browser closed with result:', result);
+        
+        // Verificar o tipo de resultado
+        if (result.type === 'dismiss') {
+          // Usuário fechou o browser manualmente
+          Alert.alert(
+            "Checkout Cancelado",
+            "O checkout foi cancelado. Se você já realizou o pagamento, verifique seu e-mail para confirmação.",
+            [{ text: "OK" }]
+          );
+        } else if (result.type === 'cancel') {
+          // Usuário cancelou o processo
+          Alert.alert(
+            "Checkout Cancelado",
+            "O processo de pagamento foi cancelado.",
+            [{ text: "OK" }]
+          );
+        }
+        
+      } catch (error) {
+        console.error('❌ Erro ao abrir browser:', error);
+        Alert.alert(
+          "Erro",
+          "Não foi possível abrir o checkout. Verifique sua conexão com a internet e tente novamente.",
+          [{ text: "OK" }]
+        );
+      }
+
     } catch (error) {
       console.error("❌ Erro no checkout:", error);
       Alert.alert("Erro", "Erro ao processar pedido. Tente novamente.");

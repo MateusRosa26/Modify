@@ -1,32 +1,38 @@
 import { supabase } from "@/lib/supabase"
+import * as Linking from 'expo-linking';
+
+
+interface MPCheckoutItem {
+    id?: string
+    title: string
+    description?: string
+    picture_url?: string
+    category_id?: string
+    quantity: number
+    unit_price: number
+}
 
 export const useMPCheckout = () => {
-    const createPreference = async (items: any[]) => {
-        const mockOrderId = 'test-order-1761171457'
-        const mockItems = [
-            {
-                id: "prod-001",
-                title: "Produto Teste 1",
-                description: "Descrição do produto teste 1",
-                quantity: 2,
-                unit_price: 25.50
-              },
-              {
-                id: "prod-002",
-                title: "Produto Teste 2",
-                description: "Descrição do produto teste 2",
-                quantity: 1,
-                unit_price: 45.00
-              }
-        ]
+    const createPreference = async (orderId: string, items: MPCheckoutItem[]) => {
+
+        const redirectUri = Linking.createURL('/user/orders/')
+
         const { data, error } = await supabase.functions.invoke('mp-create-preference', {
             body: {
-                order_id: mockOrderId,
-                items: mockItems
+                order_id: orderId,
+                items,
+                redirect_uri: redirectUri
             }
         })
         console.log('useMPCheckout createPreference data:', data)
         console.log('useMPCheckout createPreference error:', error)
+        
+        if (error) {
+            console.error('❌ Erro ao criar preferência:', error)
+            return {success: false, data: error}
+        }
+        
+        return {success: true, data}
     }
     return {
         createPreference
