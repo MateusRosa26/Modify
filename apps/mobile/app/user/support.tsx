@@ -247,6 +247,28 @@ export default function SupportPage() {
   const markResolvedMutation = useMarkTicketResolved();
   const deleteTicketMutation = useDeleteTicket();
 
+  // Encontrar a categoria de Devoluções e criar opção de Troca
+  const returnsCategory = categories.find(cat => 
+    cat.name.toLowerCase().includes('devolu') || 
+    cat.name.toLowerCase().includes('retorno') ||
+    cat.name.toLowerCase() === 'devoluções'
+  );
+
+  // Adicionar opção de Troca junto com as categorias do banco
+  const allCategories = returnsCategory ? [
+    ...categories,
+    {
+      id: 'exchange', // ID especial para troca
+      name: 'Troca',
+      icon: 'swap-horizontal-outline',
+      description: 'Trocar produto',
+      is_active: true,
+      sort_order: 999,
+      created_at: '',
+      updated_at: ''
+    } as typeof categories[0]
+  ] : categories;
+
   // Filtrar perguntas baseado na busca
   const filteredQuestions = faqCategories.flatMap(category => 
     category.questions.filter(question => 
@@ -257,9 +279,9 @@ export default function SupportPage() {
 
   // Dados do usuário para o ticket
   const userData = {
-    name: user?.name || 'Usuário',
+    name: user?.email?.split('@')[0] || 'Usuário',
     email: user?.email || '',
-    phone: user?.phone || '',
+    phone: '', // Será preenchido do perfil se necessário
     recentOrders: [] // Será preenchido com dados reais quando implementarmos
   };
 
@@ -587,12 +609,30 @@ export default function SupportPage() {
                 </View>
               ) : (
                 <View className="flex-row flex-wrap">
-                  {categories.map((category) => (
+                  {allCategories.map((category) => (
                     <TouchableOpacity
                       key={category.id}
-                      onPress={() => setTicketData({...ticketData, category: category.id})}
+                      onPress={() => {
+                        // Se for troca, usar a categoria de devoluções mas com assunto pré-preenchido
+                        if (category.id === 'exchange' && returnsCategory) {
+                          setTicketData({
+                            ...ticketData,
+                            category: returnsCategory.id,
+                            subject: 'Solicitação de Troca'
+                          });
+                        } else {
+                          // Limpar assunto se estava preenchido com "Solicitação de Troca"
+                          const newSubject = ticketData.subject === 'Solicitação de Troca' ? '' : ticketData.subject;
+                          setTicketData({
+                            ...ticketData,
+                            category: category.id,
+                            subject: newSubject
+                          });
+                        }
+                      }}
                       className={`flex-row items-center px-4 py-2 rounded-full mr-2 mb-2 border ${
-                        ticketData.category === category.id 
+                        ticketData.category === category.id || 
+                        (category.id === 'exchange' && ticketData.subject === 'Solicitação de Troca')
                           ? 'bg-brand-100 border-brand-300' 
                           : 'bg-background-surface border-neutral-200'
                       }`}
@@ -600,10 +640,16 @@ export default function SupportPage() {
                       <Ionicons 
                         name={category.icon as any} 
                         size={16} 
-                        color={ticketData.category === category.id ? '#FFA368' : '#737373'} 
+                        color={
+                          ticketData.category === category.id || 
+                          (category.id === 'exchange' && ticketData.subject === 'Solicitação de Troca')
+                            ? '#FFA368' 
+                            : '#737373'
+                        } 
                       />
                       <Text className={`ml-2 text-sm ${
-                        ticketData.category === category.id 
+                        ticketData.category === category.id || 
+                        (category.id === 'exchange' && ticketData.subject === 'Solicitação de Troca')
                           ? 'text-brand-600 font-medium' 
                           : 'text-text-secondary'
                       }`}>
