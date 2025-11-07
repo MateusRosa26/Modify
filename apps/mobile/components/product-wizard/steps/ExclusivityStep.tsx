@@ -17,17 +17,6 @@ interface ExclusivityStepProps {
 // Tipos de exclusividade com descrições corrigidas
 const EXCLUSIVITY_TYPES = [
   {
-    id: 'open_collection',
-    name: 'Coleção Aberta',
-    description: 'Produto básico e popular',
-    icon: '🌐',
-    rules: [
-      'Produto comum e acessível',
-      'Sem restrições de estoque',
-      'Ideal para produtos básicos do dia a dia'
-    ]
-  },
-  {
     id: 'unique_piece',
     name: 'Peça Única',
     description: 'Apenas uma unidade disponível',
@@ -36,18 +25,6 @@ const EXCLUSIVITY_TYPES = [
       'Apenas 1 unidade disponível',
       'Produto especial e raro',
       'Ideal para peças artesanais ou vintage'
-    ]
-  },
-  {
-    id: 'drop',
-    name: 'Drop Limitado',
-    description: 'Quantidade limitada disponível',
-    icon: '⚡',
-    rules: [
-      'Quantidade limitada disponível',
-      'Produto sem reestoque',
-      'Produto especial e exclusivo',
-      'Ideal para lançamentos e coleções especiais'
     ]
   },
   {
@@ -96,9 +73,8 @@ export function ExclusivityStep({
   };
 
   const handleNext = () => {
-    if (selectedType) {
-      onNext();
-    }
+    // Step é opcional, pode avançar mesmo sem seleção
+    onNext();
   };
 
   return (
@@ -107,10 +83,10 @@ export function ExclusivityStep({
         {/* Título */}
         <View className="mb-6">
           <Text className="text-2xl font-bold text-gray-900 mb-2">
-            Exclusividade do Produto
+            Exclusividade do Produto (Opcional)
           </Text>
           <Text className="text-gray-600">
-            Defina que tipo de produto você está vendendo e suas regras
+            Defina que tipo de produto você está vendendo e suas regras. Este passo é opcional.
           </Text>
         </View>
 
@@ -182,6 +158,7 @@ export function ExclusivityStep({
           <Text className="text-blue-700 text-sm">
             A exclusividade define como seu produto será tratado na plataforma. 
             Escolha com cuidado, pois isso afeta a visibilidade e as regras de venda.
+            Você pode pular este passo se preferir.
           </Text>
         </View>
       </ScrollView>

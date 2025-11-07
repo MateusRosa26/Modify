@@ -311,13 +311,6 @@ export function StockStep({
             </View>
           )}
           
-          {data?.exclusivityType === 'drop' && (
-            <View className="mt-2 p-2 bg-blue-100 rounded-lg">
-              <Text className="text-blue-800 text-sm font-medium">
-                ℹ️ Drop Limitado: Produto sem reestoque (restrição do sistema)
-              </Text>
-            </View>
-          )}
         </View>
 
         {/* Lista de combinações */}

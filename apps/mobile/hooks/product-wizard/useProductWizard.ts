@@ -341,8 +341,8 @@ export function useProductWizard() {
       case 7: // Imagens
         return data.images.length > 0;
       
-      case 8: // Exclusividade
-        return data.exclusivityType !== null;
+      case 8: // Exclusividade (opcional)
+        return true; // Sempre válido pois é opcional
       
       case 9: // Envio
         return data.weight && data.packageLength && data.packageWidth && data.packageHeight;

@@ -48,7 +48,7 @@ interface ProductData {
   fragility?: string;                // products.fragility
   
   // Campos de exclusividade
-  exclusivityType?: 'open_collection' | 'unique_piece' | 'drop' | 'on_demand' | 'upcycling';
+  exclusivityType?: 'unique_piece' | 'on_demand' | 'upcycling';
   exclusivityData?: any;
   exclusivityMetadata?: any;
   exclusivityId?: string;
@@ -82,7 +82,7 @@ interface InventoryItem {
 }
 
 interface ExclusivityData {
-  exclusivityType: 'open_collection' | 'unique_piece' | 'drop' | 'on_demand' | 'upcycling';
+  exclusivityType: 'unique_piece' | 'on_demand' | 'upcycling';
   displayTag: string;
   isHighlighted: boolean;
   allowRestock: boolean;
@@ -205,15 +205,6 @@ export function useProductCreation(): UseProductCreationReturn {
         }
         if (exclusivityData.allowRestock) {
           errors.push('Peça única: não pode permitir re-estoque');
-        }
-        break;
-      
-      case 'drop':
-        if (!exclusivityData.maxQuantity || exclusivityData.maxQuantity <= 0) {
-          errors.push('Drop: quantidade máxima é obrigatória');
-        }
-        if (exclusivityData.allowRestock) {
-          errors.push('Drop: não pode permitir re-estoque');
         }
         break;
       
