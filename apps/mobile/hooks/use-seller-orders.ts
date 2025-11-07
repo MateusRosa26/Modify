@@ -4,7 +4,7 @@ import { useAuthSupabase } from "./use-auth-supabase";
 
 export interface SellerOrder {
   id: string;
-  order_number: string;
+  order_number: string | null;
   user_id: string;
   seller_id: string;
   status:
@@ -112,6 +112,9 @@ export function useSellerOrders() {
       }
 
       // Buscar pedidos do vendedor com itens e produtos
+      console.log("🔍 [DEBUG] Seller Profile ID:", sellerProfile.id);
+      console.log("🔍 [DEBUG] Iniciando query de pedidos...");
+      
       const { data: ordersData, error: ordersError } = await supabase
         .from("orders")
         .select(
@@ -165,12 +168,104 @@ export function useSellerOrders() {
         .eq("seller_id", sellerProfile.id)
         .order("created_at", { ascending: false });
 
+      console.log("🔍 [DEBUG] Query executada. Erro:", ordersError);
+      console.log("🔍 [DEBUG] Total de pedidos retornados pela query:", ordersData?.length || 0);
+      console.log("🔍 [DEBUG] Primeiros 5 IDs de pedidos:", ordersData?.slice(0, 5).map((o: any) => o.id));
+      
       if (ordersError) {
-        console.error("Erro ao buscar pedidos:", ordersError);
+        console.error("❌ [DEBUG] Erro detalhado ao buscar pedidos:", JSON.stringify(ordersError, null, 2));
         throw new Error("Erro ao buscar pedidos");
       }
+      
+      // Verificar se há pedidos sem items
+      const ordersSemItems = ordersData?.filter((o: any) => !o.items || o.items.length === 0) || [];
+      console.log("🔍 [DEBUG] Pedidos sem items:", ordersSemItems.length);
+      
+      // Verificar se há items sem produtos
+      const itemsSemProduto = ordersData?.flatMap((o: any) => 
+        (o.items || []).filter((item: any) => !item.product)
+      ) || [];
+      console.log("🔍 [DEBUG] Items sem produto:", itemsSemProduto.length);
 
-      return (ordersData as any) || [];
+      // Mapear e transformar os dados do Supabase para o formato esperado
+      console.log("🔍 [DEBUG] Iniciando mapeamento de", ordersData?.length || 0, "pedidos");
+      
+      const mappedOrders: SellerOrder[] = (ordersData || []).map((order: any, index: number) => {
+        if (index < 5) {
+          console.log(`🔍 [DEBUG] Mapeando pedido ${index + 1}:`, {
+            id: order.id,
+            items_count: order.items?.length || 0,
+            has_items: !!order.items && order.items.length > 0
+          });
+        }
+        return {
+          id: order.id,
+        order_number: order.order_number || null,
+        user_id: order.user_id,
+        seller_id: order.seller_id,
+        status: order.status,
+        order_type: order.order_type || "READY_TO_WEAR", // Default se null
+        subtotal: typeof order.subtotal === 'string' ? parseFloat(order.subtotal) : (order.subtotal || 0),
+        shipping_cost: typeof order.shipping_cost === 'string' ? parseFloat(order.shipping_cost) : (order.shipping_cost || 0),
+        tax_amount: typeof order.tax_amount === 'string' ? parseFloat(order.tax_amount) : (order.tax_amount || 0),
+        discount_amount: typeof order.discount_amount === 'string' ? parseFloat(order.discount_amount) : (order.discount_amount || 0),
+        total_amount: typeof order.total_amount === 'string' ? parseFloat(order.total_amount) : (order.total_amount || 0),
+        payment_method: order.payment_method || "PIX",
+        payment_status: order.payment_status || "PENDING",
+        order_date: order.order_date || order.created_at, // Fallback para created_at se order_date for null
+        estimated_delivery_date: order.estimated_delivery_date || null,
+        actual_delivery_date: order.actual_delivery_date || null,
+        customer_notes: order.customer_notes || null,
+        seller_notes: order.seller_notes || null,
+        created_at: order.created_at,
+        updated_at: order.updated_at,
+        items: (order.items || []).map((item: any) => ({
+          id: item.id,
+          order_id: item.order_id,
+          product_id: item.product_id,
+          quantity: item.quantity || 1,
+          unit_price: typeof item.unit_price === 'string' ? parseFloat(item.unit_price) : (item.unit_price || 0),
+          total_price: typeof item.total_price === 'string' ? parseFloat(item.total_price) : (item.total_price || 0),
+          selected_size: item.selected_size || null,
+          selected_color: item.selected_color || null,
+          selected_material: item.selected_material || null,
+          customization_details: item.customization_details || null,
+          item_status: item.item_status || "PENDING",
+          customer_notes: item.customer_notes || null,
+          seller_notes: item.seller_notes || null,
+          created_at: item.created_at,
+          updated_at: item.updated_at,
+          product: item.product ? {
+            id: item.product.id,
+            name: item.product.name || "Produto não encontrado",
+            slug: item.product.slug || "",
+            price: typeof item.product.price === 'string' ? parseFloat(item.product.price) : (item.product.price || 0),
+            sale_price: item.product.sale_price 
+              ? (typeof item.product.sale_price === 'string' ? parseFloat(item.product.sale_price) : item.product.sale_price)
+              : null
+          } : {
+            id: "",
+            name: "Produto não encontrado",
+            slug: "",
+            price: 0,
+            sale_price: null
+          }
+        }))
+      }});
+
+      console.log("📦 [DEBUG] Total de pedidos ANTES do mapeamento:", ordersData?.length || 0);
+      console.log("📦 [DEBUG] Total de pedidos DEPOIS do mapeamento:", mappedOrders.length);
+      console.log("📦 Pedidos mapeados:", mappedOrders.length);
+      
+      if (mappedOrders.length !== (ordersData?.length || 0)) {
+        console.warn("⚠️ [DEBUG] ATENÇÃO: Perda de pedidos no mapeamento!", {
+          antes: ordersData?.length || 0,
+          depois: mappedOrders.length,
+          diferenca: (ordersData?.length || 0) - mappedOrders.length
+        });
+      }
+      
+      return mappedOrders;
     },
     enabled: !!user?.id,
   });

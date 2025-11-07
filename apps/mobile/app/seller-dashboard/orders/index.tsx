@@ -88,27 +88,33 @@ export default function SellerOrders() {
         className="bg-cardBg-primary rounded-lg p-4 mb-3 shadow-sm border border-neutral-100"
       >
         <View className="flex-row items-center justify-between mb-2">
-          <Text className="font-semibold text-text-primary">#{item.order_number}</Text>
+          <Text className="font-semibold text-text-primary">
+            #{item.order_number || item.id.slice(0, 8)}
+          </Text>
           <Text className="text-text-secondary text-xs">
-            {new Date(item.order_date).toLocaleDateString("pt-BR")}
+            {item.order_date 
+              ? new Date(item.order_date).toLocaleDateString("pt-BR")
+              : item.created_at 
+                ? new Date(item.created_at).toLocaleDateString("pt-BR")
+                : "Data não disponível"}
           </Text>
         </View>
         <Text className="text-sm text-text-secondary mb-1">
-          Cliente #{item.customer_id.slice(0, 8)}
+          Cliente #{item.user_id ? item.user_id.slice(0, 8) : "N/A"}
         </Text>
         <Text className="text-sm text-text-secondary mb-2" numberOfLines={1}>
           {item.items?.[0]?.product?.name || "Produto não encontrado"}
         </Text>
         <View className="flex-row items-center justify-between">
           <View
-            className={`px-2 py-1 rounded-full ${statusColor[item.status]}`}
+            className={`px-2 py-1 rounded-full ${statusColor[item.status] || "bg-gray-100 text-gray-800"}`}
           >
             <Text className="text-xs font-medium">
-              {statusText[item.status]}
+              {statusText[item.status] || "Desconhecido"}
             </Text>
           </View>
           <Text className="font-bold text-text-primary">
-            R$ {item.total_amount.toFixed(2)}
+            R$ {(item.total_amount || 0).toFixed(2)}
           </Text>
         </View>
       </TouchableOpacity>
