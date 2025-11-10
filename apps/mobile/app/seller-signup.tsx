@@ -1,4 +1,4 @@
-import { useRouter, useLocalSearchParams } from "expo-router";
+import { useRouter, useLocalSearchParams, useFocusEffect } from "expo-router";
 import {
   Image,
   Text,
@@ -13,7 +13,7 @@ import {
   Modal,
 } from "react-native";
 import { WebView } from 'react-native-webview';
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { supabase } from "../lib/supabase";
 import { Ionicons } from "@expo/vector-icons";
 import Constants from "expo-constants";
@@ -56,30 +56,81 @@ export default function SellerSignUp() {
   
   // Estados do formulário
   const [currentStep, setCurrentStep] = useState(1);
+  const [isEmailVerified, setIsEmailVerified] = useState(false);
+  const alertShownRef = React.useRef(false); // Ref para evitar alerta duplicado
 
   // Função para verificar se email foi confirmado
-  const checkEmailVerification = async () => {
+  const checkEmailVerification = useCallback(async () => {
     try {
-      const { data: { user } } = await supabase.auth.getUser();
+      console.log("🔍 Verificando status de verificação de email...");
       
-      if (user) {
-        // Verificar se email foi confirmado no Auth
-        const emailConfirmed = user.email_confirmed_at !== null;
-        
-        // Também verificar na tabela users
-        const { data: userData } = await supabase
-          .from('users')
-          .select('is_email_verified')
-          .eq('id', user.id)
-          .single();
-        
-        setIsEmailVerified(emailConfirmed || userData?.is_email_verified || false);
+      // Verificar se há sessão ativa primeiro
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+      
+      if (sessionError) {
+        console.error("❌ Erro ao buscar sessão:", sessionError);
+        setIsEmailVerified(false);
+        return;
+      }
+      
+      if (!session?.user) {
+        console.log("⚠️ Nenhuma sessão ativa");
+        setIsEmailVerified(false);
+        return;
+      }
+      
+      const userId = session.user.id;
+      console.log("👤 Usuário da sessão:", userId);
+      console.log("📧 email_confirmed_at:", session.user.email_confirmed_at);
+      
+      // Verificar se email foi confirmado no Auth
+      const emailConfirmed = session.user.email_confirmed_at !== null;
+      console.log("✅ Email confirmado no Auth:", emailConfirmed);
+      
+      // Também verificar na tabela users
+      const { data: userData, error: userDataError } = await supabase
+        .from('users')
+        .select('is_email_verified, is_verified')
+        .eq('id', userId)
+        .single();
+      
+      if (userDataError) {
+        console.error("❌ Erro ao buscar dados do usuário:", userDataError);
+      } else {
+        console.log("📊 Dados da tabela users:", {
+          is_email_verified: userData?.is_email_verified,
+          is_verified: userData?.is_verified
+        });
+      }
+      
+      // Considerar verificado se estiver confirmado no Auth OU na tabela users
+      const wasVerified = isEmailVerified;
+      const isVerified = emailConfirmed || userData?.is_email_verified || userData?.is_verified || false;
+      console.log("🎯 Status final de verificação:", isVerified);
+      console.log("📊 Estado anterior:", wasVerified, "Estado novo:", isVerified, "Alerta já mostrado:", alertShownRef.current);
+      
+      // Resetar flag de alerta se o email não está mais verificado (nova conta)
+      if (!isVerified) {
+        alertShownRef.current = false;
+      }
+      
+      setIsEmailVerified(isVerified);
+      
+      // Mostrar alerta se o email foi verificado agora (mudou de false para true) e ainda não foi mostrado
+      if (!wasVerified && isVerified && !alertShownRef.current) {
+        console.log("🔔 Mostrando alerta de email verificado");
+        alertShownRef.current = true; // Marcar que o alerta foi mostrado
+        Alert.alert(
+          "✅ Email Verificado!",
+          "Seu email foi confirmado com sucesso! Agora você pode conectar sua conta do Mercado Pago.",
+          [{ text: "OK" }]
+        );
       }
     } catch (error) {
-      console.log("Erro ao verificar email:", error);
+      console.error("❌ Erro ao verificar email:", error);
       setIsEmailVerified(false);
     }
-  };
+  }, [isEmailVerified]);
 
   // Definir step inicial baseado no parâmetro da URL
   useEffect(() => {
@@ -95,23 +146,49 @@ export default function SellerSignUp() {
         }
       }
     }
-  }, [step]);
+  }, [step, checkEmailVerification]);
 
   // Verificar email quando entrar no step 3
   useEffect(() => {
     if (currentStep === 3) {
+      console.log("📧 Step 3 ativado - verificando email...");
       checkEmailVerification();
       
       // Listener para atualizar quando email for confirmado
-      const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-        if (event === 'SIGNED_IN' && session?.user?.email_confirmed_at) {
-          setIsEmailVerified(true);
+      const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
+        console.log("🔄 Auth state changed:", event);
+        if (session?.user) {
+          console.log("📧 email_confirmed_at no evento:", session.user.email_confirmed_at);
+          if (session.user.email_confirmed_at) {
+            console.log("✅ Email confirmado detectado no evento!");
+            // Atualizar estado, mas não mostrar alerta aqui (será mostrado no checkEmailVerification)
+            setIsEmailVerified(true);
+            // Chamar checkEmailVerification para garantir consistência e mostrar alerta se necessário
+            await checkEmailVerification();
+          } else {
+            // Se não estiver confirmado no Auth, verificar na tabela users
+            await checkEmailVerification();
+          }
         }
       });
       
-      return () => subscription.unsubscribe();
+      return () => {
+        console.log("🧹 Limpando listener de auth state change");
+        subscription.unsubscribe();
+      };
     }
-  }, [currentStep]);
+  }, [currentStep, checkEmailVerification]);
+
+  // Verificar email quando a tela voltar ao foco (após verificar email)
+  useFocusEffect(
+    useCallback(() => {
+      if (currentStep === 3) {
+        console.log("📧 Tela em foco no step 3 - verificando email novamente...");
+        checkEmailVerification();
+      }
+    }, [currentStep, checkEmailVerification])
+  );
+
   const [tipoVendedor, setTipoVendedor] = useState<'PESSOA_FISICA' | 'PESSOA_JURIDICA'>('PESSOA_FISICA');
   const [formData, setFormData] = useState({
     // Passo 1: Email + Senha + Verificação
@@ -148,7 +225,6 @@ export default function SellerSignUp() {
   const [mercadoPagoAuthorized, setMercadoPagoAuthorized] = useState(false);
   const [showWebView, setShowWebView] = useState(false);
   const [webViewUrl, setWebViewUrl] = useState('');
-  const [isEmailVerified, setIsEmailVerified] = useState(false);
 
   // Função para atualizar campos do formulário
   const handleInputChange = (field: string, value: string) => {
@@ -205,56 +281,95 @@ export default function SellerSignUp() {
 
   // Função para validar campos da etapa atual
   const validateCurrentStep = () => {
-    let validationFields: Record<string, { value: string; validator: (value: string) => any }> = {};
-    
-    switch (currentStep) {
-      case 1:
-        // Passo 1: Email + Senha + Verificação
-        validationFields = {
-          email: { value: formData.email, validator: validateEmail },
-          password: { value: formData.password, validator: validateStrongPassword },
-          confirmPassword: { 
-            value: formData.confirmPassword, 
-            validator: (value: string) => validatePasswordConfirmation(formData.password, value)
-          },
-        };
-        break;
-        
-      case 2:
-        // Passo 2: Dados Completos + Inscrição
-        validationFields = {
-          fullName: { value: formData.fullName, validator: validateFullName },
-          phone: { value: formData.phone, validator: validatePhone },
-          birthDate: { value: formData.birthDate, validator: validateBirthDateDDMMYYYY },
-          cep: { value: formData.cep, validator: (value: string) => value.length >= 8 ? null : "CEP deve ter 8 dígitos" },
-          endereco_completo: { value: formData.endereco_completo, validator: validateAddress },
-        };
-        
-        // Adicionar validação específica para CPF ou CNPJ
-        if (tipoVendedor === 'PESSOA_FISICA') {
-          validationFields.cpf = { value: formData.cpf, validator: validateCNPJCPF };
-        } else {
-          validationFields.cnpj = { value: formData.cnpj, validator: validateCNPJCPF };
-          if (formData.nomeFantasia) {
-            validationFields.nomeFantasia = { value: formData.nomeFantasia, validator: validateRazaoSocial };
+    try {
+      console.log("🔍 Iniciando validateCurrentStep - Step:", currentStep);
+      let validationFields: Record<string, { value: string; validator: (value: string) => any }> = {};
+      
+      switch (currentStep) {
+        case 1:
+          console.log("🔍 Validando Step 1...");
+          // Passo 1: Email + Senha + Verificação
+          validationFields = {
+            email: { value: formData.email, validator: validateEmail },
+            password: { value: formData.password, validator: validateStrongPassword },
+            confirmPassword: { 
+              value: formData.confirmPassword, 
+              validator: (value: string) => validatePasswordConfirmation(formData.password, value)
+            },
+          };
+          break;
+          
+        case 2:
+          console.log("🔍 Validando Step 2...");
+          console.log("🔍 tipoVendedor:", tipoVendedor);
+          console.log("🔍 formData:", {
+            fullName: formData.fullName,
+            phone: formData.phone,
+            birthDate: formData.birthDate,
+            cep: formData.cep,
+            endereco_completo: formData.endereco_completo,
+            cpf: formData.cpf,
+            cnpj: formData.cnpj,
+            nomeFantasia: formData.nomeFantasia,
+            inscricao_estadual_municipal: formData.inscricao_estadual_municipal,
+          });
+          
+          // Passo 2: Dados Completos + Inscrição
+          validationFields = {
+            fullName: { value: formData.fullName, validator: validateFullName },
+            phone: { value: formData.phone, validator: validatePhone },
+            birthDate: { value: formData.birthDate, validator: validateBirthDateDDMMYYYY },
+            cep: { 
+              value: formData.cep, 
+              validator: (value: string) => {
+                const cleanCep = value.replace(/\D/g, '');
+                if (cleanCep.length >= 8) {
+                  return { isValid: true };
+                }
+                return { isValid: false, error: "CEP deve ter 8 dígitos" };
+              }
+            },
+            endereco_completo: { value: formData.endereco_completo, validator: validateAddress },
+          };
+          
+          // Adicionar validação específica para CPF ou CNPJ
+          if (tipoVendedor === 'PESSOA_FISICA') {
+            console.log("🔍 Adicionando validação de CPF...");
+            validationFields.cpf = { value: formData.cpf, validator: validateCNPJCPF };
+          } else {
+            console.log("🔍 Adicionando validação de CNPJ...");
+            validationFields.cnpj = { value: formData.cnpj, validator: validateCNPJCPF };
+            if (formData.nomeFantasia) {
+              validationFields.nomeFantasia = { value: formData.nomeFantasia, validator: validateRazaoSocial };
+            }
+            // Inscrição obrigatória para CNPJ
+            if (!formData.inscricao_estadual_municipal) {
+              console.log("❌ Inscrição estadual/municipal faltando para CNPJ");
+              setErrors({ inscricao_estadual_municipal: "Inscrição estadual ou municipal é obrigatória para CNPJ" });
+              return false;
+            }
           }
-          // Inscrição obrigatória para CNPJ
-          if (!formData.inscricao_estadual_municipal) {
-            setErrors({ inscricao_estadual_municipal: "Inscrição estadual ou municipal é obrigatória para CNPJ" });
-            return false;
-          }
-        }
-        break;
-        
-      case 3:
-        // Passo 3: Mercado Pago
-        // TODO: implementar validação
-        break;
-    }
+          break;
+          
+        case 3:
+          console.log("🔍 Validando Step 3...");
+          // Passo 3: Mercado Pago
+          // TODO: implementar validação
+          break;
+      }
 
-    const { isValid, errors } = validateForm(validationFields);
-    setErrors(errors);
-    return isValid;
+      console.log("🔍 Chamando validateForm com campos:", Object.keys(validationFields));
+      const { isValid, errors } = validateForm(validationFields);
+      console.log("🔍 Resultado da validação - isValid:", isValid, "errors:", errors);
+      console.log("🔍 Erros detalhados:", JSON.stringify(errors, null, 2));
+      setErrors(errors);
+      console.log("🔍 setErrors chamado com:", errors);
+      return isValid;
+    } catch (error) {
+      console.error("❌ ERRO na validateCurrentStep:", error);
+      console.error("❌ Stack:", error instanceof Error ? error.stack : "N/A");
+      return false;
+    }
   };
 
   // Função para próxima etapa
@@ -272,30 +387,46 @@ export default function SellerSignUp() {
 
   // Função para processar cada passo
   const handleStepAction = async () => {
-    // TODO: descomentar linhas abaixo
-    if (!validateCurrentStep()) {
-      Alert.alert("Erro", "Por favor, corrija os erros no formulário");
+    console.log("🔵 handleStepAction chamado - Step:", currentStep);
+    console.log("🔵 isRegisterLoading:", isRegisterLoading);
+    
+    // Validar etapa atual
+    const isValid = validateCurrentStep();
+    console.log("🔵 Validação do step:", isValid);
+    
+    if (!isValid) {
+      // Aguardar um pouco para garantir que o estado foi atualizado
+      setTimeout(() => {
+        console.log("❌ Validação falhou, erros após timeout:", errors);
+      }, 100);
+      console.log("❌ Validação falhou, erros:", errors);
+      Alert.alert("Erro", "Por favor, corrija os erros no formulário. Verifique os campos destacados em vermelho.");
       return;
     }
 
+    console.log("✅ Validação passou, iniciando processamento...");
     setIsRegisterLoading(true);
     
     try {
       if (currentStep === 1) {
+        console.log("📝 Processando Step 1...");
         // Passo 1: Criar usuário básico + verificação de email
         await handleStep1();
       } else if (currentStep === 2) {
+        console.log("📝 Processando Step 2...");
         // Passo 2: Atualizar dados completos
         await handleStep2();
       } else if (currentStep === 3) {
+        console.log("📝 Processando Step 3...");
         // Passo 3: Conectar Mercado Pago
         await handleStep3();
       }
     } catch (err) {
-      console.log("Erro inesperado:", err);
+      console.error("❌ Erro inesperado:", err);
       Alert.alert("Erro", "Erro inesperado ao processar etapa");
     } finally {
       setIsRegisterLoading(false);
+      console.log("🔵 handleStepAction finalizado");
     }
   };
 
@@ -311,19 +442,27 @@ export default function SellerSignUp() {
 
   // Passo 2: Validar tudo e criar tudo de uma vez (ATÔMICO via Edge Function)
   const handleStep2 = async () => {
+    console.log("🔵 ========== INÍCIO handleStep2 ==========");
     console.log("Passo 2: Criando usuário completo de forma atômica via Edge Function");
+    console.log("📧 Email:", formData.email);
+    console.log("👤 Nome:", formData.fullName);
 
     // Preparar dados
     // Converter data de nascimento de DD/MM/YYYY para YYYY-MM-DD
     const dateParts = formData.birthDate.split('/');
     const birthDateISO = `${dateParts[2]}-${dateParts[1]}-${dateParts[0]}`;
+    console.log("📅 Data de nascimento convertida:", birthDateISO);
 
     try {
       // Obter URL do Supabase e chave anon
       const supabaseUrl = Constants.expoConfig?.extra?.supabaseUrl;
       const supabaseAnonKey = Constants.expoConfig?.extra?.supabaseAnonKey;
       
+      console.log("🔧 Supabase URL:", supabaseUrl ? "✅ Configurado" : "❌ Não configurado");
+      console.log("🔧 Supabase Anon Key:", supabaseAnonKey ? "✅ Configurado" : "❌ Não configurado");
+      
       if (!supabaseUrl || !supabaseAnonKey) {
+        console.error("❌ Configuração do Supabase não encontrada");
         Alert.alert("Erro", "Configuração do Supabase não encontrada");
         return;
       }
@@ -437,9 +576,12 @@ export default function SellerSignUp() {
       );
 
     } catch (error) {
-      console.error("❌ Erro inesperado:", error);
+      console.error("❌ ========== ERRO INESPERADO NO handleStep2 ==========");
+      console.error("❌ Erro:", error);
+      console.error("❌ Stack:", error instanceof Error ? error.stack : "N/A");
       Alert.alert("Erro", "Erro inesperado ao criar conta. Tente novamente.");
     }
+    console.log("🔵 ========== FIM handleStep2 ==========");
   };
 
   // Passo 3: Conectar Mercado Pago (após confirmação de email)
@@ -886,50 +1028,8 @@ export default function SellerSignUp() {
               </View>
             </View>
 
-            {/* Status da verificação de email */}
-            {!isEmailVerified ? (
-              <View className="bg-warning-50 border border-warning-200 rounded-lg p-4 mb-6">
-                <View className="flex-row items-center">
-                  <Ionicons name="mail-outline" size={24} color="#F59E0B" />
-                  <Text className="text-lg font-bold text-warning-700 ml-2">
-                    Confirme seu Email
-                  </Text>
-                </View>
-                <Text className="text-sm text-warning-600 mt-2 mb-3">
-                  Você precisa confirmar seu email antes de conectar com o Mercado Pago. Verifique sua caixa de entrada e clique no link de confirmação.
-                </Text>
-                <TouchableOpacity
-                  onPress={async () => {
-                    try {
-                      const { error } = await supabase.auth.resend({
-                        type: 'signup',
-                        email: formData.email,
-                      });
-                      if (error) {
-                        Alert.alert("Erro", "Erro ao reenviar email de confirmação");
-                      } else {
-                        Alert.alert("Sucesso", "Email de confirmação reenviado! Verifique sua caixa de entrada.");
-                      }
-                    } catch (err) {
-                      Alert.alert("Erro", "Erro ao reenviar email de confirmação");
-                    }
-                  }}
-                  className="bg-warning-500 py-2 px-4 rounded-lg mt-2"
-                >
-                  <Text className="text-white font-medium text-center">
-                    Reenviar Email de Confirmação
-                  </Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  onPress={checkEmailVerification}
-                  className="bg-neutral-200 py-2 px-4 rounded-lg mt-2"
-                >
-                  <Text className="text-neutral-700 font-medium text-center">
-                    Verificar Novamente
-                  </Text>
-                </TouchableOpacity>
-              </View>
-            ) : mercadoPagoAuthorized ? (
+            {/* Status do Mercado Pago - apenas quando autorizado */}
+            {mercadoPagoAuthorized && (
               <View className="bg-success-50 border border-success-200 rounded-lg p-4 mb-6">
                 <View className="flex-row items-center">
                   <Ionicons name="checkmark-circle" size={24} color="#10B981" />
@@ -939,18 +1039,6 @@ export default function SellerSignUp() {
                 </View>
                 <Text className="text-sm text-success-600 mt-2">
                   Sua conta está conectada e pronta para receber pagamentos!
-                </Text>
-              </View>
-            ) : (
-              <View className="bg-primary-50 border border-primary-200 rounded-lg p-4 mb-6">
-                <View className="flex-row items-center">
-                  <Ionicons name="checkmark-circle" size={24} color="#10B981" />
-                  <Text className="text-lg font-bold text-primary-700 ml-2">
-                    Email Confirmado ✓
-                  </Text>
-                </View>
-                <Text className="text-sm text-primary-600 mt-2">
-                  Seu email foi confirmado! Agora você pode conectar sua conta do Mercado Pago.
                 </Text>
               </View>
             )}
@@ -1079,7 +1167,12 @@ export default function SellerSignUp() {
           )}
           
           <TouchableOpacity
-            onPress={handleStepAction}
+            onPress={() => {
+              console.log("🟢 BOTÃO CLICADO - Step:", currentStep);
+              console.log("🟢 isRegisterLoading:", isRegisterLoading);
+              console.log("🟢 isEmailVerified:", isEmailVerified);
+              handleStepAction();
+            }}
             disabled={isRegisterLoading || (currentStep === 3 && !isEmailVerified)}
             className={`px-6 py-3 rounded-lg ml-auto ${
               isRegisterLoading || (currentStep === 3 && !isEmailVerified)

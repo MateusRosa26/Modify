@@ -48,23 +48,62 @@ export default function VerifyEmail() {
 
           if (data && data.length > 0) {
             const result = data[0];
+            console.log("📧 Resultado da verificação (link):", result);
+            
             if (result.is_valid) {
               setSuccess(true);
-              Alert.alert(
-                "Email verificado!",
-                "Seu email foi verificado com sucesso. Você pode fazer login agora.",
-                [
-                  {
-                    text: "OK",
-                    onPress: () => router.push("/login"),
-                  },
-                ]
-              );
+              
+              // Verificar tipo de usuário para redirecionar corretamente
+              const { data: userData, error: userDataError } = await supabase
+                .from('users')
+                .select('user_type')
+                .eq('id', result.user_id)
+                .single();
+              
+              if (userDataError) {
+                console.error("❌ Erro ao buscar tipo de usuário:", userDataError);
+                setError("Erro ao verificar tipo de usuário. Tente fazer login.");
+                return;
+              }
+              
+              const userType = userData?.user_type;
+              
+              if (userType === 'SELLER') {
+                Alert.alert(
+                  "Email verificado!",
+                  "Seu email foi verificado com sucesso. Agora você pode conectar com o Mercado Pago.",
+                  [
+                    {
+                      text: "OK",
+                      onPress: () => router.push("/seller-signup?step=3"),
+                    },
+                  ]
+                );
+              } else {
+                Alert.alert(
+                  "Email verificado!",
+                  "Seu email foi verificado com sucesso. Você pode fazer login agora.",
+                  [
+                    {
+                      text: "OK",
+                      onPress: () => router.push("/login"),
+                    },
+                  ]
+                );
+              }
             } else {
-              setError(result.message || "Código inválido");
+              // Código inválido - NÃO redirecionar, apenas mostrar erro
+              console.error("❌ Código inválido (link):", result.message);
+              setError(result.message || "Código inválido. Por favor, verifique o código e tente novamente.");
+              setSuccess(false);
+              // NÃO redirecionar - deixar usuário na tela para tentar novamente
             }
           } else {
-            setError("Código inválido");
+            // Nenhum resultado retornado - NÃO redirecionar
+            console.error("❌ Nenhum resultado retornado da verificação (link)");
+            setError("Código inválido. Por favor, verifique o código e tente novamente.");
+            setSuccess(false);
+            // NÃO redirecionar - deixar usuário na tela para tentar novamente
           }
         } catch (err) {
           console.error("Erro na verificação:", err);
@@ -118,23 +157,62 @@ export default function VerifyEmail() {
 
       if (data && data.length > 0) {
         const result = data[0];
+        console.log("📧 Resultado da verificação:", result);
+        
         if (result.is_valid) {
           setSuccess(true);
-          Alert.alert(
-            "Email verificado!",
-            "Seu email foi verificado com sucesso. Você pode fazer login agora.",
-            [
-              {
-                text: "OK",
-                onPress: () => router.push("/login"),
-              },
-            ]
-          );
+          
+          // Verificar tipo de usuário para redirecionar corretamente
+          const { data: userData, error: userDataError } = await supabase
+            .from('users')
+            .select('user_type')
+            .eq('id', result.user_id)
+            .single();
+          
+          if (userDataError) {
+            console.error("❌ Erro ao buscar tipo de usuário:", userDataError);
+            setError("Erro ao verificar tipo de usuário. Tente fazer login.");
+            return;
+          }
+          
+          const userType = userData?.user_type;
+          
+          if (userType === 'SELLER') {
+            Alert.alert(
+              "Email verificado!",
+              "Seu email foi verificado com sucesso. Agora você pode conectar com o Mercado Pago.",
+              [
+                {
+                  text: "OK",
+                  onPress: () => router.push("/seller-signup?step=3"),
+                },
+              ]
+            );
+          } else {
+            Alert.alert(
+              "Email verificado!",
+              "Seu email foi verificado com sucesso. Você pode fazer login agora.",
+              [
+                {
+                  text: "OK",
+                  onPress: () => router.push("/login"),
+                },
+              ]
+            );
+          }
         } else {
-          setError(result.message || "Código inválido");
+          // Código inválido - NÃO redirecionar, apenas mostrar erro
+          console.error("❌ Código inválido:", result.message);
+          setError(result.message || "Código inválido. Por favor, verifique o código e tente novamente.");
+          setSuccess(false);
+          // NÃO redirecionar - deixar usuário na tela para tentar novamente
         }
       } else {
-        setError("Código inválido");
+        // Nenhum resultado retornado - NÃO redirecionar
+        console.error("❌ Nenhum resultado retornado da verificação");
+        setError("Código inválido. Por favor, verifique o código e tente novamente.");
+        setSuccess(false);
+        // NÃO redirecionar - deixar usuário na tela para tentar novamente
       }
     } catch (err) {
       console.error("Erro na verificação:", err);

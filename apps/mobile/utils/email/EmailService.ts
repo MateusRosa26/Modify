@@ -129,21 +129,43 @@ export class EmailService {
    */
   async sendEmail(emailData: EmailData): Promise<boolean> {
     try {
+      console.log('📧 EmailService.sendEmail - Iniciando envio...');
+      console.log('📧 Dados do email:', {
+        to: emailData.to,
+        template: emailData.template,
+        dataKeys: Object.keys(emailData.data)
+      });
+      
       // Usar o cliente Supabase existente
       const { supabase } = await import('../../lib/supabase');
 
+      console.log('📧 Chamando Edge Function send-email...');
       const { data, error } = await supabase.functions.invoke('send-email', {
         body: emailData
       });
 
+      console.log('📧 Resposta da Edge Function:', {
+        data: JSON.stringify(data, null, 2),
+        error: error ? JSON.stringify(error, null, 2) : null
+      });
+
       if (error) {
-        console.error('Erro na Edge Function:', error);
+        console.error('❌ Erro na Edge Function:', error);
         return false;
       }
 
-      return data?.success || false;
+      const success = data?.success || false;
+      console.log('📧 Resultado do envio:', success ? '✅ Sucesso' : '❌ Falhou');
+      
+      if (!success && data?.error) {
+        console.error('❌ Erro detalhado:', data.error);
+        console.error('❌ Detalhes:', data.details);
+      }
+
+      return success;
     } catch (error) {
-      console.error('Erro ao enviar email:', error);
+      console.error('❌ Erro ao enviar email:', error);
+      console.error('❌ Stack:', error instanceof Error ? error.stack : 'N/A');
       return false;
     }
   }
