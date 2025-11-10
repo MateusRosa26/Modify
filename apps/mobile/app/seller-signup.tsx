@@ -34,6 +34,7 @@ import {
   useValidation
 } from "../utils/validation";
 import { useMPOAuth } from "@/hooks/mercado-pago/use-mp-oauth";
+import { EmailService } from "../utils/email";
 
 // Função para aplicar máscara de CNPJ/CPF (mantida para compatibilidade)
 const applyCNPJCPFMask = (value: string) => {
@@ -378,6 +379,45 @@ export default function SellerSignUp() {
         console.log("✅ Login automático realizado com sucesso");
       }
 
+      // Solicitar verificação de email usando sistema próprio
+      console.log("📧 Solicitando envio de email de verificação...");
+      try {
+        const { error: emailError } = await supabase.rpc("request_email_verification", {
+          p_email: formData.email,
+        });
+
+        if (emailError) {
+          console.log("⚠️ Erro ao solicitar verificação de email:", emailError);
+        } else {
+          console.log("✅ Email de verificação solicitado com sucesso");
+          
+          // Enviar email usando sistema próprio
+          try {
+            const emailService = EmailService.getInstance();
+            // Obter token real da função RPC
+            const { data: tokenData } = await supabase.rpc("get_user_confirmation_token", {
+              p_email: formData.email
+            });
+            
+            const emailSent = await emailService.sendVerificationEmail(
+              formData.email,
+              tokenData?.token || "generated-token",
+              tokenData?.fallback_code || "123456"
+            );
+
+            if (emailSent) {
+              console.log("✅ Email enviado com sucesso");
+            } else {
+              console.log("⚠️ Erro ao enviar email");
+            }
+          } catch (emailSendErr) {
+            console.log("⚠️ Erro ao enviar email:", emailSendErr);
+          }
+        }
+      } catch (emailErr) {
+        console.log("⚠️ Erro ao solicitar verificação de email:", emailErr);
+      }
+
       // 4. SUCESSO - Usuário criado completamente
       Alert.alert(
         "Sucesso!",
@@ -386,9 +426,11 @@ export default function SellerSignUp() {
           {
             text: "OK",
             onPress: () => {
-              // Verificar status do email ao avançar para step 3
-              checkEmailVerification();
-              setCurrentStep(3);
+              // Redirecionar para página de verificação de email
+              router.push({
+                pathname: "/verify-email",
+                params: { email: formData.email }
+              });
             }
           }
         ]
