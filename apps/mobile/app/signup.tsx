@@ -116,6 +116,7 @@ export default function SignUp() {
     whatsapp: "",
     cpf: "",
     birthDate: "",
+    gender: "" as "" | "MASCULINO" | "FEMININO" | "PREFIRO_NAO_INFORMAR",
     instagram: "",
     password: "",
     confirmPassword: "",
@@ -175,6 +176,9 @@ export default function SignUp() {
         if (age < 18) return "Você deve ter pelo menos 18 anos";
         if (age > 120) return "Data de nascimento inválida";
         break;
+      case 'gender':
+        if (!value) return "Gênero é obrigatório";
+        break;
       case 'password':
         if (!value) return "Senha é obrigatória";
         if (value.length < 6) return "Senha deve ter pelo menos 6 caracteres";
@@ -192,7 +196,8 @@ export default function SignUp() {
     const newErrors: Record<string, string> = {};
     
     Object.keys(formData).forEach(field => {
-      const error = validateField(field, formData[field as keyof typeof formData]);
+      const value = formData[field as keyof typeof formData];
+      const error = validateField(field, String(value || ''));
       if (error) {
         newErrors[field] = error;
       }
@@ -262,6 +267,7 @@ export default function SignUp() {
               phone: formData.whatsapp.replace(/\D/g, ''),
               cpf: formData.cpf,
               birth_date: birthDateISO,
+              gender: formData.gender || null,
               is_verified: false,
               is_email_verified: false,
               is_active: true,
@@ -488,6 +494,64 @@ export default function SignUp() {
             <Text className="text-xs text-text-muted mt-1">
               Você deve ter pelo menos 18 anos para se cadastrar
             </Text>
+          </View>
+
+          {/* Gênero */}
+          <View>
+            <Text className="text-sm font-medium text-text-secondary mb-2">
+              Gênero <Text className="text-error-500">*</Text>
+            </Text>
+            <View className="flex-row flex-wrap gap-2">
+              <TouchableOpacity
+                onPress={() => handleInputChange('gender', 'MASCULINO')}
+                className={`px-4 py-3 rounded-lg border ${
+                  formData.gender === 'MASCULINO'
+                    ? 'border-cta bg-cta/10'
+                    : errors.gender
+                    ? 'border-error-500 bg-white'
+                    : 'border-neutral-300 bg-white'
+                }`}
+              >
+                <Text className={`text-sm font-medium ${
+                  formData.gender === 'MASCULINO' ? 'text-cta' : 'text-text-primary'
+                }`}>
+                  Masculino
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => handleInputChange('gender', 'FEMININO')}
+                className={`px-4 py-3 rounded-lg border ${
+                  formData.gender === 'FEMININO'
+                    ? 'border-cta bg-cta/10'
+                    : errors.gender
+                    ? 'border-error-500 bg-white'
+                    : 'border-neutral-300 bg-white'
+                }`}
+              >
+                <Text className={`text-sm font-medium ${
+                  formData.gender === 'FEMININO' ? 'text-cta' : 'text-text-primary'
+                }`}>
+                  Feminino
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => handleInputChange('gender', 'PREFIRO_NAO_INFORMAR')}
+                className={`px-4 py-3 rounded-lg border ${
+                  formData.gender === 'PREFIRO_NAO_INFORMAR'
+                    ? 'border-cta bg-cta/10'
+                    : errors.gender
+                    ? 'border-error-500 bg-white'
+                    : 'border-neutral-300 bg-white'
+                }`}
+              >
+                <Text className={`text-sm font-medium ${
+                  formData.gender === 'PREFIRO_NAO_INFORMAR' ? 'text-cta' : 'text-text-primary'
+                }`}>
+                  Prefiro não informar
+                </Text>
+              </TouchableOpacity>
+            </View>
+            {errors.gender && <Text className="text-error-500 text-sm mt-1">{errors.gender}</Text>}
           </View>
 
           {/* Instagram */}

@@ -49,7 +49,6 @@ export default function SellerSettings() {
   // Estados locais
   const [brandName, setBrandName] = useState('');
   const [bio, setBio] = useState('');
-  const [leadTimeDays, setLeadTimeDays] = useState(14);
   const [showTagsModal, setShowTagsModal] = useState(false);
   const [searchTag, setSearchTag] = useState('');
   const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -59,7 +58,6 @@ export default function SellerSettings() {
     if (sellerProfile) {
       setBrandName(sellerProfile.brand_name || '');
       setBio(sellerProfile.bio || '');
-      setLeadTimeDays(sellerProfile.lead_time_days || 14);
     }
   }, [sellerProfile]);
 
@@ -123,16 +121,10 @@ export default function SellerSettings() {
       return;
     }
 
-    if (leadTimeDays < 1 || leadTimeDays > 365) {
-      Alert.alert('Erro', 'Tempo de postagem deve ser entre 1 e 365 dias.');
-      return;
-    }
-
     // Atualizar perfil
     updateSellerProfile({
       brand_name: brandName.trim(),
       bio: bio.trim(),
-      lead_time_days: leadTimeDays,
     }, {
       onSuccess: () => {
         Alert.alert('Sucesso', 'Dados salvos com sucesso!', [
@@ -309,18 +301,6 @@ export default function SellerSettings() {
                 numberOfLines={4}
                 className="bg-cardBg-primary border border-neutral-200 rounded-lg px-3 py-2 h-24"
                 textAlignVertical="top"
-              />
-            </View>
-
-            {/* Tempo de Postagem */}
-            <View className="mb-4">
-              <Text className="text-sm font-medium text-text-primary mb-1">Tempo de Postagem (dias) *</Text>
-              <TextInput
-                value={leadTimeDays.toString()}
-                onChangeText={(text) => setLeadTimeDays(parseInt(text) || 14)}
-                placeholder="14"
-                keyboardType="numeric"
-                className="bg-cardBg-primary border border-neutral-200 rounded-lg px-3 py-2"
               />
             </View>
           </View>
