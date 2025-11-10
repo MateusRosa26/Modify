@@ -313,8 +313,8 @@ export default function Guide() {
               marginRight: 8,
               shadowColor: '#000',
               shadowOffset: { width: 0, height: 1 },
-              shadowOpacity: 0.15,
-              shadowRadius: 2,
+              shadowOpacity: 0.25,
+              shadowRadius: 3,
               elevation: 2,
               flexShrink: 0,
             }}>
@@ -472,8 +472,8 @@ export default function Guide() {
                       backgroundColor: '#e6a57e',
                       shadowColor: '#000',
                       shadowOffset: { width: 0, height: 2 },
-                      shadowOpacity: 0.1,
-                      shadowRadius: 3,
+                      shadowOpacity: 0.25,
+                      shadowRadius: 5,
                       elevation: 2
                     }}
                     activeOpacity={0.7}

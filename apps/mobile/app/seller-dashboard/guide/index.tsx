@@ -566,8 +566,8 @@ export default function SellerGuideScreen() {
                       backgroundColor: '#e6a57e',
                       shadowColor: '#000',
                       shadowOffset: { width: 0, height: 2 },
-                      shadowOpacity: 0.1,
-                      shadowRadius: 3,
+                      shadowOpacity: 0.25,
+                      shadowRadius: 5,
                       elevation: 2
                     }}
                     activeOpacity={0.7}
