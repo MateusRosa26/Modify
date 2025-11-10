@@ -16,6 +16,7 @@ import { WebView } from 'react-native-webview';
 import React, { useState, useEffect } from "react";
 import { supabase } from "../lib/supabase";
 import { Ionicons } from "@expo/vector-icons";
+import Constants from "expo-constants";
 // Removido - ImagePicker não é mais necessário
 import {
   validateEmail,
@@ -55,6 +56,30 @@ export default function SellerSignUp() {
   // Estados do formulário
   const [currentStep, setCurrentStep] = useState(1);
 
+  // Função para verificar se email foi confirmado
+  const checkEmailVerification = async () => {
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      
+      if (user) {
+        // Verificar se email foi confirmado no Auth
+        const emailConfirmed = user.email_confirmed_at !== null;
+        
+        // Também verificar na tabela users
+        const { data: userData } = await supabase
+          .from('users')
+          .select('is_email_verified')
+          .eq('id', user.id)
+          .single();
+        
+        setIsEmailVerified(emailConfirmed || userData?.is_email_verified || false);
+      }
+    } catch (error) {
+      console.log("Erro ao verificar email:", error);
+      setIsEmailVerified(false);
+    }
+  };
+
   // Definir step inicial baseado no parâmetro da URL
   useEffect(() => {
     if (step) {
@@ -62,9 +87,30 @@ export default function SellerSignUp() {
       if (stepNumber >= 1 && stepNumber <= 3) {
         console.warn("🎯 Redirecionamento para step:", stepNumber);
         setCurrentStep(stepNumber);
+        
+        // Se for step 3, verificar email
+        if (stepNumber === 3) {
+          checkEmailVerification();
+        }
       }
     }
   }, [step]);
+
+  // Verificar email quando entrar no step 3
+  useEffect(() => {
+    if (currentStep === 3) {
+      checkEmailVerification();
+      
+      // Listener para atualizar quando email for confirmado
+      const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+        if (event === 'SIGNED_IN' && session?.user?.email_confirmed_at) {
+          setIsEmailVerified(true);
+        }
+      });
+      
+      return () => subscription.unsubscribe();
+    }
+  }, [currentStep]);
   const [tipoVendedor, setTipoVendedor] = useState<'PESSOA_FISICA' | 'PESSOA_JURIDICA'>('PESSOA_FISICA');
   const [formData, setFormData] = useState({
     // Passo 1: Email + Senha + Verificação
@@ -101,6 +147,7 @@ export default function SellerSignUp() {
   const [mercadoPagoAuthorized, setMercadoPagoAuthorized] = useState(false);
   const [showWebView, setShowWebView] = useState(false);
   const [webViewUrl, setWebViewUrl] = useState('');
+  const [isEmailVerified, setIsEmailVerified] = useState(false);
 
   // Função para atualizar campos do formulário
   const handleInputChange = (field: string, value: string) => {
@@ -221,13 +268,6 @@ export default function SellerSignUp() {
     setCurrentStep(prev => Math.max(prev - 1, 1));
   };
 
-  // Função para autorização do Mercado Pago (placeholder para implementação futura)
-  const handleMercadoPagoAuthorization = async () => {
-    // TODO: Implementar integração real com Mercado Pago
-    // Esta função será implementada pela pessoa responsável pela integração
-    console.log("Iniciando autorização Mercado Pago...");
-    // setMercadoPagoAuthorized(true); // Será chamado após sucesso da autorização
-  };
 
   // Função para processar cada passo
   const handleStepAction = async () => {
@@ -258,140 +298,149 @@ export default function SellerSignUp() {
     }
   };
 
-  // Passo 1: Criar usuário básico
+  // Passo 1: Apenas validar e armazenar dados (NÃO criar nada no banco)
   const handleStep1 = async () => {
-    console.log("Passo 1: Criando usuário básico com email:", formData.email);
-
-    const { error, data } = await supabase.auth.signUp({
-      email: formData.email,
-      password: formData.password,
-      options: {
-        data: {
-          username: formData.email,
-          user_type: "SELLER",
-        },
-      },
-    });
-
-    if (error) {
-      console.log("Erro no signUp:", error);
-      Alert.alert("Erro", error.message || "Erro ao criar conta");
-      return;
-    }
-
-    if (data.user) {
-      // Criar registro básico na tabela users
-      const { error: insertError } = await supabase
-        .from("users")
-        .insert([
-        {
-          id: data.user.id,
-          email: formData.email,
-          username: formData.email,
-          user_type: "SELLER",
-          first_name: 'Temporário', // Campo obrigatório temporário
-          last_name: 'Usuário', // Campo obrigatório temporário
-          phone: '11999999999', // Campo obrigatório temporário
-          birth_date: '1990-01-01', // Campo obrigatório temporário
-          cpf: '00000000000', // Campo obrigatório temporário
-          is_verified: false,
-          is_email_verified: false,
-          is_active: true,
-          mp_connected: false, // Novo campo
-          created_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-        },
-        ]);
-
-      if (insertError) {
-        console.log("Erro ao inserir na tabela users:", insertError);
-        // ROLLBACK: Deletar usuário da tabela users para evitar órfão
-        try {
-          await supabase.from('users').delete().eq('id', data.user.id);
-        } catch (deleteError) {
-          console.log("Erro ao deletar usuário órfão:", deleteError);
-        }
-        Alert.alert("Erro", "Erro ao salvar dados do usuário");
-        return;
-      }
-
-      console.log("Usuário criado com sucesso! Verifique seu email para confirmar a conta.");
-      
-      // Avançar para próxima etapa
-      setCurrentStep(2);
-    }
+    console.log("Passo 1: Validando dados de email e senha");
+    
+    // Apenas validar - não criar nada no banco ainda
+    // Os dados já estão validados em validateCurrentStep()
+    // Avançar para próxima etapa
+    setCurrentStep(2);
   };
 
-  // Passo 2: Atualizar dados completos
+  // Passo 2: Validar tudo e criar tudo de uma vez (ATÔMICO via Edge Function)
   const handleStep2 = async () => {
-    console.log("Passo 2: Atualizando dados completos");
+    console.log("Passo 2: Criando usuário completo de forma atômica via Edge Function");
 
-    // Separar nome completo
-    const nameParts = formData.fullName.trim().split(' ');
-    const firstName = nameParts[0];
-    const lastName = nameParts.slice(1).join(' ');
-
-    // Converter data de nascimento
+    // Preparar dados
+    // Converter data de nascimento de DD/MM/YYYY para YYYY-MM-DD
     const dateParts = formData.birthDate.split('/');
     const birthDateISO = `${dateParts[2]}-${dateParts[1]}-${dateParts[0]}`;
 
-    // Atualizar tabela users
-    const { error: userError } = await supabase
-      .from("users")
-      .update({
-        first_name: firstName,
-        last_name: lastName,
-        phone: formData.phone.replace(/\D/g, ''),
-        birth_date: birthDateISO,
-        updated_at: new Date().toISOString(),
-      })
-      .eq('email', formData.email);
+    try {
+      // Obter URL do Supabase e chave anon
+      const supabaseUrl = Constants.expoConfig?.extra?.supabaseUrl;
+      const supabaseAnonKey = Constants.expoConfig?.extra?.supabaseAnonKey;
+      
+      if (!supabaseUrl || !supabaseAnonKey) {
+        Alert.alert("Erro", "Configuração do Supabase não encontrada");
+        return;
+      }
 
-    if (userError) {
-      console.log("Erro ao atualizar usuário:", userError);
-      Alert.alert("Erro", "Erro ao atualizar dados do usuário");
-      return;
+      // Chamar Edge Function para criar conta de forma atômica
+      console.log("🔐 Chamando Edge Function create-seller-account...");
+      
+      const response = await fetch(`${supabaseUrl}/functions/v1/create-seller-account`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${supabaseAnonKey}`,
+          'apikey': supabaseAnonKey,
+        },
+        body: JSON.stringify({
+          email: formData.email,
+          password: formData.password,
+          fullName: formData.fullName,
+          phone: formData.phone,
+          birthDate: birthDateISO,
+          tipoVendedor: tipoVendedor,
+          cpf: tipoVendedor === 'PESSOA_FISICA' ? formData.cpf : undefined,
+          cnpj: tipoVendedor === 'PESSOA_JURIDICA' ? formData.cnpj : undefined,
+          nomeFantasia: formData.nomeFantasia || undefined,
+          inscricao_estadual_municipal: tipoVendedor === 'PESSOA_JURIDICA' ? formData.inscricao_estadual_municipal : undefined,
+          endereco_completo: formData.endereco_completo,
+          cep: formData.cep,
+          instagram: formData.instagram || undefined,
+        }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        console.log("❌ Erro na Edge Function:", result);
+        Alert.alert("Erro", result.error || "Erro ao criar conta. Tente novamente.");
+        return;
+      }
+
+      console.log("✅ Conta criada com sucesso via Edge Function:", result);
+
+      // Fazer login automático após criação bem-sucedida
+      console.log("🔐 Fazendo login automático...");
+      const { data: loginData, error: loginError } = await supabase.auth.signInWithPassword({
+        email: formData.email,
+        password: formData.password,
+      });
+
+      if (loginError) {
+        console.log("⚠️ Erro ao fazer login automático:", loginError);
+        // Não é crítico - usuário pode fazer login manualmente depois
+      } else {
+        console.log("✅ Login automático realizado com sucesso");
+      }
+
+      // 4. SUCESSO - Usuário criado completamente
+      Alert.alert(
+        "Sucesso!",
+        "Conta criada com sucesso! Verifique seu email para confirmar antes de conectar com o Mercado Pago.",
+        [
+          {
+            text: "OK",
+            onPress: () => {
+              // Verificar status do email ao avançar para step 3
+              checkEmailVerification();
+              setCurrentStep(3);
+            }
+          }
+        ]
+      );
+
+    } catch (error) {
+      console.error("❌ Erro inesperado:", error);
+      Alert.alert("Erro", "Erro inesperado ao criar conta. Tente novamente.");
     }
-
-    // Atualizar seller_profile
-    const { error: profileError } = await supabase
-      .from("seller_profiles")
-      .update({
-        brand_name: formData.nomeFantasia || formData.fullName,
-        razao_social: formData.fullName,
-        nome_fantasia: formData.nomeFantasia,
-        store_address: formData.endereco_completo,
-        cpf: tipoVendedor === 'PESSOA_FISICA' ? formData.cpf : null,
-        cnpj: tipoVendedor === 'PESSOA_JURIDICA' ? formData.cnpj : null,
-        endereco_completo: formData.endereco_completo,
-        cep: formData.cep,
-        instagram_handle: formData.instagram,
-        inscricao_estadual_municipal: tipoVendedor === 'PESSOA_JURIDICA' ? formData.inscricao_estadual_municipal : null,
-        updated_at: new Date().toISOString(),
-      })
-      .eq('user_id', (await supabase.auth.getUser()).data.user?.id);
-
-    if (profileError) {
-      console.log("Erro ao atualizar perfil:", profileError);
-      Alert.alert("Erro", "Erro ao atualizar perfil de vendedor");
-      return;
-    }
-
-    Alert.alert(
-      "Sucesso!", 
-      "Dados atualizados! Agora vamos conectar com o Mercado Pago.",
-      [
-        {
-          text: "OK",
-          onPress: () => setCurrentStep(3)
-        }
-      ]
-    );
   };
 
-  // Passo 3: Conectar Mercado Pago
+  // Passo 3: Conectar Mercado Pago (após confirmação de email)
   const handleStep3 = async () => {
-    console.log("Passo 3: Conectando Mercado Pago");
+    console.log("Passo 3: Verificando email antes de conectar Mercado Pago");
+    
+    // Verificar se email foi confirmado
+    await checkEmailVerification();
+    
+    if (!isEmailVerified) {
+      Alert.alert(
+        "Email não confirmado",
+        "Por favor, confirme seu email antes de conectar com o Mercado Pago. Verifique sua caixa de entrada e clique no link de confirmação.",
+        [
+          {
+            text: "Reenviar email",
+            onPress: async () => {
+              try {
+                const { error } = await supabase.auth.resend({
+                  type: 'signup',
+                  email: formData.email,
+                });
+                if (error) {
+                  Alert.alert("Erro", "Erro ao reenviar email de confirmação");
+                } else {
+                  Alert.alert("Sucesso", "Email de confirmação reenviado! Verifique sua caixa de entrada.");
+                }
+              } catch (err) {
+                Alert.alert("Erro", "Erro ao reenviar email de confirmação");
+              }
+            }
+          },
+          {
+            text: "Verificar novamente",
+            onPress: () => checkEmailVerification()
+          }
+        ]
+      );
+      return;
+    }
+
+    // Email confirmado - prosseguir com Mercado Pago
+    console.log("✅ Email confirmado, conectando Mercado Pago");
     const mpOAuthURL = await getMPOAuthURL();
     console.log("mpOAuthURL:", mpOAuthURL);
 
@@ -795,8 +844,50 @@ export default function SellerSignUp() {
               </View>
             </View>
 
-            {/* Status da autorização */}
-            {mercadoPagoAuthorized ? (
+            {/* Status da verificação de email */}
+            {!isEmailVerified ? (
+              <View className="bg-warning-50 border border-warning-200 rounded-lg p-4 mb-6">
+                <View className="flex-row items-center">
+                  <Ionicons name="mail-outline" size={24} color="#F59E0B" />
+                  <Text className="text-lg font-bold text-warning-700 ml-2">
+                    Confirme seu Email
+                  </Text>
+                </View>
+                <Text className="text-sm text-warning-600 mt-2 mb-3">
+                  Você precisa confirmar seu email antes de conectar com o Mercado Pago. Verifique sua caixa de entrada e clique no link de confirmação.
+                </Text>
+                <TouchableOpacity
+                  onPress={async () => {
+                    try {
+                      const { error } = await supabase.auth.resend({
+                        type: 'signup',
+                        email: formData.email,
+                      });
+                      if (error) {
+                        Alert.alert("Erro", "Erro ao reenviar email de confirmação");
+                      } else {
+                        Alert.alert("Sucesso", "Email de confirmação reenviado! Verifique sua caixa de entrada.");
+                      }
+                    } catch (err) {
+                      Alert.alert("Erro", "Erro ao reenviar email de confirmação");
+                    }
+                  }}
+                  className="bg-warning-500 py-2 px-4 rounded-lg mt-2"
+                >
+                  <Text className="text-white font-medium text-center">
+                    Reenviar Email de Confirmação
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={checkEmailVerification}
+                  className="bg-neutral-200 py-2 px-4 rounded-lg mt-2"
+                >
+                  <Text className="text-neutral-700 font-medium text-center">
+                    Verificar Novamente
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            ) : mercadoPagoAuthorized ? (
               <View className="bg-success-50 border border-success-200 rounded-lg p-4 mb-6">
                 <View className="flex-row items-center">
                   <Ionicons name="checkmark-circle" size={24} color="#10B981" />
@@ -809,26 +900,28 @@ export default function SellerSignUp() {
                 </Text>
               </View>
             ) : (
-              <View className="bg-warning-50 border border-warning-200 rounded-lg p-4 mb-6">
+              <View className="bg-primary-50 border border-primary-200 rounded-lg p-4 mb-6">
                 <View className="flex-row items-center">
-                  <Ionicons name="warning" size={24} color="#F59E0B" />
-                  <Text className="text-lg font-bold text-warning-700 ml-2">
-                    Autorização Necessária
+                  <Ionicons name="checkmark-circle" size={24} color="#10B981" />
+                  <Text className="text-lg font-bold text-primary-700 ml-2">
+                    Email Confirmado ✓
                   </Text>
                 </View>
-                <Text className="text-sm text-warning-600 mt-2">
-                  É obrigatório conectar sua conta do Mercado Pago para finalizar o cadastro.
+                <Text className="text-sm text-primary-600 mt-2">
+                  Seu email foi confirmado! Agora você pode conectar sua conta do Mercado Pago.
                 </Text>
               </View>
             )}
 
             {/* Botão de autorização */}
             <TouchableOpacity
-              onPress={handleMercadoPagoAuthorization}
-              disabled={mercadoPagoAuthorized}
+              onPress={handleStep3}
+              disabled={mercadoPagoAuthorized || !isEmailVerified}
               className={`py-4 px-6 rounded-lg flex-row items-center justify-center ${
                 mercadoPagoAuthorized 
                   ? 'bg-success-500' 
+                  : !isEmailVerified
+                  ? 'bg-neutral-400'
                   : 'bg-primary-500'
               }`}
             >
@@ -838,7 +931,11 @@ export default function SellerSignUp() {
                 color="white" 
               />
               <Text className="text-white font-bold ml-2">
-                {mercadoPagoAuthorized ? 'Mercado Pago Conectado' : 'Conectar com Mercado Pago'}
+                {mercadoPagoAuthorized 
+                  ? 'Mercado Pago Conectado' 
+                  : !isEmailVerified
+                  ? 'Confirme seu Email Primeiro'
+                  : 'Conectar com Mercado Pago'}
               </Text>
             </TouchableOpacity>
 
@@ -941,15 +1038,19 @@ export default function SellerSignUp() {
           
           <TouchableOpacity
             onPress={handleStepAction}
-            disabled={isRegisterLoading}
-            className={`px-6 py-3 rounded-lg ml-auto ${isRegisterLoading ? 'bg-neutral-400' : 'bg-cta'}`}
+            disabled={isRegisterLoading || (currentStep === 3 && !isEmailVerified)}
+            className={`px-6 py-3 rounded-lg ml-auto ${
+              isRegisterLoading || (currentStep === 3 && !isEmailVerified)
+                ? 'bg-neutral-400' 
+                : 'bg-cta'
+            }`}
           >
             {isRegisterLoading ? (
               <ActivityIndicator color="currentColor" />
             ) : (
               <Text className="text-white font-medium">
-                {currentStep === 1 ? 'Criar Conta' : 
-                 currentStep === 2 ? 'Atualizar Dados' : 
+                {currentStep === 1 ? 'Continuar' : 
+                 currentStep === 2 ? 'Criar Conta' : 
                  'Conectar Mercado Pago'}
               </Text>
             )}
