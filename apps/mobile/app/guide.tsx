@@ -4,10 +4,10 @@ import {
   Text, 
   ScrollView, 
   TouchableOpacity, 
-  SafeAreaView,
   Platform,
   Image
 } from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useCart } from '../hooks/use-cart';
@@ -78,7 +78,7 @@ const guideData: GuideCategory[] = [
       {
         id: 'visual-guide',
         title: 'Guia visual',
-        content: '• Avatar masculino e feminino com as dimensões mostradas no corpo e enumeradas.\n\n1. Ombro a ombro\n\n2. Tórax/Busto\n\n3. Cintura\n\n4. Quadril\n\n5. Comprimento'
+        content: '1. Ombro a ombro\n\n2. Tórax/Busto\n\n3. Cintura\n\n4. Quadril\n\n5. Comprimento'
       }
     ]
   },
@@ -120,7 +120,7 @@ const guideData: GuideCategory[] = [
           {
             id: 'synthetic',
             title: 'Sintético',
-            content: '• Poliéster: Resistente, não amassa e seca rápido. Menos respirável. Ótimo para peças do dia a dia.\n\n• Couro sintético: Visual de couro por menor preço. Fácil de limpar, esquenta mais e respira menos que o couro natural.\n\n• Acrílico: "Lã" sintética: esquenta, é leve e barato. Pode formar bolinhas com o tempo.\n\n• Polipropileno: Superleve e seca muito rápido. Usado em segunda pele e peças térmicas.\n\n• Poliamida: Leve, resistente e de secagem rápida. Comum em moda esportiva e lingerie.\n\n• Poliamida 6.6: Versão mais "nobre" do nylon: toque melhor e ótima durabilidade.'
+            content: '• Poliéster: Resistente, não amassa e seca rápido. Menos respirável. Ótimo para peças do dia a dia.\n\n• Couro sintético: Visual de couro por menor preço. Fácil de limpar, esquenta mais e respira menos que o couro natural.\n\n• Acrílico: Fibra sintética inspirada na lã. Aquece bem, é leve e acessível. Pode formar bolinhas com o uso.\n\n• Polipropileno: Superleve e seca muito rápido. Usado em segunda pele e peças térmicas.\n\n• Poliamida: Leve, resistente e de secagem rápida. Comum em moda esportiva e lingerie.\n\n• Poliamida 6.6: Versão mais "nobre" do nylon: toque melhor e ótima durabilidade.'
           },
           {
             id: 'regenerated-cellulose',
@@ -142,7 +142,7 @@ const guideData: GuideCategory[] = [
       {
         id: 'finishes',
         title: 'Acabamentos',
-        content: '• Mercerizado: Tratamento no algodão que dá leve brilho e fixa melhor a cor.\n\n• Sanforizado: Reduz encolhimento após lavar.\n\n• Escovado / Peletizado: Confere toque aveludado e macio (como em moletons e flanelas), melhorando o conforto\n\n• Anti-bolinhas: Minimiza formação de bolinhas.\n\n• Lavagem com Efeito: Processos elaborados (stone, acid, enzyme, destroyer) que realmente diferenciam.\n\n• Construção Especial: Tecidos com estrutura trabalhada que adicionam textura ou relevo simples ao tecido.\n\n[Ex: Matelassê, Tweed, Jacquard, Piqué]\n\n• Construção Premium: Tecidos de alta complexidade, transparência ou tridimensionalidade, que exigem técnica mais cara e elaborada.\n\n[Ex: Renda (guipir, chantilly, rensacença), Tule bordado, Brocado, Crochê, Tricot rendado]\n\n• Tingimento na peça: Peça tingida pronta; cor mais viva/estonal e toque macio.\n\n• Tratamento anti-amassado: Reduz a necessidade de passar e mantém aparência arrumada.'
+        content: '• Mercerizado: Tratamento no algodão que dá leve brilho e fixa melhor a cor.\n\n• Sanforizado: Reduz encolhimento após lavar.\n\n• Escovado/Peletizado: Confere toque aveludado e macio (como em moletons e flanelas), melhorando o conforto.\n\n• Anti-bolinhas: Minimiza formação de bolinhas.\n\n• Lavagem com Efeito: Processos elaborados (stone, acid, enzyme, etc) que realmente diferenciam.\n\n• Construção Especial: Tecidos com estrutura trabalhada que adicionam textura ou relevo simples ao tecido. (Ex: Matelassê, Tweed, Jacquard, Piqué).\n\n• Construção Premium: Tecidos de alta complexidade, transparência ou tridimensionalidade, que exigem técnica mais cara e elaborada. (Ex: Renda, Tule bordado, Brocado, Crochê, Tricot rendado).\n\n• Tingimento na peça: Peça tingida pronta; cor mais viva/estonal e toque macio.\n\n• Tratamento anti-amassado: Reduz a necessidade de passar e mantém aparência arrumada.'
       },
       {
         id: 'performance',
@@ -248,6 +248,7 @@ export default function Guide() {
   const { navigateToCart, navigateToProfile } = useAuthNavigation();
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set());
+  const insets = useSafeAreaInsets();
   
   const cartCount = items.reduce((sum, item) => sum + item.quantity, 0);
 
@@ -288,6 +289,67 @@ export default function Guide() {
     allowFontScaling: true,
     maxFontSizeMultiplier: 1.2,
     ...(Platform.OS === 'android' && { textBreakStrategy: 'highQuality' as const }),
+  };
+
+  const renderVisualGuideLegend = (content: string, fontSize: number = 16, textColor: string = '#171717') => {
+    const lines = content.split('\n').filter(line => line.trim() !== '');
+    const items: React.ReactElement[] = [];
+    const numberedLines = lines.filter(line => line.trim().match(/^\d+\.\s+.+$/));
+    
+    numberedLines.forEach((line, index) => {
+      // Linha com lista numerada (1., 2., 3., etc.)
+      const numberedMatch = line.trim().match(/^(\d+)\.\s+(.+)$/);
+      if (numberedMatch) {
+        const [, number, text] = numberedMatch;
+        items.push(
+          <View key={index} style={{ flexDirection: 'row', marginBottom: index < numberedLines.length - 1 ? 12 : 0, alignItems: 'center', flexShrink: 1 }}>
+            <View style={{
+              width: 26,
+              height: 26,
+              borderRadius: 13,
+              backgroundColor: '#e6a57e',
+              alignItems: 'center',
+              justifyContent: 'center',
+              marginRight: 8,
+              shadowColor: '#000',
+              shadowOffset: { width: 0, height: 1 },
+              shadowOpacity: 0.15,
+              shadowRadius: 2,
+              elevation: 2,
+              flexShrink: 0,
+            }}>
+              <Text 
+                style={{ 
+                  color: '#FFFFFF', 
+                  fontSize: fontSize - 1, 
+                  fontWeight: '700',
+                }}
+                {...textProps}
+              >
+                {number}
+              </Text>
+            </View>
+            <Text 
+              style={{ 
+                flex: 1, 
+                flexShrink: 1,
+                color: textColor, 
+                lineHeight: fontSize + 4, 
+                fontSize, 
+                fontWeight: '600',
+                numberOfLines: 1,
+                ellipsizeMode: 'tail',
+              }}
+              {...textProps}
+            >
+              {text}
+            </Text>
+          </View>
+        );
+      }
+    });
+    
+    return items;
   };
 
   const renderContentWithIcons = (content: string, fontSize: number = 15, textColor: string = '#FFFFFF') => {
@@ -392,8 +454,11 @@ export default function Guide() {
         <ScrollView 
           showsVerticalScrollIndicator={false}
           style={{ flex: 1, backgroundColor: '#FAFAFA' }}
+          contentContainerStyle={{ 
+            paddingBottom: Math.max(insets.bottom, 0) + 72, // Tab bar height (68px) + minimal padding
+          }}
         >
-          <View style={{ padding: 16 }}>
+          <View style={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 0 }}>
             {guideData.map((category) => {
               const isSelected = selectedCategory === category.id;
               return (
@@ -485,10 +550,52 @@ export default function Guide() {
 
                           {/* Conteúdo direto - aparece embaixo quando expandido */}
                           {expandedItems.has(item.id) && item.content && (!item.items || item.items.length === 0) && (
-                            <View className="rounded-lg" style={{ padding: 14, marginTop: 8, marginLeft: 16, backgroundColor: 'transparent', borderWidth: 2.5, borderColor: '#e6a57e' }}>
-                              <View className="text-sm">
-                                {renderContentWithIcons(item.content, 15, '#171717')}
-                              </View>
+                            <View className="rounded-lg" style={{ padding: 16, marginTop: 8, marginLeft: 16, backgroundColor: 'transparent', borderWidth: 2.5, borderColor: '#e6a57e' }}>
+                              {item.id === 'visual-guide' ? (
+                                /* Layout horizontal para Guia visual: avatar à esquerda, legenda à direita */
+                                <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
+                                  {/* Avatar com medidas - lado esquerdo (zoom moderado e recorte intermediário) */}
+                                  <View style={{ 
+                                    width: '52%', 
+                                    alignItems: 'center', 
+                                    justifyContent: 'flex-start', 
+                                    marginRight: 18,
+                                    height: 290,
+                                    overflow: 'hidden',
+                                    borderRadius: 4,
+                                    position: 'relative',
+                                  }}>
+                                    <View style={{
+                                      width: 310,
+                                      height: 460,
+                                      alignItems: 'center',
+                                      justifyContent: 'flex-start',
+                                    }}>
+                                      <Image
+                                        source={{ 
+                                          uri: 'https://ubbihsxoyvkprmtaqile.supabase.co/storage/v1/object/public/Imagens-Do-App/imagem%20guia%20medidas.webp',
+                                          cache: 'force-cache'
+                                        }}
+                                        style={{
+                                          width: '100%',
+                                          height: '100%',
+                                          resizeMode: 'contain',
+                                        }}
+                                        resizeMethod="resize"
+                                      />
+                                    </View>
+                                  </View>
+                                  {/* Legenda numerada - lado direito */}
+                                  <View style={{ flex: 1, justifyContent: 'center', minWidth: 0, paddingRight: 4, height: 290 }}>
+                                    {renderVisualGuideLegend(item.content, 14, '#171717')}
+                                  </View>
+                                </View>
+                              ) : (
+                                /* Layout normal para outros itens */
+                                <View className="text-sm">
+                                  {renderContentWithIcons(item.content, 15, '#171717')}
+                                </View>
+                              )}
                             </View>
                           )}
 
@@ -646,7 +753,7 @@ export default function Guide() {
             })}
             
             {/* Footer Text */}
-            <View style={{ marginTop: 24, marginBottom: 16, paddingHorizontal: 4 }}>
+            <View style={{ marginTop: 16, marginBottom: 8, paddingHorizontal: 4 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                 <View style={{ 
                   width: 3, 
