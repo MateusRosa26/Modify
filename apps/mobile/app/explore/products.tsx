@@ -63,7 +63,8 @@ export default function ExploreProductsScreen() {
   }), [selectedGender, selectedCategory, selectedSubcategory]);
 
   // Estados locais para produtos (evitar re-render da página inteira)
-  const [products, setProducts] = useState<Product[]>([]);
+  // Usar any[] ao invés de Product[] para manter todos os dados necessários para o ProductModal
+  const [products, setProducts] = useState<any[]>([]);
   const [productsError, setProductsError] = useState<Error | null>(null);
   const [isProductsLoading, setIsProductsLoading] = useState(false);
 
@@ -73,7 +74,7 @@ export default function ExploreProductsScreen() {
       setIsProductsLoading(true);
       setProductsError(null);
 
-      // Simular busca de produtos (substituir pela query real)
+      // Buscar produtos com todos os dados necessários para o ProductModal
       const { data: productsData, error: productsError } = await supabase
         .from('products')
         .select(`
@@ -86,6 +87,7 @@ export default function ExploreProductsScreen() {
           is_featured,
           stock_quantity,
           gender,
+          cuidados_conservacao,
           created_at,
           updated_at,
           published_at,
@@ -101,7 +103,8 @@ export default function ExploreProductsScreen() {
           ),
           size_table:category_size_tables!size_chart_id(
             id,
-            name
+            name,
+            sizes
           ),
           images:product_images(
             id,
@@ -116,6 +119,57 @@ export default function ExploreProductsScreen() {
             bio,
             average_rating,
             total_orders
+          ),
+          quality:product_quality(
+            id,
+            finishing_points,
+            performance_points,
+            construction_points,
+            grammage_points,
+            total_points,
+            is_verified,
+            quality_levels:quality_level_id(
+              id,
+              name,
+              description,
+              display_name
+            ),
+            fabric_matrix:fabric_id(
+              id,
+              name,
+              description,
+              fabric_type,
+              display_name
+            ),
+            finishing:product_quality_finishing(
+              id,
+              finishing_id,
+              quality_finishing(id, name, display_name, description)
+            ),
+            performance:product_quality_performance(
+              id,
+              performance_id,
+              quality_performance(id, name, display_name, description)
+            ),
+            construction:product_quality_construction(
+              id,
+              construction_id,
+              quality_construction(id, name, display_name, description)
+            )
+          ),
+          inventory:product_inventory(
+            id,
+            size_name,
+            color_name,
+            quantity,
+            available_quantity,
+            is_active,
+            size_table_id,
+            subcategory_size_table_id,
+            standard_color_id,
+            seller_custom_color_id,
+            standard_colors(name, hex_code),
+            seller_custom_colors(name, hex_code)
           )
         `)
         .eq('status', 'ACTIVE')
@@ -141,23 +195,62 @@ export default function ExploreProductsScreen() {
         filteredProducts = filteredProducts.filter(p => p.subcategory_id === filters.subcategoryId);
       }
 
-      // Mapear para formato do ProductCard (interface Product unificada)
-      const mappedProducts: Product[] = filteredProducts.map(product => ({
-        id: product.id,
-        name: product.name,
-        price: product.price,
-        sale_price: product.sale_price,
-        status: product.status,
-        is_featured: product.is_featured,
-        published_at: product.published_at,
-        sales_count: product.sales_count,
-        favorites_count: product.favorites_count,
-        views_count: product.views_count,
-        category_id: product.category_id,
-        seller_id: product.seller_id,
-        rating: 4.5, // Placeholder
-        images: product.images || [], // Manter objetos completos
-      }));
+      // Mapear para formato do ProductCard mantendo todos os dados necessários para o ProductModal
+      const mappedProducts: any[] = filteredProducts.map(product => {
+        // ✅ Construir color_variants a partir do inventory
+        const colorVariantsMap = new Map<string, { name: string; hex: string }>();
+        
+        if (product.inventory && Array.isArray(product.inventory)) {
+          product.inventory.forEach((item: any) => {
+            if (item.is_active && item.available_quantity > 0) {
+              // Obter nome da cor
+              const colorName = item.standard_colors?.name || 
+                               item.seller_custom_colors?.name || 
+                               item.color_name;
+              
+              // Obter hex_code da cor
+              const hexCode = item.standard_colors?.hex_code || 
+                             item.seller_custom_colors?.hex_code || 
+                             '#CCCCCC'; // Fallback para cinza
+              
+              if (colorName && !colorVariantsMap.has(colorName)) {
+                colorVariantsMap.set(colorName, {
+                  name: colorName,
+                  hex: hexCode
+                });
+              }
+            }
+          });
+        }
+        
+        const colorVariants = Array.from(colorVariantsMap.values());
+        
+        return {
+          id: product.id,
+          name: product.name,
+          description: product.description, // ✅ Incluir description para o ProductModal
+          price: product.price,
+          sale_price: product.sale_price,
+          status: product.status,
+          is_featured: product.is_featured,
+          published_at: product.published_at,
+          sales_count: product.sales_count,
+          favorites_count: product.favorites_count,
+          views_count: product.views_count,
+          category_id: product.category_id,
+          seller_id: product.seller_id,
+          cuidados_conservacao: product.cuidados_conservacao, // ✅ Incluir cuidados_conservacao para o ProductModal
+          rating: 4.5, // Placeholder
+          images: product.images || [], // Manter objetos completos
+          // ✅ Incluir dados relacionados que o ProductModal precisa
+          category: product.category || null,
+          seller: product.seller || null,
+          size_table: product.size_table || null, // ✅ Inclui sizes
+          quality: product.quality || null, // ✅ Inclui quality com fabric_matrix, finishing, performance, construction
+          inventory: product.inventory || [], // ✅ Inclui inventory com cores e tamanhos disponíveis
+          color_variants: colorVariants.length > 0 ? colorVariants : product.color_variants || [], // ✅ Construir color_variants do inventory
+        };
+      });
 
       setProducts(mappedProducts);
     } catch (err) {
@@ -209,10 +302,10 @@ export default function ExploreProductsScreen() {
   }, []);
 
 
-  const [selectedProduct, setSelectedProduct] = React.useState<Product | null>(null);
+  const [selectedProduct, setSelectedProduct] = React.useState<any | null>(null);
   const [modalVisible, setModalVisible] = React.useState(false);
 
-  const renderProduct = useCallback(({ item: product }: { item: Product }) => (
+  const renderProduct = useCallback(({ item: product }: { item: any }) => (
     <ProductCard
       product={product}
       width={itemWidth}

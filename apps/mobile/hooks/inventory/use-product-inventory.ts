@@ -80,7 +80,9 @@ export function useProductInventory(productId: string): UseProductInventoryRetur
           quantity,
           reserved_quantity,
           available_quantity,
-          is_active
+          is_active,
+          standard_colors(name, hex_code),
+          seller_custom_colors(name, hex_code)
         `)
         .eq('product_id', productId)
         .eq('is_active', true)
@@ -102,12 +104,20 @@ export function useProductInventory(productId: string): UseProductInventoryRetur
       const mappedInventory: ProductInventoryItem[] = data?.map(item => {
         // ✅ CORREÇÃO: Usar campos diretos da tabela product_inventory
         const sizeName = item.size_name || 'N/A';
-        const colorName = item.color_name || 'N/A';
+        
+        // ✅ Obter nome da cor de standard_colors ou seller_custom_colors, ou usar color_name como fallback
+        const colorName = item.standard_colors?.name || 
+                         item.seller_custom_colors?.name || 
+                         item.color_name || 
+                         'N/A';
         
         console.log('📦 Mapping inventory item:', {
           id: item.id,
           sizeName,
           colorName,
+          standardColor: item.standard_colors,
+          customColor: item.seller_custom_colors,
+          colorNameFallback: item.color_name,
           availableQuantity: item.available_quantity
         });
         
