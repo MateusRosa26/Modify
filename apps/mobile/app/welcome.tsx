@@ -53,7 +53,12 @@ export default function Welcome() {
           <View className="w-full max-w-[320px]">
             {/* Botão de Login */}
             <TouchableOpacity
-              className="w-full border-2 border-white bg-white/10 py-[14px] rounded-[24px] mb-4"
+              className="w-full py-[14px] rounded-[24px] mb-4"
+              style={{ 
+                borderWidth: 2,
+                borderColor: '#FFA368',
+                backgroundColor: 'transparent'
+              }}
               onPress={() => router.push("/login")}
             >
               <Text className="text-white font-bold text-[16px] text-center">
@@ -63,20 +68,30 @@ export default function Welcome() {
             
             {/* Botão de Cadastro */}
             <TouchableOpacity
-              className="w-full border-2 border-white bg-white py-[14px] rounded-[24px] mb-4"
+              className="w-full py-[14px] rounded-[24px] mb-4"
+              style={{ 
+                borderWidth: 2,
+                borderColor: '#FFA368',
+                backgroundColor: 'transparent'
+              }}
               onPress={() => router.push("/signup-type")}
             >
-              <Text className="text-black font-bold text-[16px] text-center">
+              <Text className="text-white font-bold text-[16px] text-center">
                 Criar Conta
               </Text>
             </TouchableOpacity>
             
             {/* Botão de Continuar sem Login */}
             <TouchableOpacity
-              className="w-full border-2 border-white bg-background-inverted py-[14px] rounded-[24px]"
+              className="w-full py-[14px] rounded-[24px]"
+              style={{ 
+                borderWidth: 2,
+                borderColor: '#FFA368',
+                backgroundColor: 'transparent'
+              }}
               onPress={() => navigateWithoutLogin("/home")}
             >
-              <Text className="text-text-inverted font-bold text-[16px] text-center">
+              <Text className="text-white font-bold text-[16px] text-center">
                 Continuar sem login
               </Text>
             </TouchableOpacity>
