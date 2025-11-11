@@ -16,6 +16,7 @@ import { ProductCard } from '../../components/ProductCard';
 import { ProductModal } from '../../components/ProductModal';
 import { useCart } from '../../hooks/use-cart';
 import { SafeLayout } from '../../components/SafeLayout';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function TrendingProductsPage() {
   const { products, loading, error, refetch } = useTrendingProducts();
@@ -26,6 +27,9 @@ export default function TrendingProductsPage() {
   // Estados para o modal de produto
   const [selectedProduct, setSelectedProduct] = React.useState<TrendingProduct | null>(null);
   const [modalVisible, setModalVisible] = React.useState(false);
+  
+  // Estado para filtro de gênero
+  const [selectedGender, setSelectedGender] = React.useState<'FEMININO' | 'MASCULINO' | 'TODOS'>('TODOS');
 
   // Manter cardWidth fixo e calcular espaçamento para igualar esquerda e direita
   // Ajustar padding para mover tudo 2px para a esquerda
@@ -64,6 +68,20 @@ export default function TrendingProductsPage() {
     setSelectedProduct(product);
     setModalVisible(true);
   };
+
+  // Filtrar produtos por gênero
+  const filteredProducts = React.useMemo(() => {
+    if (selectedGender === 'TODOS') {
+      return products;
+    }
+    
+    return products.filter(product => {
+      const productGender = product.gender || 'UNISEX';
+      
+      // Se o filtro for feminino ou masculino, mostrar produtos específicos + unisex
+      return productGender === selectedGender || productGender === 'UNISEX';
+    });
+  }, [products, selectedGender]);
 
   const renderProduct = ({ item: product, index }: { item: TrendingProduct; index: number }) => {
     const isEven = index % 2 === 0;
@@ -105,13 +123,81 @@ export default function TrendingProductsPage() {
           headerTintColor: '#374151',
         }}
       />
-      <SafeLayout>
+      <SafeAreaView className="flex-1 bg-background" edges={['bottom', 'left', 'right']}>
         {/* Header customizado removido - usando header do Stack */}
 
+        {/* Filtro de Gênero */}
+        <View className="px-4 py-3">
+          <View className="flex-row justify-center items-center">
+            <TouchableOpacity
+              onPress={() => setSelectedGender('TODOS')}
+              className={`px-6 py-3 rounded-full mr-2 ${
+                selectedGender === 'TODOS'
+                  ? 'bg-cta'
+                  : 'bg-white border border-neutral-200'
+              }`}
+              style={{
+                shadowColor: selectedGender === 'TODOS' ? '#FF9552' : '#000',
+                shadowOffset: { width: 0, height: 2 },
+                shadowOpacity: selectedGender === 'TODOS' ? 0.2 : 0.05,
+                shadowRadius: 4,
+                elevation: selectedGender === 'TODOS' ? 3 : 1,
+              }}
+            >
+              <Text className={`text-sm font-semibold ${
+                selectedGender === 'TODOS' ? 'text-white' : 'text-text-primary'
+              }`}>
+                Todos
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => setSelectedGender('FEMININO')}
+              className={`px-6 py-3 rounded-full mr-2 ${
+                selectedGender === 'FEMININO'
+                  ? 'bg-cta'
+                  : 'bg-white border border-neutral-200'
+              }`}
+              style={{
+                shadowColor: selectedGender === 'FEMININO' ? '#FF9552' : '#000',
+                shadowOffset: { width: 0, height: 2 },
+                shadowOpacity: selectedGender === 'FEMININO' ? 0.2 : 0.05,
+                shadowRadius: 4,
+                elevation: selectedGender === 'FEMININO' ? 3 : 1,
+              }}
+            >
+              <Text className={`text-sm font-semibold ${
+                selectedGender === 'FEMININO' ? 'text-white' : 'text-text-primary'
+              }`}>
+                Feminino
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => setSelectedGender('MASCULINO')}
+              className={`px-6 py-3 rounded-full ${
+                selectedGender === 'MASCULINO'
+                  ? 'bg-cta'
+                  : 'bg-white border border-neutral-200'
+              }`}
+              style={{
+                shadowColor: selectedGender === 'MASCULINO' ? '#FF9552' : '#000',
+                shadowOffset: { width: 0, height: 2 },
+                shadowOpacity: selectedGender === 'MASCULINO' ? 0.2 : 0.05,
+                shadowRadius: 4,
+                elevation: selectedGender === 'MASCULINO' ? 3 : 1,
+              }}
+            >
+              <Text className={`text-sm font-semibold ${
+                selectedGender === 'MASCULINO' ? 'text-white' : 'text-text-primary'
+              }`}>
+                Masculino
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
 
       {/* Lista de Produtos */}
       <FlatList
-        data={products}
+        data={filteredProducts}
         keyExtractor={(product) => product.id}
         renderItem={renderProduct}
         numColumns={2}
@@ -163,7 +249,7 @@ export default function TrendingProductsPage() {
         visible={modalVisible}
         product={selectedProduct}
         reviews={[]}
-        recommendedProducts={products.filter((p) => p.id !== selectedProduct?.id).slice(0, 5)}
+        recommendedProducts={filteredProducts.filter((p) => p.id !== selectedProduct?.id).slice(0, 5)}
         onClose={() => {
           setModalVisible(false);
           setSelectedProduct(null);
@@ -196,7 +282,7 @@ export default function TrendingProductsPage() {
           setSelectedProduct(null);
         }}
       />
-      </SafeLayout>
+      </SafeAreaView>
     </>
   );
 } 
