@@ -247,29 +247,6 @@ export default function Login() {
           )}
         </TouchableOpacity>
 
-        <View className="flex-row justify-center items-center mb-6">
-          <View className="w-14 h-14 rounded-full overflow-hidden bg-background-surface mx-3 items-center justify-center shadow-md border border-neutral-100">
-            <Image
-              source={require("../assets/images/apple.png")}
-              className="w-full h-full"
-              resizeMode="contain"
-            />
-          </View>
-          <View className="w-14 h-14 rounded-full overflow-hidden bg-background-surface mx-3 items-center justify-center shadow-md border border-neutral-100">
-            <Image
-              source={require("../assets/images/google.png")}
-              className="w-full h-full"
-              resizeMode="contain"
-            />
-          </View>
-          <View className="w-14 h-14 rounded-full overflow-hidden bg-background-surface mx-3 items-center justify-center shadow-md border border-neutral-100">
-            <Image
-              source={require("../assets/images/facebook.png")}
-              className="w-full h-full"
-              resizeMode="contain"
-            />
-          </View>
-        </View>
         <View className="flex-row items-center justify-center mt-4">
           <Text className="text-base text-text-muted">
             {t("login.noAccount").replace(
