@@ -17,6 +17,7 @@ import { supabase } from "../lib/supabase";
 import { Ionicons } from "@expo/vector-icons";
 import { SafeLayout } from "../components/SafeLayout";
 import { EmailService } from "../utils/email";
+import { applyCEPMask, validateCEP } from "../utils/address-validation";
 
 // Função para aplicar máscara de CPF
 const applyCPFMask = (value: string) => {
@@ -120,12 +121,20 @@ export default function SignUp() {
     instagram: "",
     password: "",
     confirmPassword: "",
+    // Campos de endereço
+    addressType: "" as "" | "HOME" | "WORK" | "OTHER",
+    cep: "",
+    street_address: "",
+    address_line_2: "",
+    city: "",
+    state: "",
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isRegisterLoading, setIsRegisterLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [isLoadingCEP, setIsLoadingCEP] = useState(false);
 
   const userType = "CLIENT"; // Focando apenas no cadastro de usuário por enquanto
 
@@ -140,6 +149,8 @@ export default function SignUp() {
       processedValue = applyPhoneMask(value);
     } else if (field === 'birthDate') {
       processedValue = applyDateMask(value);
+    } else if (field === 'cep') {
+      processedValue = applyCEPMask(value);
     }
 
     setFormData(prev => ({ ...prev, [field]: processedValue }));
@@ -147,6 +158,48 @@ export default function SignUp() {
     // Limpar erro do campo quando usuário começa a digitar
     if (errors[field]) {
       setErrors(prev => ({ ...prev, [field]: "" }));
+    }
+
+    // Buscar CEP automaticamente quando completo
+    if (field === 'cep' && processedValue.replace(/\D/g, '').length === 8) {
+      fetchCEP(processedValue);
+    }
+  };
+
+  // Função para buscar CEP via ViaCEP
+  const fetchCEP = async (cep: string) => {
+    const cleanCEP = cep.replace(/\D/g, '');
+    if (cleanCEP.length !== 8) return;
+    
+    setIsLoadingCEP(true);
+    try {
+      const response = await fetch(`https://viacep.com.br/ws/${cleanCEP}/json/`);
+      const data = await response.json();
+      
+      if (data.erro) {
+        setErrors(prev => ({ ...prev, cep: "CEP não encontrado" }));
+        setIsLoadingCEP(false);
+        return;
+      }
+      
+      // Preencher campos automaticamente
+      setFormData(prev => ({
+        ...prev,
+        street_address: data.logradouro || "",
+        city: data.localidade || "",
+        state: data.uf || "",
+        cep: data.cep || prev.cep,
+      }));
+      
+      // Limpar erro de CEP se existir
+      if (errors.cep) {
+        setErrors(prev => ({ ...prev, cep: "" }));
+      }
+    } catch (error) {
+      console.log("Erro ao buscar CEP:", error);
+      setErrors(prev => ({ ...prev, cep: "Erro ao buscar CEP" }));
+    } finally {
+      setIsLoadingCEP(false);
     }
   };
 
@@ -186,6 +239,23 @@ export default function SignUp() {
       case 'confirmPassword':
         if (!value) return "Confirme sua senha";
         if (value !== formData.password) return "Senhas não coincidem";
+        break;
+      case 'addressType':
+        if (!value) return "Tipo de endereço é obrigatório";
+        break;
+      case 'cep':
+        if (!value) return "CEP é obrigatório";
+        if (!validateCEP(value)) return "CEP inválido";
+        break;
+      case 'street_address':
+        if (!value) return "Endereço é obrigatório";
+        if (value.trim().length < 5) return "Endereço deve ter pelo menos 5 caracteres";
+        break;
+      case 'city':
+        if (!value) return "Cidade é obrigatória";
+        break;
+      case 'state':
+        if (!value) return "Estado é obrigatório";
         break;
     }
     return "";
@@ -285,6 +355,39 @@ export default function SignUp() {
         }
 
         console.log("Usuário inserido com sucesso na tabela users:", insertData);
+
+        // Salvar endereço do usuário
+        try {
+          const addressType = formData.addressType === "OTHER" ? "HOME" : formData.addressType;
+          const addressLabel = formData.addressType === "OTHER" ? "Outro" : 
+                              formData.addressType === "HOME" ? "Casa" : "Trabalho";
+
+          const { error: addressError } = await supabase
+            .from("addresses")
+            .insert({
+              user_id: id,
+              address_type: addressType as "HOME" | "WORK",
+              label: addressLabel,
+              street_address: formData.street_address,
+              address_line_2: formData.address_line_2 || null,
+              city: formData.city,
+              state: formData.state,
+              postal_code: formData.cep.replace(/\D/g, ''),
+              country: "Brasil",
+              is_default: true, // Primeiro endereço é sempre padrão
+              is_active: true,
+            });
+
+          if (addressError) {
+            console.log("Erro ao salvar endereço:", addressError);
+            // Não bloquear o cadastro se o endereço falhar, apenas logar o erro
+          } else {
+            console.log("Endereço salvo com sucesso");
+          }
+        } catch (addressErr) {
+          console.log("Erro ao salvar endereço:", addressErr);
+          // Não bloquear o cadastro se o endereço falhar
+        }
       }
 
       // Verificar se o email já foi verificado permanentemente
@@ -620,6 +723,128 @@ export default function SignUp() {
               </TouchableOpacity>
             </View>
             {errors.confirmPassword && <Text className="text-error-500 text-sm mt-1">{errors.confirmPassword}</Text>}
+          </View>
+
+          {/* Divisor */}
+          <View className="my-6">
+            <View className="border-t border-neutral-200" />
+            <Text className="text-lg font-bold text-text-primary mt-4 mb-4">
+              Endereço
+            </Text>
+          </View>
+
+          {/* Tipo de Endereço */}
+          <View>
+            <Text className="text-sm font-medium text-text-secondary mb-2">
+              Tipo de Endereço <Text className="text-error-500">*</Text>
+            </Text>
+            <View className="flex-row flex-wrap gap-2">
+              <TouchableOpacity
+                onPress={() => handleInputChange('addressType', 'HOME')}
+                className={`px-4 py-3 rounded-lg border ${
+                  formData.addressType === 'HOME'
+                    ? 'border-cta bg-cta/10'
+                    : errors.addressType
+                    ? 'border-error-500 bg-white'
+                    : 'border-neutral-300 bg-white'
+                }`}
+              >
+                <Text className={`text-sm font-medium ${
+                  formData.addressType === 'HOME' ? 'text-cta' : 'text-text-primary'
+                }`}>
+                  Casa
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => handleInputChange('addressType', 'WORK')}
+                className={`px-4 py-3 rounded-lg border ${
+                  formData.addressType === 'WORK'
+                    ? 'border-cta bg-cta/10'
+                    : errors.addressType
+                    ? 'border-error-500 bg-white'
+                    : 'border-neutral-300 bg-white'
+                }`}
+              >
+                <Text className={`text-sm font-medium ${
+                  formData.addressType === 'WORK' ? 'text-cta' : 'text-text-primary'
+                }`}>
+                  Trabalho
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => handleInputChange('addressType', 'OTHER')}
+                className={`px-4 py-3 rounded-lg border ${
+                  formData.addressType === 'OTHER'
+                    ? 'border-cta bg-cta/10'
+                    : errors.addressType
+                    ? 'border-error-500 bg-white'
+                    : 'border-neutral-300 bg-white'
+                }`}
+              >
+                <Text className={`text-sm font-medium ${
+                  formData.addressType === 'OTHER' ? 'text-cta' : 'text-text-primary'
+                }`}>
+                  Outro
+                </Text>
+              </TouchableOpacity>
+            </View>
+            {errors.addressType && <Text className="text-error-500 text-sm mt-1">{errors.addressType}</Text>}
+          </View>
+
+          {/* CEP */}
+          <View>
+            <Text className="text-sm font-medium text-text-secondary mb-2">
+              CEP <Text className="text-error-500">*</Text>
+            </Text>
+            <View className={`border rounded-lg px-4 py-3 flex-row items-center ${errors.cep ? 'border-error-500' : 'border-neutral-300'}`}>
+              <TextInput
+                className="flex-1 text-base"
+                placeholder="00000-000"
+                keyboardType="numeric"
+                value={formData.cep}
+                onChangeText={(value) => handleInputChange('cep', value)}
+                maxLength={9}
+              />
+              {isLoadingCEP && (
+                <ActivityIndicator size="small" color="#FFA368" />
+              )}
+            </View>
+            {errors.cep && <Text className="text-error-500 text-sm mt-1">{errors.cep}</Text>}
+            <Text className="text-xs text-text-muted mt-1">
+              O endereço será preenchido automaticamente
+            </Text>
+          </View>
+
+          {/* Endereço */}
+          <View>
+            <Text className="text-sm font-medium text-text-secondary mb-2">
+              Endereço <Text className="text-error-500">*</Text>
+            </Text>
+            <View className={`border rounded-lg px-4 py-3 ${errors.street_address ? 'border-error-500' : 'border-neutral-300'}`}>
+              <TextInput
+                className="text-base"
+                placeholder="Rua, número, bairro"
+                value={formData.street_address}
+                onChangeText={(value) => handleInputChange('street_address', value)}
+                editable={!isLoadingCEP}
+              />
+            </View>
+            {errors.street_address && <Text className="text-error-500 text-sm mt-1">{errors.street_address}</Text>}
+          </View>
+
+          {/* Complemento */}
+          <View>
+            <Text className="text-sm font-medium text-text-secondary mb-2">
+              Complemento <Text className="text-text-muted">(Opcional)</Text>
+            </Text>
+            <View className="border border-neutral-300 rounded-lg px-4 py-3">
+              <TextInput
+                className="text-base"
+                placeholder="Apartamento, bloco, referência..."
+                value={formData.address_line_2}
+                onChangeText={(value) => handleInputChange('address_line_2', value)}
+              />
+            </View>
           </View>
         </View>
 
