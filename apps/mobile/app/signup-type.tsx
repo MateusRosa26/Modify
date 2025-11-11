@@ -1,11 +1,12 @@
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { Image, Text, TouchableOpacity, View } from "react-native";
-import React from "react";
+import React, { useState } from "react";
 
 export default function SignUpType() {
   const router = useRouter();
   const { t } = useTranslation();
+  const [pressedCard, setPressedCard] = useState<"CLIENT" | "SELLER" | null>(null);
 
   const handleTypeSelection = (userType: "CLIENT" | "SELLER") => {
     // Navegar para a tela de registro com o tipo selecionado
@@ -40,11 +41,24 @@ export default function SignUpType() {
 
       {/* Opção Usuário */}
       <TouchableOpacity
-        className="w-full max-w-sm bg-cardBg-primary border-2 border-neutral-200 rounded-2xl p-6 mb-6 items-center shadow-sm"
+        className="w-full max-w-sm border-2 rounded-2xl p-6 mb-6 items-center"
+        style={{ 
+          backgroundColor: pressedCard === "CLIENT" 
+            ? 'rgba(255, 163, 104, 0.1)' 
+            : '#FFFFFF',
+          borderColor: '#a3a3a3',
+          shadowColor: '#000000',
+          shadowOffset: { width: 0, height: 2 },
+          shadowOpacity: 0.1,
+          shadowRadius: 8,
+          elevation: 3
+        }}
         onPress={() => handleTypeSelection("CLIENT")}
-        activeOpacity={0.7}
+        onPressIn={() => setPressedCard("CLIENT")}
+        onPressOut={() => setPressedCard(null)}
+        activeOpacity={1}
       >
-        <View className="w-16 h-16 bg-info-100 rounded-full items-center justify-center mb-4">
+        <View className="w-16 h-16 bg-neutral-100 rounded-full items-center justify-center mb-4">
           <Text className="text-3xl">👤</Text>
         </View>
         <Text className="text-xl font-bold text-text-primary mb-2">
@@ -57,11 +71,24 @@ export default function SignUpType() {
 
       {/* Opção Vendedor */}
       <TouchableOpacity
-        className="w-full max-w-sm bg-cardBg-primary border-2 border-neutral-200 rounded-2xl p-6 mb-6 items-center shadow-sm"
+        className="w-full max-w-sm border-2 rounded-2xl p-6 mb-6 items-center"
+        style={{ 
+          backgroundColor: pressedCard === "SELLER" 
+            ? 'rgba(255, 163, 104, 0.1)' 
+            : '#FFFFFF',
+          borderColor: '#a3a3a3',
+          shadowColor: '#000000',
+          shadowOffset: { width: 0, height: 2 },
+          shadowOpacity: 0.1,
+          shadowRadius: 8,
+          elevation: 3
+        }}
         onPress={() => handleTypeSelection("SELLER")}
-        activeOpacity={0.7}
+        onPressIn={() => setPressedCard("SELLER")}
+        onPressOut={() => setPressedCard(null)}
+        activeOpacity={1}
       >
-        <View className="w-16 h-16 bg-success-100 rounded-full items-center justify-center mb-4">
+        <View className="w-16 h-16 bg-neutral-100 rounded-full items-center justify-center mb-4">
           <Text className="text-3xl">🏪</Text>
         </View>
         <Text className="text-xl font-bold text-text-primary mb-2">
