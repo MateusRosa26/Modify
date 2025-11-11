@@ -7,6 +7,7 @@ import {
   Image,
   Alert,
   RefreshControl,
+  useWindowDimensions,
 } from 'react-native';
 import { useRouter, Stack } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -20,42 +21,72 @@ export default function TrendingProductsPage() {
   const { products, loading, error, refetch } = useTrendingProducts();
   const { addItem } = useCart();
   const router = useRouter();
+  const { width: screenWidth } = useWindowDimensions();
 
   // Estados para o modal de produto
   const [selectedProduct, setSelectedProduct] = React.useState<TrendingProduct | null>(null);
   const [modalVisible, setModalVisible] = React.useState(false);
+
+  // Manter cardWidth fixo e calcular espaçamento para igualar esquerda e direita
+  // Ajustar padding para mover tudo 2px para a esquerda
+  const paddingLeft = 8 + 2; // Aumentar esquerda
+  const paddingRight = 8 - 2; // Reduzir direita
+  const paddingHorizontal = 8; // Manter para cálculo do availableWidth
+  const availableWidth = screenWidth - (paddingHorizontal * 2);
+  
+  // CardWidth fixo (não aumentar mais)
+  const cardWidth = 170;
+  
+  // Calcular espaçamento para que esquerda e direita sejam EXATAMENTE iguais
+  // Fórmula: availableWidth = espaço_esquerda + card1 + espaço_meio + card2 + espaço_direita
+  // Queremos: espaço_esquerda = espaço_direita (exatamente iguais)
+  const totalCardsWidth = cardWidth * 2;
+  const totalSpacing = availableWidth - totalCardsWidth;
+  
+  // Garantir que esquerda = direita EXATAMENTE iguais
+  // IMPORTANTE: O ProductCard tem className="mr-3" que adiciona 12px de margem direita
+  // Precisamos compensar isso para que os espaços sejam iguais
+  const productCardMarginRight = 12; // mr-3 = 12px
+  
+  // Fórmula: totalSpacing = espaço_esquerda + espaço_meio + espaço_direita
+  // Queremos: espaço_esquerda = espaço_direita (exatamente iguais)
+  // Mas o ProductCard adiciona marginRight, então precisamos compensar
+  const sideSpacing = Math.floor((totalSpacing / 3) * 100) / 100; // Arredondar para baixo
+  const middleSpacing = totalSpacing - (sideSpacing * 2); // O que sobrar vai para o meio
+  
+  // Ajustar para compensar a margem do ProductCard
+  // leftSpacing = sideSpacing (normal)
+  // rightSpacing = sideSpacing - productCardMarginRight (compensar a margem do card)
+  const leftSpacing = sideSpacing;
+  const rightSpacing = sideSpacing - productCardMarginRight; // Reduzir para compensar mr-3 do ProductCard
 
   const handleProductPress = (product: TrendingProduct) => {
     setSelectedProduct(product);
     setModalVisible(true);
   };
 
-  const renderProduct = ({ item: product }: { item: TrendingProduct }) => (
-    <View className="mb-4">
-      <ProductCard
-        product={product}
-        width={160}
-        onPress={() => handleProductPress(product)}
-      />
-      {/* Informações de rating e vendas */}
-      <View className="mt-2 px-2">
-        <View className="flex-row items-center justify-between">
-          <View className="flex-row items-center">
-            <Ionicons name="star" size={14} color="#FACC15" />
-            <Text className="text-gray-600 text-sm ml-1">
-              {product.rating?.toFixed(1) || 'N/A'}
-            </Text>
-          </View>
-          <View className="flex-row items-center">
-            <Ionicons name="trending-up" size={14} color="#10B981" />
-            <Text className="text-green-600 text-xs ml-1">
-              {product.sales_count || 0} vendas
-            </Text>
-          </View>
-        </View>
+  const renderProduct = ({ item: product, index }: { item: TrendingProduct; index: number }) => {
+    const isEven = index % 2 === 0;
+    // Primeiro card (esquerda): marginLeft = leftSpacing, marginRight = middleSpacing/2
+    // Segundo card (direita): marginLeft = middleSpacing/2, marginRight = rightSpacing
+    // Garantir que leftSpacing e rightSpacing sejam EXATAMENTE iguais
+    return (
+      <View 
+        className="mb-4 items-center" 
+        style={{ 
+          width: cardWidth,
+          marginLeft: isEven ? leftSpacing : (middleSpacing / 2),
+          marginRight: isEven ? (middleSpacing / 2) : rightSpacing,
+        }}
+      >
+        <ProductCard
+          product={product}
+          width={cardWidth}
+          onPress={() => handleProductPress(product)}
+        />
       </View>
-    </View>
-  );
+    );
+  };
 
   return (
     <>
@@ -84,8 +115,8 @@ export default function TrendingProductsPage() {
         keyExtractor={(product) => product.id}
         renderItem={renderProduct}
         numColumns={2}
-        columnWrapperStyle={{ justifyContent: 'space-between' }}
-        contentContainerStyle={{ padding: 16, paddingTop: 8 }}
+        columnWrapperStyle={{ justifyContent: 'flex-start' }}
+        contentContainerStyle={{ paddingLeft: paddingLeft, paddingRight: paddingRight, paddingVertical: 8 }}
         showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl
