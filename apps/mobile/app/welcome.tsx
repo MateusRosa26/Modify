@@ -19,7 +19,7 @@ export default function Welcome() {
   return (
     <SafeLayout className="flex-1 bg-background">
       <ImageBackground
-        source={require("../assets/images/welcome.png")}
+        source={{ uri: "https://ubbihsxoyvkprmtaqile.supabase.co/storage/v1/object/public/Imagens-Do-App/welcome%20page%20app.webp" }}
         className="flex-1 w-full h-full"
         resizeMode="cover"
       >
