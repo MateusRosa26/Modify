@@ -72,38 +72,9 @@ export const ProductCard: React.FC<Props> = ({ product, onPress, width }) => {
         
         {/* NOVA HIERARQUIA DE TAGS */}
         
-        {/* 1. QUALIDADE - Canto superior esquerdo (mais importante) */}
-        {(() => {
-          // Debug: verificar estrutura de qualidade
-          console.log('🔍 ProductCard - Product quality data:', {
-            hasQuality: !!product.quality,
-            qualityData: product.quality,
-            hasQualityLevels: !!(product.quality && product.quality.quality_levels),
-            qualityLevels: product.quality?.quality_levels
-          });
-          
-          return product.quality && product.quality.quality_levels && (
-            <View className="absolute top-2 left-2">
-              <QualityBadge 
-                qualityLevel={product.quality.quality_levels.name || product.quality.quality_levels.display_name || 'basico'}
-                size="small"
-              />
-            </View>
-          );
-        })()}
-
-        {/* 2. DESCONTO - Canto superior direito */}
-        {product.sale_price && product.sale_price > 0 && product.sale_price < product.price && (
-          <View className="absolute top-2 right-2">
-            <Text className="text-red-500 text-xs font-bold">
-              -{Math.round(((product.price - product.sale_price) / product.price) * 100)}%
-            </Text>
-          </View>
-        )}
-
-        {/* 3. EXCLUSIVIDADE - Embaixo da qualidade */}
+        {/* 1. EXCLUSIVIDADE - Canto superior esquerdo */}
         {exclusivity && (
-          <View className="absolute top-12 left-2">
+          <View className="absolute top-2 left-2">
             <ExclusivityBadge 
               type={exclusivity.exclusivity_type as any}
               size="small"
@@ -111,7 +82,17 @@ export const ProductCard: React.FC<Props> = ({ product, onPress, width }) => {
           </View>
         )}
         
-        {/* 4. WISHLIST - Canto inferior direito (reposicionada) */}
+        {/* 3. QUALIDADE - Canto inferior esquerdo (mesma altura do coração) */}
+        {product.quality && product.quality.quality_levels && (
+          <View className="absolute bottom-2 left-2">
+            <QualityBadge 
+              qualityLevel={product.quality.quality_levels.name || product.quality.quality_levels.display_name || 'basico'}
+              size="small"
+            />
+          </View>
+        )}
+        
+        {/* 4. WISHLIST - Canto inferior direito */}
         <TouchableOpacity
           className="absolute bottom-2 right-2 p-1 bg-black/50 rounded-full"
           onPress={handleWishlist}
