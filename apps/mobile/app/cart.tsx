@@ -8,6 +8,7 @@ import {
   ScrollView,
   Modal,
   Alert,
+  useWindowDimensions,
 } from "react-native";
 import { useCart } from "../hooks/use-cart";
 import { useRouter } from "expo-router";
@@ -18,11 +19,18 @@ import { CartItemCard } from "../components/CartItemCard";
 import { CartItemDetails } from "../components/CartItemDetails";
 import { Product } from "../mock/types/seller";
 import { SafeLayout } from "../components/SafeLayout";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function CartScreen() {
   const { items, removeItem, clearCart, updateQuantity } = useCart();
   const router = useRouter();
   const { allProducts } = useSearch();
+  const { height: screenHeight } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  
+  // Calcular padding bottom responsivo
+  // Usa aproximadamente 2% da altura da tela, com mínimo de 16px e máximo de 24px
+  const bottomPadding = Math.max(16, Math.min(24, screenHeight * 0.02)) + insets.bottom;
 
   // Estados para o modal de produto
   const [selectedProduct, setSelectedProduct] = React.useState<Product | null>(null);
@@ -156,7 +164,7 @@ export default function CartScreen() {
       <FlatList
         data={items}
         keyExtractor={(item, idx) => item.id + (item.color || "") + (item.size || "") + idx}
-        contentContainerStyle={{ padding: 16, paddingBottom: 120 }}
+        contentContainerStyle={{ padding: 16, paddingBottom: 100 }}
         showsVerticalScrollIndicator={false}
         renderItem={({ item }) => (
           <CartItemCard
@@ -170,8 +178,14 @@ export default function CartScreen() {
       />
 
       {/* Bottom Summary */}
-      <View className="absolute bottom-0 left-0 right-0 bg-cardBg-primary border-t border-neutral-200 p-4">
-        <View className="flex-row justify-between items-center mb-4">
+      <View 
+        className="absolute left-0 right-0 bg-cardBg-primary border-t border-neutral-200 p-4"
+        style={{ 
+          bottom: 0,
+          paddingBottom: bottomPadding,
+        }}
+      >
+        <View className="flex-row justify-between items-center mb-3">
           <Text className="text-lg font-semibold text-text-primary">
             Total ({itemCount} {itemCount === 1 ? 'item' : 'itens'})
           </Text>
