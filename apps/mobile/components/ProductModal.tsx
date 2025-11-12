@@ -707,15 +707,6 @@ export const ProductModal: React.FC<ProductModalProps> = ({
           
           {/* QUALIDADE removida da imagem - agora está ao lado do nome do produto */}
 
-          {/* 2. DESCONTO - Posicionado abaixo dos botões */}
-          {product.sale_price && product.sale_price > 0 && product.sale_price < product.price && (
-            <View className="absolute top-16 right-2 bg-red-500 px-3 py-1 rounded-full">
-              <Text className="text-white text-sm font-bold">
-                -{Math.round(((product.price - product.sale_price) / product.price) * 100)}%
-              </Text>
-            </View>
-          )}
-
           {/* 3. EXCLUSIVIDADE - Embaixo da qualidade (apenas unique_piece e upcycling) */}
           {exclusivity && 
            (exclusivity.exclusivity_type === 'unique_piece' || exclusivity.exclusivity_type === 'upcycling') && (
