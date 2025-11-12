@@ -31,7 +31,7 @@ export default function ForgotPasswordScreen() {
       const { data, error: resetError } = await supabase.rpc(
         "request_password_reset",
         {
-          p_email: email.trim(),
+          email_param: email.trim(),
         }
       );
 
@@ -39,27 +39,35 @@ export default function ForgotPasswordScreen() {
         throw resetError;
       }
 
-      // Se a RPC retornou dados com código, enviar email
-      if (data && data.data && data.data.code) {
-        try {
-          const emailService = EmailService.getInstance();
-          const emailSent = await emailService.sendPasswordResetEmail(
-            email.trim(),
-            data.data.code
-          );
+      // Verificar se a função retornou sucesso
+      if (data && data.success) {
+        // Se a RPC retornou dados com código, enviar email
+        if (data.data && data.data.code) {
+          try {
+            const emailService = EmailService.getInstance();
+            const emailSent = await emailService.sendPasswordResetEmail(
+              email.trim(),
+              data.data.code
+            );
 
-          if (emailSent) {
-            console.log("Email enviado com sucesso");
-          } else {
-            console.log("Erro ao enviar email");
+            if (emailSent) {
+              console.log("✅ Email enviado com sucesso");
+            } else {
+              console.log("⚠️ Erro ao enviar email, mas código foi gerado");
+            }
+          } catch (emailErr) {
+            console.log("⚠️ Erro ao enviar email:", emailErr);
+            // Continuar mesmo se o email falhar, o código foi gerado
           }
-        } catch (emailErr) {
-          console.log("Erro ao enviar email:", emailErr);
         }
-      }
 
-      setSuccess(true);
-      router.push({ pathname: "/forgot-password/code", params: { email } });
+        setSuccess(true);
+        router.push({ pathname: "/forgot-password/code", params: { email } });
+      } else {
+        // Se não retornou sucesso, mostrar erro
+        const errorMessage = data?.error || "Erro ao solicitar reset de senha";
+        setError(new Error(errorMessage));
+      }
     } catch (err) {
       console.error("Erro no reset de senha:", err);
       setError(err);

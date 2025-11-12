@@ -85,7 +85,7 @@ export default function VerificationCodeScreen() {
       const { data, error: resetError } = await supabase.rpc(
         "request_password_reset",
         {
-          p_email: email,
+          email_param: email,
         }
       );
 

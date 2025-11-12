@@ -113,16 +113,29 @@ export default function Login() {
 
         console.warn("📋 Query executada com sucesso!");
         console.warn("👤 Tipo de usuário:", userProfile?.user_type);
-        console.warn("✅ Usuário verificado:", userProfile?.is_verified);
+        console.warn("✅ Usuário verificado (tabela users):", userProfile?.is_verified);
+        console.warn("✅ Email confirmado (auth.users):", data.user.email_confirmed_at);
 
         // Verificar se o email foi validado
-        if (!userProfile?.is_verified) {
+        // Verificar tanto na tabela users quanto no auth.users como fallback
+        const isEmailVerified = userProfile?.is_verified || data.user.email_confirmed_at !== null;
+        
+        if (!isEmailVerified) {
           // Redirecionar para verificação de email
           router.push({
             pathname: "/verify-email",
             params: { email: email.trim() },
           });
           return;
+        }
+        
+        // Se o email está verificado no auth mas não na tabela users, sincronizar
+        if (data.user.email_confirmed_at && !userProfile?.is_verified) {
+          console.warn("🔄 Sincronizando status de verificação na tabela users...");
+          await supabase
+            .from("users")
+            .update({ is_verified: true, is_email_verified: true })
+            .eq("id", data.user.id);
         }
 
         // Redirecionar baseado no tipo de usuário
