@@ -488,12 +488,22 @@ export const ProductModal: React.FC<ProductModalProps> = ({
 
   // Função para favoritar/desfavoritar
   const handleWishlist = () => {
+    console.log('❤️ [PRODUCT MODAL] handleWishlist chamado');
+    console.log('❤️ [PRODUCT MODAL] Product:', JSON.stringify(product, null, 2));
+    console.log('❤️ [PRODUCT MODAL] isFavorited:', isFavorited);
+    console.log('❤️ [PRODUCT MODAL] addToWishlist function:', typeof addToWishlist);
+    
     if (product?.id) {
       if (isFavorited) {
+        console.log('❤️ [PRODUCT MODAL] Removendo da wishlist:', product.id);
         removeFromWishlist(product.id);
       } else {
+        console.log('❤️ [PRODUCT MODAL] Adicionando à wishlist. Product completo:', product);
+        console.log('❤️ [PRODUCT MODAL] Chamando addToWishlist com product completo');
         addToWishlist(product);
       }
+    } else {
+      console.error('❌ [PRODUCT MODAL] Product ID não encontrado!');
     }
   };
 

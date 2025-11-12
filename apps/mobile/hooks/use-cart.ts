@@ -67,7 +67,9 @@ export function useCartInternal(): UseCartReturn {
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) {
-        console.log('❌ No user found, skipping cart load');
+        console.log('❌ No user found, clearing cart state');
+        setItems([]); // Limpar carrinho quando não há usuário
+        setIsLoading(false);
         return;
       }
       console.log('👤 Loading cart for user:', user.id);
@@ -540,10 +542,35 @@ export function useCartInternal(): UseCartReturn {
     return items.filter(item => !item.isAvailable);
   }, [items]);
 
-  // Carregar carrinho ao montar
+  // Carregar carrinho ao montar e quando houver mudança de autenticação
   useEffect(() => {
     console.log('🚀 useCart mounted, loading cart...');
     loadCart();
+  }, [loadCart]);
+
+  // Recarregar carrinho quando houver mudança de autenticação (login/logout)
+  useEffect(() => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
+      console.log('🔐 [CART] Auth state changed:', event, 'User:', session?.user?.id);
+      
+      if (event === 'SIGNED_OUT' || !session) {
+        console.log('🚪 [CART] Usuário fez logout, limpando estado do carrinho...');
+        setItems([]); // Limpar estado visual
+        setError(null);
+      } else if (event === 'SIGNED_IN' && session?.user) {
+        console.log('👤 [CART] Usuário fez login, carregando carrinho do usuário...');
+        // Recarregar carrinho do novo usuário
+        loadCart();
+      } else if (event === 'TOKEN_REFRESHED' && session?.user) {
+        // Quando o token é atualizado, verificar se precisa recarregar
+        console.log('🔄 [CART] Token atualizado, verificando carrinho...');
+        loadCart();
+      }
+    });
+
+    return () => {
+      subscription.unsubscribe();
+    };
   }, [loadCart]);
 
   return {

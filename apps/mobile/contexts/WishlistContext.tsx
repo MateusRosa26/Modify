@@ -11,10 +11,12 @@ export const WishlistProvider = ({ children }: { children: ReactNode }) => {
 
   // Adicionar type padrão para compatibilidade com código existente
   const addItem = (item: WishlistItem) => {
+    console.log('🎯 [WISHLIST CONTEXT] addItem recebido:', JSON.stringify(item, null, 2));
     const itemWithType = {
       ...item,
       type: item.type || 'product' // Padrão para produto se não especificado
     };
+    console.log('🎯 [WISHLIST CONTEXT] Item com type:', JSON.stringify(itemWithType, null, 2));
     wishlistSupabase.addItem(itemWithType);
   };
 

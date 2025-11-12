@@ -15,8 +15,13 @@ export const useWishlistSupabase = () => {
   const { data: items = [], isLoading, error, refetch } = useQuery({
     queryKey: ['wishlist', user?.id],
     queryFn: async (): Promise<WishlistItem[]> => {
-      if (!user?.id) return [];
+      console.log('🔍 [WISHLIST DEBUG] Query executando. User ID:', user?.id);
+      if (!user?.id) {
+        console.log('⚠️ [WISHLIST DEBUG] Usuário não autenticado');
+        return [];
+      }
 
+      console.log('📡 [WISHLIST DEBUG] Fazendo query no Supabase...');
       const { data, error } = await supabase
         .from('wishlist_items')
         .select('*')
@@ -24,12 +29,14 @@ export const useWishlistSupabase = () => {
         .order('created_at', { ascending: false });
 
       if (error) {
-        console.error('Erro ao buscar wishlist:', error);
+        console.error('❌ [WISHLIST DEBUG] Erro ao buscar wishlist:', error);
         throw error;
       }
 
+      console.log('✅ [WISHLIST DEBUG] Dados recebidos do Supabase:', data?.length || 0, 'itens');
+
       // Converter dados do Supabase para formato compatível
-      return (data || []).map(item => ({
+      const converted = (data || []).map(item => ({
         id: item.item_id,
         name: item.item_data.name,
         price: item.item_data.price,
@@ -42,6 +49,9 @@ export const useWishlistSupabase = () => {
         color: item.item_data.color,
         size: item.item_data.size
       }));
+
+      console.log('🔄 [WISHLIST DEBUG] Itens convertidos:', converted.length);
+      return converted;
     },
     enabled: !!user,
     staleTime: 5 * 60 * 1000, // 5 minutos
@@ -51,34 +61,52 @@ export const useWishlistSupabase = () => {
   // Adicionar item à wishlist
   const addItem = useMutation({
     mutationFn: async (item: WishlistItem) => {
-      if (!user?.id) throw new Error('Usuário não autenticado');
+      console.log('📝 [WISHLIST DEBUG] addItem chamado com:', JSON.stringify(item, null, 2));
+      console.log('👤 [WISHLIST DEBUG] User ID:', user?.id);
+      
+      if (!user?.id) {
+        console.error('❌ [WISHLIST DEBUG] Usuário não autenticado!');
+        throw new Error('Usuário não autenticado');
+      }
 
-      const { error } = await supabase
+      const itemToUpsert = {
+        user_id: user.id,
+        item_type: item.type || 'product',
+        item_id: item.id,
+        item_data: {
+          name: item.name,
+          price: item.price,
+          image: item.image,
+          rating: item.rating,
+          reviewCount: item.reviewCount,
+          bio: item.bio,
+          avatar: item.avatar,
+          color: item.color,
+          size: item.size
+        }
+      };
+
+      console.log('💾 [WISHLIST DEBUG] Dados para upsert:', JSON.stringify(itemToUpsert, null, 2));
+
+      const { data, error } = await supabase
         .from('wishlist_items')
-        .upsert({
-          user_id: user.id,
-          item_type: item.type,
-          item_id: item.id,
-          item_data: {
-            name: item.name,
-            price: item.price,
-            image: item.image,
-            rating: item.rating,
-            reviewCount: item.reviewCount,
-            bio: item.bio,
-            avatar: item.avatar,
-            color: item.color,
-            size: item.size
-          }
-        });
+        .upsert(itemToUpsert)
+        .select();
 
       if (error) {
-        console.error('Erro ao adicionar à wishlist:', error);
+        console.error('❌ [WISHLIST DEBUG] Erro ao adicionar à wishlist:', error);
+        console.error('❌ [WISHLIST DEBUG] Detalhes do erro:', JSON.stringify(error, null, 2));
         throw error;
       }
+
+      console.log('✅ [WISHLIST DEBUG] Item adicionado com sucesso:', data);
     },
     onSuccess: () => {
+      console.log('🔄 [WISHLIST DEBUG] onSuccess chamado, invalidando queries...');
       queryClient.invalidateQueries({ queryKey: ['wishlist', user?.id] });
+    },
+    onError: (error) => {
+      console.error('❌ [WISHLIST DEBUG] onError na mutation:', error);
     }
   });
 

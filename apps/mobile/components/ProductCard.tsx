@@ -21,15 +21,21 @@ export const ProductCard: React.FC<Props> = ({ product, onPress, width }) => {
   const favorited = isInWishlist(product?.id || "");
 
   const handleWishlist = () => {
+    console.log('💚 [PRODUCT CARD] handleWishlist chamado');
+    console.log('💚 [PRODUCT CARD] favorited:', favorited);
+    
     if (favorited) {
+      console.log('💚 [PRODUCT CARD] Removendo da wishlist:', product.id);
       removeItem(product.id);
     } else {
-      addItem({
+      const wishlistItem = {
         id: product.id,
         name: product.name,
         price: product.price,
         image: product.images?.[0]?.image || "",
-      });
+      };
+      console.log('💚 [PRODUCT CARD] Adicionando à wishlist. Item criado:', wishlistItem);
+      addItem(wishlistItem);
     }
   };
 
