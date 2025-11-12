@@ -72,6 +72,7 @@ export default function RootLayout() {
               <Stack.Screen name="trending" options={{ headerShown: false }} />
               <Stack.Screen name="novidades" options={{ headerShown: false }} />
               <Stack.Screen name="recomendados" options={{ headerShown: false }} />
+              <Stack.Screen name="promocoes" options={{ headerShown: false }} />
               <Stack.Screen name="stores" options={{ headerShown: false }} />
               <Stack.Screen name="explore" options={{ headerShown: false }} />
             </Stack>

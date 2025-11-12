@@ -705,19 +705,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
 
           {/* HIERARQUIA DE TAGS NO MODAL */}
           
-          {/* 1. QUALIDADE - Canto superior esquerdo */}
-          {product && 
-           product.quality && 
-           typeof product.quality === 'object' && 
-           product.quality.quality_levels && 
-           typeof product.quality.quality_levels === 'object' && (
-            <View className="absolute top-2 left-2">
-              <QualityBadge 
-                qualityLevel={product.quality.quality_levels.name || product.quality.quality_levels.display_name || 'basico'}
-                size="xlarge"
-              />
-            </View>
-          )}
+          {/* QUALIDADE removida da imagem - agora está ao lado do nome do produto */}
 
           {/* 2. DESCONTO - Posicionado abaixo dos botões */}
           {product.sale_price && product.sale_price > 0 && product.sale_price < product.price && (
@@ -747,6 +735,20 @@ export const ProductModal: React.FC<ProductModalProps> = ({
             className="py-4"
             style={{ paddingVertical: isSmallScreen ? 12 : 16 }}
           >
+            {/* Tag de qualidade acima do nome */}
+            {product && 
+             product.quality && 
+             typeof product.quality === 'object' && 
+             product.quality.quality_levels && 
+             typeof product.quality.quality_levels === 'object' && (
+              <View className="mb-2 self-start">
+                <QualityBadge 
+                  qualityLevel={product.quality.quality_levels.name || product.quality.quality_levels.display_name || 'basico'}
+                  size="large"
+                />
+              </View>
+            )}
+            {/* Nome do produto */}
             <SafeText 
               className="font-bold text-gray-900 mb-2"
               style={{ fontSize: isSmallScreen ? 20 : 24 }}
