@@ -44,7 +44,7 @@ export default function RecomendadosPage() {
     <>
       <Stack.Screen 
         options={{
-          title: 'Recomendados',
+          title: 'Promoções',
           headerShown: true,
           headerTitleAlign: 'center',
           headerStyle: {
@@ -80,13 +80,13 @@ export default function RecomendadosPage() {
               {loading ? (
                 <>
                   <View className="w-12 h-12 bg-gray-200 rounded-full mb-4" />
-                  <Text className="text-gray-600 text-center">Carregando recomendações...</Text>
+                  <Text className="text-gray-600 text-center">Carregando promoções...</Text>
                 </>
               ) : error ? (
                 <>
                   <Ionicons name="alert-circle-outline" size={48} color="#EF4444" />
                   <Text className="text-gray-600 mt-4 text-center">
-                    Erro ao carregar recomendações
+                    Erro ao carregar promoções
                   </Text>
                   <TouchableOpacity 
                     onPress={refetch}
@@ -97,9 +97,9 @@ export default function RecomendadosPage() {
                 </>
               ) : (
                 <>
-                  <Ionicons name="heart-outline" size={48} color="#9CA3AF" />
+                  <Ionicons name="pricetag-outline" size={48} color="#9CA3AF" />
                   <Text className="text-gray-600 mt-4 text-center">
-                    Nenhuma recomendação encontrada
+                    Nenhuma promoção encontrada
                   </Text>
                 </>
               )}

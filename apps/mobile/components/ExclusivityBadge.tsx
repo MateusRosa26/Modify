@@ -3,10 +3,8 @@ import { View } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 
 // Mapeamento dos tipos de exclusividade para cores
+// Apenas unique_piece e upcycling são permitidos
 const EXCLUSIVITY_STYLES = {
-  open_collection: '#6B7280',    // Cinza - Coleção aberta
-  on_demand: '#3B82F6',          // Azul - Feito para você
-  drop: '#EF4444',               // Vermelho - Limitado/urgente  
   unique_piece: '#F59E0B',       // Dourado - Raridade
   upcycling: '#10B981',          // Verde - Sustentável
 } as const;

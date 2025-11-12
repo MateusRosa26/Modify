@@ -28,7 +28,12 @@ export function useProductExclusivity(productId: string) {
         return;
       }
 
-      setExclusivity(data || null);
+      // Filtrar apenas unique_piece e upcycling
+      if (data && (data.exclusivity_type === 'unique_piece' || data.exclusivity_type === 'upcycling')) {
+        setExclusivity(data);
+      } else {
+        setExclusivity(null);
+      }
     } catch (err) {
       console.error('❌ Erro inesperado ao buscar exclusivity:', err);
       setExclusivity(null);

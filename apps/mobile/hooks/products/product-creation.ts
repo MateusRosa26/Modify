@@ -48,7 +48,7 @@ interface ProductData {
   fragility?: string;                // products.fragility
   
   // Campos de exclusividade
-  exclusivityType?: 'unique_piece' | 'on_demand' | 'upcycling';
+  exclusivityType?: 'unique_piece' | 'upcycling';
   exclusivityData?: any;
   exclusivityMetadata?: any;
   exclusivityId?: string;
@@ -82,7 +82,7 @@ interface InventoryItem {
 }
 
 interface ExclusivityData {
-  exclusivityType: 'unique_piece' | 'on_demand' | 'upcycling';
+  exclusivityType: 'unique_piece' | 'upcycling';
   displayTag: string;
   isHighlighted: boolean;
   allowRestock: boolean;
@@ -208,13 +208,8 @@ export function useProductCreation(): UseProductCreationReturn {
         }
         break;
       
-      case 'on_demand':
-        if (exclusivityData.maxQuantity) {
-          errors.push('Sob demanda: não deve ter quantidade máxima');
-        }
-        if (!exclusivityData.deliveryDays || exclusivityData.deliveryDays < 7) {
-          errors.push('Sob demanda: dias de entrega devem ser pelo menos 7');
-        }
+      case 'upcycling':
+        // Validações específicas para upcycling podem ser adicionadas aqui se necessário
         break;
     }
 

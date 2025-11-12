@@ -1,5 +1,5 @@
 // WRAPPER FINO - useRecommendedProducts usando useProductsBase
-// Mantém interface idêntica ao hook original
+// Agora busca produtos com desconto (sale_price)
 import { useProductsBase, type ProductBase, type ProductsOptions } from './base';
 
 export interface RecommendedProduct extends ProductBase {
@@ -23,7 +23,7 @@ export function useRecommendedProducts() {
       limit: 50, // Aumentado para páginas dedicadas
     },
     orderBy: {
-      field: 'sales_count',
+      field: 'created_at',
       direction: 'desc',
     },
     include: {
@@ -37,27 +37,25 @@ export function useRecommendedProducts() {
 
   const { products, isLoading, error, refetch } = useProductsBase(options);
 
-  // Calcular recommendation_score e filtrar (lógica original)
-  const productsWithScore = products
-    .map(product => {
-      const sales = product.sales_count || 0;
-      const rating = 0; // TODO: Implementar busca de ratings se necessário
-      
-      // Fórmula original: (rating × 0.7) + (sales × 0.3)
-      const recommendation_score = (rating * 0.7) + (sales * 0.3);
-      
-      return {
-        ...product,
-        rating,
-        recommendation_score,
-      };
+  // Filtrar apenas produtos com desconto (sale_price > 0 e não nulo)
+  const productsWithDiscount = products
+    .filter(product => {
+      // Produto tem desconto se sale_price existe, é maior que 0 e menor que price
+      return product.sale_price != null && 
+             product.sale_price > 0 && 
+             product.price > 0 &&
+             product.sale_price < product.price;
     })
-    .filter(product => (product.rating || 0) >= 4.0 || product.sales_count > 0) // Apenas produtos com rating >= 4.0 ou com vendas
-    .sort((a, b) => (b.recommendation_score || 0) - (a.recommendation_score || 0))
-    .slice(0, 4); // Apenas 4 produtos recomendados
+    .sort((a, b) => {
+      // Ordenar por maior desconto percentual primeiro
+      const discountA = ((a.price - (a.sale_price || 0)) / a.price) * 100;
+      const discountB = ((b.price - (b.sale_price || 0)) / b.price) * 100;
+      return discountB - discountA;
+    })
+    .slice(0, 50); // Limitar a 50 produtos para páginas dedicadas
 
   return {
-    products: productsWithScore as RecommendedProduct[],
+    products: productsWithDiscount as RecommendedProduct[],
     loading: isLoading,
     error: error?.message || null,
     refetch,

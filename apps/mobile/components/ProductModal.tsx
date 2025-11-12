@@ -728,8 +728,9 @@ export const ProductModal: React.FC<ProductModalProps> = ({
             </View>
           )}
 
-          {/* 3. EXCLUSIVIDADE - Embaixo da qualidade */}
-          {exclusivity && (
+          {/* 3. EXCLUSIVIDADE - Embaixo da qualidade (apenas unique_piece e upcycling) */}
+          {exclusivity && 
+           (exclusivity.exclusivity_type === 'unique_piece' || exclusivity.exclusivity_type === 'upcycling') && (
             <View className="absolute top-10 left-2">
               <ExclusivityBadge 
                 type={exclusivity.exclusivity_type as any}

@@ -263,11 +263,11 @@ export default function Home() {
         </ScrollView>
       </View>
 
-      {/* Recomendados */}
+      {/* Promoções */}
       <View className="mb-[18px]">
         <View className="flex-row justify-between items-center mb-[10px] px-[2px]">
-          <Text className="text-[17px] font-bold text-text-primary">Recomendados</Text>
-          <TouchableOpacity>
+          <Text className="text-[17px] font-bold text-text-primary">Promoções</Text>
+          <TouchableOpacity onPress={() => router.push("/recomendados")}>
             <Text className="text-[13px] font-medium text-text-secondary">Show all</Text>
           </TouchableOpacity>
         </View>

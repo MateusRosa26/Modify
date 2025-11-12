@@ -14,7 +14,7 @@ interface ExclusivityStepProps {
   errors: any;
 }
 
-// Tipos de exclusividade com descrições corrigidas
+// Tipos de exclusividade - apenas unique_piece e upcycling
 const EXCLUSIVITY_TYPES = [
   {
     id: 'unique_piece',
@@ -25,17 +25,6 @@ const EXCLUSIVITY_TYPES = [
       'Apenas 1 unidade disponível',
       'Produto especial e raro',
       'Ideal para peças artesanais ou vintage'
-    ]
-  },
-  {
-    id: 'on_demand',
-    name: 'Sob Demanda',
-    description: 'Produzido apenas quando há pedido',
-    icon: '🎯',
-    rules: [
-      'Produção sob demanda',
-      'Prazo de entrega maior',
-      'Ideal para produtos personalizados'
     ]
   },
   {

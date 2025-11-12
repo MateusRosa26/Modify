@@ -9,7 +9,6 @@ export type ProductStatus = 'DRAFT' | 'ACTIVE' | 'SOLD_OUT' | 'DISCONTINUED' | '
 
 export type ExclusivityType = 
   | 'unique_piece' 
-  | 'on_demand' 
   | 'upcycling';
 
 export type QualityLevel = 

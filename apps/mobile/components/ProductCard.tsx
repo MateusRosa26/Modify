@@ -72,8 +72,9 @@ export const ProductCard: React.FC<Props> = ({ product, onPress, width }) => {
         
         {/* NOVA HIERARQUIA DE TAGS */}
         
-        {/* 1. EXCLUSIVIDADE - Canto superior esquerdo */}
-        {exclusivity && (
+        {/* 1. EXCLUSIVIDADE - Canto superior esquerdo (apenas unique_piece e upcycling) */}
+        {exclusivity && 
+         (exclusivity.exclusivity_type === 'unique_piece' || exclusivity.exclusivity_type === 'upcycling') && (
           <View className="absolute top-2 left-2">
             <ExclusivityBadge 
               type={exclusivity.exclusivity_type as any}
