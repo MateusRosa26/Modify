@@ -9,6 +9,28 @@ import { useProductCategories } from '../../hooks/use-product-categories';
 import { useWishlist } from '../../hooks/use-wishlist';
 import { Product } from '../../types/product';
 import { supabase } from '../../lib/supabase';
+import { ExploreSwitch } from '../../components/ExploreSwitch';
+
+// Cache local para esta página (persiste entre montagens)
+let productsCache: {
+  data: any[] | null;
+  lastFetched: number | null;
+  filters: {
+    gender: string | null;
+    categoryId: string | null;
+    subcategoryId: string | null;
+  };
+} = {
+  data: null,
+  lastFetched: null,
+  filters: {
+    gender: null,
+    categoryId: null,
+    subcategoryId: null,
+  },
+};
+
+const CACHE_DURATION = 5 * 60 * 1000; // 5 minutos
 
 // Componente de fallback otimizado
 const LoadingFallback = React.memo(({ message, size = "small" }: { message: string, size?: "small" | "large" }) => (
@@ -30,10 +52,10 @@ export default function ExploreProductsScreen() {
   const router = useRouter();
   const { isInWishlist, addItem, removeItem } = useWishlist();
   
-  // Estados dos filtros com otimização
-  const [selectedGender, setSelectedGender] = useState<string | null>(null);
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
-  const [selectedSubcategory, setSelectedSubcategory] = useState<string | null>(null);
+  // Estados dos filtros com otimização - usar cache se disponível
+  const [selectedGender, setSelectedGender] = useState<string | null>(productsCache.filters.gender || null);
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(productsCache.filters.categoryId || null);
+  const [selectedSubcategory, setSelectedSubcategory] = useState<string | null>(productsCache.filters.subcategoryId || null);
   
   // Estados de loading granular
   const [filtersLoading, setFiltersLoading] = useState(false);
@@ -62,11 +84,34 @@ export default function ExploreProductsScreen() {
     subcategoryId: selectedSubcategory,
   }), [selectedGender, selectedCategory, selectedSubcategory]);
 
-  // Estados locais para produtos (evitar re-render da página inteira)
-  // Usar any[] ao invés de Product[] para manter todos os dados necessários para o ProductModal
+  // Estados locais para produtos
   const [products, setProducts] = useState<any[]>([]);
   const [productsError, setProductsError] = useState<Error | null>(null);
   const [isProductsLoading, setIsProductsLoading] = useState(false);
+  
+  // Verificar se o cache é válido e os filtros correspondem
+  const isCacheValid = productsCache.lastFetched && (Date.now() - productsCache.lastFetched < CACHE_DURATION);
+  const filtersMatch = 
+    productFilters.gender === productsCache.filters.gender &&
+    productFilters.categoryId === productsCache.filters.categoryId &&
+    productFilters.subcategoryId === productsCache.filters.subcategoryId;
+  
+  // Inicializar com cache se disponível e válido
+  useEffect(() => {
+    if (isCacheValid && filtersMatch && productsCache.data) {
+      setProducts(productsCache.data);
+      setIsProductsLoading(false);
+    }
+  }, []); // Apenas no mount
+  
+  // Atualizar cache quando filtros mudarem
+  useEffect(() => {
+    productsCache.filters = {
+      gender: selectedGender,
+      categoryId: selectedCategory,
+      subcategoryId: selectedSubcategory,
+    };
+  }, [selectedGender, selectedCategory, selectedSubcategory]);
 
   // Função para buscar produtos sem re-render da página
   const fetchProducts = useCallback(async (filters: any) => {
@@ -253,9 +298,14 @@ export default function ExploreProductsScreen() {
       });
 
       setProducts(mappedProducts);
+      
+      // Atualizar cache com os produtos buscados
+      productsCache.data = mappedProducts;
+      productsCache.lastFetched = Date.now();
     } catch (err) {
       console.error('❌ Erro ao buscar produtos:', err);
-      setProductsError(err instanceof Error ? err : new Error('Erro desconhecido'));
+      const error = err instanceof Error ? err : new Error('Erro desconhecido');
+      setProductsError(error);
     } finally {
       setIsProductsLoading(false);
     }
@@ -263,12 +313,28 @@ export default function ExploreProductsScreen() {
 
   // useEffect para buscar produtos apenas quando filtros mudarem
   useEffect(() => {
+    // Verificar se os filtros mudaram em relação ao cache
+    const filtersChanged = 
+      productFilters.gender !== productsCache.filters.gender ||
+      productFilters.categoryId !== productsCache.filters.categoryId ||
+      productFilters.subcategoryId !== productsCache.filters.subcategoryId;
+    
+    // Se os filtros são os mesmos e o cache é válido, usar cache
+    if (!filtersChanged && isCacheValid && productsCache.data) {
+      setProducts(productsCache.data);
+      setIsProductsLoading(false);
+      setProductsError(null);
+      return;
+    }
+    
+    // Se os filtros mudaram ou cache inválido, buscar novos dados
     const timeoutId = setTimeout(() => {
+      setIsProductsLoading(true);
       fetchProducts(productFilters);
     }, 300); // Debounce de 300ms
 
     return () => clearTimeout(timeoutId);
-  }, [productFilters, fetchProducts]);
+  }, [productFilters, fetchProducts, isCacheValid]);
 
   // Filtrar categorias e subcategorias baseado nos filtros
   const availableGenders = getAvailableGenders();
@@ -398,35 +464,15 @@ export default function ExploreProductsScreen() {
                     color: '#171717', // text-primary
                   }}
                 >
-                  Explorar Produtos
+                  Explorar
                 </Text>
               </View>
               <View style={{ width: screenWidth * 0.1 }} />
             </View>
             
-            {/* Subtítulo e info */}
-            <View style={{ marginBottom: screenHeight * 0.01 }}>
-              <Text 
-                style={{
-                  fontSize: baseFontSize * 0.9, // 90% do base
-                  color: '#404040', // text-secondary
-                  textAlign: 'center',
-                  lineHeight: baseFontSize * 1.2,
-                }}
-              >
-                Descubra produtos únicos e peças exclusivas
-              </Text>
-              <Text 
-                style={{
-                  fontSize: baseFontSize * 0.7, // 70% do base (menor que o subtítulo)
-                  color: '#737373', // text-muted
-                  textAlign: 'center',
-                  marginTop: screenHeight * 0.005,
-                  lineHeight: baseFontSize * 0.9,
-                }}
-              >
-                {products.length} produto(s) encontrado(s)
-              </Text>
+            {/* Switch para alternar entre Lojas e Produtos */}
+            <View style={{ paddingHorizontal: screenWidth * 0.04 }}>
+              <ExploreSwitch currentView="products" />
             </View>
           </View>
 

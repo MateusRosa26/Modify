@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useRef } from 'react';
+import React, { useMemo, useState, useRef, useEffect } from 'react';
 import { View, Text, FlatList, TouchableOpacity, Image, ScrollView, ActivityIndicator, Dimensions } from 'react-native';
 import { useRouter, Stack } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -9,23 +9,58 @@ import { usePublicSellerProducts } from '../../hooks/products';
 import { useWishlist } from '../../hooks/use-wishlist';
 import { useSellerTags } from '../../hooks/use-seller-tags';
 import { getTagStyle } from '../../constants/seller-tags';
+import { ExploreSwitch } from '../../components/ExploreSwitch';
+
+// Cache local para esta página (persiste entre montagens)
+let storesCache: {
+  data: any[] | null;
+  lastFetched: number | null;
+  selectedTag: string | null;
+} = {
+  data: null,
+  lastFetched: null,
+  selectedTag: null,
+};
+
+const CACHE_DURATION = 5 * 60 * 1000; // 5 minutos
 
 export default function StoresScreen() {
   const router = useRouter();
-  const { sellers, isLoading, error, refetch } = usePublicSellersAdapter();
+  const { sellers: fetchedSellers, isLoading: fetchedIsLoading, error: fetchedError, refetch } = usePublicSellersAdapter();
   const { isInWishlist, addItem, removeItem } = useWishlist();
   const { tags: availableTags, isLoading: tagsLoading } = useSellerTags();
+  
+  // Verificar se o cache é válido
+  const isCacheValid = storesCache.lastFetched && (Date.now() - storesCache.lastFetched < CACHE_DURATION);
+  
+  // Usar cache se válido, senão usar dados buscados
+  const sellers = isCacheValid && storesCache.data ? storesCache.data : fetchedSellers;
+  const isLoading = isCacheValid && storesCache.data ? false : fetchedIsLoading;
+  const error = fetchedError;
+  
+  // Atualizar cache quando dados forem buscados com sucesso
+  useEffect(() => {
+    if (fetchedSellers && !fetchedIsLoading && !fetchedError) {
+      storesCache.data = fetchedSellers;
+      storesCache.lastFetched = Date.now();
+    }
+  }, [fetchedSellers, fetchedIsLoading, fetchedError]);
   
   // Dimensões da tela para responsividade
   const { width: screenWidth, height: screenHeight } = Dimensions.get('window');
   const isTablet = screenWidth > 768;
   const baseFontSize = screenWidth * 0.04; // 4% da largura da tela
   
-  const [selectedTag, setSelectedTag] = useState<string | null>(null);
+  const [selectedTag, setSelectedTag] = useState<string | null>(storesCache.selectedTag || null);
   const [scrollPosition, setScrollPosition] = useState(0);
   const [isAtEnd, setIsAtEnd] = useState(false);
   const [isAtStart, setIsAtStart] = useState(true);
   const scrollViewRef = useRef<ScrollView>(null);
+  
+  // Atualizar cache quando selectedTag mudar
+  useEffect(() => {
+    storesCache.selectedTag = selectedTag;
+  }, [selectedTag]);
 
   // Filtrar e ordenar lojas
   const filteredAndSortedStores = useMemo(() => {
@@ -149,40 +184,15 @@ export default function StoresScreen() {
                   color: '#171717', // text-primary
                 }}
               >
-                Explorar Lojas
+                Explorar
               </Text>
             </View>
             <View style={{ width: screenWidth * 0.1 }} />
           </View>
           
-          {/* Subtítulo e info */}
-          <View style={{ marginBottom: screenHeight * 0.01 }}>
-            <Text 
-              style={{
-                fontSize: baseFontSize * 0.9, // 90% do base
-                color: '#404040', // text-secondary
-                textAlign: 'center',
-                lineHeight: baseFontSize * 1.2,
-              }}
-            >
-              Descubra lojas únicas e peças exclusivas
-            </Text>
-            <Text 
-              style={{
-                fontSize: baseFontSize * 0.7, // 70% do base (menor que o subtítulo)
-                color: '#737373', // text-muted
-                textAlign: 'center',
-                marginTop: screenHeight * 0.005,
-                lineHeight: baseFontSize * 0.9,
-              }}
-            >
-              {filteredAndSortedStores.length} loja(s) encontrada(s)
-              {selectedTag && (
-                <Text style={{ color: '#3B82F6', fontWeight: '500' }}>
-                  {' • Filtro: ' + selectedTag}
-                </Text>
-              )}
-            </Text>
+          {/* Switch para alternar entre Lojas e Produtos */}
+          <View style={{ paddingHorizontal: screenWidth * 0.04 }}>
+            <ExploreSwitch currentView="stores" />
           </View>
           
           {/* Botão de limpar filtros */}
