@@ -68,9 +68,13 @@ export const ProductModal: React.FC<ProductModalProps> = ({
   const router = useRouter();
   const { addItem } = useCart();
   const { isInWishlist, addItem: addToWishlist, removeItem: removeFromWishlist } = useWishlist();
-  const { exclusivity } = useProductExclusivity(product?.id || '');
   const { notification, showWarning, showSuccess, showError, hideNotification } = useNotification();
-  const { inventory, isSizeAvailable, getAvailableQuantity } = useProductInventory(product?.id || '');
+  
+  // ✅ CORREÇÃO: Só chamar hooks quando há produto válido para evitar warnings
+  const productId = product?.id || '';
+  const hasValidProduct = !!productId;
+  const { exclusivity } = useProductExclusivity(hasValidProduct ? productId : '');
+  const { inventory, isSizeAvailable, getAvailableQuantity } = useProductInventory(hasValidProduct ? productId : '');
   
   // ✅ DEBUG: Log quality data
   useEffect(() => {
@@ -91,8 +95,12 @@ export const ProductModal: React.FC<ProductModalProps> = ({
     }
   }, [product?.quality, product?.id, product?.name]);
   
-  // ✅ DEBUG: Log inventory data
+  // ✅ DEBUG: Log inventory data - só quando há produto válido
   useEffect(() => {
+    if (!hasValidProduct) {
+      return; // Não logar quando não há produto válido
+    }
+    
     if (inventory && inventory.length > 0) {
       console.log('📦 ProductModal - Inventory loaded:', {
         productId: product?.id,
@@ -105,15 +113,15 @@ export const ProductModal: React.FC<ProductModalProps> = ({
           available: item.availableQuantity
         }))
       });
-    } else {
-      console.log('⚠️ ProductModal - No inventory data:', {
+    } else if (product?.id) {
+      // Só mostrar warning se realmente há um produto mas sem inventário
+      console.log('⚠️ ProductModal - No inventory data for product:', {
         productId: product?.id,
         productName: product?.name,
-        inventoryLength: inventory?.length || 0,
-        inventory: inventory
+        inventoryLength: inventory?.length || 0
       });
     }
-  }, [inventory, product?.id, product?.name]);
+  }, [inventory, product?.id, product?.name, hasValidProduct]);
   
   // Estados locais
   const [selectedSize, setSelectedSize] = useState<string>('');

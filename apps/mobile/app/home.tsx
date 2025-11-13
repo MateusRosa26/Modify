@@ -94,19 +94,24 @@ export default function Home() {
     },
   ];
 
-  // Função para lidar com busca por categoria
-  const handleCategorySelect = (category: CategoryType) => {
-    searchByCategory(category);
+  // Função para lidar com busca por categoria - AGUARDA BUSCA ANTES DE NAVEGAR
+  const handleCategorySelect = async (category: CategoryType) => {
+    await searchByCategory(category);
     router.push('/search-results');
   };
 
-  // Função para busca por texto
-  const handleTextSearch = (searchText: string) => {
+  // Função para busca por texto - NAVEGA COM QUERY PARAM
+  const handleTextSearch = async (searchText: string) => {
+    console.log('🔍 Home - handleTextSearch chamado com:', searchText);
     if (searchText.trim()) {
-      search({
-        searchText: searchText.trim()
+      // Navegar para página de resultados com o termo de busca na URL
+      // A página de resultados vai executar a busca automaticamente
+      router.push({
+        pathname: '/search-results',
+        params: { q: searchText.trim() }
       });
-      router.push('/search-results');
+    } else {
+      console.log('⚠️ Home - Texto de busca vazio');
     }
   };
 

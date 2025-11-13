@@ -298,10 +298,17 @@ export function useProductInventory(productId: string): UseProductInventoryRetur
     }
   }, [productId, loadInventory]);
 
-  // Carregar estoque ao montar
+  // Carregar estoque ao montar - só se houver productId válido
   useEffect(() => {
+    if (productId) {
     loadInventory();
-  }, [loadInventory]);
+    } else {
+      // Limpar inventário quando não há productId
+      setInventory([]);
+      setIsLoading(false);
+      setError(null);
+    }
+  }, [productId, loadInventory]);
 
   return {
     inventory,

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { View, Text, TextInput, TouchableOpacity } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
@@ -9,20 +9,34 @@ interface Props {
   onCategorySelect?: (category: CategoryType) => void;
   onSearch?: (text: string) => void;
   className?: string;
+  initialValue?: string;
+  selectedCategory?: CategoryType;
 }
 
 export const SearchBar: React.FC<Props> = ({ 
   onCategorySelect, 
   onSearch, 
-  className = ""
+  className = "",
+  initialValue = "",
+  selectedCategory
 }) => {
   const router = useRouter();
   
-  const [searchText, setSearchText] = useState("");
+  const [searchText, setSearchText] = useState(initialValue);
+  
+  // Atualizar searchText quando initialValue mudar
+  useEffect(() => {
+    if (initialValue) {
+      setSearchText(initialValue);
+    }
+  }, [initialValue]);
 
   const handleSearchSubmit = () => {
     if (searchText.trim()) {
+      console.log('🔍 SearchBar - Submetendo busca:', searchText.trim());
       onSearch?.(searchText.trim());
+    } else {
+      console.log('⚠️ SearchBar - Texto de busca vazio');
     }
   };
 

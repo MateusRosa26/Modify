@@ -1,21 +1,50 @@
 import React from 'react';
-import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, Dimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useSearch } from '../hooks/use-search';
 import { ProductCard } from '../components/ProductCard';
 import { ProductModal } from '../components/ProductModal';
 import { SearchBar } from '../components/SearchBar';
-import { Product } from '../mock/types/seller';
+import { Product } from '../types/product';
 import { CategoryType } from '../types/search';
 import { useAnalyticsUnified } from '../hooks/use-analytics-unified';
 
 export default function SearchResults() {
   const router = useRouter();
+  const params = useLocalSearchParams<{ q?: string }>();
   const { trackProductView } = useAnalyticsUnified();
   const { filters, results, isSearching, hasSearched, clearFilters, search, searchByCategory } = useSearch();
   const [selectedProduct, setSelectedProduct] = React.useState<Product | null>(null);
   const [modalVisible, setModalVisible] = React.useState(false);
+  
+  // Executar busca automaticamente quando a página carrega com query param
+  const hasSearchedOnMount = React.useRef(false);
+  React.useEffect(() => {
+    if (params.q && params.q.trim() && !hasSearchedOnMount.current) {
+      console.log('🔍 SearchResults - Executando busca automática com:', params.q);
+      hasSearchedOnMount.current = true;
+      search({
+        searchText: params.q.trim()
+      });
+    }
+  }, [params.q]);
+
+  // Debug: Log dos resultados
+  React.useEffect(() => {
+    console.log('🔍 SearchResults - Resultados:', {
+      count: results.length,
+      hasSearched,
+      isSearching,
+      firstProduct: results[0] ? {
+        id: results[0].id,
+        name: results[0].name,
+        hasImages: !!results[0].images,
+        imagesCount: results[0].images?.length || 0,
+        hasSeller: !!results[0].seller
+      } : null
+    });
+  }, [results, hasSearched, isSearching]);
 
   const handleProductPress = (product: Product) => {
     setSelectedProduct(product);
@@ -27,13 +56,13 @@ export default function SearchResults() {
   };
 
   // Handlers para SearchBar na página de resultados
-  const handleCategorySelect = (category: CategoryType) => {
-    searchByCategory(category);
+  const handleCategorySelect = async (category: CategoryType) => {
+    await searchByCategory(category);
   };
 
-  const handleTextSearch = (searchText: string) => {
+  const handleTextSearch = async (searchText: string) => {
     if (searchText.trim()) {
-      search({
+      await search({
         ...filters,
         searchText: searchText.trim()
       });
@@ -94,6 +123,7 @@ export default function SearchResults() {
           onSearch={handleTextSearch}
           className="mb-0"
           selectedCategory={filters.category}
+          initialValue={params.q || filters.searchText || ''}
         />
       </View>
 
@@ -129,15 +159,19 @@ export default function SearchResults() {
           </View>
         ) : (
           <View className="flex-row flex-wrap justify-between">
-            {results.map((product) => (
-              <View key={product.id} className="w-[48%] mb-4">
-                <ProductCard
-                  product={product}
-                  width={undefined}
-                  onPress={() => handleProductPress(product)}
-                />
-              </View>
-            ))}
+            {results.map((product) => {
+              const screenWidth = Dimensions.get('window').width;
+              const cardWidth = (screenWidth - 48) / 2; // 48 = padding (16*2) + gap (16)
+              return (
+                <View key={product.id} className="w-[48%] mb-4">
+                  <ProductCard
+                    product={product}
+                    width={cardWidth}
+                    onPress={() => handleProductPress(product)}
+                  />
+                </View>
+              );
+            })}
           </View>
         )}
       </ScrollView>
