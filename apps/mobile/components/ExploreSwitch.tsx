@@ -4,9 +4,10 @@ import { useRouter } from 'expo-router';
 
 interface ExploreSwitchProps {
   currentView: 'stores' | 'products';
+  onViewChange?: (view: 'stores' | 'products') => void;
 }
 
-export function ExploreSwitch({ currentView }: ExploreSwitchProps) {
+export function ExploreSwitch({ currentView, onViewChange }: ExploreSwitchProps) {
   const router = useRouter();
   const { width: screenWidth } = Dimensions.get('window');
   const baseFontSize = screenWidth * 0.04;
@@ -15,10 +16,16 @@ export function ExploreSwitch({ currentView }: ExploreSwitchProps) {
     // Não fazer nada se já estiver na view selecionada
     if (currentView === targetView) return;
     
-    if (targetView === 'products') {
-      router.replace('/explore/products');
+    // Se há callback, usar ele (para transição suave dentro do mesmo componente)
+    if (onViewChange) {
+      onViewChange(targetView);
     } else {
-      router.replace('/stores');
+      // Fallback para navegação tradicional
+      if (targetView === 'products') {
+        router.replace('/explore/products');
+      } else {
+        router.replace('/stores');
+      }
     }
   };
 
