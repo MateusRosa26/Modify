@@ -7,9 +7,11 @@ import {
   Image,
   TouchableOpacity,
 } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams, Stack, useRouter } from 'expo-router';
 import { useSellerReviewsCarousel } from '../../../hooks/use-seller-reviews-carousel';
 import { FontAwesome } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
+import { SafeLayout } from '../../../components/SafeLayout';
 
 export default function SellerReviewsScreen() {
   const { sellerId } = useLocalSearchParams<{ sellerId: string }>();
@@ -19,7 +21,6 @@ export default function SellerReviewsScreen() {
     reviews,
     isLoading,
     error,
-    refetch,
   } = useSellerReviewsCarousel(sellerId!);
 
   const renderItem = useCallback(({ item }) => {
@@ -67,61 +68,71 @@ export default function SellerReviewsScreen() {
   // Adicionar estado vazio quando não há avaliações
   if (!isLoading && reviews.length === 0) {
     return (
-      <View className="flex-1 bg-background pt-4">
-        <View className="px-4 mb-4 flex-row items-center justify-between">
-          <TouchableOpacity onPress={() => router.back()} className="py-2 pr-4">
-            <Text className="text-secondary">Voltar</Text>
-          </TouchableOpacity>
-          <Text className="text-lg font-semibold text-black">Avaliações</Text>
-          <View style={{ width: 60 }} />
-        </View>
-        
-        <View className="flex-1 items-center justify-center px-4">
-          <FontAwesome name="star-o" size={48} color="#9CA3AF" />
-          <Text className="text-xl font-semibold text-gray-900 mt-4 text-center">
-            Esta loja ainda não possui avaliações
-          </Text>
-          <Text className="text-gray-500 mt-2 text-center">
-            Seja o primeiro a avaliar os produtos desta loja!
-          </Text>
-        </View>
-      </View>
+      <>
+        <Stack.Screen options={{ headerShown: false }} />
+        <SafeLayout className="flex-1 bg-background">
+          <View className="px-4 mb-4 pt-4">
+            <TouchableOpacity onPress={() => router.back()} className="py-2 pr-4 self-start">
+              <Ionicons name="arrow-back" size={24} color="#000" />
+            </TouchableOpacity>
+          </View>
+          <View className="flex-1 items-center justify-center px-4">
+            <FontAwesome name="star-o" size={48} color="#9CA3AF" />
+            <Text className="text-xl font-semibold text-gray-900 mt-4 text-center">
+              Esta loja ainda não possui avaliações
+            </Text>
+            <Text className="text-gray-500 mt-2 text-center">
+              Seja o primeiro a avaliar os produtos desta loja!
+            </Text>
+          </View>
+        </SafeLayout>
+      </>
     );
   }
 
   if (error) {
     return (
-      <View className="flex-1 items-center justify-center p-4">
-        <Text className="text-red-500 text-center mb-2">Erro ao carregar avaliações</Text>
-        <Text className="text-gray-500 text-center text-sm">{error.message}</Text>
-      </View>
+      <>
+        <Stack.Screen options={{ headerShown: false }} />
+        <SafeLayout className="flex-1 bg-background">
+          <View className="flex-1 items-center justify-center p-4">
+            <Text className="text-red-500 text-center mb-2">Erro ao carregar avaliações</Text>
+            <Text className="text-gray-500 text-center text-sm">{error.message}</Text>
+          </View>
+        </SafeLayout>
+      </>
     );
   }
 
   if (isLoading) {
     return (
-      <View className="flex-1 items-center justify-center">
-        <ActivityIndicator />
-      </View>
+      <>
+        <Stack.Screen options={{ headerShown: false }} />
+        <SafeLayout className="flex-1 bg-background">
+          <View className="flex-1 items-center justify-center">
+            <ActivityIndicator />
+          </View>
+        </SafeLayout>
+      </>
     );
   }
 
   return (
-    <View className="flex-1 bg-background pt-4">
-      <View className="px-4 mb-4 flex-row items-center justify-between">
-        <TouchableOpacity onPress={() => router.back()} className="py-2 pr-4">
-          <Text className="text-secondary">Voltar</Text>
-        </TouchableOpacity>
-        <Text className="text-lg font-semibold text-black">Avaliações</Text>
-        <View style={{ width: 60 }} />
-      </View>
-
-      <FlatList
-        data={reviews}
-        keyExtractor={(r) => r.id}
-        renderItem={renderItem}
-        showsVerticalScrollIndicator={false}
-      />
-    </View>
+    <>
+      <Stack.Screen options={{ headerShown: false }} />
+      <SafeLayout className="flex-1 bg-background">
+        <View className="px-4 mb-4 pt-4">
+          <TouchableOpacity onPress={() => router.back()} className="py-2 pr-4 self-start">
+            <Ionicons name="arrow-back" size={24} color="#000" />
+          </TouchableOpacity>
+        </View>
+        <FlatList
+          data={reviews}
+          keyExtractor={(r) => r.id}
+          renderItem={renderItem}
+          showsVerticalScrollIndicator={false}
+        />
+      </SafeLayout>
+    </>
   );
 } 
