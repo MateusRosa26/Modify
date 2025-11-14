@@ -3,6 +3,7 @@ import { ScrollView, View, Text, TouchableOpacity, TextInput, Alert } from 'reac
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useOrder } from '../../../../hooks/use-orders-supabase';
+import { SafeLayout } from '../../../../components/SafeLayout';
 
 const supportCategories = [
   {
@@ -46,9 +47,11 @@ export default function OrderSupport() {
 
   if (!order) {
     return (
-      <View className="flex-1 bg-background items-center justify-center">
-        <Text className="text-gray-500">Pedido não encontrado</Text>
-      </View>
+      <SafeLayout className="flex-1 bg-background">
+        <View className="flex-1 items-center justify-center">
+          <Text className="text-gray-500">Pedido não encontrado</Text>
+        </View>
+      </SafeLayout>
     );
   }
 
@@ -75,7 +78,8 @@ export default function OrderSupport() {
   };
 
   return (
-    <ScrollView className="flex-1 bg-background">
+    <SafeLayout className="flex-1 bg-background">
+      <ScrollView className="flex-1">
       {/* Header */}
       <View className="bg-white px-5 py-6 border-b border-gray-100">
         <View className="flex-row items-center justify-between mb-4">
@@ -253,18 +257,6 @@ export default function OrderSupport() {
                 </Text>
               </View>
             </TouchableOpacity>
-
-            <TouchableOpacity className="flex-row items-center p-3 bg-gray-50 rounded-lg">
-              <Ionicons name="chatbubble-outline" size={20} color="#7A8450" />
-              <View className="ml-3 flex-1">
-                <Text className="text-primary font-medium">
-                  Chat Online
-                </Text>
-                <Text className="text-gray-600 text-sm">
-                  Atendimento instantâneo
-                </Text>
-              </View>
-            </TouchableOpacity>
           </View>
         </View>
 
@@ -279,6 +271,7 @@ export default function OrderSupport() {
           </Text>
         </TouchableOpacity>
       </View>
-    </ScrollView>
+      </ScrollView>
+    </SafeLayout>
   );
 } 

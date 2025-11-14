@@ -5,6 +5,7 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useOrder } from '../../../hooks/use-orders-supabase';
 import { useOrderReviews } from '../../../hooks/use-order-reviews';
 import { OrderReviewItem } from '../../../components/OrderReviewItem';
+import { SafeLayout } from '../../../components/SafeLayout';
 
 export default function OrderDetail() {
   const router = useRouter();
@@ -15,60 +16,66 @@ export default function OrderDetail() {
   // Mostrar loading enquanto carrega
   if (isLoading) {
     return (
-      <View className="flex-1 bg-background items-center justify-center">
-        <View className="w-16 h-16 bg-brand-100 rounded-full items-center justify-center mb-4">
-          <Text className="text-brand-400">
-            <Ionicons name="receipt-outline" size={32} color="currentColor" />
-          </Text>
+      <SafeLayout className="flex-1 bg-background">
+        <View className="flex-1 items-center justify-center">
+          <View className="w-16 h-16 bg-brand-100 rounded-full items-center justify-center mb-4">
+            <Text className="text-brand-400">
+              <Ionicons name="receipt-outline" size={32} color="currentColor" />
+            </Text>
+          </View>
+          <Text className="text-text-primary font-medium">Carregando pedido...</Text>
         </View>
-        <Text className="text-text-primary font-medium">Carregando pedido...</Text>
-      </View>
+      </SafeLayout>
     );
   }
 
   // Mostrar erro se houver
   if (error) {
     return (
-      <View className="flex-1 bg-background items-center justify-center px-6">
-        <View className="w-20 h-20 bg-error-100 rounded-full items-center justify-center mb-6">
-          <Text className="text-error-500">
-            <Ionicons name="alert-circle-outline" size={40} color="currentColor" />
+      <SafeLayout className="flex-1 bg-background">
+        <View className="flex-1 items-center justify-center px-6">
+          <View className="w-20 h-20 bg-error-100 rounded-full items-center justify-center mb-6">
+            <Text className="text-error-500">
+              <Ionicons name="alert-circle-outline" size={40} color="currentColor" />
+            </Text>
+          </View>
+          <Text className="text-xl font-bold text-text-primary mb-2">Erro ao carregar pedido</Text>
+          <Text className="text-text-muted text-center mb-6">
+            Não foi possível carregar os dados do pedido. Tente novamente.
           </Text>
+          <TouchableOpacity
+            onPress={() => router.back()}
+            className="bg-brand-400 px-6 py-3 rounded-lg"
+          >
+            <Text className="text-white font-medium">Voltar</Text>
+          </TouchableOpacity>
         </View>
-        <Text className="text-xl font-bold text-text-primary mb-2">Erro ao carregar pedido</Text>
-        <Text className="text-text-muted text-center mb-6">
-          Não foi possível carregar os dados do pedido. Tente novamente.
-        </Text>
-        <TouchableOpacity
-          onPress={() => router.back()}
-          className="bg-brand-400 px-6 py-3 rounded-lg"
-        >
-          <Text className="text-white font-medium">Voltar</Text>
-        </TouchableOpacity>
-      </View>
+      </SafeLayout>
     );
   }
 
   // Mostrar não encontrado apenas se não estiver carregando e não houver dados
   if (!order) {
     return (
-      <View className="flex-1 bg-background items-center justify-center px-6">
-        <View className="w-20 h-20 bg-neutral-200 rounded-full items-center justify-center mb-6">
-          <Text className="text-neutral-500">
-            <Ionicons name="receipt-outline" size={40} color="currentColor" />
+      <SafeLayout className="flex-1 bg-background">
+        <View className="flex-1 items-center justify-center px-6">
+          <View className="w-20 h-20 bg-neutral-200 rounded-full items-center justify-center mb-6">
+            <Text className="text-neutral-500">
+              <Ionicons name="receipt-outline" size={40} color="currentColor" />
+            </Text>
+          </View>
+          <Text className="text-xl font-bold text-text-primary mb-2">Pedido não encontrado</Text>
+          <Text className="text-text-muted text-center mb-6">
+            Este pedido não existe ou você não tem permissão para visualizá-lo.
           </Text>
+          <TouchableOpacity
+            onPress={() => router.back()}
+            className="bg-brand-400 px-6 py-3 rounded-lg"
+          >
+            <Text className="text-white font-medium">Voltar</Text>
+          </TouchableOpacity>
         </View>
-        <Text className="text-xl font-bold text-text-primary mb-2">Pedido não encontrado</Text>
-        <Text className="text-text-muted text-center mb-6">
-          Este pedido não existe ou você não tem permissão para visualizá-lo.
-        </Text>
-        <TouchableOpacity
-          onPress={() => router.back()}
-          className="bg-brand-400 px-6 py-3 rounded-lg"
-        >
-          <Text className="text-white font-medium">Voltar</Text>
-        </TouchableOpacity>
-      </View>
+      </SafeLayout>
     );
   }
 
@@ -153,7 +160,8 @@ export default function OrderDetail() {
   };
 
   return (
-    <ScrollView className="flex-1 bg-background">
+    <SafeLayout className="flex-1 bg-background">
+      <ScrollView className="flex-1">
       {/* Header */}
               <View className="bg-background-surface px-5 py-6 border-b border-neutral-100">
         <View className="flex-row items-center justify-between mb-4">
@@ -411,7 +419,7 @@ export default function OrderDetail() {
               className="flex-1 bg-neutral-600 py-4 rounded-xl flex-row items-center justify-center shadow-sm"
             >
               <Ionicons name="headset-outline" size={20} color="white" />
-              <Text className="text-white font-semibold text-base ml-2">Suporte</Text>
+              <Text className="text-white font-semibold text-base ml-2">Ajuda</Text>
             </TouchableOpacity>
           </View>
 
@@ -437,6 +445,7 @@ export default function OrderDetail() {
           )}
         </View>
       </View>
-    </ScrollView>
+      </ScrollView>
+    </SafeLayout>
   );
 } 

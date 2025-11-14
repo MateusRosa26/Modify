@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { OrderStatusTimeline } from '../../../../components/OrderStatusTimeline';
 import { useOrder } from '../../../../hooks/use-orders-supabase';
+import { SafeLayout } from '../../../../components/SafeLayout';
 
 export default function OrderStatus() {
   const router = useRouter();
@@ -19,21 +20,23 @@ export default function OrderStatus() {
 
   if (!order) {
     return (
-      <View className="flex-1 bg-background items-center justify-center">
-        <View className="w-20 h-20 bg-gray-100 rounded-full items-center justify-center mb-4">
-          <Ionicons name="alert-circle-outline" size={32} color="#6B7280" />
+      <SafeLayout className="flex-1 bg-background">
+        <View className="flex-1 items-center justify-center">
+          <View className="w-20 h-20 bg-gray-100 rounded-full items-center justify-center mb-4">
+            <Ionicons name="alert-circle-outline" size={32} color="#6B7280" />
+          </View>
+          <Text className="text-lg font-semibold text-black mb-2">Pedido não encontrado</Text>
+          <Text className="text-gray-600 text-center mb-6">
+            Não foi possível carregar as informações do pedido
+          </Text>
+          <TouchableOpacity 
+            onPress={() => router.back()}
+            className="bg-primary px-6 py-3 rounded-full"
+          >
+            <Text className="text-white font-medium">Voltar</Text>
+          </TouchableOpacity>
         </View>
-        <Text className="text-lg font-semibold text-black mb-2">Pedido não encontrado</Text>
-        <Text className="text-gray-600 text-center mb-6">
-          Não foi possível carregar as informações do pedido
-        </Text>
-        <TouchableOpacity 
-          onPress={() => router.back()}
-          className="bg-primary px-6 py-3 rounded-full"
-        >
-          <Text className="text-white font-medium">Voltar</Text>
-        </TouchableOpacity>
-      </View>
+      </SafeLayout>
     );
   }
 
@@ -117,12 +120,13 @@ export default function OrderStatus() {
   const orderDate = order.orderDate;
 
   return (
-    <ScrollView 
-      className="flex-1 bg-background"
-      refreshControl={
-        <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />
-      }
-    >
+    <SafeLayout className="flex-1 bg-background">
+      <ScrollView 
+        className="flex-1"
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />
+        }
+      >
       {/* Header */}
       <View className="bg-white px-5 py-6 border-b border-gray-100">
         <View className="flex-row items-center justify-between mb-4">
@@ -282,7 +286,7 @@ export default function OrderStatus() {
               className="flex-1 bg-gray-600 flex-row items-center justify-center py-4 rounded-xl"
             >
               <Ionicons name="chatbubble-outline" size={20} color="white" />
-              <Text className="text-white font-semibold ml-2">Suporte</Text>
+              <Text className="text-white font-semibold ml-2">Ajuda</Text>
             </TouchableOpacity>
           </View>
 
@@ -299,6 +303,7 @@ export default function OrderStatus() {
           )}
         </View>
       </View>
-    </ScrollView>
+      </ScrollView>
+    </SafeLayout>
   );
 } 
