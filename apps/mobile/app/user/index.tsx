@@ -17,6 +17,7 @@ import { useAuthNavigation } from "../../hooks/use-auth-navigation";
 import { useOrders } from "../../hooks/use-orders-supabase";
 import { OrderCard } from "../../components/OrderCard";
 import { useCart } from "../../hooks/use-cart";
+import { useWishlist } from "../../hooks/use-wishlist";
 import { SafeLayout } from "../../components/SafeLayout";
 import { STORAGE_URLS } from "../../utils/storage-utils";
 
@@ -110,8 +111,10 @@ export default function UserProfile() {
   // const { data: chats = [] } = useChats();
   const { data: orders } = useOrders();
   const { items } = useCart();
+  const { items: wishlistItems } = useWishlist();
   
   const cartCount = items.reduce((sum, item) => sum + item.quantity, 0);
+  const wishlistCount = wishlistItems?.length || 0;
 
   // Função para lidar com navegação
   const handleNavigation = (item: any) => {
@@ -298,7 +301,7 @@ export default function UserProfile() {
           },
           stats: {
             totalOrders: orders?.length || 0,
-            wishlistItems: 0,
+            wishlistItems: wishlistCount,
             loyaltyPoints: 0,
             totalSpent: 0,
             reviewsGiven: 0,
