@@ -363,15 +363,6 @@ export default function UserProfile() {
         {/* Footer com configurações */}
         <View className="border-t border-neutral-200 pt-6">
           <TouchableOpacity className="flex-row items-center justify-center py-4">
-            <Text className="text-icon-primary">
-              <Ionicons name="settings-outline" size={20} color="currentColor" />
-            </Text>
-                         <Text className="text-text-primary font-medium ml-2">
-               Configurações da Conta
-             </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity className="flex-row items-center justify-center py-4">
             <Text className="text-error-500">
               <Ionicons name="log-out-outline" size={20} color="currentColor" />
             </Text>
