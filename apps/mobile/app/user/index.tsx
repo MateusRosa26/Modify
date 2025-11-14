@@ -5,6 +5,7 @@ import {
   Text,
   TouchableOpacity,
   FlatList,
+  Image,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
@@ -15,6 +16,9 @@ import { useProfile } from "../../hooks/use-profile";
 import { useAuthNavigation } from "../../hooks/use-auth-navigation";
 import { useOrders } from "../../hooks/use-orders-supabase";
 import { OrderCard } from "../../components/OrderCard";
+import { useCart } from "../../hooks/use-cart";
+import { SafeLayout } from "../../components/SafeLayout";
+import { STORAGE_URLS } from "../../utils/storage-utils";
 
 const navigationItems = [
   {
@@ -105,6 +109,9 @@ export default function UserProfile() {
   // const { data: unreadNotifications } = useUnreadNotifications();
   // const { data: chats = [] } = useChats();
   const { data: orders } = useOrders();
+  const { items } = useCart();
+  
+  const cartCount = items.reduce((sum, item) => sum + item.quantity, 0);
 
   // Função para lidar com navegação
   const handleNavigation = (item: any) => {
@@ -258,10 +265,11 @@ export default function UserProfile() {
 
   return (
     <>
-      <ScrollView
-        className="flex-1 bg-background"
-        showsVerticalScrollIndicator={false}
-      >
+      <SafeLayout>
+        <ScrollView
+          className="flex-1 bg-background"
+          showsVerticalScrollIndicator={false}
+        >
       {/* Header do usuário */}
       <UserHeader 
         user={{
@@ -371,7 +379,70 @@ export default function UserProfile() {
           </TouchableOpacity>
         </View>
       </View>
-      </ScrollView>
+        </ScrollView>
+        
+        {/* Tab Bar fixa - Navbar (mesma da homepage) */}
+        <View className="h-[68px] bg-background-surface flex-row items-center justify-around border-t border-primary-400 shadow-lg">
+          <TouchableOpacity
+            className="items-center flex-1"
+            onPress={() => router.push("/home")}
+          >
+            <View className="h-8 items-center justify-center">
+              <Image
+                source={{ uri: STORAGE_URLS.LOGO_SMALL() }}
+                className="w-10 h-10"
+                resizeMode="contain"
+              />
+            </View>
+            <Text className="text-[11px] text-text-secondary mt-[2px]">Home</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            className="items-center flex-1"
+            onPress={() => router.push("/stores")}
+          >
+            <Ionicons name="search" size={26} color="#9CA3AF" />
+            <Text className="text-[11px] text-text-secondary mt-[2px]">
+              Search
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            className="items-center flex-1"
+            onPress={() => router.push("/guide" as any)}
+          >
+            <Ionicons name="library-outline" size={26} color="#9CA3AF" />
+            <Text className="text-[11px] text-text-secondary mt-[2px]">
+              Guia
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            className="items-center flex-1"
+            onPress={() => router.push("/cart")}
+          >
+            <View>
+              <Ionicons name="cart-outline" size={26} color="#9CA3AF" />
+              {cartCount > 0 && (
+                <View
+                  className="absolute -top-2 -right-2 bg-indicator-counter rounded-full min-w-5 h-5 justify-center items-center px-1"
+                >
+                  <Text className="text-white text-xs font-bold">
+                    {cartCount}
+                  </Text>
+                </View>
+              )}
+            </View>
+            <Text className="text-[11px] text-text-secondary mt-[2px]">Cart</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            className="items-center flex-1"
+            onPress={() => {}}
+          >
+            <Ionicons name="person-outline" size={26} color="#E6A57E" />
+            <Text className="text-[11px] text-text-primary mt-[2px]">
+              Profile
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </SafeLayout>
 
       {/* Modal de autenticação obrigatória */}
       <AuthRequiredModal

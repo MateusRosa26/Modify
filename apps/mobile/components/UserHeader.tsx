@@ -2,9 +2,9 @@ import React, { useState } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { User } from '../mock/types/user';
 import { ProfileEditModal } from './ProfileEditModal';
-import { SafeLayout } from './SafeLayout';
 import { UserAvatar } from './UserAvatar';
 
 interface UserHeaderProps {
@@ -32,9 +32,12 @@ export const UserHeader: React.FC<UserHeaderProps> = ({
   };
 
   return (
-    <SafeLayout className="bg-background-surface px-5 py-6 border-b border-neutral-100">
+    <SafeAreaView 
+      className="bg-background-surface px-5 border-b border-neutral-100"
+      edges={['left', 'right', 'bottom']}
+    >
       {/* Header com notificações */}
-      <View className="flex-row items-center justify-between mb-6">
+      <View className="flex-row items-center justify-between mb-6 pt-4">
         <Text className="text-2xl font-bold text-text-primary">Meu Perfil</Text>
         {showNotifications && (
           <TouchableOpacity 
@@ -104,6 +107,6 @@ export const UserHeader: React.FC<UserHeaderProps> = ({
         onClose={() => setShowEditModal(false)}
         user={user}
              />
-     </SafeLayout>
+     </SafeAreaView>
    );
 }; 
