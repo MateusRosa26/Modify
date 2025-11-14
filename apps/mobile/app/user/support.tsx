@@ -625,54 +625,69 @@ export default function SupportPage() {
                 </View>
               ) : (
                 <View className="flex-row flex-wrap">
-                  {allCategories.map((category) => (
-                    <TouchableOpacity
-                      key={category.id}
-                      onPress={() => {
-                        // Se for troca, usar a categoria de devoluções mas com assunto pré-preenchido
-                        if (category.id === 'exchange' && returnsCategory) {
-                          setTicketData({
-                            ...ticketData,
-                            category: returnsCategory.id,
-                            subject: 'Solicitação de Troca'
-                          });
-                        } else {
-                          // Limpar assunto se estava preenchido com "Solicitação de Troca"
-                          const newSubject = ticketData.subject === 'Solicitação de Troca' ? '' : ticketData.subject;
-                          setTicketData({
-                            ...ticketData,
-                            category: category.id,
-                            subject: newSubject
-                          });
-                        }
-                      }}
-                      className={`flex-row items-center px-4 py-2 rounded-full mr-2 mb-2 border ${
-                        ticketData.category === category.id || 
-                        (category.id === 'exchange' && ticketData.subject === 'Solicitação de Troca')
-                          ? 'bg-brand-100 border-brand-300' 
-                          : 'bg-background-surface border-neutral-200'
-                      }`}
-                    >
-                      <Ionicons 
-                        name={category.icon as any} 
-                        size={16} 
-                        color={
-                          ticketData.category === category.id || 
-                          (category.id === 'exchange' && ticketData.subject === 'Solicitação de Troca')
-                            ? '#FFA368' 
-                            : '#737373'
-                        } 
-                      />
-                      <Text className={`ml-2 text-sm ${
-                        ticketData.category === category.id || 
-                        (category.id === 'exchange' && ticketData.subject === 'Solicitação de Troca')
-                          ? 'text-brand-600 font-medium' 
-                          : 'text-text-secondary'
-                      }`}>
-                        {category.name}
-                      </Text>
-                    </TouchableOpacity>
-                  ))}
+                  {allCategories.map((category) => {
+                    // Verificar se esta categoria está selecionada
+                    const isSelected = category.id === 'exchange' 
+                      ? (ticketData.subject === 'Solicitação de Troca' && ticketData.category === returnsCategory?.id)
+                      : (ticketData.category === category.id && 
+                         // Se for a categoria de devoluções, só está selecionada se o assunto NÃO for "Solicitação de Troca"
+                         (category.id !== returnsCategory?.id || ticketData.subject !== 'Solicitação de Troca'));
+                    
+                    return (
+                      <TouchableOpacity
+                        key={category.id}
+                        onPress={() => {
+                          // Se clicar na mesma categoria selecionada, desseleciona
+                          if (isSelected) {
+                            setTicketData({
+                              ...ticketData,
+                              category: '',
+                              subject: ticketData.subject === 'Solicitação de Troca' ? '' : ticketData.subject
+                            });
+                          } else {
+                            // Se for troca, usar a categoria de devoluções mas com assunto pré-preenchido
+                            if (category.id === 'exchange' && returnsCategory) {
+                              setTicketData({
+                                ...ticketData,
+                                category: returnsCategory.id,
+                                subject: 'Solicitação de Troca'
+                              });
+                            } else {
+                              // Limpar assunto se estava preenchido com "Solicitação de Troca" e definir nova categoria
+                              // Também limpar se estiver selecionando a categoria de devoluções diretamente
+                              const newSubject = (ticketData.subject === 'Solicitação de Troca' || 
+                                                 (returnsCategory && category.id === returnsCategory.id)) 
+                                ? '' 
+                                : ticketData.subject;
+                              setTicketData({
+                                ...ticketData,
+                                category: category.id,
+                                subject: newSubject
+                              });
+                            }
+                          }
+                        }}
+                        className={`flex-row items-center px-4 py-2 rounded-full mr-2 mb-2 border ${
+                          isSelected
+                            ? 'bg-brand-100 border-brand-300' 
+                            : 'bg-background-surface border-neutral-200'
+                        }`}
+                      >
+                        <Ionicons 
+                          name={category.icon as any} 
+                          size={16} 
+                          color={isSelected ? '#FFA368' : '#737373'} 
+                        />
+                        <Text className={`ml-2 text-sm ${
+                          isSelected
+                            ? 'text-brand-600 font-medium' 
+                            : 'text-text-secondary'
+                        }`}>
+                          {category.name}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
                 </View>
               )}
             </View>
@@ -706,7 +721,10 @@ export default function SupportPage() {
                       {orders.map((order) => (
                         <TouchableOpacity
                           key={order.id}
-                          onPress={() => setTicketData({...ticketData, orderId: order.id})}
+                          onPress={() => setTicketData({
+                            ...ticketData, 
+                            orderId: ticketData.orderId === order.id ? '' : order.id
+                          })}
                           className={`p-3 rounded-lg border min-w-[120px] ${
                             ticketData.orderId === order.id 
                               ? 'bg-brand-100 border-brand-300' 
