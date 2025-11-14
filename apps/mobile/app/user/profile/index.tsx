@@ -15,7 +15,6 @@ import { useProfile } from "../../../hooks/use-profile";
 import { SafeLayout } from "../../../components/SafeLayout";
 import { 
   validateName, 
-  validateUsername, 
   validatePhone, 
   validateBirthDateDDMMYYYY,
   formatPhone,
@@ -27,7 +26,6 @@ import {
 interface ProfileForm {
   first_name: string;
   last_name: string;
-  username: string;
   email: string;
   phone: string;
   birth_date: string; // yyyy-mm-dd
@@ -70,7 +68,6 @@ export default function EditProfile() {
       const formData = {
         first_name: profile.first_name || "",
         last_name: profile.last_name || "",
-        username: profile.username || "",
         email: profile.email,
         phone: profile.phone || "",
         birth_date: convertToDDMMYYYY(profile.birth_date || ""),

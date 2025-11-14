@@ -28,12 +28,11 @@ export const ProfileEditModal: React.FC<ProfileEditModalProps> = ({
 }) => {
   const queryClient = useQueryClient();
   const [displayName, setDisplayName] = useState(user.name);
-  const [username, setUsername] = useState(user.username || '');
   const [profileImage, setProfileImage] = useState(user.avatar);
   const [isUploading, setIsUploading] = useState(false);
 
   const updateMutation = useMutation({
-    mutationFn: async (data: { name: string; username: string; avatar: string }) => {
+    mutationFn: async (data: { name: string; avatar: string }) => {
       // Simulação de API call
       return new Promise((resolve) => setTimeout(() => resolve(data), 1000));
     },
@@ -42,7 +41,6 @@ export const ProfileEditModal: React.FC<ProfileEditModalProps> = ({
       queryClient.setQueryData(['user'], (prev: any) => ({ 
         ...prev, 
         name: data.name,
-        username: data.username,
         avatar: data.avatar 
       }));
       Alert.alert('Sucesso', 'Perfil atualizado com sucesso!');
@@ -131,14 +129,12 @@ export const ProfileEditModal: React.FC<ProfileEditModalProps> = ({
 
     updateMutation.mutate({
       name: displayName.trim(),
-      username: username.trim(),
       avatar: profileImage,
     });
   };
 
   const resetForm = () => {
     setDisplayName(user.name);
-    setUsername(user.username || '');
     setProfileImage(user.avatar);
   };
 
@@ -198,7 +194,7 @@ export const ProfileEditModal: React.FC<ProfileEditModalProps> = ({
             </View>
 
             {/* Display Name */}
-            <View className="mb-4">
+            <View className="mb-6">
               <Text className="text-sm font-medium text-gray-700 mb-2">Nome de exibição</Text>
               <TextInput
                 value={displayName}
@@ -207,22 +203,6 @@ export const ProfileEditModal: React.FC<ProfileEditModalProps> = ({
                 className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-base"
                 maxLength={50}
               />
-            </View>
-
-            {/* Username */}
-            <View className="mb-6">
-              <Text className="text-sm font-medium text-gray-700 mb-2">Nome de usuário</Text>
-              <TextInput
-                value={username}
-                onChangeText={(text) => setUsername(text.toLowerCase().replace(/[^a-z0-9_]/g, ''))}
-                placeholder="@usuario"
-                className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-base"
-                maxLength={30}
-                autoCapitalize="none"
-              />
-              <Text className="text-xs text-gray-500 mt-1">
-                Apenas letras minúsculas, números e underscore
-              </Text>
             </View>
 
             {/* Action Buttons */}

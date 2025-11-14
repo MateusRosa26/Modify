@@ -338,42 +338,6 @@ export default function UserProfile() {
           )}
         </View>
 
-        {/* Ações Rápidas */}
-        <View className="mb-6">
-          <Text className="text-xl font-bold text-text-primary mb-4">
-            Ações Rápidas
-          </Text>
-
-          <View className="flex-row gap-3 mb-4">
-            <TouchableOpacity
-              onPress={() => {}}
-              className="flex-1 bg-cardBg-primary rounded-xl p-4 shadow-sm border border-neutral-100 items-center opacity-50"
-            >
-              <View className="w-14 h-14 bg-cta rounded-full items-center justify-center mb-3">
-                <Ionicons name="chatbubble-outline" size={28} color="white" />
-              </View>
-                             <Text className="text-text-primary font-medium text-sm text-center">
-                 Chats
-               </Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              onPress={navigateToWishlist}
-              className="flex-1 bg-cardBg-primary rounded-xl p-4 shadow-sm border border-neutral-100 items-center"
-            >
-              <View className="w-12 h-12 bg-error-50 rounded-full items-center justify-center mb-3">
-                <Text className="text-error-500">
-                  <Ionicons name="heart-outline" size={24} color="currentColor" />
-                </Text>
-              </View>
-                             <Text className="text-text-primary font-medium text-sm text-center">
-                 Ver Favoritos
-               </Text>
-            </TouchableOpacity>
-
-          </View>
-        </View>
-
         {/* Menu de Navegação */}
         <View className="mb-6">
           <Text className="text-xl font-bold text-text-primary mb-4">Menu</Text>
