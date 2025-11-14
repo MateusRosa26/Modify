@@ -87,7 +87,7 @@ export default function EditAddressPage() {
     const errors: Record<string, string> = {};
 
     // Validações básicas
-    if (!form.label?.trim()) errors.label = 'Etiqueta é obrigatória';
+    if (!form.label?.trim()) errors.label = 'Nome é obrigatório';
     if (!form.street_address?.trim()) errors.street_address = 'Endereço é obrigatório';
     if (!form.city?.trim()) errors.city = 'Cidade é obrigatória';
     if (!form.state?.trim()) errors.state = 'Estado é obrigatório';
@@ -192,7 +192,7 @@ export default function EditAddressPage() {
         )}
 
         {/* Label */}
-        <Text className="text-text-primary text-lg font-semibold mb-3">Etiqueta</Text>
+        <Text className="text-text-primary text-lg font-semibold mb-3">Nome</Text>
         <TextInput
           className={getFieldStyle('label')}
           placeholder="Ex: Casa, Trabalho, Faculdade..."
