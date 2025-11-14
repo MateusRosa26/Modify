@@ -11,7 +11,7 @@ import {
   Alert
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
+import { useRouter, Stack } from 'expo-router';
 import { SafeLayout } from '../components/SafeLayout';
 import { 
   useSupportTickets, 
@@ -148,8 +148,10 @@ export default function AllTicketsPage() {
   ];
 
   return (
-    <SafeLayout className="flex-1 bg-background">
-      <ScrollView 
+    <>
+      <Stack.Screen options={{ headerShown: false }} />
+      <SafeLayout className="flex-1 bg-background">
+        <ScrollView 
         className="flex-1" 
         showsVerticalScrollIndicator={false}
         refreshControl={
@@ -158,20 +160,28 @@ export default function AllTicketsPage() {
       >
         {/* Header */}
         <View className="px-5 pt-4 pb-6">
-          <View className="flex-row items-center mb-2">
+          <View className="flex-row items-center justify-between mb-2">
             <TouchableOpacity 
               onPress={() => router.back()}
-              className="mr-4"
             >
               <Ionicons name="arrow-back" size={24} color="#171717" />
             </TouchableOpacity>
-            <Text className="text-2xl font-bold text-text-primary">
-              Todos os Tickets
-            </Text>
+            <View className="flex-1 items-center">
+              <Text className="text-2xl font-bold text-text-primary">
+                Todos os Tickets
+              </Text>
+            </View>
+            <View style={{ width: 24 }} />
           </View>
-          <Text className="text-text-secondary">
-            Visualize e gerencie todos os seus tickets de suporte
-          </Text>
+          <View className="flex-row items-center justify-between">
+            <View style={{ width: 24 }} />
+            <View className="flex-1 items-center">
+              <Text className="text-text-secondary text-center">
+                Visualize e gerencie todos os seus tickets de suporte
+              </Text>
+            </View>
+            <View style={{ width: 24 }} />
+          </View>
         </View>
 
         {/* Busca */}
@@ -307,6 +317,7 @@ export default function AllTicketsPage() {
         type={toast.type}
         onHide={() => setToast({ ...toast, visible: false })}
       />
-    </SafeLayout>
+      </SafeLayout>
+    </>
   );
 }
