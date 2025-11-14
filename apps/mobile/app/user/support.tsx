@@ -359,12 +359,28 @@ export default function SupportPage() {
       <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
         {/* Header */}
         <View className="px-5 pt-4 pb-6">
-          <Text className="text-2xl font-bold text-text-primary mb-2">
-            Suporte
-          </Text>
-          <Text className="text-text-secondary">
-            Encontre respostas rápidas ou entre em contato conosco
-          </Text>
+          <View className="flex-row items-center justify-between mb-2">
+            <TouchableOpacity 
+              onPress={() => router.back()}
+            >
+              <Ionicons name="arrow-back" size={24} color="#1F2937" />
+            </TouchableOpacity>
+            <View className="flex-1 items-center">
+              <Text className="text-2xl font-bold text-text-primary">
+                Suporte
+              </Text>
+            </View>
+            <View style={{ width: 24 }} />
+          </View>
+          <View className="flex-row items-center justify-between">
+            <View style={{ width: 24 }} />
+            <View className="flex-1 items-center">
+              <Text className="text-text-secondary text-center">
+                Encontre respostas rápidas ou entre em contato conosco
+              </Text>
+            </View>
+            <View style={{ width: 24 }} />
+          </View>
         </View>
 
         {/* Busca FAQ */}
