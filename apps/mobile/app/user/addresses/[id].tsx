@@ -44,6 +44,7 @@ export default function EditAddressPage() {
   const [showCityPicker, setShowCityPicker] = useState(false);
   const [stateSearch, setStateSearch] = useState('');
   const [citySearch, setCitySearch] = useState('');
+  const [isLoadingCEP, setIsLoadingCEP] = useState(false);
 
   // Preencher formulário quando endereço carregar
   useEffect(() => {
@@ -62,6 +63,38 @@ export default function EditAddressPage() {
     }
   }, [address]);
 
+  // Função para buscar CEP via ViaCEP
+  const fetchCEP = async (cep: string) => {
+    const cleanedCEP = cep.replace(/\D/g, '');
+    if (cleanedCEP.length === 8) {
+      setIsLoadingCEP(true);
+      try {
+        const response = await fetch(`https://viacep.com.br/ws/${cleanedCEP}/json/`);
+        const data = await response.json();
+        
+        if (!data.erro) {
+          // Preencher automaticamente os campos
+          setForm(prev => ({
+            ...prev,
+            street_address: data.logradouro || prev.street_address || '',
+            city: data.localidade || prev.city || '',
+            state: data.uf || prev.state || '',
+            postal_code: cep,
+          }));
+          
+          // Se a cidade foi preenchida, limpar a busca de cidade
+          if (data.localidade) {
+            setCitySearch('');
+          }
+        }
+      } catch (error) {
+        console.log('Erro ao buscar CEP:', error);
+      } finally {
+        setIsLoadingCEP(false);
+      }
+    }
+  };
+
   const handleChange = (key: keyof CreateAddressData, value: string | boolean) => {
     setForm((prev) => ({ ...prev, [key]: value }));
     
@@ -76,10 +109,15 @@ export default function EditAddressPage() {
       setCitySearch('');
     }
 
-    // Aplicar máscara de CEP
+    // Aplicar máscara de CEP e buscar automaticamente quando completo
     if (key === 'postal_code') {
       const maskedValue = applyCEPMask(value as string);
       setForm(prev => ({ ...prev, [key]: maskedValue }));
+      
+      // Buscar CEP quando tiver 8 dígitos (formato completo: 00000-000)
+      if (maskedValue.replace(/\D/g, '').length === 8) {
+        fetchCEP(maskedValue);
+      }
     }
   };
 
@@ -204,6 +242,28 @@ export default function EditAddressPage() {
           <Text className="text-error-600 text-base mb-3">{getFieldError('label')}</Text>
         )}
 
+        {/* CEP */}
+        <Text className="text-text-primary text-lg font-semibold mb-3">CEP</Text>
+        <View className="relative">
+          <TextInput
+            className={getFieldStyle('postal_code')}
+            placeholder="00000-000"
+            placeholderTextColor="#9CA3AF"
+            value={form.postal_code}
+            onChangeText={(val) => handleChange('postal_code', val)}
+            keyboardType="numeric"
+            maxLength={9}
+          />
+          {isLoadingCEP && (
+            <View className="absolute right-4 top-4">
+              <Text className="text-text-muted text-sm">Buscando...</Text>
+            </View>
+          )}
+        </View>
+        {getFieldError('postal_code') && (
+          <Text className="text-error-600 text-base mb-3">{getFieldError('postal_code')}</Text>
+        )}
+
         {/* Endereço */}
         <Text className="text-text-primary text-lg font-semibold mb-3">Endereço</Text>
         <TextInput
@@ -260,21 +320,6 @@ export default function EditAddressPage() {
         </TouchableOpacity>
         {getFieldError('city') && (
           <Text className="text-error-600 text-base mb-3">{getFieldError('city')}</Text>
-        )}
-
-        {/* CEP */}
-        <Text className="text-text-primary text-lg font-semibold mb-3">CEP</Text>
-        <TextInput
-          className={getFieldStyle('postal_code')}
-          placeholder="00000-000"
-          placeholderTextColor="#9CA3AF"
-          value={form.postal_code}
-          onChangeText={(val) => handleChange('postal_code', val)}
-          keyboardType="numeric"
-          maxLength={9}
-        />
-        {getFieldError('postal_code') && (
-          <Text className="text-error-600 text-base mb-3">{getFieldError('postal_code')}</Text>
         )}
 
         {/* País */}
