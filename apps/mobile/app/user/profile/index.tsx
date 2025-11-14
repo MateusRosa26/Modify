@@ -17,8 +17,9 @@ import {
   validateName, 
   validateUsername, 
   validatePhone, 
-  validateBirthDate,
+  validateBirthDateDDMMYYYY,
   formatPhone,
+  formatDateDDMMYYYY,
   useValidation
 } from "../../../utils/validation";
 
@@ -43,6 +44,26 @@ export default function EditProfile() {
   const [form, setForm] = useState<ProfileForm | null>(null);
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
+  // Função para converter YYYY-MM-DD para DD/MM/YYYY
+  const convertToDDMMYYYY = (date: string): string => {
+    if (!date || date.trim() === "") return "";
+    const parts = date.split("-");
+    if (parts.length === 3) {
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+    return date;
+  };
+
+  // Função para converter DD/MM/YYYY para YYYY-MM-DD
+  const convertToYYYYMMDD = (date: string): string => {
+    if (!date || date.trim() === "") return "";
+    const parts = date.split("/");
+    if (parts.length === 3) {
+      return `${parts[2]}-${parts[1]}-${parts[0]}`;
+    }
+    return date;
+  };
+
   useEffect(() => {
     console.log("📱 Profile data changed:", profile);
     if (profile) {
@@ -52,7 +73,7 @@ export default function EditProfile() {
         username: profile.username || "",
         email: profile.email,
         phone: profile.phone || "",
-        birth_date: profile.birth_date || "",
+        birth_date: convertToDDMMYYYY(profile.birth_date || ""),
         preferred_language: profile.preferred_language || "pt-br",
         marketing_emails: !!profile.marketing_emails,
       } as ProfileForm;
@@ -67,7 +88,11 @@ export default function EditProfile() {
     
     // Limpar erro do campo quando o usuário começar a digitar
     if (formErrors[key]) {
-      setFormErrors(prev => ({ ...prev, [key]: '' }));
+      setFormErrors(prev => {
+        const newErrors = { ...prev };
+        delete newErrors[key];
+        return newErrors;
+      });
     }
   };
 
@@ -78,9 +103,8 @@ export default function EditProfile() {
     const validationFields = {
       first_name: { value: form.first_name, validator: (v: string) => validateName(v, 'Nome') },
       last_name: { value: form.last_name, validator: (v: string) => validateName(v, 'Sobrenome') },
-      username: { value: form.username, validator: validateUsername },
       phone: { value: form.phone, validator: validatePhone },
-      birth_date: { value: form.birth_date, validator: validateBirthDate },
+      birth_date: { value: form.birth_date, validator: validateBirthDateDDMMYYYY },
     };
 
     const { isValid, errors } = validateForm(validationFields);
@@ -95,10 +119,9 @@ export default function EditProfile() {
       await updateProfile({
         first_name: form.first_name.trim(),
         last_name: form.last_name.trim(),
-        username: form.username.trim(),
         phone: form.phone.trim(),
-        birth_date: form.birth_date,
-        preferred_language: form.preferred_language,
+        birth_date: convertToYYYYMMDD(form.birth_date),
+        preferred_language: "pt-br", // Valor padrão fixo
         marketing_emails: form.marketing_emails,
       });
 
@@ -131,13 +154,13 @@ export default function EditProfile() {
           className="pt-4"
           contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40 }}
         >
-          <View className="flex-row items-center mb-6">
-            <TouchableOpacity onPress={() => router.back()} className="mr-3">
+          <View className="flex-row items-center mb-6 relative">
+            <TouchableOpacity onPress={() => router.back()} className="absolute left-0 z-10">
               <Text className="text-icon-primary">
                 <Ionicons name="arrow-back" size={24} color="currentColor" />
               </Text>
             </TouchableOpacity>
-            <Text className="text-2xl font-bold text-text-primary">
+            <Text className="text-2xl font-bold text-text-primary flex-1 text-center">
               Dados Pessoais
             </Text>
           </View>
@@ -193,25 +216,6 @@ export default function EditProfile() {
               )}
             </View>
 
-            {/* Username */}
-            <View className="mb-4">
-              <Text className="text-xs uppercase tracking-wide text-text-muted mb-1">
-                Username <Text className="text-error-500">*</Text>
-              </Text>
-              <TextInput
-                className={`px-0 py-3 border-0 border-b ${
-                  formErrors.username ? 'border-error-500' : 'border-neutral-200'
-                } focus:border-text-primary`}
-                value={form.username}
-                onChangeText={(v) => handleChange("username", v)}
-                placeholder="@usuario"
-                autoCapitalize="none"
-              />
-              {formErrors.username && (
-                <Text className="text-error-500 text-xs mt-1">{formErrors.username}</Text>
-              )}
-            </View>
-
             {/* Email (readonly) */}
             <View className="mb-4">
               <Text className="text-xs uppercase tracking-wide text-text-muted mb-1">
@@ -257,48 +261,25 @@ export default function EditProfile() {
                   formErrors.birth_date ? 'border-error-500' : 'border-neutral-200'
                 } focus:border-text-primary`}
                 value={form.birth_date}
-                placeholder="YYYY-MM-DD"
-                onChangeText={(v) => handleChange("birth_date", v)}
+                placeholder="DD/MM/AAAA"
+                onChangeText={(v) => {
+                  const formatted = formatDateDDMMYYYY(v);
+                  handleChange("birth_date", formatted);
+                }}
                 keyboardType="numeric"
+                maxLength={10}
               />
               {formErrors.birth_date && (
                 <Text className="text-error-500 text-xs mt-1">{formErrors.birth_date}</Text>
               )}
             </View>
-          </View>
-
-          {/* PREFERÊNCIAS */}
-          <View className="bg-cardBg-primary rounded-3xl p-6 shadow-lg/5 border border-neutral-100 mb-6">
-            <View className="flex-row items-center mb-4">
-              <Text className="text-icon-primary mr-2">
-                <Ionicons
-                  name="settings-outline"
-                  size={20}
-                  color="currentColor"
-                />
-              </Text>
-              <Text className="text-base font-semibold text-text-primary">
-                Preferências
-              </Text>
-            </View>
-
-            {/* Idioma */}
-            <Text className="text-xs uppercase tracking-wide text-text-muted mb-1">
-              Idioma
-            </Text>
-            <TextInput
-              className="px-0 py-3 mb-4 border-0 border-b border-neutral-200 focus:border-text-primary"
-              value={form.preferred_language}
-              onChangeText={(v) => handleChange("preferred_language", v)}
-              placeholder="pt-br"
-            />
 
             {/* Marketing */}
             <TouchableOpacity
               onPress={() =>
                 handleChange("marketing_emails", !form.marketing_emails)
               }
-              className="flex-row items-center"
+              className="flex-row items-center mt-4"
             >
               <Text className="text-icon-primary mr-2">
                 <Ionicons
@@ -316,9 +297,9 @@ export default function EditProfile() {
           {/* SAVE BUTTON */}
           <TouchableOpacity
             onPress={handleSave}
-            disabled={isUpdating || Object.keys(formErrors).length > 0}
+            disabled={isUpdating || Object.values(formErrors).some(error => error && error.trim() !== '')}
             className={`py-4 rounded-full items-center mx-auto w-full max-w-[340px] mb-10 ${
-              isUpdating || Object.keys(formErrors).length > 0 
+              isUpdating || Object.values(formErrors).some(error => error && error.trim() !== '')
                 ? "bg-neutral-300" 
                 : "bg-cta"
             }`}
