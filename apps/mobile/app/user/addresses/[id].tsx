@@ -322,7 +322,7 @@ export default function EditAddressPage() {
         {/* Modal de seleção de estado com busca */}
         {showStatePicker && (
           <View className="absolute inset-0 bg-background-overlay justify-center items-center px-8">
-            <View className="bg-background-surface rounded-3xl p-8 w-full max-w-md max-h-[80vh]">
+            <View className="bg-background-surface rounded-3xl p-8 w-full max-w-md">
               <Text className="text-text-primary text-2xl font-bold text-center mb-6">
                 Selecione o Estado
               </Text>
@@ -336,7 +336,11 @@ export default function EditAddressPage() {
                 onChangeText={setStateSearch}
               />
               
-              <ScrollView className="max-h-96" showsVerticalScrollIndicator={false}>
+              <ScrollView 
+                showsVerticalScrollIndicator={true}
+                nestedScrollEnabled={true}
+                style={{ maxHeight: 400 }}
+              >
                 {filteredStates.map((state) => (
                   <TouchableOpacity
                     key={state.code}
