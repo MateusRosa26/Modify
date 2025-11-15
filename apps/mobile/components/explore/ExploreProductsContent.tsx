@@ -60,6 +60,21 @@ export const ExploreProductsContent = React.memo(() => {
   const [productsError, setProductsError] = useState<Error | null>(null);
   const [isProductsLoading, setIsProductsLoading] = useState(false);
   
+  // Estado para armazenar quais filtros têm produtos disponíveis
+  const [availableFilters, setAvailableFilters] = useState<{
+    genders: Set<string>;
+    categoryIds: Set<string>;
+    categoryIdsByGender: Map<string, Set<string>>; // gênero -> Set de category_ids
+    subcategoryIds: Set<string>;
+    subcategoryIdsByCategoryAndGender: Map<string, Set<string>>; // "categoryId_gender" -> Set de subcategory_ids
+  }>({
+    genders: new Set(),
+    categoryIds: new Set(),
+    categoryIdsByGender: new Map(),
+    subcategoryIds: new Set(),
+    subcategoryIdsByCategoryAndGender: new Map(),
+  });
+  
   const isCacheValid = productsCache.lastFetched && (Date.now() - productsCache.lastFetched < CACHE_DURATION);
   const filtersMatch = 
     productFilters.gender === productsCache.filters.gender &&
@@ -80,6 +95,95 @@ export const ExploreProductsContent = React.memo(() => {
       subcategoryId: selectedSubcategory,
     };
   }, [selectedGender, selectedCategory, selectedSubcategory]);
+
+  // Função para buscar quais filtros têm produtos disponíveis
+  const fetchAvailableFilters = useCallback(async () => {
+    try {
+      // Buscar apenas os campos necessários para verificar filtros
+      const { data: productsData, error: productsError } = await supabase
+        .from('products')
+        .select('gender, category_id, subcategory_id')
+        .eq('status', 'ACTIVE')
+        .not('published_at', 'is', null);
+
+      if (productsError) {
+        console.error('❌ Erro ao buscar filtros disponíveis:', productsError);
+        return;
+      }
+
+      // Extrair filtros únicos que têm produtos
+      const genders = new Set<string>();
+      const categoryIds = new Set<string>();
+      const categoryIdsByGender = new Map<string, Set<string>>();
+      const subcategoryIds = new Set<string>();
+      const subcategoryIdsByCategoryAndGender = new Map<string, Set<string>>();
+
+      productsData?.forEach((product) => {
+        const productGender = product.gender;
+        
+        if (productGender) {
+          genders.add(productGender);
+        }
+        
+        if (product.category_id) {
+          categoryIds.add(product.category_id);
+          
+          // Armazenar categoria por gênero específico
+          if (productGender) {
+            if (!categoryIdsByGender.has(productGender)) {
+              categoryIdsByGender.set(productGender, new Set());
+            }
+            categoryIdsByGender.get(productGender)!.add(product.category_id);
+          }
+          
+          // Produtos sem gênero (null) são considerados unissex e aparecem para todos
+          if (!productGender) {
+            if (!categoryIdsByGender.has('UNISEX')) {
+              categoryIdsByGender.set('UNISEX', new Set());
+            }
+            categoryIdsByGender.get('UNISEX')!.add(product.category_id);
+          }
+        }
+        
+        if (product.subcategory_id && product.category_id) {
+          subcategoryIds.add(product.subcategory_id);
+          
+          // Armazenar subcategoria por categoria e gênero
+          if (productGender) {
+            const key = `${product.category_id}_${productGender}`;
+            if (!subcategoryIdsByCategoryAndGender.has(key)) {
+              subcategoryIdsByCategoryAndGender.set(key, new Set());
+            }
+            subcategoryIdsByCategoryAndGender.get(key)!.add(product.subcategory_id);
+          }
+          
+          // Produtos sem gênero (null) são considerados unissex
+          if (!productGender) {
+            const unisexKey = `${product.category_id}_UNISEX`;
+            if (!subcategoryIdsByCategoryAndGender.has(unisexKey)) {
+              subcategoryIdsByCategoryAndGender.set(unisexKey, new Set());
+            }
+            subcategoryIdsByCategoryAndGender.get(unisexKey)!.add(product.subcategory_id);
+          }
+        }
+      });
+
+      setAvailableFilters({
+        genders,
+        categoryIds,
+        categoryIdsByGender,
+        subcategoryIds,
+        subcategoryIdsByCategoryAndGender,
+      });
+    } catch (err) {
+      console.error('❌ Erro ao buscar filtros disponíveis:', err);
+    }
+  }, []);
+
+  // Buscar filtros disponíveis quando o componente montar
+  useEffect(() => {
+    fetchAvailableFilters();
+  }, [fetchAvailableFilters]);
 
   const fetchProducts = useCallback(async (filters: any) => {
     try {
@@ -217,6 +321,10 @@ export const ExploreProductsContent = React.memo(() => {
       setProducts(mappedProducts);
       productsCache.data = mappedProducts;
       productsCache.lastFetched = Date.now();
+      
+      // Atualizar filtros disponíveis após buscar produtos
+      // Isso garante que novos produtos apareçam nos filtros
+      fetchAvailableFilters();
     } catch (err) {
       console.error('❌ Erro ao buscar produtos:', err);
       const error = err instanceof Error ? err : new Error('Erro desconhecido');
@@ -224,7 +332,7 @@ export const ExploreProductsContent = React.memo(() => {
     } finally {
       setIsProductsLoading(false);
     }
-  }, []);
+  }, [fetchAvailableFilters]);
 
   useEffect(() => {
     const filtersChanged = 
@@ -247,11 +355,62 @@ export const ExploreProductsContent = React.memo(() => {
     return () => clearTimeout(timeoutId);
   }, [productFilters, fetchProducts, isCacheValid]);
 
-  const availableGenders = getAvailableGenders();
-  const filteredCategories = getCategoriesByGender(selectedGender);
-  const filteredSubcategories = selectedCategory 
-    ? getSubcategoriesByCategoryAndGender(selectedCategory, selectedGender)
-    : [];
+  // Filtrar gêneros, categorias e subcategorias para mostrar apenas aqueles que têm produtos
+  const availableGenders = useMemo(() => {
+    const allGenders = getAvailableGenders();
+    return allGenders.filter(gender => availableFilters.genders.has(gender));
+  }, [categories, availableFilters.genders]);
+
+  const filteredCategories = useMemo(() => {
+    const allCategories = getCategoriesByGender(selectedGender);
+    
+    // Se não há gênero selecionado, mostrar todas as categorias que têm produtos
+    if (!selectedGender) {
+      return allCategories.filter(category => availableFilters.categoryIds.has(category.id));
+    }
+    
+    // Se há gênero selecionado, verificar se a categoria tem produtos naquele gênero
+    // ou se a categoria é unissex (gender null) e tem produtos unissex
+    const genderCategoryIds = availableFilters.categoryIdsByGender.get(selectedGender) || new Set();
+    const unisexCategoryIds = availableFilters.categoryIdsByGender.get('UNISEX') || new Set();
+    
+    return allCategories.filter(category => {
+      // Categoria tem produtos no gênero selecionado
+      if (genderCategoryIds.has(category.id)) return true;
+      
+      // Categoria é unissex (gender null) e tem produtos unissex
+      // ou categoria específica do gênero mas também tem produtos unissex
+      if (unisexCategoryIds.has(category.id)) return true;
+      
+      return false;
+    });
+  }, [categories, selectedGender, availableFilters.categoryIds, availableFilters.categoryIdsByGender]);
+
+  const filteredSubcategories = useMemo(() => {
+    if (!selectedCategory) return [];
+    const allSubcategories = getSubcategoriesByCategoryAndGender(selectedCategory, selectedGender);
+    
+    // Se não há gênero selecionado, mostrar todas as subcategorias que têm produtos
+    if (!selectedGender) {
+      return allSubcategories.filter(subcategory => availableFilters.subcategoryIds.has(subcategory.id));
+    }
+    
+    const key = `${selectedCategory}_${selectedGender}`;
+    const unisexKey = `${selectedCategory}_UNISEX`;
+    
+    const genderSubcategoryIds = availableFilters.subcategoryIdsByCategoryAndGender.get(key) || new Set();
+    const unisexSubcategoryIds = availableFilters.subcategoryIdsByCategoryAndGender.get(unisexKey) || new Set();
+    
+    return allSubcategories.filter(subcategory => {
+      // Subcategoria tem produtos no gênero selecionado
+      if (genderSubcategoryIds.has(subcategory.id)) return true;
+      
+      // Subcategoria tem produtos unissex (aparece para todos os gêneros)
+      if (unisexSubcategoryIds.has(subcategory.id)) return true;
+      
+      return false;
+    });
+  }, [subcategories, selectedCategory, selectedGender, availableFilters.subcategoryIds, availableFilters.subcategoryIdsByCategoryAndGender]);
 
   const clearFilters = useCallback(() => {
     setSelectedGender(null);
@@ -318,109 +477,113 @@ export const ExploreProductsContent = React.memo(() => {
               className="py-4"
               style={{ paddingHorizontal: screenWidth * 0.04 }}
             >
-              {/* Filtro de Gênero */}
-              <View className="mb-4">
-                <Text className="text-text-primary font-semibold mb-2" style={{ fontSize: baseFontSize * 0.8 }}>
-                  Gênero
-                </Text>
-                <ScrollView 
-                  horizontal 
-                  showsHorizontalScrollIndicator={false}
-                  contentContainerStyle={{ paddingRight: screenWidth * 0.04 }}
-                >
-                  <TouchableOpacity
-                    onPress={() => handleGenderChange(null)}
-                    style={{
-                      paddingHorizontal: screenWidth * 0.04,
-                      paddingVertical: screenHeight * 0.008,
-                      borderRadius: screenWidth * 0.1,
-                      marginRight: screenWidth * 0.02,
-                      backgroundColor: !selectedGender ? '#3B82F6' : '#F5F5F5',
-                    }}
+              {/* Filtro de Gênero - Só aparece se houver gêneros com produtos */}
+              {availableGenders.length > 0 && (
+                <View className="mb-4">
+                  <Text className="text-text-primary font-semibold mb-2" style={{ fontSize: baseFontSize * 0.8 }}>
+                    Gênero
+                  </Text>
+                  <ScrollView 
+                    horizontal 
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={{ paddingRight: screenWidth * 0.04 }}
                   >
-                    <Text style={{
-                      fontSize: baseFontSize * 0.7,
-                      fontWeight: '500',
-                      color: !selectedGender ? '#FFFFFF' : '#404040',
-                    }}>
-                      Todos
-                    </Text>
-                  </TouchableOpacity>
-                  {availableGenders.map((gender) => (
                     <TouchableOpacity
-                      key={gender}
-                      onPress={() => handleGenderChange(gender)}
+                      onPress={() => handleGenderChange(null)}
                       style={{
                         paddingHorizontal: screenWidth * 0.04,
                         paddingVertical: screenHeight * 0.008,
                         borderRadius: screenWidth * 0.1,
                         marginRight: screenWidth * 0.02,
-                        backgroundColor: selectedGender === gender ? '#3B82F6' : '#F5F5F5',
+                        backgroundColor: !selectedGender ? '#3B82F6' : '#F5F5F5',
                       }}
                     >
                       <Text style={{
                         fontSize: baseFontSize * 0.7,
                         fontWeight: '500',
-                        color: selectedGender === gender ? '#FFFFFF' : '#404040',
+                        color: !selectedGender ? '#FFFFFF' : '#404040',
                       }}>
-                        {gender === 'MASCULINO' ? 'Masculino' : gender === 'FEMININO' ? 'Feminino' : gender === 'UNISEX' ? 'Unissex' : gender}
+                        Todos
                       </Text>
                     </TouchableOpacity>
-                  ))}
-                </ScrollView>
-              </View>
+                    {availableGenders.map((gender) => (
+                      <TouchableOpacity
+                        key={gender}
+                        onPress={() => handleGenderChange(gender)}
+                        style={{
+                          paddingHorizontal: screenWidth * 0.04,
+                          paddingVertical: screenHeight * 0.008,
+                          borderRadius: screenWidth * 0.1,
+                          marginRight: screenWidth * 0.02,
+                          backgroundColor: selectedGender === gender ? '#3B82F6' : '#F5F5F5',
+                        }}
+                      >
+                        <Text style={{
+                          fontSize: baseFontSize * 0.7,
+                          fontWeight: '500',
+                          color: selectedGender === gender ? '#FFFFFF' : '#404040',
+                        }}>
+                          {gender === 'MASCULINO' ? 'Masculino' : gender === 'FEMININO' ? 'Feminino' : gender === 'UNISEX' ? 'Unissex' : gender}
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
+                  </ScrollView>
+                </View>
+              )}
 
-              {/* Filtro de Categoria */}
-              <View className="mb-4">
-                <Text className="text-text-primary font-semibold mb-2" style={{ fontSize: baseFontSize * 0.8 }}>
-                  Categoria
-                </Text>
-                <ScrollView 
-                  horizontal 
-                  showsHorizontalScrollIndicator={false}
-                  contentContainerStyle={{ paddingRight: screenWidth * 0.04 }}
-                >
-                  <TouchableOpacity
-                    onPress={() => handleCategoryChange(null)}
-                    style={{
-                      paddingHorizontal: screenWidth * 0.04,
-                      paddingVertical: screenHeight * 0.008,
-                      borderRadius: screenWidth * 0.1,
-                      marginRight: screenWidth * 0.02,
-                      backgroundColor: !selectedCategory ? '#3B82F6' : '#F5F5F5',
-                    }}
+              {/* Filtro de Categoria - Só aparece se houver categorias com produtos */}
+              {filteredCategories.length > 0 && (
+                <View className="mb-4">
+                  <Text className="text-text-primary font-semibold mb-2" style={{ fontSize: baseFontSize * 0.8 }}>
+                    Categoria
+                  </Text>
+                  <ScrollView 
+                    horizontal 
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={{ paddingRight: screenWidth * 0.04 }}
                   >
-                    <Text style={{
-                      fontSize: baseFontSize * 0.7,
-                      fontWeight: '500',
-                      color: !selectedCategory ? '#FFFFFF' : '#404040',
-                    }}>
-                      Todas
-                    </Text>
-                  </TouchableOpacity>
-                  {filteredCategories.map((category) => (
                     <TouchableOpacity
-                      key={category.id}
-                      onPress={() => handleCategoryChange(category.id)}
+                      onPress={() => handleCategoryChange(null)}
                       style={{
                         paddingHorizontal: screenWidth * 0.04,
                         paddingVertical: screenHeight * 0.008,
                         borderRadius: screenWidth * 0.1,
                         marginRight: screenWidth * 0.02,
-                        backgroundColor: selectedCategory === category.id ? '#3B82F6' : '#F5F5F5',
+                        backgroundColor: !selectedCategory ? '#3B82F6' : '#F5F5F5',
                       }}
                     >
                       <Text style={{
                         fontSize: baseFontSize * 0.7,
                         fontWeight: '500',
-                        color: selectedCategory === category.id ? '#FFFFFF' : '#404040',
+                        color: !selectedCategory ? '#FFFFFF' : '#404040',
                       }}>
-                        {category.name}
+                        Todas
                       </Text>
                     </TouchableOpacity>
-                  ))}
-                </ScrollView>
-              </View>
+                    {filteredCategories.map((category) => (
+                      <TouchableOpacity
+                        key={category.id}
+                        onPress={() => handleCategoryChange(category.id)}
+                        style={{
+                          paddingHorizontal: screenWidth * 0.04,
+                          paddingVertical: screenHeight * 0.008,
+                          borderRadius: screenWidth * 0.1,
+                          marginRight: screenWidth * 0.02,
+                          backgroundColor: selectedCategory === category.id ? '#3B82F6' : '#F5F5F5',
+                        }}
+                      >
+                        <Text style={{
+                          fontSize: baseFontSize * 0.7,
+                          fontWeight: '500',
+                          color: selectedCategory === category.id ? '#FFFFFF' : '#404040',
+                        }}>
+                          {category.name}
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
+                  </ScrollView>
+                </View>
+              )}
 
               {/* Filtro de Subcategoria */}
               {selectedCategory && filteredSubcategories.length > 0 && (
