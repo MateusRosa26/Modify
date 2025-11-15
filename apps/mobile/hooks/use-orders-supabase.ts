@@ -23,7 +23,7 @@ const mapSupabaseOrderToMock = (supabaseOrder: any): Order => {
     id: supabaseOrder.id,
     userId: supabaseOrder.user_id,
     status: STATUS_MAPPING[supabaseOrder.status as keyof typeof STATUS_MAPPING] || 'pending',
-    orderDate: supabaseOrder.order_date,
+    orderDate: supabaseOrder.order_date || supabaseOrder.created_at,
     totalAmount: supabaseOrder.total_amount,
     shippingCost: supabaseOrder.shipping_cost || 0,
     items: supabaseOrder.items?.map((item: any) => ({
@@ -153,7 +153,7 @@ export const useOrders = () => {
           )
         `)
         .eq('user_id', user.id)
-        .order('order_date', { ascending: false });
+        .order('created_at', { ascending: false });
 
       if (error) {
         console.error('❌ Erro ao buscar pedidos:', error);

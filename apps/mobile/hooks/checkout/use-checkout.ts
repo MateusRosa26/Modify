@@ -593,6 +593,7 @@ export function useCheckout(): UseCheckoutReturn {
           status: 'PENDING_PAYMENT',
           payment_status: 'PENDING',
           payment_method: 'MERCADO_PAGO',
+          order_date: new Date().toISOString(),
           created_at: new Date().toISOString(),
           updated_at: new Date().toISOString()
         })
