@@ -472,18 +472,8 @@ export default function SellerDashboard() {
             </TouchableOpacity>
           </View>
 
-          {/* Row 2 - Analytics e Outros */}
-          <View className="flex-row gap-3 mb-3">
-            <TouchableOpacity
-              className="bg-cardBg-primary border border-brand-400 rounded-xl p-4 flex-1 items-center"
-              onPress={() => router.push("/seller-dashboard/analytics")}
-            >
-              <Text className="text-icon-primary">
-                <Ionicons name="analytics-outline" size={24} color="currentColor" />
-              </Text>
-              <Text className="text-text-secondary font-medium mt-1">Analytics</Text>
-            </TouchableOpacity>
-
+          {/* Row 2 - Suporte e Avaliações */}
+          <View className="flex-row gap-3">
             <TouchableOpacity
               className="bg-cardBg-primary border border-neutral-300 rounded-xl p-4 flex-1 items-center"
               onPress={() => router.push("/seller-dashboard/support")}
@@ -493,27 +483,16 @@ export default function SellerDashboard() {
               </Text>
               <Text className="text-text-secondary font-medium mt-1">Suporte</Text>
             </TouchableOpacity>
-          </View>
 
-          {/* Row 3 - Ferramentas */}
-          <View className="flex-row gap-3 mb-3">
-                         {/* Botão Tabelas removido - sistema antigo descontinuado */}
-                         {/* Botão Chat removido - funcionalidade não implementada */}
-          </View>
-
-          {/* Row 4 - Gestão */}
-          <View className="flex-row gap-3">
-                         <TouchableOpacity
-               className="bg-cardBg-primary border border-neutral-300 rounded-xl p-4 flex-1 items-center"
-               onPress={() => router.push("/seller-dashboard/reviews")}
-             >
-               <Text className="text-icon-neutral">
-                 <Ionicons name="star-outline" size={24} color="currentColor" />
-               </Text>
-               <Text className="text-text-secondary font-medium mt-1">Avaliações</Text>
-             </TouchableOpacity>
-
-             <View className="flex-1" />
+            <TouchableOpacity
+              className="bg-cardBg-primary border border-neutral-300 rounded-xl p-4 flex-1 items-center"
+              onPress={() => router.push("/seller-dashboard/reviews")}
+            >
+              <Text className="text-icon-neutral">
+                <Ionicons name="star-outline" size={24} color="currentColor" />
+              </Text>
+              <Text className="text-text-secondary font-medium mt-1">Avaliações</Text>
+            </TouchableOpacity>
           </View>
         </View>
       </ScrollView>
