@@ -116,8 +116,18 @@ export default function SellerSettings() {
       return;
     }
 
+    if (brandName.length > 70) {
+      Alert.alert('Erro', 'Nome da loja deve ter no máximo 70 caracteres.');
+      return;
+    }
+
     if (!bio.trim()) {
       Alert.alert('Erro', 'Descrição da loja é obrigatória.');
+      return;
+    }
+
+    if (bio.length > 500) {
+      Alert.alert('Erro', 'Descrição da loja deve ter no máximo 500 caracteres.');
       return;
     }
 
@@ -281,24 +291,44 @@ export default function SellerSettings() {
             
             {/* Nome da Loja */}
             <View className="mb-4">
-              <Text className="text-sm font-medium text-text-primary mb-1">Nome da Loja *</Text>
+              <View className="flex-row items-center justify-between mb-1">
+                <Text className="text-sm font-medium text-text-primary">Nome da Loja *</Text>
+                <Text className="text-xs text-text-secondary">
+                  {brandName.length}/70
+                </Text>
+              </View>
               <TextInput
                 value={brandName}
-                onChangeText={setBrandName}
+                onChangeText={(text) => {
+                  if (text.length <= 70) {
+                    setBrandName(text);
+                  }
+                }}
                 placeholder="Nome da sua loja"
+                maxLength={70}
                 className="bg-cardBg-primary border border-neutral-200 rounded-lg px-3 py-2"
               />
             </View>
 
             {/* Bio */}
             <View className="mb-4">
-              <Text className="text-sm font-medium text-text-primary mb-1">Descrição da Loja *</Text>
+              <View className="flex-row items-center justify-between mb-1">
+                <Text className="text-sm font-medium text-text-primary">Descrição da Loja *</Text>
+                <Text className="text-xs text-text-secondary">
+                  {bio.length}/500
+                </Text>
+              </View>
               <TextInput
                 value={bio}
-                onChangeText={setBio}
+                onChangeText={(text) => {
+                  if (text.length <= 500) {
+                    setBio(text);
+                  }
+                }}
                 placeholder="Fale sobre sua loja, especialidades e estilo"
                 multiline
                 numberOfLines={4}
+                maxLength={500}
                 className="bg-cardBg-primary border border-neutral-200 rounded-lg px-3 py-2 h-24"
                 textAlignVertical="top"
               />
