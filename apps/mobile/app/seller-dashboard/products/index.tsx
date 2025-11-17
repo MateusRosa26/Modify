@@ -230,6 +230,9 @@ export default function SellerProducts() {
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
   const [genderFilter, setGenderFilter] = useState<string>("all");
   const [refreshing, setRefreshing] = useState(false);
+  const [statusFilterExpanded, setStatusFilterExpanded] = useState(true);
+  const [categoryFilterExpanded, setCategoryFilterExpanded] = useState(false);
+  const [genderFilterExpanded, setGenderFilterExpanded] = useState(false);
 
   // Debug: Log dos dados
   console.log("SellerProducts - products:", products);
@@ -354,49 +357,73 @@ export default function SellerProducts() {
         </View>
       </View>
 
-      {/* Filter/Sort Bar */}
-          <View className="px-4 py-3 bg-cardBg-primary border-b border-neutral-100">
-        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-          <View className="flex-row gap-2">
-            <TouchableOpacity 
-              className={`rounded-full px-4 py-2 ${filter === "all" ? "bg-cta" : "bg-neutral-100"}`}
-              onPress={() => setFilter("all")}
-            >
-              <Text className={`text-sm font-medium ${filter === "all" ? "text-white" : "text-text-secondary"}`}>
-                Todos
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity 
-              className={`rounded-full px-4 py-2 ${filter === "ACTIVE" ? "bg-cta" : "bg-neutral-100"}`}
-              onPress={() => setFilter("ACTIVE")}
-            >
-              <Text className={`text-sm font-medium ${filter === "ACTIVE" ? "text-white" : "text-text-secondary"}`}>
-                Ativos
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity 
-              className={`rounded-full px-4 py-2 ${filter === "DRAFT" ? "bg-cta" : "bg-neutral-100"}`}
-              onPress={() => setFilter("DRAFT")}
-            >
-              <Text className={`text-sm font-medium ${filter === "DRAFT" ? "text-white" : "text-text-secondary"}`}>
-                Rascunhos
-              </Text>
-            </TouchableOpacity>
-                         <TouchableOpacity 
-               className={`rounded-full px-4 py-2 ${filter === "ARCHIVED" ? "bg-cta" : "bg-neutral-100"}`}
-               onPress={() => setFilter("ARCHIVED")}
-             >
-               <Text className={`text-sm font-medium ${filter === "ARCHIVED" ? "text-white" : "text-text-secondary"}`}>
-                 Arquivados
-               </Text>
-             </TouchableOpacity>
-           </View>
-         </ScrollView>
-       </View>
+      {/* Filter/Sort Bar - Status */}
+      <View className="px-4 py-3 bg-cardBg-primary border-b border-neutral-100">
+        <TouchableOpacity 
+          className="flex-row items-center justify-between mb-2"
+          onPress={() => setStatusFilterExpanded(!statusFilterExpanded)}
+        >
+          <Text className="text-sm font-medium text-text-secondary">Filtrar por Status:</Text>
+          <Ionicons 
+            name={statusFilterExpanded ? "chevron-up" : "chevron-down"} 
+            size={20} 
+            color="#6B7280" 
+          />
+        </TouchableOpacity>
+        {statusFilterExpanded && (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+            <View className="flex-row gap-2">
+              <TouchableOpacity 
+                className={`rounded-full px-4 py-2 ${filter === "all" ? "bg-cta" : "bg-neutral-100"}`}
+                onPress={() => setFilter("all")}
+              >
+                <Text className={`text-sm font-medium ${filter === "all" ? "text-white" : "text-text-secondary"}`}>
+                  Todos
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity 
+                className={`rounded-full px-4 py-2 ${filter === "ACTIVE" ? "bg-cta" : "bg-neutral-100"}`}
+                onPress={() => setFilter("ACTIVE")}
+              >
+                <Text className={`text-sm font-medium ${filter === "ACTIVE" ? "text-white" : "text-text-secondary"}`}>
+                  Ativos
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity 
+                className={`rounded-full px-4 py-2 ${filter === "DRAFT" ? "bg-cta" : "bg-neutral-100"}`}
+                onPress={() => setFilter("DRAFT")}
+              >
+                <Text className={`text-sm font-medium ${filter === "DRAFT" ? "text-white" : "text-text-secondary"}`}>
+                  Rascunhos
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity 
+                className={`rounded-full px-4 py-2 ${filter === "ARCHIVED" ? "bg-cta" : "bg-neutral-100"}`}
+                onPress={() => setFilter("ARCHIVED")}
+              >
+                <Text className={`text-sm font-medium ${filter === "ARCHIVED" ? "text-white" : "text-text-secondary"}`}>
+                  Arquivados
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </ScrollView>
+        )}
+      </View>
 
-               {/* Filtro por Categoria */}
-        <View className="px-4 py-3 bg-cardBg-primary border-b border-neutral-100">
-          <Text className="text-sm font-medium text-text-secondary mb-2">Filtrar por Categoria:</Text>
+      {/* Filtro por Categoria */}
+      <View className="px-4 py-3 bg-cardBg-primary border-b border-neutral-100">
+        <TouchableOpacity 
+          className="flex-row items-center justify-between mb-2"
+          onPress={() => setCategoryFilterExpanded(!categoryFilterExpanded)}
+        >
+          <Text className="text-sm font-medium text-text-secondary">Filtrar por Categoria:</Text>
+          <Ionicons 
+            name={categoryFilterExpanded ? "chevron-up" : "chevron-down"} 
+            size={20} 
+            color="#6B7280" 
+          />
+        </TouchableOpacity>
+        {categoryFilterExpanded && (
           <ScrollView horizontal showsHorizontalScrollIndicator={false}>
             <View className="flex-row gap-2">
               <TouchableOpacity 
@@ -424,11 +451,23 @@ export default function SellerProducts() {
               })}
             </View>
           </ScrollView>
-        </View>
+        )}
+      </View>
 
-        {/* Filtro por Gênero */}
-        <View className="px-4 py-3 bg-cardBg-primary border-b border-neutral-100">
-          <Text className="text-sm font-medium text-text-secondary mb-2">Filtrar por Gênero:</Text>
+      {/* Filtro por Gênero */}
+      <View className="px-4 py-3 bg-cardBg-primary border-b border-neutral-100">
+        <TouchableOpacity 
+          className="flex-row items-center justify-between mb-2"
+          onPress={() => setGenderFilterExpanded(!genderFilterExpanded)}
+        >
+          <Text className="text-sm font-medium text-text-secondary">Filtrar por Gênero:</Text>
+          <Ionicons 
+            name={genderFilterExpanded ? "chevron-up" : "chevron-down"} 
+            size={20} 
+            color="#6B7280" 
+          />
+        </TouchableOpacity>
+        {genderFilterExpanded && (
           <ScrollView horizontal showsHorizontalScrollIndicator={false}>
             <View className="flex-row gap-2">
               <TouchableOpacity 
@@ -465,7 +504,8 @@ export default function SellerProducts() {
               </TouchableOpacity>
             </View>
           </ScrollView>
-        </View>
+        )}
+      </View>
 
       {/* Loading State */}
       {isLoading && (
