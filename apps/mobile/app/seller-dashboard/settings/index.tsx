@@ -370,10 +370,10 @@ export default function SellerSettings() {
 
             <TouchableOpacity 
               onPress={() => setShowTagsModal(true)}
-              className="border-2 border-dashed border-neutral-300 rounded-lg p-4 items-center"
+              className="border-2 border-dashed border-neutral-300 rounded-lg py-1.5 px-3 items-center flex-row justify-center"
             >
-              <Ionicons name="add" size={24} color="#9CA3AF" />
-              <Text className="text-text-secondary mt-1">
+              <Ionicons name="add" size={18} color="#9CA3AF" />
+              <Text className="text-text-secondary text-sm ml-1">
                 {sellerTags?.length === 0 ? 'Adicionar tags' : 'Gerenciar tags'}
               </Text>
             </TouchableOpacity>
@@ -395,17 +395,15 @@ export default function SellerSettings() {
 
           {/* Seção de Perigo */}
           <View className="border-t border-error-200 pt-6">
-            <Text className="text-error-600 font-semibold text-lg mb-4">Zona de Perigo</Text>
-            
             <TouchableOpacity 
               onPress={() => setShowDeleteModal(true)}
-              className="bg-error-50 border border-error-200 rounded-xl py-3 items-center"
+              className="bg-error-50 border border-error-200 rounded-xl py-2 items-center"
             >
               <View className="flex-row items-center">
-                <Ionicons name="trash-outline" size={20} color="#DC2626" />
-                <Text className="text-error-600 font-semibold text-lg ml-2">Deletar Conta</Text>
+                <Ionicons name="trash-outline" size={18} color="#DC2626" />
+                <Text className="text-error-600 font-semibold text-base ml-2">Deletar Conta</Text>
               </View>
-              <Text className="text-error-500 text-sm mt-1">Esta ação não pode ser desfeita</Text>
+              <Text className="text-error-500 text-xs mt-0.5">Esta ação não pode ser desfeita</Text>
             </TouchableOpacity>
           </View>
         </View>
