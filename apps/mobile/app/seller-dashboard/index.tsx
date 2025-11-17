@@ -160,7 +160,7 @@ const OrderItem = ({ order }: { order: any }) => {
 
 export default function SellerDashboard() {
   const router = useRouter();
-  const { user } = useAuthSupabase();
+  const { user, logout } = useAuthSupabase();
   const { profile, isLoading: isLoadingProfile } = useProfile();
   
   // Estado para período selecionado
@@ -444,7 +444,7 @@ export default function SellerDashboard() {
         </View>
 
         {/* Additional Actions */}
-        <View className="px-4 pb-20">
+        <View className="px-4 pb-6">
                      <Text className="text-lg font-semibold text-text-primary mb-3">
              Mais Ações
            </Text>
@@ -473,7 +473,7 @@ export default function SellerDashboard() {
           </View>
 
           {/* Row 2 - Suporte e Avaliações */}
-          <View className="flex-row gap-3">
+          <View className="flex-row gap-3 mb-3">
             <TouchableOpacity
               className="bg-cardBg-primary border border-neutral-300 rounded-xl p-4 flex-1 items-center"
               onPress={() => router.push("/seller-dashboard/support")}
@@ -492,6 +492,22 @@ export default function SellerDashboard() {
                 <Ionicons name="star-outline" size={24} color="currentColor" />
               </Text>
               <Text className="text-text-secondary font-medium mt-1">Avaliações</Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* Botão de Logout */}
+          <View className="border-t border-neutral-200 mt-4 pt-4">
+            <TouchableOpacity 
+              className="flex-row items-center justify-center py-4"
+              onPress={async () => {
+                await logout();
+                router.replace("/home");
+              }}
+            >
+              <Text className="text-error-500">
+                <Ionicons name="log-out-outline" size={20} color="currentColor" />
+              </Text>
+              <Text className="text-error-500 font-medium ml-2">Sair da Conta</Text>
             </TouchableOpacity>
           </View>
         </View>
