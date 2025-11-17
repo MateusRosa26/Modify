@@ -107,14 +107,14 @@ const ProductItem = ({ product }: { product: SellerProduct }) => {
             <View className="items-end">
               {product.sale_price && product.sale_price > 0 ? (
                 <>
-                  <Text className="font-bold text-success-600 text-lg">
+                  <Text className="font-bold text-success-600 text-base">
                     R$ {product.sale_price.toFixed(2).replace('.', ',')}
                   </Text>
-                  <Text className="text-error-500 line-through text-sm">
+                  <Text className="text-error-500 line-through text-xs">
                     R$ {product.price.toFixed(2).replace('.', ',')}
                   </Text>
                   {product.discount_value && (
-                    <View className="bg-success-100 px-2 py-1 rounded-full mt-1">
+                    <View className="bg-success-100 px-1.5 py-0.5 rounded-full mt-0.5">
                       <Text className="text-success-700 text-xs font-semibold">
                         -{product.discount_value}%
                       </Text>
@@ -122,7 +122,7 @@ const ProductItem = ({ product }: { product: SellerProduct }) => {
                   )}
                 </>
               ) : (
-                <Text className="font-bold text-text-primary">
+                <Text className="font-bold text-text-primary text-base">
                   R$ {product.price.toFixed(2).replace('.', ',')}
                 </Text>
               )}
