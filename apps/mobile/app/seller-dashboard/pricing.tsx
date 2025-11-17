@@ -130,19 +130,22 @@ export default function SellerPricingScreen() {
 
 
         {/* Indicadores de Página */}
-        <View className="flex-row justify-center items-center mb-8">
+        <View className="flex-row justify-center items-center mt-6 mb-6">
           {plans?.map((_, index) => (
             <View
               key={index}
-              className={`w-2 h-2 rounded-full mx-2 ${
-                index === currentIndex ? 'bg-brand-400' : 'bg-gray-200'
+              className={`w-3 h-3 rounded-full mx-2 ${
+                index === currentIndex ? 'bg-brand-400' : 'bg-neutral-300'
               }`}
+              style={{
+                opacity: index === currentIndex ? 1 : 0.4,
+              }}
             />
           ))}
         </View>
 
-                {/* Carrossel de Planos */}
-        <View className="flex-1 mb-12 pt-4">
+        {/* Carrossel de Planos */}
+        <View className="flex-1 mb-6 pt-4">
           <FlatList
             ref={flatListRef}
             data={plans}
