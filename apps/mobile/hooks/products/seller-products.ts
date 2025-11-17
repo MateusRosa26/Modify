@@ -96,10 +96,18 @@ export function useSellerProducts() {
           discount_value,
           discount_valid_until,
           discount_created_at,
+          views_count,
+          favorites_count,
           categories:category_id(
             id,
             name,
             slug
+          ),
+          images:product_images(
+            id,
+            image,
+            alt_text,
+            is_primary
           ),
           size_table:size_chart_id(
             id,

@@ -8,6 +8,7 @@ import {
   ScrollView,
   Alert,
   Dimensions,
+  Image,
 } from "react-native";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -68,18 +69,31 @@ const ProductItem = ({ product }: { product: SellerProduct }) => {
     );
   };
 
+  // Obter primeira imagem do produto (priorizar imagem primária)
+  const productImage = product.images && product.images.length > 0
+    ? product.images.find(img => img.is_primary)?.image || product.images[0]?.image
+    : null;
+
   return (
     <TouchableOpacity 
       className="bg-cardBg-primary rounded-xl p-4 mb-3 shadow-sm border border-neutral-100"
       onPress={handleViewDetails}
     >
       <View className="flex-row">
-        {/* Product Image Placeholder */}
-        <View className="w-20 h-20 bg-neutral-200 rounded-lg mr-4 items-center justify-center">
-          <Text className="text-icon-neutral">
-            <Ionicons name="image-outline" size={24} color="currentColor" />
-          </Text>
-        </View>
+        {/* Product Image */}
+        {productImage ? (
+          <Image 
+            source={{ uri: productImage }} 
+            className="w-20 h-20 rounded-lg mr-4"
+            resizeMode="cover"
+          />
+        ) : (
+          <View className="w-20 h-20 bg-neutral-200 rounded-lg mr-4 items-center justify-center">
+            <Text className="text-icon-neutral">
+              <Ionicons name="image-outline" size={24} color="currentColor" />
+            </Text>
+          </View>
+        )}
 
         {/* Product Info */}
         <View className="flex-1">
@@ -115,26 +129,12 @@ const ProductItem = ({ product }: { product: SellerProduct }) => {
             </View>
           </View>
 
-                                <View className="flex-row items-center justify-between mb-2">
+                      <View className="flex-row items-center mb-2">
                         <View
                           className={`px-2 py-1 rounded-full ${getStatusColor(product.status)}`}
                         >
                           <Text className="text-xs font-medium">
                             {getStatusText(product.status)}
-                          </Text>
-                        </View>
-                        <View className="flex-row items-center">
-                          <Text className="text-icon-neutral">
-                            <Ionicons name="eye-outline" size={14} color="currentColor" />
-                          </Text>
-                          <Text className="text-xs text-text-secondary ml-1 mr-3">
-                            {product.views_count}
-                          </Text>
-                          <Text className="text-icon-neutral">
-                            <Ionicons name="heart-outline" size={14} color="currentColor" />
-                          </Text>
-                          <Text className="text-xs text-text-secondary ml-1">
-                            {product.favorites_count}
                           </Text>
                         </View>
                       </View>
@@ -201,16 +201,7 @@ const ProductItem = ({ product }: { product: SellerProduct }) => {
                         </View>
                       )}
 
-          <View className="flex-row items-center justify-between">
-                         <TouchableOpacity 
-               className="bg-neutral-100 px-3 py-1 rounded-lg"
-               onPress={(e) => {
-                 e.stopPropagation();
-                 handleEdit();
-               }}
-             >
-                              <Text className="text-text-secondary text-xs font-medium">Editar</Text>
-            </TouchableOpacity>
+          <View className="flex-row items-center justify-end">
             <TouchableOpacity
               onPress={(e) => {
                 e.stopPropagation();
