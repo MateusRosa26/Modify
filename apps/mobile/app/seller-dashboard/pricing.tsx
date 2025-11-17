@@ -257,15 +257,6 @@ export default function SellerPricingScreen() {
           )}
           />
         </View>
-
-        {/* Footer */}
-        <View className="px-6 py-6 bg-background-surface">
-          <Text className="text-center text-text-muted text-sm">
-            Todos os planos incluem 7 dias de teste gratuito.{'\n'}
-            Plano anual com 15% de desconto sobre o valor total.{'\n'}
-            Cancele a qualquer momento sem taxas.
-          </Text>
-        </View>
       </ScrollView>
     </SafeLayout>
   );
