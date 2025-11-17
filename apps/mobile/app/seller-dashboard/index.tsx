@@ -98,12 +98,17 @@ const PeriodSelector = ({
 };
 
 const OrderItem = ({ order }: { order: any }) => {
+  const router = useRouter();
+  
   const getStatusColor = (status: string) => {
     switch (status) {
+      case "PENDING_PAYMENT":
       case "pending":
         return "bg-amber-100 text-amber-800";
+      case "PAYMENT_CONFIRMED":
       case "confirmed":
         return "bg-green-100 text-green-800";
+      case "IN_PRODUCTION":
       case "in_progress":
         return "bg-blue-100 text-blue-800";
       default:
@@ -113,10 +118,13 @@ const OrderItem = ({ order }: { order: any }) => {
 
   const getStatusText = (status: string) => {
     switch (status) {
+      case "PENDING_PAYMENT":
       case "pending":
         return "Pendente";
+      case "PAYMENT_CONFIRMED":
       case "confirmed":
         return "Confirmado";
+      case "IN_PRODUCTION":
       case "in_progress":
         return "Em Produção";
       default:
@@ -131,17 +139,48 @@ const OrderItem = ({ order }: { order: any }) => {
     }).format(value);
   };
 
+  const formatDate = (dateString: string) => {
+    if (!dateString) return "";
+    return new Date(dateString).toLocaleDateString("pt-BR");
+  };
+
   return (
-    <View className="bg-cardBg-primary rounded-lg p-4 mb-3 shadow-sm border border-neutral-100">
+    <TouchableOpacity
+      className="bg-cardBg-primary rounded-lg p-4 mb-3 shadow-sm border border-neutral-100"
+      onPress={() => router.push(`/seller-dashboard/orders/${order.id}`)}
+      activeOpacity={0.7}
+    >
       <View className="flex-row items-center justify-between mb-2">
         <Text className="font-semibold text-text-primary">{order.customer_name}</Text>
-        <Text className="font-bold text-text-primary">
-          {formatCurrency(order.value)}
-        </Text>
+        <View className="items-end">
+          <Text className="text-xs text-text-secondary">
+            {formatDate(order.order_date || order.created_at)}
+          </Text>
+          <Text className="font-bold text-text-primary text-sm mt-0.5">
+            {formatCurrency(order.value)}
+          </Text>
+        </View>
       </View>
-      <Text className="text-sm text-text-secondary mb-2">
-        {order.product_name}
-      </Text>
+      
+      {/* Itens do pedido */}
+      {order.items && order.items.length > 0 ? (
+        <View className="mb-2">
+          {order.items.map((item: any, index: number) => (
+            <View key={index} className="mb-1">
+              <Text className="text-sm text-text-secondary">
+                {item.quantity}x {item.product_name}
+                {item.size && ` - Tamanho: ${item.size}`}
+                {item.color && ` - Cor: ${item.color}`}
+              </Text>
+            </View>
+          ))}
+        </View>
+      ) : (
+        <Text className="text-sm text-text-secondary mb-2">
+          {order.product_name}
+        </Text>
+      )}
+      
       <View className="flex-row items-center justify-between">
         <View
           className={`px-2 py-1 rounded-full ${getStatusColor(order.status)}`}
@@ -150,11 +189,16 @@ const OrderItem = ({ order }: { order: any }) => {
             {getStatusText(order.status)}
           </Text>
         </View>
-        <TouchableOpacity>
+        <TouchableOpacity
+          onPress={(e) => {
+            e.stopPropagation();
+            router.push(`/seller-dashboard/orders/${order.id}`);
+          }}
+        >
           <Text className="text-text-secondary text-sm font-medium">Ver detalhes</Text>
         </TouchableOpacity>
       </View>
-    </View>
+    </TouchableOpacity>
   );
 };
 
@@ -428,7 +472,7 @@ export default function SellerDashboard() {
           </View>
 
           {recentOrders && recentOrders.length > 0 ? (
-            recentOrders.map((order) => (
+            recentOrders.slice(0, 3).map((order) => (
               <OrderItem key={order.id} order={order} />
             ))
           ) : (

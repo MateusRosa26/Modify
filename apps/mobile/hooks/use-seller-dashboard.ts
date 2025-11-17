@@ -29,6 +29,13 @@ export interface SellerOrder {
     | "cancelled";
   created_at: string;
   updated_at: string;
+  order_date?: string;
+  items?: Array<{
+    quantity: number;
+    product_name: string;
+    size?: string | null;
+    color?: string | null;
+  }>;
 }
 
 export interface SellerProduct {
@@ -138,14 +145,27 @@ export const useSellerDashboard = () => {
         throw new Error("Usuário não autenticado");
       }
 
+      // Buscar o seller_profile do usuário
+      const { data: sellerProfile, error: sellerError } = await supabase
+        .from("seller_profiles")
+        .select("id")
+        .eq("user_id", user.id)
+        .single();
+
+      if (sellerError || !sellerProfile) {
+        throw new Error("Perfil de vendedor não encontrado");
+      }
+
       try {
         const { data: orders, error } = await supabase
           .from("orders")
           .select(
             `
             id,
+            order_number,
             total_amount,
             status,
+            order_date,
             created_at,
             updated_at,
             customer:users!user_id (
@@ -153,15 +173,19 @@ export const useSellerDashboard = () => {
               last_name
             ),
             order_items (
+              id,
+              quantity,
+              selected_size,
+              selected_color,
               product:products (
                 name
               )
             )
           `
           )
-          .eq("seller_id", sellerId)
+          .eq("seller_id", sellerProfile.id)
           .order("created_at", { ascending: false })
-          .limit(5);
+          .limit(3);
 
         if (error) {
           console.log("Erro ao buscar pedidos:", error);
@@ -169,17 +193,29 @@ export const useSellerDashboard = () => {
         }
 
         return (
-          orders?.map((order: any) => ({
-            id: order.id,
-            customer_name:
-              `${order.customer?.first_name || ""} ${order.customer?.last_name || ""}`.trim() ||
-              "Cliente",
-            product_name: order.order_items?.[0]?.product?.name || "Produto",
-            value: order.total_amount || 0,
-            status: order.status,
-            created_at: order.created_at,
-            updated_at: order.updated_at,
-          })) || []
+          orders?.map((order: any) => {
+            // Agrupar itens por produto e incluir tamanho/cor
+            const items = (order.order_items || []).map((item: any) => ({
+              quantity: item.quantity || 1,
+              product_name: item.product?.name || "Produto",
+              size: item.selected_size || null,
+              color: item.selected_color || null,
+            }));
+
+            return {
+              id: order.id,
+              customer_name:
+                `${order.customer?.first_name || ""} ${order.customer?.last_name || ""}`.trim() ||
+                "Cliente",
+              product_name: items[0]?.product_name || "Produto",
+              value: order.total_amount || 0,
+              status: order.status,
+              created_at: order.created_at,
+              updated_at: order.updated_at,
+              order_date: order.order_date || order.created_at,
+              items: items,
+            };
+          }) || []
         );
       } catch (error) {
         console.log("⚠️ Usando dados mock para pedidos:", error);
@@ -193,6 +229,7 @@ export const useSellerDashboard = () => {
             status: "pending",
             created_at: new Date().toISOString(),
             updated_at: new Date().toISOString(),
+            items: [{ quantity: 1, product_name: "Vestido Upcycling", size: "M", color: "Azul" }],
           },
           {
             id: "2",
@@ -202,6 +239,7 @@ export const useSellerDashboard = () => {
             status: "confirmed",
             created_at: new Date().toISOString(),
             updated_at: new Date().toISOString(),
+            items: [{ quantity: 1, product_name: "Blusa Vintage", size: "P", color: "Branco" }],
           },
           {
             id: "3",
@@ -211,6 +249,7 @@ export const useSellerDashboard = () => {
             status: "in_progress",
             created_at: new Date().toISOString(),
             updated_at: new Date().toISOString(),
+            items: [{ quantity: 1, product_name: "Jaqueta Custom", size: "G", color: "Preto" }],
           },
         ];
       }

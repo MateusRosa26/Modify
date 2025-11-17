@@ -50,38 +50,45 @@ export default function SellerOrders() {
   }, [orders, filter]);
 
   const renderOrder = ({ item }: { item: SellerOrder }) => {
-    // Agrupar itens por product_id e somar quantidades
+    // Preparar exibição dos produtos com tamanho e cor
     let productDisplay: string | React.ReactNode = "Produto não encontrado";
     
     if (item.items && item.items.length > 0) {
-      // Agrupar itens pelo mesmo produto e somar quantidades
-      const productMap = new Map<string, { name: string; quantity: number }>();
-      
-      item.items.forEach((orderItem) => {
-        const productId = orderItem.product_id;
-        const productName = orderItem.product?.name || "Produto não encontrado";
+      // Se houver apenas um item, mostrar com tamanho e cor
+      if (item.items.length === 1) {
+        const orderItem = item.items[0];
         const quantity = orderItem.quantity || 1;
+        const productName = orderItem.product?.name || "Produto não encontrado";
+        let displayText = `${quantity}x ${productName}`;
         
-        if (productMap.has(productId)) {
-          const existing = productMap.get(productId)!;
-          existing.quantity += quantity;
-        } else {
-          productMap.set(productId, { name: productName, quantity });
+        if (orderItem.selected_size) {
+          displayText += ` - Tamanho: ${orderItem.selected_size}`;
         }
-      });
-      
-      // Se todos os itens são do mesmo produto, mostrar quantidade total
-      if (productMap.size === 1) {
-        const product = Array.from(productMap.values())[0];
-        productDisplay = `${product.quantity}x ${product.name}`;
+        if (orderItem.selected_color) {
+          displayText += ` - Cor: ${orderItem.selected_color}`;
+        }
+        
+        productDisplay = displayText;
       } else {
-        // Múltiplos produtos diferentes: mostrar cada produto em uma linha
-        const products = Array.from(productMap.values());
-        productDisplay = products.map((p, index) => (
-          <Text key={index} className="text-sm text-text-secondary">
-            {p.quantity}x {p.name}
-          </Text>
-        ));
+        // Múltiplos itens: mostrar cada item em uma linha com tamanho e cor
+        productDisplay = item.items.map((orderItem, index) => {
+          const quantity = orderItem.quantity || 1;
+          const productName = orderItem.product?.name || "Produto não encontrado";
+          let displayText = `${quantity}x ${productName}`;
+          
+          if (orderItem.selected_size) {
+            displayText += ` - Tamanho: ${orderItem.selected_size}`;
+          }
+          if (orderItem.selected_color) {
+            displayText += ` - Cor: ${orderItem.selected_color}`;
+          }
+          
+          return (
+            <Text key={index} className="text-sm text-text-secondary">
+              {displayText}
+            </Text>
+          );
+        });
       }
     }
     
