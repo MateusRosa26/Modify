@@ -50,6 +50,41 @@ export default function SellerOrders() {
   }, [orders, filter]);
 
   const renderOrder = ({ item }: { item: SellerOrder }) => {
+    // Agrupar itens por product_id e somar quantidades
+    let productDisplay: string | React.ReactNode = "Produto não encontrado";
+    
+    if (item.items && item.items.length > 0) {
+      // Agrupar itens pelo mesmo produto e somar quantidades
+      const productMap = new Map<string, { name: string; quantity: number }>();
+      
+      item.items.forEach((orderItem) => {
+        const productId = orderItem.product_id;
+        const productName = orderItem.product?.name || "Produto não encontrado";
+        const quantity = orderItem.quantity || 1;
+        
+        if (productMap.has(productId)) {
+          const existing = productMap.get(productId)!;
+          existing.quantity += quantity;
+        } else {
+          productMap.set(productId, { name: productName, quantity });
+        }
+      });
+      
+      // Se todos os itens são do mesmo produto, mostrar quantidade total
+      if (productMap.size === 1) {
+        const product = Array.from(productMap.values())[0];
+        productDisplay = `${product.quantity}x ${product.name}`;
+      } else {
+        // Múltiplos produtos diferentes: mostrar cada produto em uma linha
+        const products = Array.from(productMap.values());
+        productDisplay = products.map((p, index) => (
+          <Text key={index} className="text-sm text-text-secondary">
+            {p.quantity}x {p.name}
+          </Text>
+        ));
+      }
+    }
+    
     const statusColor: Record<OrderStatus, string> = {
       PENDING_PAYMENT: "bg-amber-100 text-amber-800",
       PAYMENT_CONFIRMED: "bg-green-100 text-green-800",
@@ -99,12 +134,15 @@ export default function SellerOrders() {
                 : "Data não disponível"}
           </Text>
         </View>
-        <Text className="text-sm text-text-secondary mb-1">
-          Cliente #{item.user_id ? item.user_id.slice(0, 8) : "N/A"}
-        </Text>
-        <Text className="text-sm text-text-secondary mb-2" numberOfLines={1}>
-          {item.items?.[0]?.product?.name || "Produto não encontrado"}
-        </Text>
+        {typeof productDisplay === 'string' ? (
+          <Text className="text-sm text-text-secondary mb-2" numberOfLines={1}>
+            {productDisplay}
+          </Text>
+        ) : (
+          <View className="mb-2">
+            {productDisplay}
+          </View>
+        )}
         <View className="flex-row items-center justify-between">
           <View
             className={`px-2 py-1 rounded-full ${statusColor[item.status] || "bg-gray-100 text-gray-800"}`}
