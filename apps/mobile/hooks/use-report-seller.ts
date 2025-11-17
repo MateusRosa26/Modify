@@ -61,18 +61,14 @@ export function useReportSeller() {
         </div>
       `;
 
+      // Usar send-email-app que aceita formato direto (subject/html) ou template
+      // Como use-report-seller envia HTML direto, vamos usar send-email (web) que aceita esse formato
       const { data, error } = await supabase.functions.invoke('send-email', {
         body: {
           to: 'contato@modifybr.com',
           subject: emailSubject,
           html: emailBodyHtml,
-          type: 'seller_report', // Tipo de template para rastreamento
-          metadata: {
-            sellerId,
-            reporterId,
-            reason,
-            priority,
-          },
+          // text será gerado automaticamente pela edge function
         },
       });
 

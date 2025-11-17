@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
+import { useAuthSupabase } from './use-auth-supabase';
 
 export interface OrderReview {
   id: string;
@@ -43,6 +44,7 @@ export function useOrderReviews(orderId: string) {
 
 export function useCreateOrderReview() {
   const queryClient = useQueryClient();
+  const { user } = useAuthSupabase();
 
   return useMutation({
     mutationFn: async ({ 
@@ -62,23 +64,61 @@ export function useCreateOrderReview() {
       fitRating: number;
       satisfactionRating: number;
     }) => {
+      // Validar autenticação
+      if (!user?.id) {
+        const error = new Error('Usuário não autenticado. Faça login para enviar uma avaliação.');
+        console.error('❌ Erro de autenticação ao criar avaliação:', error);
+        throw error;
+      }
+
+      // Log para debug
+      console.log('📝 Criando avaliação:', {
+        userId: user.id,
+        orderId,
+        productId,
+        rating,
+        qualityRating,
+        fitRating,
+        satisfactionRating,
+        hasContent: !!content?.trim()
+      });
+
+      const now = new Date().toISOString();
+      
       const { data, error } = await supabase
         .from('product_reviews')
         .insert({
+          user_id: user.id, // ✅ CRÍTICO: Campo obrigatório e necessário para RLS
           order_id: orderId,
           product_id: productId,
           rating,
-          content,
+          content: content.trim(),
           quality_rating: qualityRating,
           fit_rating: fitRating,
           satisfaction_rating: satisfactionRating,
           is_verified_purchase: true,
-          is_approved: true
+          is_approved: true,
+          created_at: now, // ✅ Campo obrigatório (NOT NULL)
+          updated_at: now  // ✅ Campo obrigatório (NOT NULL)
         })
         .select()
         .single();
 
-      if (error) throw error;
+      if (error) {
+        // Log detalhado do erro
+        console.error('❌ Erro ao criar avaliação:', {
+          code: error.code,
+          message: error.message,
+          details: error.details,
+          hint: error.hint,
+          userId: user.id,
+          productId,
+          orderId
+        });
+        throw error;
+      }
+
+      console.log('✅ Avaliação criada com sucesso:', data.id);
       return data;
     },
     onSuccess: (_, variables) => {

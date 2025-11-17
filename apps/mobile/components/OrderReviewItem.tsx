@@ -55,9 +55,34 @@ export function OrderReviewItem({
       setQualityRating(5);
       setFitRating(5);
       setSatisfactionRating(5);
-      Alert.alert('Sucesso', 'Avaliação enviada!');
-    } catch (error) {
-      Alert.alert('Erro', 'Não foi possível enviar a avaliação');
+      Alert.alert('Sucesso', 'Avaliação enviada com sucesso!');
+    } catch (error: any) {
+      console.error('❌ Erro ao enviar avaliação:', error);
+      
+      // Mensagem mais específica baseada no tipo de erro
+      let errorMessage = 'Não foi possível enviar a avaliação.';
+      
+      if (error?.message?.includes('autenticado') || error?.message?.includes('login')) {
+        errorMessage = 'Você precisa estar logado para enviar uma avaliação.';
+      } else if (error?.code === '23505') {
+        // Unique violation - índice único unique_product_user_order_review
+        errorMessage = 'Você já avaliou este produto neste pedido.';
+      } else if (error?.code === '42501') {
+        // Insufficient privilege (RLS)
+        errorMessage = 'Você não tem permissão para criar esta avaliação. Verifique se está logado.';
+      } else if (error?.code === '23503') {
+        // Foreign key violation
+        errorMessage = 'Erro ao validar dados. Verifique se o pedido e produto são válidos.';
+      } else if (error?.code === '23502') {
+        // Not null violation
+        errorMessage = 'Dados incompletos. Tente novamente.';
+      } else if (error?.message) {
+        errorMessage = error.message;
+      } else if (error?.details) {
+        errorMessage = error.details;
+      }
+      
+      Alert.alert('Erro', errorMessage);
     }
   };
 

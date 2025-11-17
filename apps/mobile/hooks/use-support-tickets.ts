@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
 import { useAuthSupabase } from './use-auth-supabase';
+import { useProfile } from './use-profile';
 import EmailService from '../utils/email/EmailService';
 
 export interface SupportCategory {
@@ -177,6 +178,7 @@ export function useSupportMessages(ticketId: string) {
 export function useCreateSupportTicket() {
   const queryClient = useQueryClient();
   const { user } = useAuthSupabase();
+  const { profile } = useProfile();
 
   return useMutation({
     mutationFn: async (ticketData: CreateTicketData) => {
@@ -196,22 +198,105 @@ export function useCreateSupportTicket() {
 
       if (error) throw error;
 
+      // Determinar o tipo de usuário baseado no perfil
+      // Se o perfil não estiver carregado, tentar buscar diretamente
+      let userType = 'Usuário';
+      if (profile?.user_type === 'SELLER' || profile?.user_type === 'DESIGNER') {
+        userType = 'Vendedor';
+      } else if (!profile) {
+        // Se o perfil não estiver carregado, tentar buscar diretamente do banco
+        try {
+          const { data: userProfile } = await supabase
+            .from('users')
+            .select('user_type')
+            .eq('id', user.id)
+            .single();
+          
+          if (userProfile?.user_type === 'SELLER' || userProfile?.user_type === 'DESIGNER') {
+            userType = 'Vendedor';
+          }
+        } catch (profileError) {
+          console.warn('⚠️ Erro ao buscar perfil do usuário:', profileError);
+          // Usa 'Usuário' como padrão
+        }
+      }
+      
+      console.log('👤 Tipo de usuário determinado:', userType, '| Profile user_type:', profile?.user_type);
+
+      // Buscar nome da categoria se category_id foi fornecido
+      let categoryName = 'Geral';
+      if (ticketData.category_id) {
+        try {
+          console.log('🔍 Buscando categoria:', ticketData.category_id);
+          const { data: categoryData, error: categoryError } = await supabase
+            .from('support_categories')
+            .select('name')
+            .eq('id', ticketData.category_id)
+            .single();
+          
+          if (categoryError) {
+            console.warn('⚠️ Erro ao buscar categoria:', categoryError);
+            console.warn('⚠️ Código do erro:', categoryError.code);
+            console.warn('⚠️ Mensagem do erro:', categoryError.message);
+          } else if (categoryData?.name) {
+            categoryName = categoryData.name;
+            console.log('✅ Categoria encontrada:', categoryName);
+          } else {
+            console.warn('⚠️ Categoria não encontrada ou sem nome');
+          }
+        } catch (categoryError) {
+          console.warn('⚠️ Erro ao buscar categoria (catch):', categoryError);
+          // Usa 'Geral' como fallback
+        }
+      } else {
+        console.log('ℹ️ Nenhum category_id fornecido, usando "Geral"');
+      }
+
+      // Preparar dados do email
+      // Determinar nome do usuário (prioridade: nome completo > primeiro nome > email > 'Usuário')
+      let userName = 'Usuário';
+      if (profile?.first_name && profile?.last_name) {
+        userName = `${profile.first_name} ${profile.last_name}`;
+      } else if (profile?.first_name) {
+        userName = profile.first_name;
+      } else if (user?.email) {
+        userName = user.email.split('@')[0]; // Usar parte antes do @ como fallback
+      }
+      
+      const emailPayload: any = {
+        ticketNumber: data.ticket_number || data.id.slice(-8),
+        subject: ticketData.subject || 'Sem assunto',
+        category: categoryName,
+        priority: ticketData.priority || 'medium',
+        userName: userName,
+        userEmail: user.email || '',
+        userType: userType,
+        description: ticketData.description || 'Sem descrição'
+      };
+      
+      // Só adicionar orderId se existir
+      if (ticketData.order_id) {
+        emailPayload.orderId = ticketData.order_id;
+      }
+
+      console.log('📧 Preparando email com payload:', {
+        ...emailPayload,
+        description: emailPayload.description.substring(0, 50) + '...' // Truncar para log
+      });
+
       // Enviar email de notificação para contato@modifybr.com
       try {
         const emailService = EmailService.getInstance();
-        await emailService.sendSupportTicketEmail({
-          ticketNumber: data.ticket_number || data.id.slice(-8),
-          subject: ticketData.subject,
-          category: ticketData.category_id || 'Geral',
-          priority: ticketData.priority || 'medium',
-          userName: user.email || 'Usuário',
-          userEmail: user.email || '',
-          userType: 'Usuário',
-          description: ticketData.description,
-          orderId: ticketData.order_id
-        });
+        const emailSent = await emailService.sendSupportTicketEmail(emailPayload);
+        
+        if (emailSent) {
+          console.log('✅ Email enviado com sucesso');
+        } else {
+          console.error('❌ Falha ao enviar email (retornou false)');
+        }
       } catch (emailError) {
-        console.error('Erro ao enviar email de ticket:', emailError);
+        console.error('❌ Erro ao enviar email de ticket:', emailError);
+        console.error('❌ Stack:', emailError instanceof Error ? emailError.stack : 'N/A');
         // Não falha o ticket se o email não for enviado
       }
 

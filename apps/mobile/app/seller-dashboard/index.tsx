@@ -369,44 +369,49 @@ export default function SellerDashboard() {
           {/* Row 2 */}
           <View className="flex-row mb-3">
             <StatCard
-              title="Ticket Médio"
-              value={analytics ? formatCurrency(analytics.avg_ticket) : "R$ 0"}
-              subtitle="Por pedido"
-              icon="calculator-outline"
+              title="Visitas a Produtos"
+              value={analytics ? analytics.product_views.toString() : "0"}
+              subtitle="Visualizações de produtos"
+              icon="cube-outline"
             />
             <StatCard
-              title="Visitas"
-              value={analytics ? (analytics.product_views + analytics.store_views).toString() : "0"}
-              subtitle="Produtos + Loja"
-              icon="eye-outline"
+              title="Visitas à Loja"
+              value={analytics ? analytics.store_views.toString() : "0"}
+              subtitle="Visualizações da loja"
+              icon="storefront-outline"
             />
           </View>
 
           {/* Row 3 */}
           <View className="flex-row mb-3">
             <StatCard
+              title="Ticket Médio"
+              value={analytics ? formatCurrency(analytics.avg_ticket) : "R$ 0"}
+              subtitle="Por pedido"
+              icon="calculator-outline"
+            />
+            <StatCard
               title="Conversão"
               value={analytics ? formatPercentage(analytics.conversion_rate) : "0%"}
               subtitle="Vendas/Visitas"
               icon="swap-vertical-outline"
             />
+          </View>
+
+          {/* Row 4 */}
+          <View className="flex-row mb-3">
             <StatCard
               title="Avaliação"
               value={analytics ? analytics.customer_rating.toFixed(1) : "0.0"}
               subtitle="Média dos clientes"
               icon="star-outline"
             />
-          </View>
-
-          {/* Row 4 - Saldo a Receber */}
-          <View className="flex-row">
             <StatCard
               title="Saldo a Receber"
               value={analytics ? formatCurrency(analytics.pending_balance) : "R$ 0"}
               subtitle="Valores pendentes"
               icon="wallet-outline"
             />
-            <View className="flex-1 mx-1" />
           </View>
         </View>
 
