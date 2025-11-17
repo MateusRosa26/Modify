@@ -11,6 +11,7 @@ export interface SellerPersonalData {
   first_name: string;
   last_name: string;
   email: string;
+  instagram?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -21,6 +22,7 @@ export interface UpdatePersonalData {
   cep?: string;
   first_name?: string;
   last_name?: string;
+  instagram?: string | null;
 }
 
 export interface ChangePasswordData {
