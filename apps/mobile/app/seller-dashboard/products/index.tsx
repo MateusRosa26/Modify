@@ -9,6 +9,7 @@ import {
   Alert,
   Dimensions,
   Image,
+  Modal,
 } from "react-native";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -22,6 +23,7 @@ import { DiscountModal } from "../../../components/discounts/DiscountModal";
 type ProductStatus = "ACTIVE" | "DRAFT" | "ARCHIVED";
 
 const ProductItem = ({ product }: { product: SellerProduct }) => {
+  const [showOptionsModal, setShowOptionsModal] = useState(false);
   
   const getStatusColor = (status: string) => {
     switch (status.toLowerCase()) {
@@ -58,15 +60,20 @@ const ProductItem = ({ product }: { product: SellerProduct }) => {
   };
 
   const handleOptions = () => {
-    Alert.alert(
-      'Opções do Produto',
-      'Escolha uma ação:',
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        { text: 'Ver Detalhes', onPress: handleViewDetails },
-        { text: 'Editar', onPress: handleEdit },
-      ]
-    );
+    setShowOptionsModal(true);
+  };
+
+  const handleCloseModal = () => {
+    setShowOptionsModal(false);
+  };
+
+  const handleOptionPress = (action: 'view' | 'edit') => {
+    setShowOptionsModal(false);
+    if (action === 'view') {
+      handleViewDetails();
+    } else if (action === 'edit') {
+      handleEdit();
+    }
   };
 
   // Obter primeira imagem do produto (priorizar imagem primária)
@@ -215,6 +222,87 @@ const ProductItem = ({ product }: { product: SellerProduct }) => {
           </View>
         </View>
       </View>
+
+      {/* Modal de Opções */}
+      <Modal
+        visible={showOptionsModal}
+        transparent
+        animationType="fade"
+        onRequestClose={handleCloseModal}
+      >
+        <TouchableOpacity
+          activeOpacity={1}
+          className="flex-1 bg-black/50 items-center justify-center px-4"
+          onPress={handleCloseModal}
+        >
+          <TouchableOpacity
+            activeOpacity={1}
+            className="bg-cardBg-primary rounded-2xl w-full max-w-sm shadow-xl"
+            onPress={(e) => e.stopPropagation()}
+          >
+            {/* Header */}
+            <View className="px-6 pt-6 pb-4 border-b border-neutral-200">
+              <Text className="text-lg font-semibold text-text-primary">
+                Opções do Produto
+              </Text>
+              <Text className="text-sm text-text-secondary mt-1">
+                {product.name}
+              </Text>
+            </View>
+
+            {/* Opções */}
+            <View className="py-2">
+              <TouchableOpacity
+                className="flex-row items-center px-6 py-4 active:bg-neutral-50"
+                onPress={() => handleOptionPress('view')}
+              >
+                <View className="w-10 h-10 bg-info-100 rounded-full items-center justify-center mr-3">
+                  <Ionicons name="eye-outline" size={20} color="#3B82F6" />
+                </View>
+                <View className="flex-1">
+                  <Text className="text-base font-medium text-text-primary">
+                    Ver Detalhes
+                  </Text>
+                  <Text className="text-sm text-text-secondary">
+                    Visualizar informações completas
+                  </Text>
+                </View>
+                <Ionicons name="chevron-forward" size={20} color="#9CA3AF" />
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                className="flex-row items-center px-6 py-4 active:bg-neutral-50"
+                onPress={() => handleOptionPress('edit')}
+              >
+                <View className="w-10 h-10 bg-brand-100 rounded-full items-center justify-center mr-3">
+                  <Ionicons name="create-outline" size={20} color="#FF9552" />
+                </View>
+                <View className="flex-1">
+                  <Text className="text-base font-medium text-text-primary">
+                    Editar
+                  </Text>
+                  <Text className="text-sm text-text-secondary">
+                    Modificar informações do produto
+                  </Text>
+                </View>
+                <Ionicons name="chevron-forward" size={20} color="#9CA3AF" />
+              </TouchableOpacity>
+            </View>
+
+            {/* Botão Cancelar */}
+            <View className="px-6 pb-6 pt-2">
+              <TouchableOpacity
+                className="bg-neutral-100 rounded-xl py-3 items-center"
+                onPress={handleCloseModal}
+              >
+                <Text className="text-base font-medium text-text-secondary">
+                  Cancelar
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </TouchableOpacity>
+        </TouchableOpacity>
+      </Modal>
     </TouchableOpacity>
   );
 };
