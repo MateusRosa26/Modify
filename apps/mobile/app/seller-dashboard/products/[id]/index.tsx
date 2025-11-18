@@ -38,35 +38,33 @@ export default function ProductDetailsScreen() {
     return Array.from(uniqueSizes) as string[];
   }, [product?.inventory]);
 
-  // Extrair cores únicas do inventário e color_variants
+  // Extrair cores únicas do inventário (mesmo que esgotadas)
+  // Uma cor só aparece se tiver pelo menos um registro no inventário
   const colors = useMemo(() => {
-    const colorSet = new Set<string>();
+    const colorMap = new Map<string, { available: number; total: number }>();
     
-    // Cores do inventário
+    // Agrupar cores do inventário
     if (product?.inventory) {
       product.inventory
-        .filter(inv => inv.color_name)
+        .filter(inv => inv.color_name && inv.is_active !== false)
         .forEach(inv => {
-          if (inv.color_name) colorSet.add(inv.color_name);
+          if (inv.color_name) {
+            const existing = colorMap.get(inv.color_name) || { available: 0, total: 0 };
+            colorMap.set(inv.color_name, {
+              available: existing.available + (inv.available_quantity || 0),
+              total: existing.total + (inv.quantity || 0)
+            });
+          }
         });
     }
     
-    // Cores de color_variants
-    if (product?.color_variants && Array.isArray(product.color_variants)) {
-      product.color_variants.forEach((variant: any) => {
-        if (variant.name) colorSet.add(variant.name);
-      });
-    }
-    
-    // Cores de color_data
-    if (product?.color_data?.colors && Array.isArray(product.color_data.colors)) {
-      product.color_data.colors.forEach((color: string) => {
-        colorSet.add(color);
-      });
-    }
-    
-    return Array.from(colorSet);
-  }, [product?.inventory, product?.color_variants, product?.color_data]);
+    return Array.from(colorMap.entries()).map(([name, stock]) => ({
+      name,
+      available: stock.available,
+      total: stock.total,
+      isOutOfStock: stock.available === 0 && stock.total > 0
+    }));
+  }, [product?.inventory]);
 
   // Agrupar inventário por tamanho e cor
   const inventoryByVariant = useMemo(() => {
@@ -461,21 +459,36 @@ export default function ProductDetailsScreen() {
               Cores Disponíveis
             </Text>
             <View className="flex-row flex-wrap">
-              {colors.map((color, index) => {
+              {colors.map((colorInfo, index) => {
                 // Tentar encontrar hex code do color_variants
-                const colorVariant = product.color_variants?.find((v: any) => v.name === color);
+                const colorVariant = product.color_variants?.find((v: any) => v.name === colorInfo.name);
                 const hexCode = colorVariant?.hex || '#9CA3AF';
                 
                 return (
                   <View
                     key={index}
-                    className="mr-2 mb-2 px-4 py-2 bg-info-100 rounded-full flex-row items-center"
+                    className={`mr-2 mb-2 px-4 py-2 rounded-full flex-row items-center ${
+                      colorInfo.isOutOfStock 
+                        ? 'bg-error-100 opacity-60' 
+                        : 'bg-info-100'
+                    }`}
                   >
                     <View 
                       className="w-4 h-4 rounded-full mr-2 border border-neutral-300"
                       style={{ backgroundColor: hexCode }}
                     />
-                    <Text className="text-info-800 font-medium capitalize">{color}</Text>
+                    <Text className={`font-medium capitalize ${
+                      colorInfo.isOutOfStock 
+                        ? 'text-error-800' 
+                        : 'text-info-800'
+                    }`}>
+                      {colorInfo.name}
+                    </Text>
+                    {colorInfo.isOutOfStock && (
+                      <Text className="text-error-600 text-xs ml-2 font-semibold">
+                        (Esgotada)
+                      </Text>
+                    )}
                   </View>
                 );
               })}

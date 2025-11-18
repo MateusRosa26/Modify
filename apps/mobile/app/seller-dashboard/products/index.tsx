@@ -183,30 +183,78 @@ const ProductItem = ({ product }: { product: SellerProduct }) => {
                         </View>
                       </View>
 
-                      {/* Cores disponíveis */}
-                      {product.colors && product.colors.length > 0 && (
-                        <View className="mb-2">
-                          <Text className="text-xs text-text-muted mb-1">Cores:</Text>
-                          <View className="flex-row flex-wrap">
-                                                         {product.colors.slice(0, 3).map((color, index) => (
-                               <View
-                                 key={index}
-                                 className="mr-1 px-2 py-1 bg-blue-50 rounded-full flex-row items-center"
-                               >
-                                 <View className="w-2 h-2 rounded-full mr-1 bg-gray-400" />
-                                 <Text className="text-xs text-blue-700">{color}</Text>
-                               </View>
-                             ))}
-                            {product.colors.length > 3 && (
-                              <View className="px-2 py-1 bg-neutral-100 rounded-full">
-                                <Text className="text-xs text-text-muted">
-                                  +{product.colors.length - 3}
-                                </Text>
-                              </View>
-                            )}
+                      {/* Cores disponíveis - mostra todas as cores do inventário (mesmo esgotadas) */}
+                      {(() => {
+                        // Agrupar cores do inventário (mesmo que esgotadas)
+                        const colorMap = new Map<string, { available: number; total: number }>();
+                        
+                        if (product.inventory) {
+                          product.inventory
+                            .filter(inv => inv.color_name && inv.is_active !== false)
+                            .forEach(inv => {
+                              if (inv.color_name) {
+                                const existing = colorMap.get(inv.color_name) || { available: 0, total: 0 };
+                                colorMap.set(inv.color_name, {
+                                  available: existing.available + (inv.available_quantity || 0),
+                                  total: existing.total + (inv.quantity || 0)
+                                });
+                              }
+                            });
+                        }
+                        
+                        const colors = Array.from(colorMap.entries()).map(([name, stock]) => ({
+                          name,
+                          available: stock.available,
+                          total: stock.total,
+                          isOutOfStock: stock.available === 0 && stock.total > 0
+                        }));
+                        
+                        return colors.length > 0 ? (
+                          <View className="mb-2">
+                            <Text className="text-xs text-text-muted mb-1">Cores:</Text>
+                            <View className="flex-row flex-wrap">
+                              {colors.slice(0, 3).map((colorInfo, index) => {
+                                // Tentar encontrar hex code do color_variants
+                                const colorVariant = product.color_variants?.find((v: any) => v.name === colorInfo.name);
+                                const hexCode = colorVariant?.hex || '#9CA3AF';
+                                
+                                return (
+                                  <View
+                                    key={index}
+                                    className={`mr-1 px-2 py-1 rounded-full flex-row items-center ${
+                                      colorInfo.isOutOfStock 
+                                        ? 'bg-error-50 opacity-70' 
+                                        : 'bg-blue-50'
+                                    }`}
+                                  >
+                                    <View 
+                                      className="w-2 h-2 rounded-full mr-1 border border-neutral-300"
+                                      style={{ backgroundColor: hexCode }}
+                                    />
+                                    <Text className={`text-xs capitalize ${
+                                      colorInfo.isOutOfStock 
+                                        ? 'text-error-600' 
+                                        : 'text-blue-700'
+                                    }`}>
+                                      {colorInfo.name}
+                                    </Text>
+                                    {colorInfo.isOutOfStock && (
+                                      <Text className="text-error-500 text-xs ml-1">●</Text>
+                                    )}
+                                  </View>
+                                );
+                              })}
+                              {colors.length > 3 && (
+                                <View className="px-2 py-1 bg-neutral-100 rounded-full">
+                                  <Text className="text-xs text-text-muted">
+                                    +{colors.length - 3}
+                                  </Text>
+                                </View>
+                              )}
+                            </View>
                           </View>
-                        </View>
-                      )}
+                        ) : null;
+                      })()}
 
           <View className="flex-row items-center justify-end">
             <TouchableOpacity
