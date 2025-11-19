@@ -7,11 +7,11 @@ import {
   Alert,
   Image,
   ActivityIndicator,
-  SafeAreaView,
 } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSellerProducts } from '../../../../hooks/products';
 import { Ionicons } from '@expo/vector-icons';
+import { SafeLayout } from '../../../../components/SafeLayout';
 
 export default function ProductDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -178,16 +178,16 @@ export default function ProductDetailsScreen() {
 
   if (isLoading) {
     return (
-      <SafeAreaView className="flex-1 bg-background justify-center items-center">
+      <SafeLayout className="flex-1 bg-background justify-center items-center">
         <ActivityIndicator size="large" color="currentColor" />
         <Text className="mt-4 text-text-secondary">Carregando produto...</Text>
-      </SafeAreaView>
+      </SafeLayout>
     );
   }
 
   if (error || !product) {
     return (
-      <SafeAreaView className="flex-1 bg-background justify-center items-center p-4">
+      <SafeLayout className="flex-1 bg-background justify-center items-center p-4">
         <Text className="text-error-500">
           <Ionicons name="alert-circle-outline" size={64} color="currentColor" />
         </Text>
@@ -203,12 +203,12 @@ export default function ProductDetailsScreen() {
         >
           <Text className="text-white font-semibold">Voltar aos Produtos</Text>
         </TouchableOpacity>
-      </SafeAreaView>
+      </SafeLayout>
     );
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-background">
+    <SafeLayout className="flex-1 bg-background">
       {/* Header */}
       <View className="flex-row items-center justify-between p-4 border-b border-neutral-200 bg-cardBg-primary">
         <TouchableOpacity
@@ -697,6 +697,6 @@ export default function ProductDetailsScreen() {
           </View>
         </View>
       )}
-    </SafeAreaView>
+    </SafeLayout>
   );
 }
