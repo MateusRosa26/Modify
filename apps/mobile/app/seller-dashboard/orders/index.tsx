@@ -130,9 +130,14 @@ export default function SellerOrders() {
         className="bg-cardBg-primary rounded-lg p-4 mb-3 shadow-sm border border-neutral-100"
       >
         <View className="flex-row items-center justify-between mb-2">
-          <Text className="font-semibold text-text-primary">
-            #{item.order_number || item.id.slice(0, 8)}
-          </Text>
+          <View className="flex-1">
+            <Text className="font-semibold text-text-primary">
+              #{item.order_number || item.id.slice(0, 8)}
+            </Text>
+            <Text className="text-sm text-text-secondary mt-0.5">
+              {item.customer_name || 'Cliente'}
+            </Text>
+          </View>
           <Text className="text-text-secondary text-xs">
             {item.order_date 
               ? new Date(item.order_date).toLocaleDateString("pt-BR")

@@ -1,12 +1,14 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "../lib/supabase";
 import { useAuthSupabase } from "./use-auth-supabase";
+import { getUserDisplayName } from "../utils/user-utils";
 
 export interface SellerOrder {
   id: string;
   order_number: string | null;
   user_id: string;
   seller_id: string;
+  customer_name?: string;
   status:
     | "PENDING_PAYMENT"
     | "PAYMENT_CONFIRMED"
@@ -172,9 +174,41 @@ export function useSellerOrders() {
       console.log("🔍 [DEBUG] Total de pedidos retornados pela query:", ordersData?.length || 0);
       console.log("🔍 [DEBUG] Primeiros 5 IDs de pedidos:", ordersData?.slice(0, 5).map((o: any) => o.id));
       
+      // Debug: verificar user_id nos primeiros pedidos
+      if (ordersData && ordersData.length > 0) {
+        console.log("🔍 [DEBUG] Primeiro pedido:", {
+          order_id: ordersData[0].id,
+          user_id: ordersData[0].user_id
+        });
+      }
+      
       if (ordersError) {
         console.error("❌ [DEBUG] Erro detalhado ao buscar pedidos:", JSON.stringify(ordersError, null, 2));
         throw new Error("Erro ao buscar pedidos");
+      }
+      
+      // SEMPRE buscar dados dos clientes a partir do user_id (pois não vêm diretamente no pedido)
+      const userIds = [...new Set((ordersData || []).map((o: any) => o.user_id).filter(Boolean))];
+      const customerDataMap: Record<string, { first_name?: string; last_name?: string; email?: string }> = {};
+      
+      if (userIds.length > 0) {
+        // Buscar dados dos clientes a partir do user_id
+        const { data: usersData, error: usersError } = await supabase
+          .from("users")
+          .select("id, first_name, last_name, email")
+          .in("id", userIds);
+        
+        if (usersError) {
+          console.error("Erro ao buscar dados dos usuários:", usersError);
+        } else if (usersData && usersData.length > 0) {
+          usersData.forEach((user: any) => {
+            customerDataMap[user.id] = {
+              first_name: user.first_name || null,
+              last_name: user.last_name || null,
+              email: user.email || null
+            };
+          });
+        }
       }
       
       // Verificar se há pedidos sem items
@@ -191,18 +225,22 @@ export function useSellerOrders() {
       console.log("🔍 [DEBUG] Iniciando mapeamento de", ordersData?.length || 0, "pedidos");
       
       const mappedOrders: SellerOrder[] = (ordersData || []).map((order: any, index: number) => {
-        if (index < 5) {
-          console.log(`🔍 [DEBUG] Mapeando pedido ${index + 1}:`, {
-            id: order.id,
-            items_count: order.items?.length || 0,
-            has_items: !!order.items && order.items.length > 0
-          });
-        }
+        // Buscar dados do cliente a partir do user_id
+        const customerData = customerDataMap[order.user_id];
+        
+        // Extrair nome do cliente usando a função utilitária
+        const customerName = getUserDisplayName(
+          customerData?.first_name,
+          customerData?.last_name,
+          customerData?.email
+        );
+        
         return {
           id: order.id,
         order_number: order.order_number || null,
         user_id: order.user_id,
         seller_id: order.seller_id,
+        customer_name: customerName,
         status: order.status,
         order_type: order.order_type || "READY_TO_WEAR", // Default se null
         subtotal: typeof order.subtotal === 'string' ? parseFloat(order.subtotal) : (order.subtotal || 0),
