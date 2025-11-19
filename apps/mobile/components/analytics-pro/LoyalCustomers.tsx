@@ -214,34 +214,6 @@ export function LoyalCustomers({ data, periodComparison }: LoyalCustomersProps) 
           </View>
         </View>
       </View>
-
-      {/* Recomendações */}
-      <View className="bg-primary-50 rounded-lg p-3">
-        <Text className="text-sm font-semibold text-primary-800 mb-2">
-          💡 Estratégias de Fidelização
-        </Text>
-        <View className="space-y-1">
-          {data.loyal_customers_percentage < 30 && (
-            <Text className="text-xs text-primary-700">
-              • Implemente programa de fidelidade com pontos e recompensas
-            </Text>
-          )}
-          {data.churn_rate > 40 && (
-            <Text className="text-xs text-primary-700">
-              • Foque na retenção com follow-up pós-venda
-            </Text>
-          )}
-          <Text className="text-xs text-primary-700">
-            • Envie ofertas exclusivas para clientes fiéis
-          </Text>
-          <Text className="text-xs text-primary-700">
-            • Crie conteúdo educativo sobre seus produtos
-          </Text>
-          <Text className="text-xs text-primary-700">
-            • Implemente sistema de avaliações e feedback
-          </Text>
-        </View>
-      </View>
     </View>
   );
 }

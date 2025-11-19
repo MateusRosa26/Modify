@@ -109,29 +109,6 @@ export const AdvancedMetrics = memo(function AdvancedMetrics({ data, periodCompa
     }
   };
 
-  const getMetricRecommendation = (metric: string, value: number) => {
-    switch (metric) {
-      case 'cart_abandonment':
-        if (value > 70) return 'Considere adicionar frete grátis ou desconto';
-        if (value > 50) return 'Melhore o processo de checkout';
-        return 'Excelente taxa de abandono!';
-      case 'repeat_customers':
-        if (value < 15) return 'Implemente programa de fidelidade';
-        if (value < 30) return 'Melhore a experiência pós-venda';
-        return 'Ótima retenção de clientes!';
-      case 'churn_rate':
-        if (value > 40) return 'Foque na retenção de clientes';
-        if (value > 20) return 'Melhore o atendimento';
-        return 'Baixa taxa de churn, parabéns!';
-      case 'loyal_customers_percentage':
-        if (value < 20) return 'Desenvolva estratégias de fidelização';
-        if (value < 40) return 'Invista em relacionamento com clientes';
-        return 'Excelente base de clientes fiéis!';
-      default:
-        return 'Continue monitorando esta métrica';
-    }
-  };
-
   const metrics = [
     {
       key: 'cart_abandonment',
@@ -140,8 +117,7 @@ export const AdvancedMetrics = memo(function AdvancedMetrics({ data, periodCompa
       icon: getMetricIcon('cart_abandonment'),
       title: getMetricTitle('cart_abandonment'),
       description: getMetricDescription('cart_abandonment'),
-      color: getMetricColor('cart_abandonment', data.cart_abandonment),
-      recommendation: getMetricRecommendation('cart_abandonment', data.cart_abandonment)
+      color: getMetricColor('cart_abandonment', data.cart_abandonment)
     },
     {
       key: 'repeat_customers',
@@ -150,8 +126,7 @@ export const AdvancedMetrics = memo(function AdvancedMetrics({ data, periodCompa
       icon: getMetricIcon('repeat_customers'),
       title: getMetricTitle('repeat_customers'),
       description: getMetricDescription('repeat_customers'),
-      color: getMetricColor('repeat_customers', data.repeat_customers),
-      recommendation: getMetricRecommendation('repeat_customers', data.repeat_customers)
+      color: getMetricColor('repeat_customers', data.repeat_customers)
     },
     {
       key: 'churn_rate',
@@ -160,8 +135,7 @@ export const AdvancedMetrics = memo(function AdvancedMetrics({ data, periodCompa
       icon: getMetricIcon('churn_rate'),
       title: getMetricTitle('churn_rate'),
       description: getMetricDescription('churn_rate'),
-      color: getMetricColor('churn_rate', data.churn_rate),
-      recommendation: getMetricRecommendation('churn_rate', data.churn_rate)
+      color: getMetricColor('churn_rate', data.churn_rate)
     },
     {
       key: 'loyal_customers_revenue',
@@ -170,8 +144,7 @@ export const AdvancedMetrics = memo(function AdvancedMetrics({ data, periodCompa
       icon: getMetricIcon('loyal_customers_revenue'),
       title: getMetricTitle('loyal_customers_revenue'),
       description: getMetricDescription('loyal_customers_revenue'),
-      color: getMetricColor('loyal_customers_percentage', data.loyal_customers_percentage),
-      recommendation: getMetricRecommendation('loyal_customers_percentage', data.loyal_customers_percentage)
+      color: getMetricColor('loyal_customers_percentage', data.loyal_customers_percentage)
     }
   ];
 
@@ -247,47 +220,9 @@ export const AdvancedMetrics = memo(function AdvancedMetrics({ data, periodCompa
                   )}
                 </View>
               </View>
-
-              {/* Recomendação */}
-              <View className="bg-white rounded-lg p-2 mt-2">
-                <Text className={`text-xs font-medium ${getTextColor(metric.color)}`}>
-                  💡 {metric.recommendation}
-                </Text>
-              </View>
             </View>
           );
         })}
-      </View>
-
-      {/* Resumo Geral */}
-      <View className="bg-gradient-to-r from-primary-50 to-primary-100 rounded-lg p-3 mt-4">
-        <Text className="text-sm font-semibold text-primary-800 mb-2">Resumo das Métricas</Text>
-        <View className="flex-row justify-between">
-          <View className="items-center">
-            <Text className="text-xs text-primary-600">Abandono</Text>
-            <Text className="text-sm font-bold text-primary-800">
-              {formatPercentage(data.cart_abandonment)}
-            </Text>
-          </View>
-          <View className="items-center">
-            <Text className="text-xs text-primary-600">Recorrentes</Text>
-            <Text className="text-sm font-bold text-primary-800">
-              {formatPercentage(data.repeat_customers)}
-            </Text>
-          </View>
-          <View className="items-center">
-            <Text className="text-xs text-primary-600">Churn</Text>
-            <Text className="text-sm font-bold text-primary-800">
-              {formatPercentage(data.churn_rate)}
-            </Text>
-          </View>
-          <View className="items-center">
-            <Text className="text-xs text-primary-600">Fiéis</Text>
-            <Text className="text-sm font-bold text-primary-800">
-              {formatPercentage(data.loyal_customers_percentage)}
-            </Text>
-          </View>
-        </View>
       </View>
     </View>
   );

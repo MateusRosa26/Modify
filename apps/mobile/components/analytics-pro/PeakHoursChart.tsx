@@ -661,45 +661,6 @@ export function PeakHoursChart({ data, periodComparison }: PeakHoursChartProps) 
       {selectedMetric === 'views' && <ViewsTab />}
       {selectedMetric === 'sales' && <SalesTab />}
       {selectedMetric === 'conversion' && <ConversionTab />}
-
-      {/* Recomendações */}
-      <View style={{ 
-        backgroundColor: '#eff6ff', 
-        borderRadius: 8, 
-        padding: 12, 
-        marginTop: 16 
-      }}>
-        <Text style={{ 
-          fontSize: 14, 
-          fontWeight: '600', 
-          color: '#1e40af', 
-          marginBottom: 8 
-        }}>
-          💡 Recomendações Baseadas nos Horários
-        </Text>
-        <View>
-          <Text style={{ 
-            fontSize: 12, 
-            color: '#1d4ed8',
-            marginBottom: 4
-          }}>
-            • Foque suas campanhas nos horários de pico
-          </Text>
-          <Text style={{ 
-            fontSize: 12, 
-            color: '#1d4ed8',
-            marginBottom: 4
-          }}>
-            • Considere promoções nos horários de baixa
-          </Text>
-          <Text style={{ 
-            fontSize: 12, 
-            color: '#1d4ed8'
-          }}>
-            • Ajuste o atendimento conforme a demanda
-          </Text>
-        </View>
-      </View>
     </View>
   );
 }

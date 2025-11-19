@@ -184,37 +184,6 @@ export const SalesFunnelChart = memo(function SalesFunnelChart({ data, periodCom
           );
         })}
       </View>
-
-      {/* Resumo do Funil */}
-      <View className="bg-neutral-50 rounded-lg p-3">
-        <Text className="text-sm font-semibold text-text-primary mb-2">Resumo da Conversão</Text>
-        <View className="flex-row justify-between">
-          <View className="items-center">
-            <Text className="text-xs text-text-secondary">Loja → Produto</Text>
-            <Text className="text-sm font-semibold text-primary-600">
-              {formatPercentage(data.funnel_percentages.store_to_product)}
-            </Text>
-          </View>
-          <View className="items-center">
-            <Text className="text-xs text-text-secondary">Produto → Carrinho</Text>
-            <Text className="text-sm font-semibold text-success-600">
-              {formatPercentage(data.funnel_percentages.product_to_cart)}
-            </Text>
-          </View>
-          <View className="items-center">
-            <Text className="text-xs text-text-secondary">Carrinho → Revisão</Text>
-            <Text className="text-sm font-semibold text-warning-600">
-              {formatPercentage(data.funnel_percentages.cart_to_review)}
-            </Text>
-          </View>
-          <View className="items-center">
-            <Text className="text-xs text-text-secondary">Revisão → Venda</Text>
-            <Text className="text-sm font-semibold text-error-600">
-              {formatPercentage(data.funnel_percentages.review_to_sale)}
-            </Text>
-          </View>
-        </View>
-      </View>
     </View>
   );
 });

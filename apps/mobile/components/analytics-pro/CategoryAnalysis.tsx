@@ -482,44 +482,6 @@ export function CategoryAnalysis({ data, periodComparison }: CategoryAnalysisPro
         <TicketTab />
       </TabCarousel>
 
-      {/* Recomendações */}
-      <View style={{ 
-        backgroundColor: '#eff6ff', 
-        borderRadius: 8, 
-        padding: 12, 
-        marginTop: 16 
-      }}>
-        <Text style={{ 
-          fontSize: 14, 
-          fontWeight: '600', 
-          color: '#1e40af', 
-          marginBottom: 8 
-        }}>
-          💡 Insights por Categoria
-        </Text>
-        <View>
-          <Text style={{ 
-            fontSize: 12, 
-            color: '#1d4ed8',
-            marginBottom: 4
-          }}>
-            • Foque nas categorias de maior receita
-          </Text>
-          <Text style={{ 
-            fontSize: 12, 
-            color: '#1d4ed8',
-            marginBottom: 4
-          }}>
-            • Analise oportunidades de crescimento
-          </Text>
-          <Text style={{ 
-            fontSize: 12, 
-            color: '#1d4ed8'
-          }}>
-            • Otimize o mix de produtos
-          </Text>
-        </View>
-      </View>
     </View>
   );
 }
