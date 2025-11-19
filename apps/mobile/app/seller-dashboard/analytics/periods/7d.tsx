@@ -265,8 +265,19 @@ export default function Analytics7d() {
     <SafeLayout>
       <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
         <ScreenContainer>
+          {/* Botão Voltar */}
+          <View className="mb-4 pt-2">
+            <TouchableOpacity
+              className="flex-row items-center"
+              onPress={() => router.back()}
+            >
+              <Ionicons name="arrow-back" size={20} color="#3b82f6" />
+              <Text className="text-primary-600 font-medium ml-2">Voltar</Text>
+            </TouchableOpacity>
+          </View>
+
           {/* Header */}
-          <View className="flex-row items-center justify-between mb-6 pt-2">
+          <View className="flex-row items-center justify-between mb-6">
             <View>
               <Text className="text-2xl font-bold text-text-primary">Analytics Pro</Text>
               <Text className="text-text-secondary">Análise avançada do seu negócio</Text>
@@ -277,17 +288,6 @@ export default function Analytics7d() {
             >
               <Ionicons name="star" size={16} color="white" />
               <Text className="text-white font-semibold ml-2">PRO</Text>
-            </TouchableOpacity>
-          </View>
-
-          {/* Botão Voltar */}
-          <View className="mb-4">
-            <TouchableOpacity
-              className="flex-row items-center"
-              onPress={() => router.back()}
-            >
-              <Ionicons name="arrow-back" size={20} color="#3b82f6" />
-              <Text className="text-primary-600 font-medium ml-2">Voltar</Text>
             </TouchableOpacity>
           </View>
 
