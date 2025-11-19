@@ -629,8 +629,7 @@ export function PeriodComparison({ data }: PeriodComparisonProps) {
       <View className="flex-row items-center justify-between mb-4">
         <Text className="text-lg font-semibold text-text-primary">Comparativo de Períodos</Text>
         <View className="flex-row items-center">
-          <Ionicons name="analytics-outline" size={20} color="#3b82f6" />
-          <Text className="text-sm text-text-secondary ml-2">Evolução</Text>
+          <Text className="text-sm text-text-secondary">Evolução</Text>
         </View>
       </View>
 

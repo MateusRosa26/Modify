@@ -66,6 +66,8 @@ export const AdvancedMetrics = memo(function AdvancedMetrics({ data, periodCompa
         return 'people-outline';
       case 'churn_rate':
         return 'trending-down-outline';
+      case 'retention_rate':
+        return 'people-outline';
       case 'loyal_customers_revenue':
         return 'cash-outline';
       case 'loyal_customers_percentage':
@@ -83,6 +85,8 @@ export const AdvancedMetrics = memo(function AdvancedMetrics({ data, periodCompa
         return 'Clientes Recorrentes';
       case 'churn_rate':
         return 'Taxa de Churn';
+      case 'retention_rate':
+        return 'Taxa de Retenção';
       case 'loyal_customers_revenue':
         return 'Receita de Clientes Fiéis';
       case 'loyal_customers_percentage':
@@ -100,6 +104,8 @@ export const AdvancedMetrics = memo(function AdvancedMetrics({ data, periodCompa
         return 'Clientes que compraram mais de uma vez';
       case 'churn_rate':
         return 'Clientes que não voltaram a comprar';
+      case 'retention_rate':
+        return 'Clientes que continuam comprando';
       case 'loyal_customers_revenue':
         return 'Receita gerada por clientes fiéis';
       case 'loyal_customers_percentage':
@@ -108,6 +114,16 @@ export const AdvancedMetrics = memo(function AdvancedMetrics({ data, periodCompa
         return 'Descrição da métrica';
     }
   };
+
+  const getRetentionLevel = (churnRate: number) => {
+    if (churnRate <= 20) return 'success';
+    if (churnRate <= 40) return 'warning';
+    if (churnRate <= 60) return 'error';
+    return 'error';
+  };
+
+  const retentionRate = 100 - data.churn_rate;
+  const previousRetentionRate = periodComparison?.previous_period ? 100 - periodComparison.previous_period.churn_rate : 0;
 
   const metrics = [
     {
@@ -136,6 +152,17 @@ export const AdvancedMetrics = memo(function AdvancedMetrics({ data, periodCompa
       title: getMetricTitle('churn_rate'),
       description: getMetricDescription('churn_rate'),
       color: getMetricColor('churn_rate', data.churn_rate)
+    },
+    {
+      key: 'retention_rate',
+      value: retentionRate,
+      format: 'percentage',
+      icon: getMetricIcon('retention_rate'),
+      title: getMetricTitle('retention_rate'),
+      description: getMetricDescription('retention_rate'),
+      color: getRetentionLevel(data.churn_rate),
+      previousValue: previousRetentionRate,
+      churnRate: data.churn_rate
     },
     {
       key: 'loyal_customers_revenue',
@@ -170,14 +197,15 @@ export const AdvancedMetrics = memo(function AdvancedMetrics({ data, periodCompa
       <View className="flex-row items-center justify-between mb-4">
         <Text className="text-lg font-semibold text-text-primary">Analytics Avançadas</Text>
         <View className="flex-row items-center">
-          <Ionicons name="analytics-outline" size={20} color="#3b82f6" />
-          <Text className="text-sm text-text-secondary ml-2">Métricas PRO</Text>
+          <Text className="text-sm text-text-secondary">Métricas PRO</Text>
         </View>
       </View>
 
       <View className="space-y-3">
         {metrics.map((metric) => {
-          const previousValue = periodComparison?.previous_period?.[metric.key as keyof AdvancedMetricsData] as number || 0;
+          const previousValue = metric.previousValue !== undefined 
+            ? metric.previousValue 
+            : (periodComparison?.previous_period?.[metric.key as keyof AdvancedMetricsData] as number || 0);
           const currentValue = metric.value;
           const trendIcon = getTrendIcon(currentValue, previousValue);
           const trendColor = getTrendColor(currentValue, previousValue);
@@ -202,7 +230,12 @@ export const AdvancedMetrics = memo(function AdvancedMetrics({ data, periodCompa
                       : formatPercentage(metric.value)
                     }
                   </Text>
-                  {periodComparison && (
+                  {metric.key === 'retention_rate' && metric.churnRate !== undefined && (
+                    <Text className="text-sm text-text-secondary">
+                      (Churn: {formatPercentage(metric.churnRate)})
+                    </Text>
+                  )}
+                  {(periodComparison || metric.previousValue !== undefined) && (
                     <View className="flex-row items-center mt-1">
                       <Ionicons 
                         name={trendIcon as any} 

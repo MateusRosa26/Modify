@@ -20,7 +20,6 @@ import {
   AdvancedMetrics,
   PeakHoursChart,
   CategoryAnalysis,
-  LoyalCustomers,
   PeriodComparison
 } from "../../../../components/analytics-pro";
 
@@ -403,19 +402,6 @@ export default function Analytics7d() {
           {/* Análise por Categoria */}
           <CategoryAnalysis 
             data={analyticsDataWithFallback.category_performance}
-            periodComparison={analyticsDataWithFallback.period_comparison}
-          />
-
-          {/* Clientes Fiéis */}
-          <LoyalCustomers 
-            data={{
-              loyal_customers_revenue: analyticsDataWithFallback.loyal_customers_revenue,
-              loyal_customers_percentage: analyticsDataWithFallback.loyal_customers_percentage,
-              repeat_customers: analyticsDataWithFallback.repeat_customers,
-              churn_rate: analyticsDataWithFallback.churn_rate,
-              total_revenue: analyticsDataWithFallback.sales_revenue,
-              total_customers: 0 // TODO: Implementar quando tivermos dados de clientes
-            }}
             periodComparison={analyticsDataWithFallback.period_comparison}
           />
 

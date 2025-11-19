@@ -456,11 +456,9 @@ export function CategoryAnalysis({ data, periodComparison }: CategoryAnalysisPro
           Análise por Categoria
         </Text>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <Ionicons name="grid-outline" size={20} color="#3b82f6" />
           <Text style={{ 
             fontSize: 12, 
-            color: '#6b7280', 
-            marginLeft: 8 
+            color: '#6b7280'
           }}>
             Performance
           </Text>

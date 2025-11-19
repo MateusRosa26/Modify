@@ -89,8 +89,7 @@ export function LoyalCustomers({ data, periodComparison }: LoyalCustomersProps) 
       <View className="flex-row items-center justify-between mb-4">
         <Text className="text-lg font-semibold text-text-primary">Clientes Fiéis</Text>
         <View className="flex-row items-center">
-          <Ionicons name="heart-outline" size={20} color="#3b82f6" />
-          <Text className="text-sm text-text-secondary ml-2">Fidelização</Text>
+          <Text className="text-sm text-text-secondary">Fidelização</Text>
         </View>
       </View>
 

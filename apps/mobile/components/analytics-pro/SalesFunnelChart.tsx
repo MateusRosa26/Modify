@@ -101,8 +101,7 @@ export const SalesFunnelChart = memo(function SalesFunnelChart({ data, periodCom
       <View className="flex-row items-center justify-between mb-4">
         <Text className="text-lg font-semibold text-text-primary">Funil de Vendas</Text>
         <View className="flex-row items-center">
-          <Ionicons name="funnel-outline" size={20} color="#3b82f6" />
-          <Text className="text-sm text-text-secondary ml-2">Jornada do Cliente</Text>
+          <Text className="text-sm text-text-secondary">Jornada do Cliente</Text>
         </View>
       </View>
 
