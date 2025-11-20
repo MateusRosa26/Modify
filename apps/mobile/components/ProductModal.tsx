@@ -18,6 +18,7 @@ import { QualityBadge } from './QualityBadge';
 import { NotificationToast } from './NotificationToast';
 import { useNotification } from '../hooks/use-notification';
 import { useProductInventory } from '../hooks/inventory/use-product-inventory';
+import { useProductReviews } from '../hooks/use-product-reviews';
 
 // Helper à prova de bala para garantir que tudo seja JSX válido
 const SafeText = ({ children, ...props }: any) => {
@@ -75,6 +76,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
   const hasValidProduct = !!productId;
   const { exclusivity } = useProductExclusivity(hasValidProduct ? productId : '');
   const { inventory, isSizeAvailable, getAvailableQuantity } = useProductInventory(hasValidProduct ? productId : '');
+  const { data: productReviews } = useProductReviews(hasValidProduct ? productId : '');
   
   // ✅ DEBUG: Log quality data
   useEffect(() => {
@@ -338,9 +340,20 @@ export const ProductModal: React.FC<ProductModalProps> = ({
 
   // ✅ REMOVIDO: useEffect de reset automático (agora está nos onPress)
 
+  // Usar avaliações do banco de dados
   const reviews = useMemo(() => {
-    return product?.reviews || [];
-  }, [product?.reviews]);
+    if (productReviews && productReviews.length > 0) {
+      return productReviews.map(review => ({
+        rating: review.rating,
+        user_name: review.user?.first_name 
+          ? `${review.user.first_name}${review.user.last_name ? ' ' + review.user.last_name : ''}`
+          : 'Usuário',
+        comment: review.content,
+        text: review.content,
+      }));
+    }
+    return [];
+  }, [productReviews]);
 
   // Função para calcular o melhor modo de redimensionamento
   const getOptimalResizeMode = (imageWidth: number, imageHeight: number, containerWidth: number, containerHeight: number) => {

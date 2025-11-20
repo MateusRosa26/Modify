@@ -39,6 +39,17 @@ export function OrderReviewItem({
     // Calcular média das 3 avaliações
     const averageRating = Math.round((qualityRating + fitRating + satisfactionRating) / 3);
 
+    // Log para debug - verificar se productId está correto
+    console.log('🔍 [OrderReviewItem] Dados para criar avaliação:', {
+      orderId,
+      productId,
+      productName,
+      rating: averageRating,
+      qualityRating,
+      fitRating,
+      satisfactionRating
+    });
+
     try {
       await createReviewMutation.mutateAsync({
         orderId,

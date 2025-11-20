@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, Image, FlatList, Dimensions, Alert } from 'react-native';
-import { useLocalSearchParams, useRouter, Stack } from 'expo-router';
+import { useLocalSearchParams, useRouter, Stack, useFocusEffect } from 'expo-router';
 import { SafeLayout } from '../../components/SafeLayout';
 import { ProductCard } from '../../components/ProductCard';
 import { ProductModal } from '../../components/ProductModal';
@@ -13,7 +13,7 @@ import { useWishlist } from '../../hooks/use-wishlist';
 import { useAnalyticsUnified } from '../../hooks/use-analytics-unified';
 import { Ionicons } from '@expo/vector-icons';
 import { FontAwesome } from '@expo/vector-icons';
-import { useEffect } from 'react';
+import { useEffect, useCallback } from 'react';
 
 export default function SellerStoreScreen() {
   const { sellerId } = useLocalSearchParams<{ sellerId: string }>();
@@ -44,6 +44,14 @@ export default function SellerStoreScreen() {
       });
     }
   }, [sellerId, seller, trackStoreView, products?.length]);
+
+  // 🔄 Refetch dados quando a tela ganha foco (para atualizar rating após avaliação)
+  useFocusEffect(
+    useCallback(() => {
+      console.log('🔄 Tela de loja ganhou foco, fazendo refetch dos dados...');
+      refetch();
+    }, [refetch])
+  );
 
   // Wishlist para favoritar loja
   const { isInWishlist, addItem, removeItem } = useWishlist();

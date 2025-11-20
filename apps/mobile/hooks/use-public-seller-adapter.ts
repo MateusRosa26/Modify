@@ -24,8 +24,8 @@ export function usePublicSellerAdapter(sellerId: string) {
     category: "casual" as const,
     tags: seller.tags || [], // Usar tags reais do vendedor
     sales: seller.total_orders || 0,
-    // Usar contagem de reviews do banco (por enquanto 0 até implementarmos)
-    reviewCount: 0,
+    // Usar contagem de reviews do banco de dados
+    reviewCount: seller.total_reviews || 0,
     leadTimeDays: seller.lead_time_days || 14, // Novo campo para tempo de postagem
   } : null;
 

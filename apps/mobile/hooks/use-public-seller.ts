@@ -9,6 +9,7 @@ export interface PublicSeller {
   profile_image: string | null; // Campo real da tabela
   cover_image: string | null; // Campo real da tabela
   average_rating: number; // Campo real da tabela
+  total_reviews: number; // Campo real da tabela
   total_orders: number; // Campo real da tabela
   lead_time_days: number; // Campo real da tabela
   is_verified: boolean;
@@ -54,6 +55,7 @@ export function usePublicSeller(sellerId: string) {
           profile_image,
           cover_image,
           average_rating,
+          total_reviews,
           total_orders,
           lead_time_days,
           is_verified,
@@ -129,10 +131,10 @@ export function usePublicSeller(sellerId: string) {
       return sellerWithTags as unknown as PublicSeller;
     },
     enabled: !!sellerId,
-    staleTime: 5 * 60 * 1000, // 5 minutos
-    gcTime: 10 * 60 * 1000, // 10 minutos
-    refetchOnWindowFocus: false,
-    refetchOnMount: false,
+    staleTime: 30 * 1000, // 30 segundos (reduzido para atualizar rating mais rápido)
+    gcTime: 5 * 60 * 1000, // 5 minutos
+    refetchOnWindowFocus: true, // Refetch quando a janela ganha foco
+    refetchOnMount: true, // Refetch ao montar
   });
 
   return {
@@ -142,3 +144,4 @@ export function usePublicSeller(sellerId: string) {
     refetch,
   };
 }
+

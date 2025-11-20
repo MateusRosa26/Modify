@@ -274,11 +274,11 @@ export default function OrderDetail() {
             <Text className="text-lg font-bold text-text-primary mb-4">Avalie seus Produtos</Text>
             
             {order.items.map((item) => {
-              const existingReview = reviews?.find(r => r.product_id === item.id);
+              const existingReview = reviews?.find(r => r.product_id === item.productId);
               return (
                 <OrderReviewItem
                   key={item.id}
-                  productId={item.id}
+                  productId={item.productId}
                   productName={item.productName}
                   productImage={item.productImage}
                   orderId={order.id}
