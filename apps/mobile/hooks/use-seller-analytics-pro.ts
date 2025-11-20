@@ -253,8 +253,8 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
           product_views: acc.product_views + (day.product_views || 0),
           store_views: acc.store_views + (day.store_views || 0),
           cart_adds: acc.cart_adds + (day.cart_adds || 0), // ✅ ADICIONADO: cart_adds
-          sales_count: acc.sales_count + (day.sales_count || 0),
-          sales_revenue: acc.sales_revenue + (day.sales_revenue || 0),
+          sales_count: acc.sales_count + (day.sales_count || 0), // ⚠️ Será sobrescrito com dados reais
+          sales_revenue: acc.sales_revenue + (day.sales_revenue || 0), // ⚠️ Será sobrescrito com dados reais
           order_reviews: acc.order_reviews + (day.order_reviews || 0), // ✅ ADICIONADO: order_reviews
           pending_balance: day.pending_balance || acc.pending_balance  // Último valor
         }), {
@@ -274,6 +274,70 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
           order_reviews: 0, // ✅ ADICIONADO: order_reviews
           pending_balance: 0
         };
+
+        // ✅ CORREÇÃO CRÍTICA: Usar dados reais de orders + order_items em vez de analytics_daily_metrics
+        // analytics_daily_metrics pode ter dados incorretos/duplicados
+        // Buscar pedidos do período primeiro
+        const { data: periodOrdersForSales, error: periodOrdersForSalesError } = await supabase
+          .from('orders')
+          .select('id')
+          .eq('seller_id', sellerProfileId)
+          .in('status', ['PAYMENT_CONFIRMED', 'IN_PRODUCTION', 'READY_TO_SHIP', 'SHIPPED', 'DELIVERED', 'COMPLETED'])
+          .gte('created_at', startDate.toISOString());
+
+        if (periodOrdersForSalesError) {
+          if (__DEV__) {
+            console.error('❌ Erro ao buscar pedidos do período para vendas:', periodOrdersForSalesError);
+          }
+        }
+
+        // Buscar itens dos pedidos do período
+        const orderIds = periodOrdersForSales?.map(o => o.id) || [];
+        
+        // ✅ SEMPRE buscar dados reais, mesmo se não houver pedidos (para garantir que seja 0, não dados incorretos)
+        let realSalesCount = 0;
+        let realSalesRevenue = 0;
+
+        if (orderIds.length > 0) {
+          const { data: realSalesData, error: realSalesError } = await supabase
+            .from('order_items')
+            .select('id, total_price, quantity')
+            .in('order_id', orderIds);
+
+          if (realSalesError) {
+            if (__DEV__) {
+              console.error('❌ Erro ao buscar itens dos pedidos:', realSalesError);
+            }
+          } else {
+            // ✅ Calcular dados reais
+            realSalesCount = realSalesData?.length || 0;
+            realSalesRevenue = realSalesData?.reduce((sum, item) => {
+              return sum + parseFloat(item.total_price || '0');
+            }, 0) || 0;
+          }
+        }
+
+        // ✅ SEMPRE sobrescrever com dados reais (mesmo que seja 0)
+        aggregated.sales_count = realSalesCount;
+        aggregated.sales_revenue = realSalesRevenue;
+
+        if (__DEV__) {
+          const oldSalesCount = dailyMetrics?.reduce((sum, day) => sum + (day.sales_count || 0), 0) || 0;
+          const oldSalesRevenue = dailyMetrics?.reduce((sum, day) => sum + parseFloat(day.sales_revenue || '0'), 0) || 0;
+          
+          console.log('✅ Vendas reais calculadas:', {
+            sales_count: aggregated.sales_count,
+            sales_revenue: aggregated.sales_revenue,
+            items: realSalesCount,
+            orders: orderIds.length
+          });
+          console.log('⚠️ Dados antigos (analytics_daily_metrics) - IGNORADOS:', {
+            sales_count_old: oldSalesCount,
+            sales_revenue_old: oldSalesRevenue,
+            diferenca_vendas: oldSalesCount - realSalesCount,
+            diferenca_receita: oldSalesRevenue - realSalesRevenue
+          });
+        }
 
         if (__DEV__) {
           console.log("📊 Analytics PRO - Dados filtrados para período:", dailyMetrics);
@@ -363,15 +427,46 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
         const churnedCustomers = Object.keys(customerCounts).filter(customerId => !recentCustomerIds.has(customerId));
         const churn_rate = totalCustomers > 0 ? (churnedCustomers.length / totalCustomers) * 100 : 0;
 
-        // ===== PRODUTOS TOP =====
+        // ===== PRODUTOS TOP (CORRIGIDO) =====
+        // ✅ CORREÇÃO: Usar order_items para vendas (dados reais) e analytics_events apenas para views
 
-        // Buscar eventos de analytics para produtos
-        const { data: productEvents } = await supabase
+        // Buscar visualizações de produtos (analytics_events)
+        const { data: productViewEvents } = await supabase
           .from('analytics_events')
-          .select('product_id, event_type, event_data, created_at')
+          .select('product_id, event_data, created_at')
           .eq('seller_id', sellerId)
-          .in('event_type', ['product_view', 'sale'])
+          .eq('event_type', 'product_view')
           .gte('created_at', startDate.toISOString());
+
+        // ✅ Buscar vendas reais de produtos (order_items - fonte de verdade)
+        const { data: productSalesData, error: productSalesError } = await supabase
+          .from('order_items')
+          .select(`
+            id,
+            product_id,
+            total_price,
+            quantity,
+            orders!inner(
+              id,
+              seller_id,
+              created_at,
+              status
+            ),
+            products!inner(
+              id,
+              name,
+              created_at
+            )
+          `)
+          .eq('orders.seller_id', sellerProfileId)
+          .in('orders.status', ['PAYMENT_CONFIRMED', 'IN_PRODUCTION', 'READY_TO_SHIP', 'SHIPPED', 'DELIVERED', 'COMPLETED'])
+          .gte('orders.created_at', startDate.toISOString());
+
+        if (productSalesError) {
+          if (__DEV__) {
+            console.error('❌ Erro ao buscar vendas de produtos:', productSalesError);
+          }
+        }
 
         // Buscar produtos do vendedor
         const { data: products } = await supabase
@@ -395,18 +490,32 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
           };
         });
 
-        // Processar eventos
-        productEvents?.forEach(event => {
+        // Processar visualizações (analytics_events)
+        productViewEvents?.forEach(event => {
           const productId = event.product_id || event.event_data?.product_id;
           if (productId && productAggregated[productId]) {
-            if (event.event_type === 'product_view') {
-              productAggregated[productId].views += 1;
-            } else if (event.event_type === 'sale') {
-              productAggregated[productId].sales += 1;
-              productAggregated[productId].revenue += parseFloat(event.event_data?.total || '0');
-            }
+            productAggregated[productId].views += 1;
           }
         });
+
+        // ✅ Processar vendas reais (order_items)
+        productSalesData?.forEach((item: any) => {
+          const productId = item.product_id || item.products?.id;
+          if (productId && productAggregated[productId]) {
+            const itemTotal = parseFloat(item.total_price || '0');
+            const itemQuantity = parseInt(item.quantity || '1');
+            
+            productAggregated[productId].sales += itemQuantity;
+            productAggregated[productId].revenue += itemTotal;
+          }
+        });
+
+        if (__DEV__) {
+          console.log('📊 Top Produtos - Vendas reais:', {
+            totalItems: productSalesData?.length || 0,
+            products: Object.keys(productAggregated).length
+          });
+        }
 
         // Calcular conversão e ranking
         const top_products = Object.values(productAggregated)
@@ -500,51 +609,61 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
           }
         };
 
-        // ===== ANÁLISE POR CATEGORIA =====
+        // ===== ANÁLISE POR CATEGORIA (CORRIGIDO) =====
+        // ✅ CORREÇÃO: Usar order_items como fonte de verdade em vez de analytics_events
 
-        // Buscar produtos do vendedor com categorias
-        const { data: categoryProducts } = await supabase
-          .from('products')
+        // Buscar itens de pedidos do período
+        const { data: orderItems, error: orderItemsError } = await supabase
+          .from('order_items')
           .select(`
             id,
-            category_id,
-            product_categories!inner(name)
+            order_id,
+            product_id,
+            total_price,
+            quantity,
+            orders!inner(
+              id,
+              seller_id,
+              created_at,
+              status
+            ),
+            products!inner(
+              id,
+              category_id,
+              product_categories(name)
+            )
           `)
-          .eq('seller_id', sellerProfileId);
+          .eq('orders.seller_id', sellerProfileId)
+          .in('orders.status', ['PAYMENT_CONFIRMED', 'IN_PRODUCTION', 'READY_TO_SHIP', 'SHIPPED', 'DELIVERED', 'COMPLETED'])
+          .gte('orders.created_at', startDate.toISOString());
 
-        // Buscar eventos de venda
-        const { data: salesEvents } = await supabase
-          .from('analytics_events')
-          .select('product_id, event_data, created_at')
-          .eq('seller_id', sellerId)
-          .eq('event_type', 'sale')
-          .gte('created_at', startDate.toISOString());
+        if (orderItemsError) {
+          if (__DEV__) {
+            console.error('❌ Erro ao buscar order_items para categoria:', orderItemsError);
+          }
+        }
 
         const categoryAggregated: { [key: string]: { revenue: number; sales: number; } } = {};
-        
-        // Inicializar categorias
-        categoryProducts?.forEach(product => {
-          const categoryName = (product.product_categories as any)?.name || 'Sem categoria';
+
+        // Processar itens (não pedidos) - cada item conta como uma venda
+        orderItems?.forEach((item: any) => {
+          const categoryName = item.products?.product_categories?.name || 'Sem categoria';
+          const itemTotal = parseFloat(item.total_price || '0');
+          const itemQuantity = parseInt(item.quantity || '1');
+          
           if (!categoryAggregated[categoryName]) {
             categoryAggregated[categoryName] = { revenue: 0, sales: 0 };
           }
+          
+          // ✅ Contar itens (sales) e somar receita
+          categoryAggregated[categoryName].revenue += itemTotal;
+          categoryAggregated[categoryName].sales += itemQuantity;
         });
 
-        // Processar eventos de venda
-        salesEvents?.forEach(event => {
-          const productId = event.product_id || event.event_data?.product_id;
-          if (productId) {
-            // Encontrar produto e categoria
-            const product = categoryProducts?.find(p => p.id === productId);
-            if (product) {
-              const categoryName = (product.product_categories as any)?.name || 'Sem categoria';
-              if (categoryAggregated[categoryName]) {
-                categoryAggregated[categoryName].revenue += parseFloat(event.event_data?.total || '0');
-                categoryAggregated[categoryName].sales += 1;
-              }
-            }
-          }
-        });
+        if (__DEV__) {
+          console.log('📊 Vendas por categoria - Total de itens:', orderItems?.length || 0);
+          console.log('📊 Vendas por categoria - Agregado:', categoryAggregated);
+        }
 
         const category_performance = Object.entries(categoryAggregated)
           .map(([category, data]) => {
@@ -553,25 +672,117 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
             return {
               category,
               avg_ticket: Math.round(avg_ticket * 100) / 100,
-              revenue: data.revenue,
-              sales_count: data.sales,
+              revenue: Math.round(data.revenue * 100) / 100,
+              sales_count: data.sales, // ✅ Número de itens vendidos
               upsell_potential: Math.round(upsell_potential * 100) / 100
             };
           })
+          .filter(cat => cat.sales_count > 0) // ✅ Filtrar categorias sem vendas
           .sort((a, b) => b.revenue - a.revenue);
 
-        // ===== RECEITA RECORRENTE =====
+        // ===== RECEITA RECORRENTE (CLIENTES FIÉIS) - CORRIGIDO =====
+        // ✅ CORREÇÃO: Usar orders como fonte de verdade e implementar lógica correta de 6 meses
 
-        const loyal_customers_revenue = Object.entries(customerCounts)
-          .filter(([_, count]) => count > 1)
-          .reduce((sum, [customerId, _]) => {
-            const customerSales = allSales?.filter(sale => sale.event_data?.user_id === customerId) || [];
-            return sum + customerSales.reduce((customerSum, sale) => customerSum + (sale.event_data?.total || 0), 0);
-          }, 0);
+        const periodEndDate = new Date();
+        
+        // ✅ Buscar pedidos do período (para calcular receita total do período)
+        const { data: periodOrders, error: periodOrdersError } = await supabase
+          .from('orders')
+          .select('id, user_id, total_amount, created_at, order_date')
+          .eq('seller_id', sellerProfileId)
+          .in('status', ['PAYMENT_CONFIRMED', 'IN_PRODUCTION', 'READY_TO_SHIP', 'SHIPPED', 'DELIVERED', 'COMPLETED'])
+          .gte('created_at', startDate.toISOString())
+          .lte('created_at', periodEndDate.toISOString())
+          .order('created_at', { ascending: true });
 
-        const loyal_customers_percentage = aggregated.sales_revenue > 0 
-          ? (loyal_customers_revenue / aggregated.sales_revenue) * 100 
+        if (periodOrdersError) {
+          if (__DEV__) {
+            console.error('❌ Erro ao buscar pedidos do período:', periodOrdersError);
+          }
+        }
+
+        // ✅ Buscar TODOS os pedidos (para calcular primeira compra de cada cliente)
+        const { data: allOrders, error: allOrdersError } = await supabase
+          .from('orders')
+          .select('id, user_id, total_amount, created_at, order_date')
+          .eq('seller_id', sellerProfileId)
+          .in('status', ['PAYMENT_CONFIRMED', 'IN_PRODUCTION', 'READY_TO_SHIP', 'SHIPPED', 'DELIVERED', 'COMPLETED'])
+          .order('created_at', { ascending: true });
+
+        if (allOrdersError) {
+          if (__DEV__) {
+            console.error('❌ Erro ao buscar todos os pedidos:', allOrdersError);
+          }
+        }
+
+        // ✅ Calcular primeira compra de cada cliente (usando allOrders)
+        const firstPurchases: { [userId: string]: Date } = {};
+        allOrders?.forEach(order => {
+          const purchaseDate = new Date(order.order_date || order.created_at);
+          const userId = order.user_id;
+          
+          if (!firstPurchases[userId] || purchaseDate < firstPurchases[userId]) {
+            firstPurchases[userId] = purchaseDate;
+          }
+        });
+
+        // ✅ Agrupar pedidos do período por cliente
+        const customerPeriodOrders: { [userId: string]: Array<{ date: Date; amount: number }> } = {};
+        periodOrders?.forEach(order => {
+          const userId = order.user_id;
+          const purchaseDate = new Date(order.order_date || order.created_at);
+          const total = parseFloat(order.total_amount || '0');
+          
+          if (!customerPeriodOrders[userId]) {
+            customerPeriodOrders[userId] = [];
+          }
+          customerPeriodOrders[userId].push({
+            date: purchaseDate,
+            amount: total
+          });
+        });
+
+        // ✅ Calcular receita fiel do período
+        let loyal_customers_revenue = 0;
+        let total_revenue = 0;
+        const loyalCustomers = new Set<string>();
+
+        Object.entries(customerPeriodOrders).forEach(([userId, orders]) => {
+          const firstPurchaseDate = firstPurchases[userId];
+          
+          orders.forEach(order => {
+            total_revenue += order.amount;
+            
+            // ✅ Calcular diferença em dias (mais preciso que meses)
+            const daysDiff = (order.date.getTime() - firstPurchaseDate.getTime()) / (1000 * 60 * 60 * 24);
+            const monthsDiff = daysDiff / 30.44; // Média de dias por mês
+            
+            // ✅ Primeira compra NÃO conta como fiel (daysDiff <= 0 ou muito próximo de 0)
+            // ✅ Só conta se foi dentro de 6 meses da primeira compra E não é a primeira compra
+            if (daysDiff > 0.1 && monthsDiff <= 6) { // 0.1 dias = ~2.4 horas de margem
+              loyal_customers_revenue += order.amount;
+              loyalCustomers.add(userId);
+            }
+          });
+        });
+
+        // ✅ Calcular porcentagem sobre receita do período
+        // Usar total_revenue calculado aqui, não aggregated.sales_revenue (que vem de analytics_daily_metrics)
+        const loyal_customers_percentage = total_revenue > 0 
+          ? (loyal_customers_revenue / total_revenue) * 100 
           : 0;
+
+        if (__DEV__) {
+          console.log('📊 Clientes Fiéis - Dados:', {
+            totalCustomers: Object.keys(customerPeriodOrders).length,
+            loyalCustomers: loyalCustomers.size,
+            loyalRevenue: loyal_customers_revenue,
+            loyalPercentage: loyal_customers_percentage,
+            totalRevenue: total_revenue,
+            periodOrders: periodOrders?.length || 0,
+            allOrders: allOrders?.length || 0
+          });
+        }
 
         // ===== COMPARATIVO DE PERÍODOS =====
 

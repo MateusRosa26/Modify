@@ -339,9 +339,9 @@ export default function Analytics30d() {
               </View>
               <View className="w-[48%]">
                 <MetricCard
-                  title="Pedidos"
-                  value={formatNumber(analyticsDataWithFallback.order_reviews || 0)}
-                  subtitle="Total de pedidos"
+                  title="Vendas"
+                  value={formatNumber(analyticsDataWithFallback.sales_count || 0)}
+                  subtitle="Total de vendas"
                   icon="bag-outline"
                   trend="up"
                   trendValue="+8.3%"

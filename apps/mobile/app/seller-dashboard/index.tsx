@@ -404,7 +404,7 @@ export default function SellerDashboard() {
             <StatCard
               title="Vendas"
               value={analytics ? analytics.sales_count.toString() : "0"}
-              subtitle="Pedidos realizados"
+              subtitle="Vendas realizadas"
               icon="bag-outline"
               onPress={() => handleQuickAction("view-orders")}
             />

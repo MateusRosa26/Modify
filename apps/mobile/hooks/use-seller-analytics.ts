@@ -59,8 +59,22 @@ export const useSellerAnalytics = (period: '7d' | '30d' | '60d' = '30d') => {
         throw new Error("Usuário não autenticado");
       }
 
-      // Usar user.id diretamente
-      const sellerId = user.id;
+      // ✅ CORREÇÃO: Buscar seller_profile.id (não user.id diretamente)
+      // orders.seller_id usa seller_profiles.id, não user.id
+      const { data: sellerProfile, error: profileError } = await supabase
+        .from('seller_profiles')
+        .select('id')
+        .eq('user_id', user.id)
+        .single();
+
+      if (profileError || !sellerProfile) {
+        if (__DEV__) {
+          console.error('❌ Erro ao buscar perfil do vendedor (FREE):', profileError);
+        }
+        throw new Error("Perfil do vendedor não encontrado");
+      }
+
+      const sellerProfileId = sellerProfile.id; // Para orders e products
 
       try {
         // Determinar período
@@ -75,13 +89,14 @@ export const useSellerAnalytics = (period: '7d' | '30d' | '60d' = '30d') => {
         if (__DEV__) {
           console.log("📊 Período selecionado:", period, "dias:", days);
           console.log("📊 Data de início:", startDate.toISOString().split('T')[0]);
-          console.log("📊 Seller ID:", user.id);
+          console.log("📊 User ID:", user.id);
+          console.log("📊 Seller Profile ID:", sellerProfileId);
         }
         
         const { data: allMetrics, error: metricsError } = await supabase
           .from('analytics_daily_metrics')
           .select('*')
-          .eq('seller_id', sellerId)
+          .eq('seller_id', user.id) // analytics_daily_metrics usa user.id
           .gte('date', ratingStartDate.toISOString().split('T')[0])
           .order('date', { ascending: false });
 
@@ -119,7 +134,7 @@ export const useSellerAnalytics = (period: '7d' | '30d' | '60d' = '30d') => {
           product_views: acc.product_views + (day.product_views || 0),
           store_views: acc.store_views + (day.store_views || 0),
           sales_count: acc.sales_count + (day.sales_count || 0),
-          sales_revenue: acc.sales_revenue + (day.sales_revenue || 0),
+          sales_revenue: acc.sales_revenue + parseFloat(day.sales_revenue || '0'),
           order_reviews: acc.order_reviews + (day.order_reviews || 0), // ✅ ADICIONADO: order_reviews
           pending_balance: day.pending_balance || acc.pending_balance  // Último valor
         }), {
@@ -138,23 +153,81 @@ export const useSellerAnalytics = (period: '7d' | '30d' | '60d' = '30d') => {
           pending_balance: 0
         };
 
+        // ✅ CORREÇÃO CRÍTICA: Usar dados reais de orders + order_items em vez de analytics_daily_metrics
+        // analytics_daily_metrics pode ter dados incorretos/duplicados
+        // Buscar pedidos do período primeiro
+        const { data: periodOrdersForSales, error: periodOrdersForSalesError } = await supabase
+          .from('orders')
+          .select('id')
+          .eq('seller_id', sellerProfileId) // ✅ CORRIGIDO: usar sellerProfileId, não user.id
+          .in('status', ['PAYMENT_CONFIRMED', 'IN_PRODUCTION', 'READY_TO_SHIP', 'SHIPPED', 'DELIVERED', 'COMPLETED'])
+          .gte('created_at', startDate.toISOString());
+
+        if (periodOrdersForSalesError) {
+          if (__DEV__) {
+            console.error('❌ Erro ao buscar pedidos do período para vendas (FREE):', periodOrdersForSalesError);
+          }
+        }
+
+        // Buscar itens dos pedidos do período
+        const orderIds = periodOrdersForSales?.map(o => o.id) || [];
+        
+        // ✅ SEMPRE buscar dados reais, mesmo se não houver pedidos (para garantir que seja 0, não dados incorretos)
+        let realSalesCount = 0;
+        let realSalesRevenue = 0;
+
+        if (orderIds.length > 0) {
+          const { data: realSalesData, error: realSalesError } = await supabase
+            .from('order_items')
+            .select('id, total_price, quantity')
+            .in('order_id', orderIds);
+
+          if (realSalesError) {
+            if (__DEV__) {
+              console.error('❌ Erro ao buscar itens dos pedidos (FREE):', realSalesError);
+            }
+          } else {
+            // ✅ Calcular dados reais
+            realSalesCount = realSalesData?.length || 0;
+            realSalesRevenue = realSalesData?.reduce((sum, item) => {
+              return sum + parseFloat(item.total_price || '0');
+            }, 0) || 0;
+          }
+        }
+
+        // ✅ SEMPRE sobrescrever com dados reais (mesmo que seja 0)
+        aggregated.sales_count = realSalesCount;
+        aggregated.sales_revenue = realSalesRevenue;
+
         if (__DEV__) {
+          const oldSalesCount = dailyMetrics?.reduce((sum, day) => sum + (day.sales_count || 0), 0) || 0;
+          const oldSalesRevenue = dailyMetrics?.reduce((sum, day) => sum + parseFloat(day.sales_revenue || '0'), 0) || 0;
+          
           console.log("📊 Analytics FREE - Dados filtrados para período:", dailyMetrics);
-          console.log("📊 Analytics FREE - Dados agregados:", aggregated);
-          console.log("📊 Analytics FREE - Sales Count:", aggregated.sales_count);
-          console.log("📊 Analytics FREE - Sales Revenue:", aggregated.sales_revenue);
+          console.log("📊 Analytics FREE - Dados agregados (ANTES da correção):", {
+            sales_count: oldSalesCount,
+            sales_revenue: oldSalesRevenue
+          });
+          console.log("✅ Analytics FREE - Vendas reais calculadas:", {
+            sales_count: aggregated.sales_count,
+            sales_revenue: aggregated.sales_revenue,
+            items: realSalesCount,
+            orders: orderIds.length
+          });
+          console.log('⚠️ Analytics FREE - Dados antigos (analytics_daily_metrics) - IGNORADOS:', {
+            sales_count_old: oldSalesCount,
+            sales_revenue_old: oldSalesRevenue,
+            diferenca_vendas: oldSalesCount - realSalesCount,
+            diferenca_receita: oldSalesRevenue - realSalesRevenue
+          });
           
           // Debug detalhado para identificar discrepâncias
           console.log("🔍 DEBUG FREE - Período selecionado:", period, "dias:", days);
           console.log("🔍 DEBUG FREE - Data de início:", startDate.toISOString().split('T')[0]);
-          console.log("🔍 DEBUG FREE - Seller ID:", sellerId);
+          console.log("🔍 DEBUG FREE - User ID:", user.id);
+          console.log("🔍 DEBUG FREE - Seller Profile ID:", sellerProfileId);
           console.log("🔍 DEBUG FREE - Total de registros encontrados:", allMetrics?.length || 0);
           console.log("🔍 DEBUG FREE - Registros do período:", dailyMetrics.length);
-          
-          // Mostrar cada registro individualmente
-          dailyMetrics.forEach((day, index) => {
-            console.log(`🔍 DEBUG FREE - Dia ${index + 1}: ${day.date} - Sales: ${day.sales_count}, Revenue: ${day.sales_revenue}`);
-          });
         }
 
         // Calcular métricas derivadas
