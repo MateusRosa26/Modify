@@ -8,6 +8,8 @@ import {
   ActivityIndicator,
   TextInput,
   Image,
+  Modal,
+  FlatList,
 } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSellerProducts } from '../../../../hooks/products';
@@ -49,6 +51,23 @@ export default function EditProductScreen() {
     track_inventory: true,
     size_table_id: '',
     size_table_name: '',
+  });
+
+  // Estado para gerenciar inventário (tamanho + cor + estoque)
+  const [inventory, setInventory] = useState<Array<{
+    id?: string;
+    size: string;
+    color: string;
+    quantity: number;
+    available_quantity: number;
+    is_active: boolean;
+  }>>([]);
+
+  // Estado para modal de adicionar variante
+  const [showAddVariantModal, setShowAddVariantModal] = useState(false);
+  const [newVariant, setNewVariant] = useState({
+    size: 'P',
+    color: 'Preto',
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -100,6 +119,22 @@ export default function EditProductScreen() {
         size_table_id: product.size_table?.id || product.size_chart_id || '',
         size_table_name: product.size_table?.name || '',
       });
+
+      // Carregar inventário existente
+      if (product.inventory && product.inventory.length > 0) {
+        const inventoryData = product.inventory.map(inv => ({
+          id: inv.id,
+          size: inv.size_name || 'ÚNICO',
+          color: inv.color_name || 'Padrão',
+          quantity: inv.quantity || 0,
+          available_quantity: inv.available_quantity || inv.quantity || 0,
+          is_active: inv.is_active ?? true,
+        }));
+        setInventory(inventoryData);
+      } else {
+        // Se não tem inventário, inicializar vazio
+        setInventory([]);
+      }
       
       initializedProductId.current = product.id;
     }
@@ -134,6 +169,20 @@ export default function EditProductScreen() {
       return;
     }
 
+    // Validar inventário
+    if (inventory.length > 0) {
+      const invalidInventory = inventory.find(item => 
+        item.quantity < 0 || 
+        item.available_quantity < 0 || 
+        item.available_quantity > item.quantity
+      );
+      
+      if (invalidInventory) {
+        Alert.alert('Erro', 'Verifique as quantidades do inventário. A quantidade disponível não pode ser maior que a total.');
+        return;
+      }
+    }
+
     try {
       setIsSubmitting(true);
       
@@ -158,21 +207,56 @@ export default function EditProductScreen() {
         updateData.sale_price = null;
       }
 
-      // Adicionar stock_quantity se fornecido
-      if (formData.stock_quantity) {
-        updateData.stock_quantity = parseInt(formData.stock_quantity) || 0;
-      }
+      // Calcular stock_quantity total do inventário
+      const totalStock = inventory.reduce((sum, item) => sum + item.quantity, 0);
+      updateData.stock_quantity = totalStock;
+      updateData.total_stock = totalStock;
+      updateData.is_in_stock = inventory.some(item => item.available_quantity > 0 && item.is_active);
 
+      // Atualizar produto
       updateProduct({
         id,
         data: updateData,
       });
+
+      // Atualizar inventário
+      if (inventory.length > 0) {
+        const { supabase } = await import('../../../../lib/supabase');
+        
+        // Deletar inventário antigo
+        await supabase
+          .from('product_inventory')
+          .delete()
+          .eq('product_id', id);
+
+        // Inserir novo inventário
+        const inventoryData = inventory.map(item => ({
+          product_id: id,
+          size_name: item.size,
+          color_name: item.color,
+          quantity: item.quantity,
+          available_quantity: item.available_quantity,
+          reserved_quantity: 0,
+          is_active: item.is_active,
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        }));
+
+        const { error: inventoryError } = await supabase
+          .from('product_inventory')
+          .insert(inventoryData);
+
+        if (inventoryError) {
+          console.error('Erro ao atualizar inventário:', inventoryError);
+          throw new Error('Erro ao atualizar inventário');
+        }
+      }
       
       // Aguardar um pouco para a mutation processar
       setTimeout(() => {
         Alert.alert(
           'Sucesso!',
-          'Produto atualizado com sucesso!',
+          'Produto e inventário atualizados com sucesso!',
           [
             {
               text: 'Ver Produto',
@@ -481,101 +565,229 @@ export default function EditProductScreen() {
           </View>
         </View>
 
-        {/* Tamanhos e Cores */}
+        {/* Gerenciamento de Inventário (Tamanho + Cor + Estoque) */}
         <View className="mb-6">
-          <Text className="text-xl font-bold text-text-primary mb-4">
-            Tamanhos e Cores
-          </Text>
-          <View className="bg-cardBg-primary rounded-lg p-4 border border-neutral-200">
-            {/* Tamanhos */}
-            <View className="mb-4">
-              <Text className="text-sm font-medium text-text-secondary mb-2">
-                Tamanhos Disponíveis
-              </Text>
-              <View className="flex-row flex-wrap gap-2 mb-3">
-                {formData.sizes.map((size, index) => (
-                  <View
-                    key={index}
-                    className="flex-row items-center bg-brand-100 border border-brand-500 px-3 py-1.5 rounded-full"
-                  >
-                    <Text className="text-brand-700 font-medium mr-2">{size}</Text>
-                    <TouchableOpacity
-                      onPress={() => {
-                        setFormData(prev => ({
-                          ...prev,
-                          sizes: prev.sizes.filter((_, i) => i !== index),
-                        }));
-                      }}
-                    >
-                      <Ionicons name="close-circle" size={18} color="#059669" />
-                    </TouchableOpacity>
-                  </View>
-                ))}
-              </View>
-              
-              {/* Adicionar tamanho */}
-              <View className="flex-row gap-2">
-                {['PP', 'P', 'M', 'G', 'GG', 'XG', 'ÚNICO'].map((size) => (
-                  <TouchableOpacity
-                    key={size}
-                    onPress={() => {
-                      if (!formData.sizes.includes(size)) {
-                        setFormData(prev => ({
-                          ...prev,
-                          sizes: [...prev.sizes, size],
-                        }));
-                      }
-                    }}
-                    className={`px-3 py-2 rounded-lg border ${
-                      formData.sizes.includes(size)
-                        ? 'bg-neutral-100 border-neutral-300 opacity-50'
-                        : 'bg-white border-neutral-300'
-                    }`}
-                    disabled={formData.sizes.includes(size)}
-                  >
-                    <Text className={`text-sm font-medium ${
-                      formData.sizes.includes(size) ? 'text-neutral-500' : 'text-text-primary'
-                    }`}>
-                      {size}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
-              <Text className="text-xs text-text-muted mt-2">
-                Toque nos tamanhos para adicionar. Toque no X para remover.
-              </Text>
-            </View>
-
-            {/* Cores */}
-            <View>
-              <Text className="text-sm font-medium text-text-secondary mb-2">
-                Cores Disponíveis
-              </Text>
-              <View className="flex-row flex-wrap gap-2">
-                {formData.colors.map((color, index) => (
-                  <View
-                    key={index}
-                    className="flex-row items-center bg-brand-100 border border-brand-500 px-3 py-1.5 rounded-full"
-                  >
-                    <Text className="text-brand-700 font-medium mr-2">{color}</Text>
-                    <TouchableOpacity
-                      onPress={() => {
-                        setFormData(prev => ({
-                          ...prev,
-                          colors: prev.colors.filter((_, i) => i !== index),
-                        }));
-                      }}
-                    >
-                      <Ionicons name="close-circle" size={18} color="#059669" />
-                    </TouchableOpacity>
-                  </View>
-                ))}
-              </View>
-              <Text className="text-xs text-text-muted mt-2">
-                As cores são gerenciadas no inventário do produto
-              </Text>
-            </View>
+          <View className="flex-row items-center justify-between mb-4">
+            <Text className="text-xl font-bold text-text-primary">
+              Inventário (Estoque por Variante)
+            </Text>
+            <TouchableOpacity
+              onPress={() => {
+                setNewVariant({ size: 'P', color: 'Preto' });
+                setShowAddVariantModal(true);
+              }}
+              className="flex-row items-center bg-brand-500 px-3 py-2 rounded-lg"
+            >
+              <Ionicons name="add" size={20} color="white" />
+              <Text className="text-white font-medium ml-1">Adicionar Variante</Text>
+            </TouchableOpacity>
           </View>
+
+          <View className="bg-cardBg-primary rounded-lg p-4 border border-neutral-200">
+            {inventory.length === 0 ? (
+              <View className="py-8 items-center">
+                <Ionicons name="cube-outline" size={48} color="#9CA3AF" />
+                <Text className="text-text-secondary mt-2 text-center">
+                  Nenhuma variante de estoque cadastrada
+                </Text>
+                <Text className="text-text-muted text-xs mt-1 text-center">
+                  Adicione tamanhos e cores acima, depois clique em "Adicionar Variante"
+                </Text>
+              </View>
+            ) : (
+              inventory.map((item, index) => (
+                <View
+                  key={index}
+                  className="mb-4 p-3 bg-white border border-neutral-200 rounded-lg"
+                >
+                  <View className="flex-row items-center justify-between mb-3">
+                    <Text className="font-semibold text-text-primary">
+                      Variante #{index + 1}
+                    </Text>
+                    <TouchableOpacity
+                      onPress={() => {
+                        Alert.alert(
+                          'Remover Variante',
+                          'Tem certeza que deseja remover esta variante?',
+                          [
+                            { text: 'Cancelar', style: 'cancel' },
+                            {
+                              text: 'Remover',
+                              style: 'destructive',
+                              onPress: () => {
+                                setInventory(prev => prev.filter((_, i) => i !== index));
+                              },
+                            },
+                          ]
+                        );
+                      }}
+                      className="p-1"
+                    >
+                      <Ionicons name="trash-outline" size={20} color="#EF4444" />
+                    </TouchableOpacity>
+                  </View>
+
+                  {/* Tamanho e Cor */}
+                  <View className="flex-row gap-3 mb-3">
+                    <View className="flex-1">
+                      <Text className="text-xs font-medium text-text-secondary mb-1">
+                        Tamanho
+                      </Text>
+                      <View className="border border-neutral-300 rounded-lg">
+                        <TouchableOpacity
+                          onPress={() => {
+                            Alert.alert(
+                              'Selecionar Tamanho',
+                              'Escolha um tamanho',
+                              formData.sizes.map(size => ({
+                                text: size,
+                                onPress: () => {
+                                  const newInventory = [...inventory];
+                                  newInventory[index].size = size;
+                                  setInventory(newInventory);
+                                },
+                              })).concat([{ text: 'Cancelar', style: 'cancel' }])
+                            );
+                          }}
+                          className="px-3 py-2"
+                        >
+                          <Text className="text-text-primary">{item.size}</Text>
+                        </TouchableOpacity>
+                      </View>
+                    </View>
+
+                    <View className="flex-1">
+                      <Text className="text-xs font-medium text-text-secondary mb-1">
+                        Cor
+                      </Text>
+                      <View className="border border-neutral-300 rounded-lg">
+                        <TouchableOpacity
+                          onPress={() => {
+                            Alert.alert(
+                              'Selecionar Cor',
+                              'Escolha uma cor',
+                              formData.colors.map(color => ({
+                                text: color,
+                                onPress: () => {
+                                  const newInventory = [...inventory];
+                                  newInventory[index].color = color;
+                                  setInventory(newInventory);
+                                },
+                              })).concat([{ text: 'Cancelar', style: 'cancel' }])
+                            );
+                          }}
+                          className="px-3 py-2"
+                        >
+                          <Text className="text-text-primary">{item.color}</Text>
+                        </TouchableOpacity>
+                      </View>
+                    </View>
+                  </View>
+
+                  {/* Quantidade */}
+                  <View className="flex-row gap-3 mb-3">
+                    <View className="flex-1">
+                      <Text className="text-xs font-medium text-text-secondary mb-1">
+                        Quantidade Total
+                      </Text>
+                      <TextInput
+                        className="bg-white border border-neutral-300 rounded-lg px-3 py-2 text-text-primary"
+                        value={item.quantity.toString()}
+                        onChangeText={(text) => {
+                          const newInventory = [...inventory];
+                          const qty = parseInt(text.replace(/[^0-9]/g, '')) || 0;
+                          newInventory[index].quantity = qty;
+                          // Ajustar available_quantity se necessário
+                          if (newInventory[index].available_quantity > qty) {
+                            newInventory[index].available_quantity = qty;
+                          }
+                          setInventory(newInventory);
+                        }}
+                        keyboardType="number-pad"
+                        placeholder="0"
+                      />
+                    </View>
+
+                    <View className="flex-1">
+                      <Text className="text-xs font-medium text-text-secondary mb-1">
+                        Disponível
+                      </Text>
+                      <TextInput
+                        className="bg-white border border-neutral-300 rounded-lg px-3 py-2 text-text-primary"
+                        value={item.available_quantity.toString()}
+                        onChangeText={(text) => {
+                          const newInventory = [...inventory];
+                          const qty = parseInt(text.replace(/[^0-9]/g, '')) || 0;
+                          // Não permitir disponível maior que total
+                          if (qty <= newInventory[index].quantity) {
+                            newInventory[index].available_quantity = qty;
+                            setInventory(newInventory);
+                          }
+                        }}
+                        keyboardType="number-pad"
+                        placeholder="0"
+                      />
+                    </View>
+                  </View>
+
+                  {/* Status */}
+                  <View className="flex-row items-center justify-between">
+                    <Text className="text-xs font-medium text-text-secondary">
+                      Variante Ativa
+                    </Text>
+                    <TouchableOpacity
+                      onPress={() => {
+                        const newInventory = [...inventory];
+                        newInventory[index].is_active = !newInventory[index].is_active;
+                        setInventory(newInventory);
+                      }}
+                      className={`px-3 py-1 rounded-full ${
+                        item.is_active ? 'bg-success-100' : 'bg-neutral-100'
+                      }`}
+                    >
+                      <Text className={`text-xs font-medium ${
+                        item.is_active ? 'text-success-700' : 'text-neutral-600'
+                      }`}>
+                        {item.is_active ? 'Ativa' : 'Inativa'}
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              ))
+            )}
+          </View>
+
+          {/* Resumo do Estoque Total */}
+          {inventory.length > 0 && (
+            <View className="mt-4 p-4 bg-brand-50 border border-brand-200 rounded-lg">
+              <View className="flex-row items-center justify-between">
+                <View>
+                  <Text className="text-sm font-medium text-text-secondary">
+                    Estoque Total
+                  </Text>
+                  <Text className="text-2xl font-bold text-brand-700">
+                    {inventory.reduce((sum, item) => sum + item.quantity, 0)}
+                  </Text>
+                </View>
+                <View>
+                  <Text className="text-sm font-medium text-text-secondary text-right">
+                    Disponível
+                  </Text>
+                  <Text className="text-2xl font-bold text-success-600 text-right">
+                    {inventory.reduce((sum, item) => sum + item.available_quantity, 0)}
+                  </Text>
+                </View>
+                <View>
+                  <Text className="text-sm font-medium text-text-secondary text-right">
+                    Variantes
+                  </Text>
+                  <Text className="text-2xl font-bold text-text-primary text-right">
+                    {inventory.filter(item => item.is_active).length}
+                  </Text>
+                </View>
+              </View>
+            </View>
+          )}
         </View>
 
         {/* Informações Adicionais */}
@@ -613,19 +825,6 @@ export default function EditProductScreen() {
               />
             </View>
 
-            {/* Estoque */}
-            <View>
-              <Text className="text-sm font-medium text-text-secondary mb-2">
-                Estoque Total
-              </Text>
-              <TextInput
-                className="bg-white border border-neutral-300 rounded-lg px-4 py-3 text-text-primary"
-                value={formData.stock_quantity}
-                onChangeText={(text) => setFormData(prev => ({ ...prev, stock_quantity: text.replace(/[^0-9]/g, '') }))}
-                placeholder="0"
-                keyboardType="number-pad"
-              />
-            </View>
           </View>
         </View>
 
@@ -663,6 +862,156 @@ export default function EditProductScreen() {
           </View>
         </View>
       )}
+
+      {/* Modal para Adicionar Variante */}
+      <Modal
+        visible={showAddVariantModal}
+        animationType="slide"
+        transparent={true}
+        onRequestClose={() => setShowAddVariantModal(false)}
+      >
+        <View className="flex-1 justify-end bg-black bg-opacity-50">
+          <View className="bg-cardBg-primary rounded-t-3xl p-6 max-h-[80%]">
+            {/* Header */}
+            <View className="flex-row items-center justify-between mb-6">
+              <Text className="text-xl font-bold text-text-primary">
+                Nova Variante
+              </Text>
+              <TouchableOpacity
+                onPress={() => setShowAddVariantModal(false)}
+                className="p-2"
+              >
+                <Ionicons name="close" size={24} color="#6B7280" />
+              </TouchableOpacity>
+            </View>
+
+            <ScrollView showsVerticalScrollIndicator={false}>
+              {/* Seleção de Tamanho */}
+              <View className="mb-6">
+                <Text className="text-sm font-medium text-text-secondary mb-3">
+                  Selecione o Tamanho *
+                </Text>
+                <View className="flex-row flex-wrap gap-2">
+                  {['PP', 'P', 'M', 'G', 'GG', 'XG', 'ÚNICO'].map((size) => (
+                    <TouchableOpacity
+                      key={size}
+                      onPress={() => setNewVariant(prev => ({ ...prev, size }))}
+                      className={`px-4 py-3 rounded-lg border-2 ${
+                        newVariant.size === size
+                          ? 'bg-brand-100 border-brand-500'
+                          : 'bg-white border-neutral-300'
+                      }`}
+                    >
+                      <Text className={`font-medium ${
+                        newVariant.size === size ? 'text-brand-700' : 'text-text-primary'
+                      }`}>
+                        {size}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </View>
+
+              {/* Seleção de Cor */}
+              <View className="mb-6">
+                <Text className="text-sm font-medium text-text-secondary mb-3">
+                  Selecione a Cor *
+                </Text>
+                <ScrollView 
+                  horizontal 
+                  showsHorizontalScrollIndicator={false}
+                  className="flex-row gap-2"
+                >
+                  {[
+                    'Preto', 'Branco', 'Cinza', 'Azul', 'Vermelho', 
+                    'Verde', 'Amarelo', 'Rosa', 'Roxo', 'Laranja',
+                    'Marrom', 'Bege', 'Nude', 'Off-White', 'Azul Marinho',
+                    'Verde Militar', 'Vinho', 'Caramelo', 'Coral', 'Turquesa'
+                  ].map((color) => (
+                    <TouchableOpacity
+                      key={color}
+                      onPress={() => setNewVariant(prev => ({ ...prev, color }))}
+                      className={`px-4 py-3 rounded-lg border-2 ${
+                        newVariant.color === color
+                          ? 'bg-brand-100 border-brand-500'
+                          : 'bg-white border-neutral-300'
+                      }`}
+                    >
+                      <Text className={`font-medium whitespace-nowrap ${
+                        newVariant.color === color ? 'text-brand-700' : 'text-text-primary'
+                      }`}>
+                        {color}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </ScrollView>
+              </View>
+
+              {/* Preview */}
+              <View className="mb-6 p-4 bg-neutral-50 rounded-lg border border-neutral-200">
+                <Text className="text-xs font-medium text-text-secondary mb-2">
+                  Preview da Variante
+                </Text>
+                <View className="flex-row items-center gap-2">
+                  <View className="bg-brand-100 px-3 py-1.5 rounded-full">
+                    <Text className="text-brand-700 font-medium">
+                      {newVariant.size}
+                    </Text>
+                  </View>
+                  <Text className="text-text-muted">+</Text>
+                  <View className="bg-brand-100 px-3 py-1.5 rounded-full">
+                    <Text className="text-brand-700 font-medium">
+                      {newVariant.color}
+                    </Text>
+                  </View>
+                </View>
+              </View>
+
+              {/* Botões */}
+              <View className="flex-row gap-3">
+                <TouchableOpacity
+                  onPress={() => setShowAddVariantModal(false)}
+                  className="flex-1 bg-neutral-100 py-3 rounded-lg items-center"
+                >
+                  <Text className="text-text-primary font-semibold">Cancelar</Text>
+                </TouchableOpacity>
+                
+                <TouchableOpacity
+                  onPress={() => {
+                    // Verificar se já existe essa combinação
+                    const exists = inventory.some(
+                      item => item.size === newVariant.size && item.color === newVariant.color
+                    );
+                    
+                    if (exists) {
+                      Alert.alert(
+                        'Variante Duplicada',
+                        'Já existe uma variante com este tamanho e cor. Edite a variante existente.'
+                      );
+                      return;
+                    }
+
+                    // Adicionar nova variante
+                    setInventory(prev => [...prev, {
+                      size: newVariant.size,
+                      color: newVariant.color,
+                      quantity: 0,
+                      available_quantity: 0,
+                      is_active: true,
+                    }]);
+                    
+                    setShowAddVariantModal(false);
+                    Alert.alert('Sucesso', 'Variante adicionada! Configure o estoque abaixo.');
+                  }}
+                  className="flex-1 bg-brand-500 py-3 rounded-lg items-center"
+                >
+                  <Text className="text-white font-semibold">Adicionar</Text>
+                </TouchableOpacity>
+              </View>
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
     </SafeLayout>
   );
 }
