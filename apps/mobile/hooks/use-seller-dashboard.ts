@@ -194,20 +194,11 @@ export const useSellerDashboard = () => {
         const userIds = [...new Set((orders || []).map((o: any) => o.user_id).filter(Boolean))];
         const customerDataMap: Record<string, { first_name?: string; last_name?: string; email?: string }> = {};
         
-        console.log("📊 [DASHBOARD] User IDs encontrados:", userIds);
-        console.log("📊 [DASHBOARD] Total de pedidos:", orders?.length);
-        
         if (userIds.length > 0) {
           const { data: usersData, error: usersError } = await supabase
             .from("users")
             .select("id, first_name, last_name, email")
             .in("id", userIds);
-          
-          console.log("📊 [DASHBOARD] Resultado busca usuários:", {
-            count: usersData?.length || 0,
-            error: usersError,
-            data: usersData
-          });
           
           if (usersError) {
             console.error("Erro ao buscar dados dos usuários:", usersError);
@@ -219,12 +210,11 @@ export const useSellerDashboard = () => {
                 email: user.email || null
               };
             });
-            console.log("📊 [DASHBOARD] customerDataMap criado:", customerDataMap);
           }
         }
 
         return (
-          orders?.map((order: any, index: number) => {
+          orders?.map((order: any) => {
             // Agrupar itens por produto e incluir tamanho/cor
             const items = (order.order_items || []).map((item: any) => ({
               quantity: item.quantity || 1,
@@ -235,25 +225,14 @@ export const useSellerDashboard = () => {
 
             // Buscar dados do cliente a partir do user_id
             const customerData = customerDataMap[order.user_id];
-            
-            const customerName = getUserDisplayName(
-              customerData?.first_name,
-              customerData?.last_name,
-              customerData?.email
-            );
-            
-            if (index === 0) {
-              console.log("📊 [DASHBOARD] Primeiro pedido:", {
-                order_id: order.id,
-                user_id: order.user_id,
-                customerData,
-                customerName
-              });
-            }
 
             return {
               id: order.id,
-              customer_name: customerName,
+              customer_name: getUserDisplayName(
+                customerData?.first_name,
+                customerData?.last_name,
+                customerData?.email
+              ),
               product_name: items[0]?.product_name || "Produto",
               value: order.total_amount || 0,
               status: order.status,

@@ -402,9 +402,14 @@ export default function EditProductScreen() {
                   Categoria *
                 </Text>
                 <CategorySelector
-                  selectedCategory={formData.mainCategory}
-                  onSelectCategory={(categoryId) => {
-                    setFormData(prev => ({ ...prev, mainCategory: categoryId }));
+                  selectedMainCategory={formData.mainCategory}
+                  selectedSubcategory={formData.subcategory}
+                  onSelectCategory={(mainCategoryId, subcategoryId) => {
+                    setFormData(prev => ({ 
+                      ...prev, 
+                      mainCategory: mainCategoryId,
+                      subcategory: subcategoryId || ''
+                    }));
                   }}
                 />
               </View>
@@ -473,6 +478,103 @@ export default function EditProductScreen() {
             {errors.images && (
               <Text className="text-error-500 text-xs mt-2">{errors.images}</Text>
             )}
+          </View>
+        </View>
+
+        {/* Tamanhos e Cores */}
+        <View className="mb-6">
+          <Text className="text-xl font-bold text-text-primary mb-4">
+            Tamanhos e Cores
+          </Text>
+          <View className="bg-cardBg-primary rounded-lg p-4 border border-neutral-200">
+            {/* Tamanhos */}
+            <View className="mb-4">
+              <Text className="text-sm font-medium text-text-secondary mb-2">
+                Tamanhos Disponíveis
+              </Text>
+              <View className="flex-row flex-wrap gap-2 mb-3">
+                {formData.sizes.map((size, index) => (
+                  <View
+                    key={index}
+                    className="flex-row items-center bg-brand-100 border border-brand-500 px-3 py-1.5 rounded-full"
+                  >
+                    <Text className="text-brand-700 font-medium mr-2">{size}</Text>
+                    <TouchableOpacity
+                      onPress={() => {
+                        setFormData(prev => ({
+                          ...prev,
+                          sizes: prev.sizes.filter((_, i) => i !== index),
+                        }));
+                      }}
+                    >
+                      <Ionicons name="close-circle" size={18} color="#059669" />
+                    </TouchableOpacity>
+                  </View>
+                ))}
+              </View>
+              
+              {/* Adicionar tamanho */}
+              <View className="flex-row gap-2">
+                {['PP', 'P', 'M', 'G', 'GG', 'XG', 'ÚNICO'].map((size) => (
+                  <TouchableOpacity
+                    key={size}
+                    onPress={() => {
+                      if (!formData.sizes.includes(size)) {
+                        setFormData(prev => ({
+                          ...prev,
+                          sizes: [...prev.sizes, size],
+                        }));
+                      }
+                    }}
+                    className={`px-3 py-2 rounded-lg border ${
+                      formData.sizes.includes(size)
+                        ? 'bg-neutral-100 border-neutral-300 opacity-50'
+                        : 'bg-white border-neutral-300'
+                    }`}
+                    disabled={formData.sizes.includes(size)}
+                  >
+                    <Text className={`text-sm font-medium ${
+                      formData.sizes.includes(size) ? 'text-neutral-500' : 'text-text-primary'
+                    }`}>
+                      {size}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+              <Text className="text-xs text-text-muted mt-2">
+                Toque nos tamanhos para adicionar. Toque no X para remover.
+              </Text>
+            </View>
+
+            {/* Cores */}
+            <View>
+              <Text className="text-sm font-medium text-text-secondary mb-2">
+                Cores Disponíveis
+              </Text>
+              <View className="flex-row flex-wrap gap-2">
+                {formData.colors.map((color, index) => (
+                  <View
+                    key={index}
+                    className="flex-row items-center bg-brand-100 border border-brand-500 px-3 py-1.5 rounded-full"
+                  >
+                    <Text className="text-brand-700 font-medium mr-2">{color}</Text>
+                    <TouchableOpacity
+                      onPress={() => {
+                        setFormData(prev => ({
+                          ...prev,
+                          colors: prev.colors.filter((_, i) => i !== index),
+                        }));
+                      }}
+                    >
+                      <Ionicons name="close-circle" size={18} color="#059669" />
+                    </TouchableOpacity>
+                  </View>
+                ))}
+              </View>
+              <Text className="text-xs text-text-muted mt-2">
+                As cores são gerenciadas no inventário do produto
+              </Text>
+            </View>
           </View>
         </View>
 
