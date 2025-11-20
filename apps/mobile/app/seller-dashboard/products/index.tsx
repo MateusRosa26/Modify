@@ -22,7 +22,7 @@ import { DiscountModal } from "../../../components/discounts/DiscountModal";
 
 type ProductStatus = "ACTIVE" | "DRAFT" | "ARCHIVED";
 
-const ProductItem = ({ product }: { product: SellerProduct }) => {
+const ProductItem = ({ product, onTogglePause }: { product: SellerProduct; onTogglePause: (productId: string, currentStatus: string) => void }) => {
   const [showOptionsModal, setShowOptionsModal] = useState(false);
   
   const getStatusColor = (status: string) => {
@@ -33,6 +33,10 @@ const ProductItem = ({ product }: { product: SellerProduct }) => {
         return "bg-neutral-100 text-neutral-700";
       case "archived":
         return "bg-error-100 text-error-800";
+      case "sold_out":
+        return "bg-warning-100 text-warning-800";
+      case "discontinued":
+        return "bg-neutral-200 text-neutral-600";
       default:
         return "bg-neutral-100 text-neutral-700";
     }
@@ -45,7 +49,11 @@ const ProductItem = ({ product }: { product: SellerProduct }) => {
       case "draft":
         return "Rascunho";
       case "archived":
-        return "Arquivado";
+        return "Pausado";
+      case "sold_out":
+        return "Esgotado";
+      case "discontinued":
+        return "Descontinuado";
       default:
         return status;
     }
@@ -67,14 +75,19 @@ const ProductItem = ({ product }: { product: SellerProduct }) => {
     setShowOptionsModal(false);
   };
 
-  const handleOptionPress = (action: 'view' | 'edit') => {
+  const handleOptionPress = (action: 'view' | 'edit' | 'pause') => {
     setShowOptionsModal(false);
     if (action === 'view') {
       handleViewDetails();
     } else if (action === 'edit') {
       handleEdit();
+    } else if (action === 'pause') {
+      onTogglePause(product.id, product.status);
     }
   };
+
+  const isPaused = product.status === 'ARCHIVED';
+  const canBePaused = product.status === 'ACTIVE' || product.status === 'ARCHIVED';
 
   // Obter primeira imagem do produto (priorizar imagem primária)
   const productImage = product.images && product.images.length > 0
@@ -335,6 +348,33 @@ const ProductItem = ({ product }: { product: SellerProduct }) => {
                 </View>
                 <Ionicons name="chevron-forward" size={20} color="#9CA3AF" />
               </TouchableOpacity>
+
+              {canBePaused && (
+                <TouchableOpacity
+                  className="flex-row items-center px-6 py-4 active:bg-neutral-50"
+                  onPress={() => handleOptionPress('pause')}
+                >
+                  <View className={`w-10 h-10 rounded-full items-center justify-center mr-3 ${isPaused ? 'bg-success-100' : 'bg-warning-100'}`}>
+                    <Ionicons 
+                      name={isPaused ? "play-outline" : "pause-outline"} 
+                      size={20} 
+                      color={isPaused ? "#10B981" : "#F59E0B"} 
+                    />
+                  </View>
+                  <View className="flex-1">
+                    <Text className="text-base font-medium text-text-primary">
+                      {isPaused ? "Reativar Produto" : "Pausar Produto"}
+                    </Text>
+                    <Text className="text-sm text-text-secondary">
+                      {isPaused 
+                        ? "Tornar o produto visível novamente" 
+                        : "Ocultar temporariamente da loja"
+                      }
+                    </Text>
+                  </View>
+                  <Ionicons name="chevron-forward" size={20} color="#9CA3AF" />
+                </TouchableOpacity>
+              )}
             </View>
 
             {/* Botão Cancelar */}
@@ -356,7 +396,7 @@ const ProductItem = ({ product }: { product: SellerProduct }) => {
 };
 
 export default function SellerProducts() {
-  const { products, isLoading, error, refetch } = useSellerProducts();
+  const { products, isLoading, error, refetch, updateProduct, isUpdating } = useSellerProducts();
   const [filter, setFilter] = useState<"all" | ProductStatus>("all");
   
   // Responsividade
@@ -413,6 +453,50 @@ export default function SellerProducts() {
     await refetch();
     setRefreshing(false);
   }, [refetch]);
+
+  const handleTogglePause = useCallback((productId: string, currentStatus: string) => {
+    const isPaused = currentStatus === 'ARCHIVED';
+    const newStatus = isPaused ? 'ACTIVE' : 'ARCHIVED';
+    const actionText = isPaused ? 'reativar' : 'pausar';
+    
+    Alert.alert(
+      isPaused ? "Reativar Produto" : "Pausar Produto",
+      isPaused 
+        ? "Tem certeza que deseja reativar este produto? Ele ficará visível na loja novamente."
+        : "Tem certeza que deseja pausar este produto? Ele ficará oculto temporariamente da loja.",
+      [
+        {
+          text: "Cancelar",
+          style: "cancel"
+        },
+        {
+          text: isPaused ? "Reativar" : "Pausar",
+          style: isPaused ? "default" : "destructive",
+          onPress: () => {
+            updateProduct(
+              { id: productId, data: { status: newStatus } },
+              {
+                onSuccess: () => {
+                  Alert.alert(
+                    "Sucesso",
+                    `Produto ${isPaused ? 'reativado' : 'pausado'} com sucesso!`
+                  );
+                  refetch();
+                },
+                onError: (error: any) => {
+                  Alert.alert(
+                    "Erro",
+                    `Não foi possível ${actionText} o produto. Tente novamente.`
+                  );
+                  console.error(`Erro ao ${actionText} produto:`, error);
+                }
+              }
+            );
+          }
+        }
+      ]
+    );
+  }, [updateProduct, refetch]);
 
   return (
     <SafeLayout className="flex-1 bg-background">
@@ -695,7 +779,7 @@ export default function SellerProducts() {
             paddingVertical: 16,
             paddingBottom: 32,
           }}
-          renderItem={({ item }) => <ProductItem product={item} />}
+          renderItem={({ item }) => <ProductItem product={item} onTogglePause={handleTogglePause} />}
           refreshControl={
             <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
           }
