@@ -48,6 +48,18 @@ export default function CheckoutScreen() {
   });
   const [isLoadingCEP, setIsLoadingCEP] = useState(false);
   
+  // Estados para cálculo de frete
+  const [shippingOptions, setShippingOptions] = useState<Array<{
+    id: string;
+    name: string;
+    price: number;
+    deliveryTime: string;
+    company: string;
+  }>>([]);
+  const [selectedShipping, setSelectedShipping] = useState<string | null>(null);
+  const [isCalculatingShipping, setIsCalculatingShipping] = useState(false);
+  const [shippingError, setShippingError] = useState<string | null>(null);
+  
   const [formData, setFormData] = useState({
     fullName: "",
     email: "",
@@ -212,8 +224,76 @@ export default function CheckoutScreen() {
     (sum, item) => sum + item.price * item.quantity,
     0
   );
-  const shipping = 15.90;
+  
+  // Calcular frete selecionado
+  const selectedShippingOption = shippingOptions.find(opt => opt.id === selectedShipping);
+  const shipping = selectedShippingOption ? selectedShippingOption.price : 0;
   const total = subtotal + shipping;
+  
+  // Função para calcular frete (placeholder - será integrado com Melhor Envio)
+  const calculateShipping = async () => {
+    const cep = formData.zipCode.replace(/\D/g, '');
+    
+    if (cep.length !== 8) {
+      Alert.alert("CEP inválido", "Por favor, informe um CEP válido para calcular o frete.");
+      return;
+    }
+    
+    if (!formData.address || !formData.city || !formData.state) {
+      Alert.alert("Endereço incompleto", "Por favor, complete o endereço de entrega antes de calcular o frete.");
+      return;
+    }
+    
+    setIsCalculatingShipping(true);
+    setShippingError(null);
+    
+    try {
+      // TODO: Integrar com Melhor Envio API
+      // Por enquanto, simular resposta com opções de frete
+      await new Promise(resolve => setTimeout(resolve, 1500));
+      
+      // Simulação de opções de frete (será substituído pela integração real)
+      const mockShippingOptions = [
+        {
+          id: 'pac',
+          name: 'PAC',
+          price: 12.50,
+          deliveryTime: '10 a 15 dias úteis',
+          company: 'Correios'
+        },
+        {
+          id: 'sedex',
+          name: 'SEDEX',
+          price: 25.90,
+          deliveryTime: '5 a 7 dias úteis',
+          company: 'Correios'
+        },
+        {
+          id: 'jadlog',
+          name: 'Jadlog',
+          price: 18.00,
+          deliveryTime: '7 a 10 dias úteis',
+          company: 'Jadlog'
+        }
+      ];
+      
+      setShippingOptions(mockShippingOptions);
+      
+      // Selecionar automaticamente a opção mais barata
+      if (mockShippingOptions.length > 0) {
+        const cheapest = mockShippingOptions.reduce((prev, current) => 
+          prev.price < current.price ? prev : current
+        );
+        setSelectedShipping(cheapest.id);
+      }
+    } catch (error) {
+      console.error('Erro ao calcular frete:', error);
+      setShippingError('Erro ao calcular frete. Tente novamente.');
+      Alert.alert("Erro", "Não foi possível calcular o frete. Tente novamente.");
+    } finally {
+      setIsCalculatingShipping(false);
+    }
+  };
 
   const handleInputChange = (field: string, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -258,6 +338,12 @@ export default function CheckoutScreen() {
       console.log('sellerId:', sellerId)
       console.log('items:', items)
 
+      // Validar se frete foi selecionado
+      if (!selectedShipping) {
+        Alert.alert("Frete não selecionado", "Por favor, calcule e selecione uma opção de frete antes de finalizar o pedido.");
+        return;
+      }
+      
       const result = await handleCheckout({
         cartItems: items.map(item => ({
           ...item,
@@ -266,7 +352,7 @@ export default function CheckoutScreen() {
         userId: user?.id || '',
         paymentData: {
           provider: 'mercado_pago',
-          amount: total,
+          amount: total, // Total já inclui o shipping selecionado
         }
       });
 
@@ -437,7 +523,11 @@ export default function CheckoutScreen() {
               </View>
               <View className="flex-row justify-between">
                 <Text className="text-text-secondary">Frete:</Text>
-                <Text className="text-text-primary">R$ {shipping.toFixed(2)}</Text>
+                <Text className="text-text-primary">
+                  {selectedShippingOption 
+                    ? `R$ ${shipping.toFixed(2)}` 
+                    : 'Não calculado'}
+                </Text>
               </View>
               <View className="flex-row justify-between pt-2 border-t border-neutral-200">
                 <Text className="text-xl font-bold text-text-primary">Total:</Text>
@@ -772,6 +862,115 @@ export default function CheckoutScreen() {
           )}
         </View>
 
+        {/* Shipping Calculation */}
+        <View className="mx-6 mt-6">
+          <Text className="text-xl font-bold text-text-primary mb-4">
+            Cálculo de Frete
+          </Text>
+          
+          {/* Botão para calcular frete */}
+          {shippingOptions.length === 0 && (
+            <View className="bg-background-surface p-4 rounded-xl border border-neutral-200">
+              <Text className="text-text-secondary text-sm mb-4">
+                Informe o CEP de entrega e clique em "Calcular Frete" para ver as opções disponíveis.
+              </Text>
+              
+              <TouchableOpacity
+                onPress={calculateShipping}
+                disabled={isCalculatingShipping || !formData.zipCode || formData.zipCode.replace(/\D/g, '').length !== 8}
+                className={`py-4 rounded-xl flex-row items-center justify-center ${
+                  isCalculatingShipping || !formData.zipCode || formData.zipCode.replace(/\D/g, '').length !== 8
+                    ? 'bg-neutral-300' 
+                    : 'bg-brand-400'
+                }`}
+              >
+                {isCalculatingShipping ? (
+                  <>
+                    <ActivityIndicator size="small" color="#FFFFFF" style={{ marginRight: 8 }} />
+                    <Text className="text-text-inverted font-semibold text-base">
+                      Calculando...
+                    </Text>
+                  </>
+                ) : (
+                  <>
+                    <Ionicons name="calculator-outline" size={20} color="#FFFFFF" style={{ marginRight: 8 }} />
+                    <Text className="text-text-inverted font-semibold text-base">
+                      Calcular Frete
+                    </Text>
+                  </>
+                )}
+              </TouchableOpacity>
+              
+              {shippingError && (
+                <View className="mt-3 bg-error-50 p-3 rounded-xl border border-error-200">
+                  <Text className="text-error-700 text-sm text-center">
+                    {shippingError}
+                  </Text>
+                </View>
+              )}
+            </View>
+          )}
+          
+          {/* Opções de frete */}
+          {shippingOptions.length > 0 && (
+            <View className="space-y-3">
+              <View className="flex-row items-center justify-between mb-2">
+                <Text className="text-text-primary font-semibold">
+                  Opções de Entrega
+                </Text>
+                <TouchableOpacity
+                  onPress={() => {
+                    setShippingOptions([]);
+                    setSelectedShipping(null);
+                  }}
+                  className="flex-row items-center"
+                >
+                  <Ionicons name="refresh-outline" size={18} color="#FFA368" />
+                  <Text className="text-brand-400 text-sm font-medium ml-1">
+                    Recalcular
+                  </Text>
+                </TouchableOpacity>
+              </View>
+              
+              {shippingOptions.map((option) => (
+                <TouchableOpacity
+                  key={option.id}
+                  onPress={() => setSelectedShipping(option.id)}
+                  className={`p-4 rounded-xl border-2 ${
+                    selectedShipping === option.id
+                      ? 'border-brand-400 bg-brand-50'
+                      : 'border-neutral-200 bg-background-surface'
+                  }`}
+                >
+                  <View className="flex-row items-start justify-between">
+                    <View className="flex-1">
+                      <View className="flex-row items-center mb-2">
+                        <Text className="text-text-primary font-semibold text-base mr-2">
+                          {option.name}
+                        </Text>
+                        {option.company && (
+                          <Text className="text-text-secondary text-xs">
+                            • {option.company}
+                          </Text>
+                        )}
+                      </View>
+                      <Text className="text-text-secondary text-sm mb-1">
+                        {option.deliveryTime}
+                      </Text>
+                      <Text className="text-brand-400 font-bold text-lg">
+                        R$ {option.price.toFixed(2)}
+                      </Text>
+                    </View>
+                    {selectedShipping === option.id && (
+                      <Ionicons name="checkmark-circle" size={24} color="#FFA368" />
+                    )}
+                  </View>
+                </TouchableOpacity>
+              ))}
+            </View>
+          )}
+        </View>
+
         {/* Payment Method */}
         {/* <View className="mx-6 mt-6">
           <Text className="text-xl font-bold text-text-primary mb-4">
@@ -877,11 +1076,19 @@ export default function CheckoutScreen() {
 
         {/* Finalize Button */}
         <View className="mx-6 mt-8 mb-8">
+          {!selectedShipping && shippingOptions.length === 0 && (
+            <View className="bg-warning-50 p-4 rounded-xl border border-warning-200 mb-4">
+              <Text className="text-warning-700 text-sm text-center">
+                ⚠️ Calcule o frete antes de finalizar o pedido
+              </Text>
+            </View>
+          )}
+          
           <TouchableOpacity
             onPress={handleFinish}
-            disabled={isProcessing}
+            disabled={isProcessing || !selectedShipping}
             className={`py-5 rounded-2xl shadow-lg ${
-              isProcessing 
+              isProcessing || !selectedShipping
                 ? 'bg-gray-400' 
                 : 'bg-brand-400'
             }`}
@@ -896,6 +1103,8 @@ export default function CheckoutScreen() {
             <Text className="text-cta-contrast text-center font-bold text-xl">
               {isProcessing 
                 ? 'Processando...' 
+                : !selectedShipping
+                ? 'Selecione uma opção de frete'
                 : `Finalizar Pedido - R$ ${total.toFixed(2)}`
               }
             </Text>
