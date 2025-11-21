@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   View,
   Text,
@@ -9,6 +9,7 @@ import {
   Image,
   ScrollView,
   ActivityIndicator,
+  Modal,
 } from "react-native";
 import { SafeLayout } from "../components/SafeLayout";
 import { useCart } from "../hooks/use-cart";
@@ -20,12 +21,33 @@ import { useAuthSupabase } from "../hooks/use-auth-supabase";
 import { useMPCheckout } from "@/hooks/mercado-pago/use-mp-checkout";
 import { useCheckout } from "@/hooks/checkout/use-checkout";
 import { openBrowserAsync } from "expo-web-browser";
+import { useAddresses, Address, CreateAddressData } from "../hooks/use-addresses-supabase";
+import { applyCEPMask, validateCEP } from "../utils/address-validation";
 
 export default function CheckoutScreen() {
   const { items } = useCart();
   const { createPreference } = useMPCheckout();
   const { handleCheckout, isProcessing } = useCheckout();
   const { user } = useAuthSupabase();
+  const { addresses, isLoading: isLoadingAddresses, createAddress: createAddressMutation, isCreating: isCreatingAddress, refetch: refetchAddresses } = useAddresses();
+  const router = useRouter();
+  
+  const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null);
+  const [useSavedAddress, setUseSavedAddress] = useState(true);
+  const [showNewAddressForm, setShowNewAddressForm] = useState(false);
+  const [newAddressData, setNewAddressData] = useState<Partial<CreateAddressData>>({
+    label: '',
+    street_address: '',
+    address_line_2: '',
+    city: '',
+    state: '',
+    postal_code: '',
+    country: 'Brasil',
+    address_type: 'SHIPPING',
+    is_default: false,
+  });
+  const [isLoadingCEP, setIsLoadingCEP] = useState(false);
+  
   const [formData, setFormData] = useState({
     fullName: "",
     email: "",
@@ -41,7 +63,150 @@ export default function CheckoutScreen() {
     cardCvv: "",
   });
   
-  const router = useRouter();
+  // Preencher automaticamente com endereço padrão ao carregar
+  useEffect(() => {
+    if (addresses && addresses.length > 0 && !selectedAddressId) {
+      const defaultAddress = addresses.find(addr => addr.is_default) || addresses[0];
+      if (defaultAddress) {
+        handleSelectAddress(defaultAddress);
+      }
+    }
+  }, [addresses]);
+  
+  // Buscar CEP via ViaCEP
+  const fetchCEP = async (cep: string) => {
+    const cleanedCEP = cep.replace(/\D/g, '');
+    if (cleanedCEP.length === 8) {
+      setIsLoadingCEP(true);
+      try {
+        const response = await fetch(`https://viacep.com.br/ws/${cleanedCEP}/json/`);
+        const data = await response.json();
+        
+        if (!data.erro) {
+          setNewAddressData(prev => ({
+            ...prev,
+            street_address: data.logradouro || prev.street_address || '',
+            city: data.localidade || prev.city || '',
+            state: data.uf || prev.state || '',
+            postal_code: applyCEPMask(cep),
+          }));
+        }
+      } catch (error) {
+        console.log('Erro ao buscar CEP:', error);
+      } finally {
+        setIsLoadingCEP(false);
+      }
+    }
+  };
+  
+  const handleSelectAddress = (address: Address) => {
+    setSelectedAddressId(address.id);
+    setUseSavedAddress(true);
+    setShowNewAddressForm(false);
+    
+    // Preencher formulário com dados do endereço selecionado
+    setFormData(prev => ({
+      ...prev,
+      address: address.street_address + (address.address_line_2 ? `, ${address.address_line_2}` : ''),
+      city: address.city,
+      state: address.state,
+      zipCode: address.postal_code,
+    }));
+  };
+  
+  const handleUseNewAddress = () => {
+    setUseSavedAddress(false);
+    setShowNewAddressForm(true);
+    setSelectedAddressId(null);
+    // Limpar campos de endereço
+    setFormData(prev => ({
+      ...prev,
+      address: '',
+      city: '',
+      state: '',
+      zipCode: '',
+    }));
+  };
+  
+  const handleSaveNewAddress = async () => {
+    if (!newAddressData.label || !newAddressData.street_address || !newAddressData.city || !newAddressData.state || !newAddressData.postal_code) {
+      Alert.alert("Campos obrigatórios", "Preencha todos os campos do endereço");
+      return;
+    }
+    
+    try {
+      const addressData: CreateAddressData = {
+        label: newAddressData.label!,
+        street_address: newAddressData.street_address!,
+        address_line_2: newAddressData.address_line_2,
+        city: newAddressData.city!,
+        state: newAddressData.state!,
+        postal_code: newAddressData.postal_code!,
+        country: newAddressData.country || 'Brasil',
+        address_type: newAddressData.address_type || 'SHIPPING',
+        is_default: false,
+      };
+      
+      // Criar endereço diretamente via Supabase para ter controle do retorno
+      if (!user?.id) {
+        Alert.alert("Erro", "Usuário não autenticado");
+        return;
+      }
+      
+      const { data: savedAddress, error } = await supabase
+        .from("addresses")
+        .insert({
+          user_id: user.id,
+          address_type: addressData.address_type || "SHIPPING",
+          label: addressData.label,
+          street_address: addressData.street_address,
+          address_line_2: addressData.address_line_2 || null,
+          city: addressData.city,
+          state: addressData.state,
+          postal_code: addressData.postal_code,
+          country: addressData.country || "Brasil",
+          is_default: false,
+          is_active: true,
+        })
+        .select()
+        .single();
+      
+      if (error) {
+        console.error('Erro ao salvar endereço:', error);
+        Alert.alert("Erro", "Não foi possível salvar o endereço. Tente novamente.");
+        return;
+      }
+      
+      // Atualizar a lista de endereços usando o hook
+      createAddressMutation(addressData);
+      
+      // Aguardar um pouco para a lista atualizar
+      setTimeout(async () => {
+        await refetchAddresses();
+        
+        // Selecionar o endereço recém-criado
+        if (savedAddress) {
+          handleSelectAddress(savedAddress);
+          setShowNewAddressForm(false);
+          // Limpar formulário
+          setNewAddressData({
+            label: '',
+            street_address: '',
+            address_line_2: '',
+            city: '',
+            state: '',
+            postal_code: '',
+            country: 'Brasil',
+            address_type: 'SHIPPING',
+            is_default: false,
+          });
+        }
+      }, 500);
+    } catch (error) {
+      console.error('Erro ao salvar endereço:', error);
+      Alert.alert("Erro", "Não foi possível salvar o endereço. Tente novamente.");
+    }
+  };
 
   const subtotal = items.reduce(
     (sum, item) => sum + item.price * item.quantity,
@@ -332,43 +497,279 @@ export default function CheckoutScreen() {
             Endereço de Entrega
           </Text>
           
-          <View className="space-y-4">
-            <TextInput
-              placeholder="Endereço completo"
-              value={formData.address}
-              onChangeText={(text) => handleInputChange('address', text)}
-              className="bg-background-surface p-4 rounded-xl border border-neutral-200 text-text-primary"
-              placeholderTextColor="#737373"
-              multiline
-            />
+          {/* Opção: Usar endereço salvo ou novo */}
+          <View className="mb-4">
+            <TouchableOpacity
+              onPress={() => {
+                setUseSavedAddress(true);
+                setShowNewAddressForm(false);
+              }}
+              className="flex-row items-center justify-between bg-background-surface p-4 rounded-xl border border-neutral-200 mb-3"
+            >
+              <View className="flex-row items-center">
+                <Ionicons 
+                  name={useSavedAddress ? "radio-button-on" : "radio-button-off"} 
+                  size={20} 
+                  color={useSavedAddress ? "#FFA368" : "#737373"} 
+                />
+                <Text className="text-text-primary font-medium ml-2">
+                  Usar endereço salvo
+                </Text>
+              </View>
+            </TouchableOpacity>
             
-            <View className="flex-row space-x-3">
-              <TextInput
-                placeholder="Cidade"
-                value={formData.city}
-                onChangeText={(text) => handleInputChange('city', text)}
-                className="flex-1 bg-background-surface p-4 rounded-xl border border-neutral-200 text-text-primary"
-                placeholderTextColor="#737373"
-              />
+            <TouchableOpacity
+              onPress={() => {
+                setUseSavedAddress(false);
+                setShowNewAddressForm(true);
+                setSelectedAddressId(null);
+              }}
+              className="flex-row items-center justify-between bg-background-surface p-4 rounded-xl border border-neutral-200"
+            >
+              <View className="flex-row items-center">
+                <Ionicons 
+                  name={!useSavedAddress ? "radio-button-on" : "radio-button-off"} 
+                  size={20} 
+                  color={!useSavedAddress ? "#FFA368" : "#737373"} 
+                />
+                <Text className="text-text-primary font-medium ml-2">
+                  Adicionar novo endereço
+                </Text>
+              </View>
+            </TouchableOpacity>
+          </View>
+          
+          {/* Lista de endereços salvos */}
+          {useSavedAddress && !isLoadingAddresses && (
+            <View className="mb-4">
+              {addresses && addresses.length > 0 ? (
+                <FlatList
+                  data={addresses}
+                  keyExtractor={(item) => item.id}
+                  renderItem={({ item }) => (
+                    <TouchableOpacity
+                      onPress={() => handleSelectAddress(item)}
+                      className={`p-4 rounded-xl border-2 mb-3 ${
+                        selectedAddressId === item.id
+                          ? 'border-brand-400 bg-brand-50'
+                          : 'border-neutral-200 bg-background-surface'
+                      }`}
+                    >
+                      <View className="flex-row items-start justify-between">
+                        <View className="flex-1">
+                          <View className="flex-row items-center mb-2">
+                            <Text className="text-text-primary font-semibold text-base mr-2">
+                              {item.label || 'Endereço'}
+                            </Text>
+                            {item.is_default && (
+                              <View className="bg-success-100 px-2 py-1 rounded-full">
+                                <Text className="text-success-700 text-xs font-medium">Padrão</Text>
+                              </View>
+                            )}
+                          </View>
+                          <Text className="text-text-secondary text-sm mb-1">
+                            {item.street_address}
+                            {item.address_line_2 && `, ${item.address_line_2}`}
+                          </Text>
+                          <Text className="text-text-secondary text-sm">
+                            {item.city}, {item.state} - {item.postal_code}
+                          </Text>
+                        </View>
+                        {selectedAddressId === item.id && (
+                          <Ionicons name="checkmark-circle" size={24} color="#FFA368" />
+                        )}
+                      </View>
+                    </TouchableOpacity>
+                  )}
+                  scrollEnabled={false}
+                />
+              ) : (
+                <View className="bg-neutral-50 p-4 rounded-xl border border-neutral-200 mb-4">
+                  <Text className="text-text-secondary text-center">
+                    Nenhum endereço salvo. Adicione um novo endereço.
+                  </Text>
+                </View>
+              )}
+            </View>
+          )}
+          
+          {/* Formulário de novo endereço */}
+          {showNewAddressForm && !useSavedAddress && (
+            <View className="mb-4 bg-background-surface p-4 rounded-xl border border-neutral-200">
+              <Text className="text-lg font-semibold text-text-primary mb-4">
+                Novo Endereço
+              </Text>
+              
+              <View className="space-y-4">
+                <TextInput
+                  placeholder="Nome do endereço (ex: Casa, Trabalho)"
+                  value={newAddressData.label}
+                  onChangeText={(text) => setNewAddressData(prev => ({ ...prev, label: text }))}
+                  className="bg-white p-4 rounded-xl border border-neutral-200 text-text-primary"
+                  placeholderTextColor="#737373"
+                />
+                
+                <View className="relative">
+                  <TextInput
+                    placeholder="CEP"
+                    value={newAddressData.postal_code}
+                    onChangeText={(text) => {
+                      const masked = applyCEPMask(text);
+                      setNewAddressData(prev => ({ ...prev, postal_code: masked }));
+                      if (masked.replace(/\D/g, '').length === 8) {
+                        fetchCEP(masked);
+                      }
+                    }}
+                    className="bg-white p-4 rounded-xl border border-neutral-200 text-text-primary"
+                    placeholderTextColor="#737373"
+                    keyboardType="numeric"
+                    maxLength={9}
+                  />
+                  {isLoadingCEP && (
+                    <View className="absolute right-4 top-4">
+                      <ActivityIndicator size="small" color="#FFA368" />
+                    </View>
+                  )}
+                </View>
+                
+                <TextInput
+                  placeholder="Endereço completo"
+                  value={newAddressData.street_address}
+                  onChangeText={(text) => setNewAddressData(prev => ({ ...prev, street_address: text }))}
+                  className="bg-white p-4 rounded-xl border border-neutral-200 text-text-primary"
+                  placeholderTextColor="#737373"
+                  multiline
+                />
+                
+                <TextInput
+                  placeholder="Complemento (opcional)"
+                  value={newAddressData.address_line_2}
+                  onChangeText={(text) => setNewAddressData(prev => ({ ...prev, address_line_2: text }))}
+                  className="bg-white p-4 rounded-xl border border-neutral-200 text-text-primary"
+                  placeholderTextColor="#737373"
+                />
+                
+                <View className="flex-row space-x-3">
+                  <TextInput
+                    placeholder="Cidade"
+                    value={newAddressData.city}
+                    onChangeText={(text) => setNewAddressData(prev => ({ ...prev, city: text }))}
+                    className="flex-1 bg-white p-4 rounded-xl border border-neutral-200 text-text-primary"
+                    placeholderTextColor="#737373"
+                  />
+                  
+                  <TextInput
+                    placeholder="Estado (UF)"
+                    value={newAddressData.state}
+                    onChangeText={(text) => setNewAddressData(prev => ({ ...prev, state: text.toUpperCase() }))}
+                    className="flex-1 bg-white p-4 rounded-xl border border-neutral-200 text-text-primary"
+                    placeholderTextColor="#737373"
+                    maxLength={2}
+                  />
+                </View>
+                
+                <TouchableOpacity
+                  onPress={handleSaveNewAddress}
+                  disabled={isCreatingAddress}
+                  className={`py-3 rounded-xl ${
+                    isCreatingAddress ? 'bg-neutral-400' : 'bg-brand-400'
+                  }`}
+                >
+                  <Text className="text-text-inverted font-semibold text-center">
+                    {isCreatingAddress ? 'Salvando...' : 'Salvar e Usar Este Endereço'}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          )}
+          
+          {/* Campos de endereço (preenchidos automaticamente ou manualmente) */}
+          {!showNewAddressForm && useSavedAddress && selectedAddressId && (
+            <View className="space-y-4">
+              <View className="bg-success-50 p-3 rounded-xl border border-success-200 mb-4">
+                <Text className="text-success-700 text-sm text-center">
+                  ✓ Endereço selecionado. Você pode editar os campos abaixo se necessário.
+                </Text>
+              </View>
               
               <TextInput
-                placeholder="Estado"
-                value={formData.state}
-                onChangeText={(text) => handleInputChange('state', text)}
-                className="flex-1 bg-background-surface p-4 rounded-xl border border-neutral-200 text-text-primary"
+                placeholder="Endereço completo"
+                value={formData.address}
+                onChangeText={(text) => handleInputChange('address', text)}
+                className="bg-background-surface p-4 rounded-xl border border-neutral-200 text-text-primary"
                 placeholderTextColor="#737373"
+                multiline
+              />
+              
+              <View className="flex-row space-x-3">
+                <TextInput
+                  placeholder="Cidade"
+                  value={formData.city}
+                  onChangeText={(text) => handleInputChange('city', text)}
+                  className="flex-1 bg-background-surface p-4 rounded-xl border border-neutral-200 text-text-primary"
+                  placeholderTextColor="#737373"
+                />
+                
+                <TextInput
+                  placeholder="Estado"
+                  value={formData.state}
+                  onChangeText={(text) => handleInputChange('state', text)}
+                  className="flex-1 bg-background-surface p-4 rounded-xl border border-neutral-200 text-text-primary"
+                  placeholderTextColor="#737373"
+                />
+              </View>
+              
+              <TextInput
+                placeholder="CEP"
+                value={formData.zipCode}
+                onChangeText={(text) => handleInputChange('zipCode', text)}
+                className="bg-background-surface p-4 rounded-xl border border-neutral-200 text-text-primary"
+                placeholderTextColor="#737373"
+                keyboardType="numeric"
               />
             </View>
-            
-            <TextInput
-              placeholder="CEP"
-              value={formData.zipCode}
-              onChangeText={(text) => handleInputChange('zipCode', text)}
-              className="bg-background-surface p-4 rounded-xl border border-neutral-200 text-text-primary"
-              placeholderTextColor="#737373"
-              keyboardType="numeric"
-            />
-          </View>
+          )}
+          
+          {/* Campos de endereço manual quando não há endereço salvo selecionado */}
+          {!showNewAddressForm && !useSavedAddress && (
+            <View className="space-y-4">
+              <TextInput
+                placeholder="Endereço completo"
+                value={formData.address}
+                onChangeText={(text) => handleInputChange('address', text)}
+                className="bg-background-surface p-4 rounded-xl border border-neutral-200 text-text-primary"
+                placeholderTextColor="#737373"
+                multiline
+              />
+              
+              <View className="flex-row space-x-3">
+                <TextInput
+                  placeholder="Cidade"
+                  value={formData.city}
+                  onChangeText={(text) => handleInputChange('city', text)}
+                  className="flex-1 bg-background-surface p-4 rounded-xl border border-neutral-200 text-text-primary"
+                  placeholderTextColor="#737373"
+                />
+                
+                <TextInput
+                  placeholder="Estado"
+                  value={formData.state}
+                  onChangeText={(text) => handleInputChange('state', text)}
+                  className="flex-1 bg-background-surface p-4 rounded-xl border border-neutral-200 text-text-primary"
+                  placeholderTextColor="#737373"
+                />
+              </View>
+              
+              <TextInput
+                placeholder="CEP"
+                value={formData.zipCode}
+                onChangeText={(text) => handleInputChange('zipCode', text)}
+                className="bg-background-surface p-4 rounded-xl border border-neutral-200 text-text-primary"
+                placeholderTextColor="#737373"
+                keyboardType="numeric"
+              />
+            </View>
+          )}
         </View>
 
         {/* Payment Method */}
