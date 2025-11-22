@@ -516,7 +516,22 @@ export default function SellerDashboard() {
             </TouchableOpacity>
           </View>
 
-          {/* Row 2 - Suporte e Avaliações */}
+          {/* Row 2 - Seções da Loja (ocupa espaço de 2 botões) */}
+          <View className="flex-row gap-3 mb-3">
+            <TouchableOpacity
+              className="bg-cardBg-primary border border-brand-500 rounded-xl p-4 flex-[2] items-center"
+              onPress={() => router.push("/seller-dashboard/store-sections")}
+            >
+              <Text className="text-icon-primary">
+                <Ionicons name="grid-outline" size={24} color="currentColor" />
+              </Text>
+              <Text className="text-text-secondary font-medium mt-1 text-center">
+                Seções da Loja
+              </Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* Row 3 - Suporte e Avaliações */}
           <View className="flex-row gap-3 mb-3">
             <TouchableOpacity
               className="bg-cardBg-primary border border-neutral-300 rounded-xl p-4 flex-1 items-center"

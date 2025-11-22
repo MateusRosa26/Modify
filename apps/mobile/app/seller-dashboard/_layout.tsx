@@ -84,6 +84,8 @@ export default function SellerDashboardLayout() {
         <Stack.Screen name="products/[id]" />
         <Stack.Screen name="products/discounts" />
         <Stack.Screen name="subscription-management" />
+        <Stack.Screen name="store-sections" />
+        <Stack.Screen name="store-sections/[id]" />
       </Stack>
       
       {/* Navbar customizada */}

@@ -11,6 +11,7 @@ import { usePublicSellerAdapter } from '../../hooks/use-public-seller-adapter';
 import { PublicSellerProduct } from '../../hooks/products';
 import { useWishlist } from '../../hooks/use-wishlist';
 import { useAnalyticsUnified } from '../../hooks/use-analytics-unified';
+import { usePublicSellerSections } from '../../hooks/use-public-seller-sections';
 import { Ionicons } from '@expo/vector-icons';
 import { FontAwesome } from '@expo/vector-icons';
 import { useEffect, useCallback } from 'react';
@@ -27,10 +28,27 @@ export default function SellerStoreScreen() {
     seller, 
     products, 
     portfolio, 
-    isLoading, 
+    isLoading: isLoadingAdapter, 
     error,
     refetch
   } = usePublicSellerAdapter(sellerId!);
+  
+  const { data: sections, isLoading: isLoadingSections, error: sectionsError } = usePublicSellerSections(sellerId!);
+  
+  // Debug: log das seções
+  useEffect(() => {
+    console.log("🏪 Seções carregadas:", sections?.length || 0);
+    if (sections && sections.length > 0) {
+      console.log("🏪 Detalhes das seções:", sections.map(s => ({
+        name: s.name,
+        type: s.section_type,
+        productsCount: s.products.length
+      })));
+    }
+    if (sectionsError) {
+      console.error("❌ Erro ao carregar seções:", sectionsError);
+    }
+  }, [sections, sectionsError]);
 
   // Analytics
   const { trackStoreView } = useAnalyticsUnified();
@@ -223,7 +241,7 @@ export default function SellerStoreScreen() {
     };
   }, [products, filters]);
 
-  // Agrupar produtos por categoria
+  // Agrupar produtos por categoria (fallback quando não há seções)
   const productsByCategory = useMemo(() => {
     if (!filteredProducts || filteredProducts.length === 0) return {};
 
@@ -236,6 +254,8 @@ export default function SellerStoreScreen() {
       return acc;
     }, {} as Record<string, PublicSellerProduct[]>);
   }, [filteredProducts]);
+
+  const isLoading = isLoadingAdapter || isLoadingSections;
 
   if (isLoading) {
     return (
@@ -488,46 +508,95 @@ export default function SellerStoreScreen() {
         {/* Espaçamento para os filtros posicionados absolutamente */}
         <View style={{ height: filtersTopPosition + 50 }} />
         
-        {/* Catálogo Geral */}
+        {/* Seções da Loja ou Catálogo Geral (fallback) */}
         <View className="px-4 py-6">
-          <Text className="text-xl font-bold text-text-primary mb-4">
-            Catálogo Geral
-          </Text>
-          
-          {Object.entries(productsByCategory).map(([category, categoryProducts]) => (
-            <View key={category} className="mb-8">
-              <View className="flex-row items-center justify-between mb-3">
-                <Text className="text-lg font-semibold text-text-primary capitalize">
-                  {category}
-                </Text>
-                <TouchableOpacity
-                  onPress={() => router.push(`/seller/${sellerId}/products?category=${category}`)}
-                  className="bg-brand-50 px-3 py-1 rounded-full"
-                >
-                  <Text className="text-sm text-brand-600 font-medium">
-                    Ver todos ({categoryProducts.length})
-                  </Text>
-                </TouchableOpacity>
-              </View>
+          {/* Usar seções se existirem */}
+          {sections && sections.length > 0 ? (
+            sections.map((section) => {
+              const displayProducts = section.products.slice(0, section.display_limit || 4);
               
-              <FlatList
-                data={categoryProducts.slice(0, 4)} // Mostrar apenas 4 produtos por categoria
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                keyExtractor={(item) => item.id}
-                renderItem={({ item: product }) => (
-                  <View className="mr-4" style={{ width: width - 16 }}>
-                    <ProductCard
-                      product={product}
-                      width={width - 16}
-                      onPress={() => handleProductPress(product)}
-                    />
+              if (displayProducts.length === 0) return null;
+              
+              return (
+                <View key={section.id} className="mb-8">
+                  <View className="flex-row items-center justify-between mb-3">
+                    <View className="flex-1">
+                      <Text className="text-lg font-semibold text-text-primary">
+                        {section.name}
+                      </Text>
+                      {/* Mostrar descrição apenas para seções MANUAL */}
+                      {section.description && section.section_type !== "AUTO" && (
+                        <Text className="text-text-secondary text-sm mt-1">
+                          {section.description}
+                        </Text>
+                      )}
+                    </View>
+                    <TouchableOpacity
+                      onPress={() => router.push(`/seller/${sellerId}/products?section=${section.slug}`)}
+                      className="bg-brand-50 px-3 py-1 rounded-full ml-2"
+                    >
+                      <Text className="text-sm text-brand-600 font-medium">
+                        Ver todos ({section.products.length})
+                      </Text>
+                    </TouchableOpacity>
                   </View>
-                )}
-                contentContainerStyle={{ paddingRight: 16 }}
-              />
-            </View>
-          ))}
+                  
+                  <FlatList
+                    data={displayProducts}
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    keyExtractor={(item) => item.id}
+                    renderItem={({ item: product }) => (
+                      <View className="mr-4" style={{ width: width - 16 }}>
+                        <ProductCard
+                          product={product}
+                          width={width - 16}
+                          onPress={() => handleProductPress(product)}
+                        />
+                      </View>
+                    )}
+                    contentContainerStyle={{ paddingRight: 16 }}
+                  />
+                </View>
+              );
+            })
+          ) : (
+            /* Fallback: agrupar por categoria quando não há seções */
+            Object.entries(productsByCategory).map(([category, categoryProducts]) => (
+              <View key={category} className="mb-8">
+                <View className="flex-row items-center justify-between mb-3">
+                  <Text className="text-lg font-semibold text-text-primary capitalize">
+                    {category}
+                  </Text>
+                  <TouchableOpacity
+                    onPress={() => router.push(`/seller/${sellerId}/products?category=${category}`)}
+                    className="bg-brand-50 px-3 py-1 rounded-full"
+                  >
+                    <Text className="text-sm text-brand-600 font-medium">
+                      Ver todos ({categoryProducts.length})
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+                
+                <FlatList
+                  data={categoryProducts.slice(0, 4)} // Mostrar apenas 4 produtos por categoria
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  keyExtractor={(item) => item.id}
+                  renderItem={({ item: product }) => (
+                    <View className="mr-4" style={{ width: width - 16 }}>
+                      <ProductCard
+                        product={product}
+                        width={width - 16}
+                        onPress={() => handleProductPress(product)}
+                      />
+                    </View>
+                  )}
+                  contentContainerStyle={{ paddingRight: 16 }}
+                />
+              </View>
+            ))
+          )}
         </View>
 
         {/* Carousel de comentários */}
