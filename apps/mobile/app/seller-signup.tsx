@@ -700,17 +700,13 @@ export default function SellerSignUp() {
     switch (currentStep) {
       case 1:
         return (
-          <View className="space-y-4">
-            <Text className="text-lg font-bold text-text-primary mb-4">
+          <View>
+            <Text className="text-lg font-bold text-text-primary mb-6">
               Passo 1: Email e Senha
             </Text>
             
-            <Text className="text-sm text-neutral-600 mb-6">
-              Vamos começar criando sua conta de vendedor
-            </Text>
-            
             {/* E-mail */}
-            <View>
+            <View className="mb-5">
               <Text className="text-sm font-medium text-text-secondary mb-2">
                 E-mail de Cadastro <Text className="text-error-500">*</Text>
               </Text>
@@ -728,7 +724,7 @@ export default function SellerSignUp() {
             </View>
 
             {/* Senha */}
-            <View>
+            <View className="mb-5">
               <Text className="text-sm font-medium text-text-secondary mb-2">
                 Senha <Text className="text-error-500">*</Text>
               </Text>
@@ -752,7 +748,7 @@ export default function SellerSignUp() {
             </View>
 
             {/* Confirmar Senha */}
-            <View>
+            <View className="mb-5">
               <Text className="text-sm font-medium text-text-secondary mb-2">
                 Confirmar Senha <Text className="text-error-500">*</Text>
               </Text>
@@ -779,17 +775,13 @@ export default function SellerSignUp() {
 
       case 2:
         return (
-          <View className="space-y-4">
-            <Text className="text-lg font-bold text-text-primary mb-4">
+          <View>
+            <Text className="text-lg font-bold text-text-primary mb-6">
               Passo 2: Dados Completos
-            </Text>
-            
-            <Text className="text-sm text-neutral-600 mb-6">
-              Agora vamos completar suas informações
             </Text>
 
             {/* Tipo de Vendedor */}
-            <View>
+            <View className="mb-5">
               <Text className="text-sm font-medium text-text-secondary mb-2">
                 Tipo de Vendedor
               </Text>
@@ -799,7 +791,6 @@ export default function SellerSignUp() {
                   className={`p-4 border rounded-lg ${tipoVendedor === 'PESSOA_FISICA' ? 'border-primary-500 bg-primary-50' : 'border-neutral-300'}`}
                 >
                   <Text className="font-medium text-base">Pessoa Física (CPF)</Text>
-                  <Text className="text-sm text-neutral-600 mt-1">Vendedor individual</Text>
                 </TouchableOpacity>
                 
                 <TouchableOpacity 
@@ -807,13 +798,12 @@ export default function SellerSignUp() {
                   className={`p-4 border rounded-lg ${tipoVendedor === 'PESSOA_JURIDICA' ? 'border-primary-500 bg-primary-50' : 'border-neutral-300'}`}
                 >
                   <Text className="font-medium text-base">Pessoa Jurídica (CNPJ)</Text>
-                  <Text className="text-sm text-neutral-600 mt-1">Empresa ou MEI</Text>
                 </TouchableOpacity>
               </View>
             </View>
 
             {/* Nome Completo / Razão Social */}
-            <View>
+            <View className="mb-5">
               <Text className="text-sm font-medium text-text-secondary mb-2">
                 {tipoVendedor === 'PESSOA_FISICA' ? 'Nome Completo' : 'Razão Social'} <Text className="text-error-500">*</Text>
               </Text>
@@ -830,7 +820,7 @@ export default function SellerSignUp() {
             </View>
 
             {/* CPF / CNPJ */}
-            <View>
+            <View className="mb-5">
               <Text className="text-sm font-medium text-text-secondary mb-2">
                 {tipoVendedor === 'PESSOA_FISICA' ? 'CPF' : 'CNPJ'} <Text className="text-error-500">*</Text>
               </Text>
@@ -848,7 +838,7 @@ export default function SellerSignUp() {
 
             {/* Nome Fantasia (só para PJ) */}
             {tipoVendedor === 'PESSOA_JURIDICA' && (
-              <View>
+              <View className="mb-5">
                 <Text className="text-sm font-medium text-text-secondary mb-2">
                   Nome Fantasia <Text className="text-text-muted">(Opcional)</Text>
                 </Text>
@@ -866,7 +856,7 @@ export default function SellerSignUp() {
 
             {/* Inscrição Estadual/Municipal (só para CNPJ) */}
             {tipoVendedor === 'PESSOA_JURIDICA' && (
-              <View>
+              <View className="mb-5">
                 <Text className="text-sm font-medium text-text-secondary mb-2">
                   Inscrição Estadual ou Municipal <Text className="text-error-500">*</Text>
                 </Text>
@@ -884,9 +874,9 @@ export default function SellerSignUp() {
             )}
 
             {/* Telefone */}
-            <View>
+            <View className="mb-5">
               <Text className="text-sm font-medium text-text-secondary mb-2">
-                Telefone Celular <Text className="text-error-500">*</Text>
+                WhatsApp <Text className="text-error-500">*</Text>
               </Text>
               <View className={`border rounded-lg px-4 py-3 ${errors.phone ? 'border-error-500' : 'border-neutral-300'}`}>
                 <TextInput
@@ -901,7 +891,7 @@ export default function SellerSignUp() {
             </View>
 
             {/* Data de Nascimento */}
-            <View>
+            <View className="mb-5">
               <Text className="text-sm font-medium text-text-secondary mb-2">
                 Data de Nascimento <Text className="text-error-500">*</Text>
               </Text>
@@ -921,7 +911,7 @@ export default function SellerSignUp() {
             </View>
 
             {/* CEP */}
-            <View>
+            <View className="mb-5">
               <Text className="text-sm font-medium text-text-secondary mb-2">
                 CEP <Text className="text-error-500">*</Text>
               </Text>
@@ -946,7 +936,7 @@ export default function SellerSignUp() {
             </View>
 
             {/* Endereço Completo */}
-            <View>
+            <View className="mb-5">
               <Text className="text-sm font-medium text-text-secondary mb-2">
                 Endereço Completo <Text className="text-error-500">*</Text>
               </Text>
@@ -963,7 +953,7 @@ export default function SellerSignUp() {
             </View>
 
             {/* Instagram (opcional) */}
-            <View>
+            <View className="mb-5">
               <Text className="text-sm font-medium text-text-secondary mb-2">
                 Instagram <Text className="text-text-muted">(Opcional - uso interno)</Text>
               </Text>
@@ -982,8 +972,8 @@ export default function SellerSignUp() {
 
       case 3:
         return (
-          <View className="space-y-6">
-            <Text className="text-lg font-bold text-text-primary mb-4">
+          <View>
+            <Text className="text-lg font-bold text-text-primary mb-2">
               Integração com Mercado Pago
             </Text>
             
@@ -1103,30 +1093,30 @@ export default function SellerSignUp() {
         className="flex-1 bg-background-surface"
       >
       <ScrollView 
-        className="flex-1 px-6"
+        className="flex-1 px-6 pt-6"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 40 }}
+        contentContainerStyle={{ paddingBottom: 60 }}
       >
         {/* Header */}
-        <View className="items-center pt-12 pb-8">
+        <View className="items-center pb-8">
           <Image
             source={require("../assets/images/logo-modify-green.png")}
-            className="w-32 h-16 mb-4"
+            className="w-32 h-16 mb-5"
             resizeMode="contain"
             accessibilityLabel="Logo Modify"
           />
-          <Text className="text-2xl font-bold text-center text-text-primary">
-            Criar Conta de Vendedor
+          <Text className="text-2xl font-bold text-center text-text-primary mb-2">
+            Conta de vendedor
           </Text>
-          <Text className="text-sm text-text-muted text-center mt-2">
+          <Text className="text-sm text-text-muted text-center">
             Etapa {currentStep} de 3
           </Text>
         </View>
 
         {/* Indicador de Progresso */}
-        <View className="flex-row mb-8">
+        <View className="flex-row justify-center items-center mb-8">
           {[1, 2, 3].map((step) => (
-            <View key={step} className="flex-1 flex-row items-center">
+            <View key={step} className="flex-row items-center">
               <View
                 className={`w-8 h-8 rounded-full items-center justify-center ${
                   step <= currentStep ? 'bg-brand-500' : 'bg-neutral-300'
@@ -1143,7 +1133,7 @@ export default function SellerSignUp() {
               </View>
               {step < 3 && (
                 <View
-                  className={`flex-1 h-1 mx-2 ${
+                  className={`w-12 h-1 mx-2 ${
                     step < currentStep ? 'bg-brand-500' : 'bg-neutral-300'
                   }`}
                 />
@@ -1156,7 +1146,7 @@ export default function SellerSignUp() {
         {renderStep()}
 
         {/* Botões de Navegação */}
-        <View className="flex-row justify-between mt-8">
+        <View className={`flex-row ${currentStep > 1 ? 'justify-between' : 'justify-center'} mt-6 mb-4`}>
           {currentStep > 1 && (
             <TouchableOpacity
               onPress={prevStep}
@@ -1174,7 +1164,7 @@ export default function SellerSignUp() {
               handleStepAction();
             }}
             disabled={isRegisterLoading || (currentStep === 3 && !isEmailVerified)}
-            className={`px-6 py-3 rounded-lg ml-auto ${
+            className={`px-6 py-3 rounded-lg ${currentStep > 1 ? 'ml-auto' : ''} ${
               isRegisterLoading || (currentStep === 3 && !isEmailVerified)
                 ? 'bg-neutral-400' 
                 : 'bg-cta'
@@ -1193,7 +1183,7 @@ export default function SellerSignUp() {
         </View>
 
         {/* Link para Login */}
-        <View className="flex-row items-center justify-center mt-6">
+        <View className="flex-row items-center justify-center mb-6">
           <Text className="text-sm text-text-muted">
             Já tem uma conta?
           </Text>

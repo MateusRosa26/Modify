@@ -32,11 +32,11 @@ export default function SignUpType() {
       </View>
 
       <Text className="text-2xl font-bold mb-3 text-center text-text-primary">
-        Que tipo de conta você quer criar?
+        Como você quer usar a Modify?
       </Text>
 
       <Text className="text-base text-text-muted mb-8 text-center px-4">
-        Escolha o tipo de conta que melhor se adequa às suas necessidades
+        Selecione seu perfil
       </Text>
 
       {/* Opção Usuário */}
@@ -62,10 +62,10 @@ export default function SignUpType() {
           <Text className="text-3xl">👤</Text>
         </View>
         <Text className="text-xl font-bold text-text-primary mb-2">
-          Usuário
+          Quero comprar
         </Text>
         <Text className="text-sm text-text-muted text-center leading-5">
-          Comprar produtos de vendedores
+          Descubra e compre produtos únicos de vendedores
         </Text>
       </TouchableOpacity>
 
@@ -92,19 +92,19 @@ export default function SignUpType() {
           <Text className="text-3xl">🏪</Text>
         </View>
         <Text className="text-xl font-bold text-text-primary mb-2">
-          Vendedor
+          Quero vender
         </Text>
         <Text className="text-sm text-text-muted text-center leading-5">
-          Vender seus próprios produtos na plataforma
+          Anuncie seus produtos e encontre clientes qualificados
         </Text>
       </TouchableOpacity>
 
       {/* Link para login */}
       <View className="flex-row items-center justify-center mt-6">
-        <Text className="text-sm text-text-muted">Já tem uma conta?</Text>
+        <Text className="text-sm text-text-muted">Já tem conta?</Text>
         <TouchableOpacity onPress={() => router.push("/login")}>
           <Text className="font-bold ml-2 text-sm text-brand-500">
-            Fazer login
+            Entrar
           </Text>
         </TouchableOpacity>
       </View>

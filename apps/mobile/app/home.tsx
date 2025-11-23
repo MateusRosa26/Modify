@@ -328,10 +328,10 @@ export default function Home() {
             />
             <View className="flex-1 pl-[18px] justify-center">
               <Text className="text-[13px] text-text-secondary mb-[2px]">
-                Descubra lojas renomadas
+                Descubra sua loja favorita
               </Text>
               <Text className="text-[16px] font-bold text-text-primary">
-                Marcas e tendências premium
+                Marcas exclusivas e estilos únicos
               </Text>
             </View>
           </View>
@@ -363,10 +363,10 @@ export default function Home() {
             />
             <View className="flex-1 pl-[18px] justify-center">
               <Text className="text-[13px] text-text-secondary mb-[2px]">
-                Descubra vendedores exclusivos
+                Descubra produtos que combinam com você
               </Text>
               <Text className="text-[16px] font-bold text-text-primary">
-                Peças únicas e personalizadas
+                Feito por quem ama o que faz
               </Text>
             </View>
           </View>

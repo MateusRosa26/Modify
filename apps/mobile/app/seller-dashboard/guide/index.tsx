@@ -319,7 +319,7 @@ const guideData: GuideCategory[] = [
       {
         id: 'monthly-payment',
         title: 'Pagamento da mensalidade',
-        content: 'Planos Plus e Pro são cobrados mensalmente via cartão de crédito ou Pix. Gerencie na área de configurações do app.'
+        content: 'Planos PLUS e PRO são cobrados mensalmente via cartão de crédito.'
       }
     ]
   },
