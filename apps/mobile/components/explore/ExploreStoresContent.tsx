@@ -113,10 +113,38 @@ export const ExploreStoresContent = React.memo(() => {
   }, [sellers, selectedTag]);
 
   const filteredTags = useMemo(() => {
-    if (!availableTags) return [];
+    if (!availableTags || !sellers) return [];
+    
+    // Extrair todas as tags que estão sendo usadas pelas lojas
+    const tagsInUse = new Set<string>();
+    sellers.forEach(seller => {
+      if (seller.tags && Array.isArray(seller.tags)) {
+        seller.tags.forEach((tag: any) => {
+          const tagValue = tag.value || tag;
+          if (tagValue) {
+            tagsInUse.add(tagValue.toLowerCase());
+          }
+        });
+      }
+    });
+    
+    console.log('🏷️ Tags em uso pelas lojas:', Array.from(tagsInUse));
+    console.log('🏷️ Total de tags disponíveis:', availableTags.length);
+    
+    // Filtrar apenas tags que têm lojas correspondentes
+    const tagsWithStores = availableTags.filter(tag => {
+      const tagValue = tag.value.toLowerCase();
+      const hasStores = tagsInUse.has(tagValue);
+      if (!hasStores) {
+        console.log(`⚠️ Tag "${tag.label}" (${tag.value}) não tem lojas correspondentes`);
+      }
+      return hasStores;
+    });
+    
+    console.log('🏷️ Tags com lojas:', tagsWithStores.length);
     
     // Ordenar tags de acordo com a ordem customizada
-    const sortedTags = [...availableTags].sort((a, b) => {
+    const sortedTags = [...tagsWithStores].sort((a, b) => {
       const indexA = TAG_ORDER.indexOf(a.value.toLowerCase());
       const indexB = TAG_ORDER.indexOf(b.value.toLowerCase());
       
@@ -136,7 +164,7 @@ export const ExploreStoresContent = React.memo(() => {
     });
     
     return sortedTags;
-  }, [availableTags]);
+  }, [availableTags, sellers]);
 
   const shouldShowScrollIndicator = useMemo(() => {
     return filteredTags.length > 4;
