@@ -45,11 +45,11 @@ export const CartItemDetails: React.FC<CartItemDetailsProps> = ({
   if (!item) return null;
 
   const handleQuantityChange = (newQuantity: number) => {
-    if (newQuantity > 0) {
-      onUpdateQuantity(item.id, newQuantity);
-    } else {
-      onRemoveItem(item.id);
+    // Garantir que a quantidade mínima é 1
+    if (newQuantity < 1) {
+      return;
     }
+    onUpdateQuantity(item.id, newQuantity);
   };
 
   return (
@@ -122,23 +122,71 @@ export const CartItemDetails: React.FC<CartItemDetailsProps> = ({
                 </View>
               )}
               
-              <View className="flex-row items-center">
-                <Text className="text-text-secondary w-20">Quantidade:</Text>
-                <View className="flex-row items-center space-x-3">
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <Text 
+                  className="text-text-secondary" 
+                  style={{ width: 90, flexShrink: 0 }}
+                  numberOfLines={1}
+                >
+                  Quantidade:
+                </Text>
+                <View 
+                  style={{ 
+                    flexDirection: 'row', 
+                    alignItems: 'center',
+                    flex: 1,
+                    justifyContent: 'flex-start'
+                  }}
+                >
                   <TouchableOpacity
-                    onPress={() => handleQuantityChange(item.quantity - 1)}
-                    className="w-8 h-8 rounded-full bg-neutral-200 items-center justify-center"
+                    onPress={() => {
+                      const newQuantity = item.quantity - 1;
+                      if (newQuantity >= 1) {
+                        handleQuantityChange(newQuantity);
+                      }
+                    }}
+                    disabled={item.quantity <= 1}
+                    activeOpacity={0.7}
+                    style={{
+                      width: 32,
+                      height: 32,
+                      borderRadius: 16,
+                      backgroundColor: item.quantity <= 1 ? '#D1D1D1' : '#E5E5E5',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      marginRight: 12,
+                      opacity: item.quantity <= 1 ? 0.5 : 1
+                    }}
                   >
-                    <Ionicons name="remove" size={16} color="#404040" />
+                    <Ionicons name="remove" size={16} color={item.quantity <= 1 ? "#808080" : "#404040"} />
                   </TouchableOpacity>
                   
-                  <Text className="text-lg font-semibold text-text-primary min-w-[40px] text-center">
+                  <Text 
+                    className="text-lg font-semibold text-text-primary"
+                    style={{ 
+                      minWidth: 40,
+                      textAlign: 'center',
+                      marginHorizontal: 12
+                    }}
+                    numberOfLines={1}
+                  >
                     {item.quantity}
                   </Text>
                   
                   <TouchableOpacity
-                    onPress={() => handleQuantityChange(item.quantity + 1)}
-                    className="w-8 h-8 rounded-full bg-neutral-200 items-center justify-center"
+                    onPress={() => {
+                      const newQuantity = item.quantity + 1;
+                      handleQuantityChange(newQuantity);
+                    }}
+                    activeOpacity={0.7}
+                    style={{
+                      width: 32,
+                      height: 32,
+                      borderRadius: 16,
+                      backgroundColor: '#E5E5E5',
+                      alignItems: 'center',
+                      justifyContent: 'center'
+                    }}
                   >
                     <Ionicons name="add" size={16} color="#404040" />
                   </TouchableOpacity>

@@ -39,9 +39,19 @@ export default function CartScreen() {
   // Estados para o modal de detalhes do item do carrinho
   const [selectedCartItem, setSelectedCartItem] = React.useState<any>(null);
   const [cartItemDetailsVisible, setCartItemDetailsVisible] = React.useState(false);
-  
+
   // Estado para o modal de checkout
   const [checkoutModalVisible, setCheckoutModalVisible] = React.useState(false);
+
+  // Sincronizar selectedCartItem quando items mudar e modal estiver aberto
+  React.useEffect(() => {
+    if (cartItemDetailsVisible && selectedCartItem?.id) {
+      const updatedItem = items.find(i => i.id === selectedCartItem.id);
+      if (updatedItem && updatedItem.quantity !== selectedCartItem.quantity) {
+        setSelectedCartItem(updatedItem);
+      }
+    }
+  }, [items, cartItemDetailsVisible]);
 
   const total = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
@@ -69,7 +79,8 @@ export default function CartScreen() {
   // Função para atualizar quantidade do item
   const handleUpdateQuantity = (itemId: string, newQuantity: number) => {
     const item = items.find(i => i.id === itemId);
-    if (item && newQuantity > 0) {
+    // Garantir que a quantidade mínima é 1
+    if (item && newQuantity >= 1) {
       updateQuantity(itemId, newQuantity, item.size, item.color);
     }
   };
