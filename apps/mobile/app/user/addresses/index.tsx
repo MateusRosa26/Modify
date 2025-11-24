@@ -8,7 +8,7 @@ import { SafeLayout } from "../../../components/SafeLayout";
 
 export default function AddressList() {
   const router = useRouter();
-  const { addresses, isLoading, error, deleteAddress, isDeleting } = useAddresses();
+  const { addresses, isLoading, error, deleteAddress, setDefaultAddress, isDeleting } = useAddresses();
 
   const handleAddAddress = () => {
     router.push("/user/addresses/add");
@@ -16,6 +16,10 @@ export default function AddressList() {
 
   const handleDeleteAddress = (addressId: string) => {
     deleteAddress(addressId);
+  };
+
+  const handleSetDefault = (addressId: string) => {
+    setDefaultAddress(addressId);
   };
 
   // Loading state
@@ -68,7 +72,7 @@ export default function AddressList() {
               <AddressCard 
                 address={item} 
                 onDelete={() => handleDeleteAddress(item.id)}
-                isDeleting={isDeleting}
+                onSetDefault={handleSetDefault}
               />
             )}
             ListEmptyComponent={

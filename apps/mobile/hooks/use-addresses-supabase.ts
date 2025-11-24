@@ -202,7 +202,53 @@ export function useAddresses() {
     },
   });
 
-  // 5. READ SINGLE - Buscar endereço específico
+  // 5. SET DEFAULT - Tornar endereço padrão
+  const setDefaultAddress = useMutation({
+    mutationFn: async (addressId: string): Promise<Address> => {
+      console.log("⭐ Tornando endereço padrão...", addressId);
+
+      if (!user) {
+        throw new Error("Usuário não autenticado");
+      }
+
+      // Primeiro, remover padrão de todos os outros endereços do usuário
+      const { error: unsetError } = await supabase
+        .from("addresses")
+        .update({ is_default: false })
+        .eq("user_id", user.id)
+        .neq("id", addressId);
+
+      if (unsetError) {
+        console.error("❌ Erro ao remover padrão dos outros endereços:", unsetError);
+        throw new Error("Erro ao atualizar endereços");
+      }
+
+      // Depois, definir este endereço como padrão
+      const { data, error } = await supabase
+        .from("addresses")
+        .update({ 
+          is_default: true,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", addressId)
+        .eq("user_id", user.id) // Segurança: só edita próprios endereços
+        .select()
+        .single();
+
+      if (error) {
+        console.error("❌ Erro ao definir endereço como padrão:", error);
+        throw new Error("Erro ao definir endereço como padrão");
+      }
+
+      console.log("✅ Endereço definido como padrão:", data);
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["addresses"] });
+    },
+  });
+
+  // 6. READ SINGLE - Buscar endereço específico
   const useAddress = (addressId: string) => {
     return useQuery({
       queryKey: ["addresses", addressId],
@@ -238,16 +284,19 @@ export function useAddresses() {
     createAddress: createAddress.mutate,
     updateAddress: updateAddress.mutate,
     deleteAddress: deleteAddress.mutate,
+    setDefaultAddress: setDefaultAddress.mutate,
     
     // Estados das ações
     isCreating: createAddress.isPending,
     isUpdating: updateAddress.isPending,
     isDeleting: deleteAddress.isPending,
+    isSettingDefault: setDefaultAddress.isPending,
     
     // Erros das ações
     createError: createAddress.error,
     updateError: updateAddress.error,
     deleteError: deleteAddress.error,
+    setDefaultError: setDefaultAddress.error,
     
     // Métodos auxiliares
     refetch,
