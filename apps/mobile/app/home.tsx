@@ -202,7 +202,7 @@ export default function Home() {
           <Text className="text-[17px] font-bold text-text-primary">Em Alta</Text>
           <TouchableOpacity onPress={() => router.push("/trending")}>
             <Text className="text-[13px] font-medium text-text-secondary">
-              Show all
+              Ver todos
             </Text>
           </TouchableOpacity>
         </View>
@@ -238,7 +238,7 @@ export default function Home() {
         <View className="flex-row justify-between items-center mb-[10px] px-[2px]">
           <Text className="text-[17px] font-bold text-text-primary">Novidades</Text>
           <TouchableOpacity onPress={() => router.push("/novidades")}>
-            <Text className="text-[13px] font-medium text-text-secondary">Show all</Text>
+            <Text className="text-[13px] font-medium text-text-secondary">Ver todos</Text>
           </TouchableOpacity>
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
@@ -273,7 +273,7 @@ export default function Home() {
         <View className="flex-row justify-between items-center mb-[10px] px-[2px]">
           <Text className="text-[17px] font-bold text-text-primary">Promoções</Text>
           <TouchableOpacity onPress={() => router.push("/promocoes")}>
-            <Text className="text-[13px] font-medium text-text-secondary">Show all</Text>
+            <Text className="text-[13px] font-medium text-text-secondary">Ver todos</Text>
           </TouchableOpacity>
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
@@ -311,7 +311,7 @@ export default function Home() {
           </Text>
           <TouchableOpacity onPress={() => router.push("/stores")}>
             <Text className="text-[13px] font-medium text-text-secondary">
-              Show all
+              Ver todos
             </Text>
           </TouchableOpacity>
         </View>
@@ -346,7 +346,7 @@ export default function Home() {
           </Text>
           <TouchableOpacity onPress={() => router.push("/explore/products")}>
             <Text className="text-[13px] font-medium text-text-secondary">
-              Show all
+              Ver todos
             </Text>
           </TouchableOpacity>
         </View>
@@ -385,7 +385,7 @@ export default function Home() {
               resizeMode="contain"
             />
           </View>
-          <Text className="text-[11px] text-text-primary mt-[2px]">Home</Text>
+          <Text className="text-[11px] text-text-primary mt-[2px]">Inicio</Text>
         </View>
         <TouchableOpacity
           className="items-center flex-1"
@@ -393,7 +393,7 @@ export default function Home() {
         >
           <Ionicons name="search" size={26} color="#9CA3AF" />
           <Text className="text-[11px] text-text-secondary mt-[2px]">
-            Search
+            Buscar
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
@@ -421,7 +421,7 @@ export default function Home() {
               </View>
             )}
           </View>
-          <Text className="text-[11px] text-text-secondary mt-[2px]">Cart</Text>
+          <Text className="text-[11px] text-text-secondary mt-[2px]">Carrinho</Text>
         </TouchableOpacity>
         <TouchableOpacity
           className="items-center flex-1"
@@ -429,7 +429,7 @@ export default function Home() {
         >
           <Ionicons name="person-outline" size={26} color="#9CA3AF" />
           <Text className="text-[11px] text-text-secondary mt-[2px]">
-            Profile
+            Perfil
           </Text>
         </TouchableOpacity>
       </View>

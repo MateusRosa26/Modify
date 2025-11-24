@@ -101,10 +101,10 @@ export function CategoryStep({ data, onUpdate, onNext, errors }: StepProps) {
       onPress={() => handleCategorySelect(item)}
     >
       <View className="flex-row items-center">
-        <View className="w-12 h-12 bg-neutral-100 rounded-lg items-center justify-center mr-4">
+        <View className="w-16 h-16 bg-neutral-100 rounded-lg items-center justify-center mr-4">
           <Ionicons 
             name={item.icon as any || "shirt-outline"} 
-            size={24} 
+            size={32} 
             color={data.categoryId === item.id ? "#3B82F6" : "#6B7280"} 
           />
         </View>

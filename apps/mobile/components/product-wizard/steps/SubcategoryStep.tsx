@@ -3,7 +3,7 @@
 // =====================================================
 
 import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, TouchableOpacity, FlatList, ActivityIndicator } from 'react-native';
+import { View, Text, TouchableOpacity, FlatList, ActivityIndicator, Image, ImageSourcePropType } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { StepProps } from '../../../types/product-wizard';
 import { supabase } from '../../../lib/supabase';
@@ -92,23 +92,121 @@ export function SubcategoryStep({ data, onUpdate, onNext, errors }: StepProps) {
 
   const canGoNext = data.subcategoryId && data.subcategoryName;
 
-  const renderSubcategory = ({ item }: { item: Subcategory }) => (
-    <TouchableOpacity
-      className={`p-4 rounded-xl border-2 mb-3 ${
-        data.subcategoryId === item.id
-          ? 'border-cta bg-cta/10'
-          : 'border-neutral-200 bg-white'
-      }`}
-      onPress={() => handleSubcategorySelect(item)}
-    >
-      <View className="flex-row items-center">
-        <View className="w-12 h-12 bg-neutral-100 rounded-lg items-center justify-center mr-4">
-          <Ionicons 
-            name="shirt-outline" 
-            size={24} 
-            color={data.subcategoryId === item.id ? "#3B82F6" : "#6B7280"} 
-          />
-        </View>
+  // Helper para obter a imagem da subcategoria (apenas para vestidos)
+  const getSubcategoryImage = (subcategoryName: string, categoryName: string): ImageSourcePropType | null => {
+    // Verificar se é categoria de vestido (por nome ou ID)
+    const normalizedCategoryName = categoryName?.toLowerCase().trim() || data.categoryName?.toLowerCase().trim() || '';
+    const isVestidoCategory = 
+      normalizedCategoryName === 'vestido' || 
+      normalizedCategoryName.includes('vestido') ||
+      data.categoryId === 'vestido'; // Verificar também pelo ID
+
+    if (!isVestidoCategory) {
+      return null;
+    }
+
+    // Mapeamento de nomes para imagens WebP (case-insensitive e flexível)
+    // WebP é ~30% menor que PNG com mesma qualidade
+    const normalizedSubcategoryName = subcategoryName.trim();
+    
+    // Carregar imagens uma vez (fora do objeto para evitar múltiplos requires)
+    const vestidoFesta = require('../../../assets/Icons/SubCategorias/Vestidos/Vestido de festa.webp');
+    const vestidoLongo = require('../../../assets/Icons/SubCategorias/Vestidos/Vestido longo.webp');
+    const vestidoMidi = require('../../../assets/Icons/SubCategorias/Vestidos/Vestido mid.webp');
+    const vestidoCurto = require('../../../assets/Icons/SubCategorias/Vestidos/Vestido curto.webp');
+    const vestidoTranspassado = require('../../../assets/Icons/SubCategorias/Vestidos/Vestido transpassado.webp');
+    
+    const imageMap: Record<string, ImageSourcePropType> = {
+      // Variações possíveis de nomes
+      'Vestido de Festa': vestidoFesta,
+      'Vestido Festa': vestidoFesta,
+      'vestido de festa': vestidoFesta,
+      'vestido festa': vestidoFesta,
+      'Vestido Longo': vestidoLongo,
+      'vestido longo': vestidoLongo,
+      'Vestido Midi': vestidoMidi,
+      'Vestido Mid': vestidoMidi,
+      'vestido midi': vestidoMidi,
+      'vestido mid': vestidoMidi,
+      'Vestido Curto': vestidoCurto,
+      'vestido curto': vestidoCurto,
+      'Vestido Transpassado': vestidoTranspassado,
+      'vestido transpassado': vestidoTranspassado,
+    };
+
+    // Tentar encontrar correspondência exata primeiro
+    if (imageMap[normalizedSubcategoryName]) {
+      return imageMap[normalizedSubcategoryName];
+    }
+
+    // Tentar correspondência case-insensitive
+    const lowerSubcategoryName = normalizedSubcategoryName.toLowerCase();
+    for (const [key, value] of Object.entries(imageMap)) {
+      if (key.toLowerCase() === lowerSubcategoryName) {
+        return value;
+      }
+    }
+
+    // Tentar correspondência parcial (ex: "Vestido de Festa" contém "Festa")
+    if (lowerSubcategoryName.includes('festa')) {
+      return vestidoFesta;
+    }
+    if (lowerSubcategoryName.includes('longo')) {
+      return vestidoLongo;
+    }
+    if (lowerSubcategoryName.includes('midi') || lowerSubcategoryName.includes('mid')) {
+      return vestidoMidi;
+    }
+    if (lowerSubcategoryName.includes('curto')) {
+      return vestidoCurto;
+    }
+    if (lowerSubcategoryName.includes('transpassado')) {
+      return vestidoTranspassado;
+    }
+
+    return null;
+  };
+
+  const renderSubcategory = ({ item }: { item: Subcategory }) => {
+    const isSelected = data.subcategoryId === item.id;
+    const iconColor = isSelected ? "#3B82F6" : "#6B7280";
+    const subcategoryImage = getSubcategoryImage(item.name, data.categoryName || '');
+
+    // Debug temporário - remover depois
+    if (data.categoryName?.toLowerCase().includes('vestido') || data.categoryId === 'vestido') {
+      console.log('🔍 Debug ícone:', {
+        categoryName: data.categoryName,
+        categoryId: data.categoryId,
+        subcategoryName: item.name,
+        hasImage: !!subcategoryImage
+      });
+    }
+
+    return (
+      <TouchableOpacity
+        className={`p-4 rounded-xl border-2 mb-3 ${
+          isSelected
+            ? 'border-cta bg-cta/10'
+            : 'border-neutral-200 bg-white'
+        }`}
+        onPress={() => handleSubcategorySelect(item)}
+      >
+        <View className="flex-row items-center">
+          <View className="w-16 h-16 bg-neutral-100 rounded-lg items-center justify-center mr-4">
+            {subcategoryImage ? (
+              <Image
+                source={subcategoryImage}
+                style={{ width: 32, height: 32 }}
+                resizeMode="contain"
+              />
+            ) : (
+              <Ionicons 
+                name="shirt-outline" 
+                size={32} 
+                color={iconColor} 
+              />
+            )}
+          </View>
         
         <View className="flex-1">
           <Text className={`text-lg font-semibold ${
@@ -133,14 +231,15 @@ export function SubcategoryStep({ data, onUpdate, onNext, errors }: StepProps) {
           </View>
         </View>
 
-        {data.subcategoryId === item.id && (
+        {isSelected && (
           <View className="w-6 h-6 bg-cta rounded-full items-center justify-center">
             <Ionicons name="checkmark" size={16} color="white" />
           </View>
         )}
       </View>
     </TouchableOpacity>
-  );
+    );
+  };
 
   if (loading) {
     return (
