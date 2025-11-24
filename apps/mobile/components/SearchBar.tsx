@@ -2,7 +2,6 @@ import * as React from "react";
 import { useState, useEffect } from "react";
 import { View, Text, TextInput, TouchableOpacity } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
 import { CategoryType } from "../types/search";
 
 interface Props {
@@ -20,8 +19,6 @@ export const SearchBar: React.FC<Props> = ({
   initialValue = "",
   selectedCategory
 }) => {
-  const router = useRouter();
-  
   const [searchText, setSearchText] = useState(initialValue);
   
   // Atualizar searchText quando initialValue mudar
@@ -63,9 +60,6 @@ export const SearchBar: React.FC<Props> = ({
             <Ionicons name="close-circle" size={20} color="#9CA3AF" />
           </TouchableOpacity>
         )}
-        <TouchableOpacity onPress={() => router.push("/sellers")}>
-          <Ionicons name="options-outline" size={22} color="#7A8450" />
-        </TouchableOpacity>
       </View>
 
     </View>
