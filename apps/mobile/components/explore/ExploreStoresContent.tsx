@@ -22,6 +22,27 @@ let storesCache: {
 
 const CACHE_DURATION = 5 * 60 * 1000; // 5 minutos
 
+// Ordem customizada dos filtros de lojas
+const TAG_ORDER = [
+  'casual',
+  'praia',
+  'streetwear',
+  'minimalista',
+  'esportivo',
+  'alfaiataria',
+  'festa',
+  'surf-skate',
+  'intima',
+  'boho',
+  'vintage',
+  'homewear',
+  'luxo',
+  'sustentavel',
+  'dark',
+  'y2k',
+  'infantil',
+];
+
 export const ExploreStoresContent = React.memo(() => {
   const router = useRouter();
   const { sellers: fetchedSellers, isLoading: fetchedIsLoading, error: fetchedError, refetch } = usePublicSellersAdapter();
@@ -93,7 +114,28 @@ export const ExploreStoresContent = React.memo(() => {
 
   const filteredTags = useMemo(() => {
     if (!availableTags) return [];
-    return availableTags;
+    
+    // Ordenar tags de acordo com a ordem customizada
+    const sortedTags = [...availableTags].sort((a, b) => {
+      const indexA = TAG_ORDER.indexOf(a.value.toLowerCase());
+      const indexB = TAG_ORDER.indexOf(b.value.toLowerCase());
+      
+      // Se ambos estão na lista de ordem, ordenar por índice
+      if (indexA !== -1 && indexB !== -1) {
+        return indexA - indexB;
+      }
+      
+      // Se apenas A está na lista, A vem primeiro
+      if (indexA !== -1) return -1;
+      
+      // Se apenas B está na lista, B vem primeiro
+      if (indexB !== -1) return 1;
+      
+      // Se nenhum está na lista, manter ordem alfabética
+      return a.label.localeCompare(b.label);
+    });
+    
+    return sortedTags;
   }, [availableTags]);
 
   const shouldShowScrollIndicator = useMemo(() => {
