@@ -1,6 +1,8 @@
 import React from "react";
 import { Stack } from "expo-router";
 import { I18nextProvider } from "react-i18next";
+import { TouchableOpacity } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import "../global.css";
 import "../i18n";
 import i18n from "../i18n";
@@ -27,17 +29,33 @@ export default function RootLayout() {
               />
               <Stack.Screen
                 name="signup"
-                options={() => ({
+                options={({ navigation }) => ({
                   title: i18n.t("signup.title"),
                   headerBackVisible: false,
+                  headerLeft: () => (
+                    <TouchableOpacity
+                      onPress={() => navigation.goBack()}
+                      style={{ marginLeft: 16, marginRight: 12 }}
+                    >
+                      <Ionicons name="arrow-back" size={24} color="#171717" />
+                    </TouchableOpacity>
+                  ),
                 })}
               />
               <Stack.Screen
                 name="seller-signup"
-                options={{ 
+                options={({ navigation }) => ({
                   title: "Criar Conta de Vendedor",
                   headerBackVisible: false,
-                }}
+                  headerLeft: () => (
+                    <TouchableOpacity
+                      onPress={() => navigation.goBack()}
+                      style={{ marginLeft: 16, marginRight: 12 }}
+                    >
+                      <Ionicons name="arrow-back" size={24} color="#171717" />
+                    </TouchableOpacity>
+                  ),
+                })}
               />
               <Stack.Screen
                 name="login"

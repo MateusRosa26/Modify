@@ -1,12 +1,25 @@
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { Image, Text, TouchableOpacity, View } from "react-native";
+import { Image, Text, TouchableOpacity, View, Dimensions } from "react-native";
 import React, { useState } from "react";
+import { Ionicons } from "@expo/vector-icons";
 
 export default function SignUpType() {
   const router = useRouter();
   const { t } = useTranslation();
   const [pressedCard, setPressedCard] = useState<"CLIENT" | "SELLER" | null>(null);
+
+  // Dimensões responsivas
+  const { width: screenWidth, height: screenHeight } = Dimensions.get('window');
+  const isSmallScreen = screenWidth < 375;
+  const isMediumScreen = screenWidth >= 375 && screenWidth < 414;
+  const isLargeScreen = screenWidth >= 414;
+  
+  // Tamanhos responsivos para o botão
+  const iconSize = isSmallScreen ? 28 : isMediumScreen ? 32 : 36;
+  const fontSize = isSmallScreen ? 16 : isMediumScreen ? 18 : 20;
+  const buttonPadding = isSmallScreen ? 12 : isMediumScreen ? 14 : 16;
+  const topPadding = screenHeight * 0.05; // 5% da altura da tela do topo
 
   const handleTypeSelection = (userType: "CLIENT" | "SELLER") => {
     // Navegar para a tela de registro com o tipo selecionado
@@ -22,6 +35,34 @@ export default function SignUpType() {
 
   return (
     <View className="flex-1 justify-center items-center px-6 py-8 bg-background-surface">
+      {/* Botão Voltar - Posicionado no topo absoluto */}
+      <View 
+        className="absolute left-0 right-0"
+        style={{ 
+          top: topPadding,
+          paddingLeft: 8,
+          paddingRight: 24,
+          zIndex: 10
+        }}
+      >
+        <TouchableOpacity
+          onPress={() => router.back()}
+          className="flex-row items-center self-start"
+          style={{
+            paddingVertical: buttonPadding,
+            paddingHorizontal: buttonPadding,
+          }}
+        >
+          <Ionicons name="arrow-back" size={iconSize} color="#171717" />
+          <Text 
+            className="ml-2 text-text-secondary font-medium"
+            style={{ fontSize }}
+          >
+            Voltar
+          </Text>
+        </TouchableOpacity>
+      </View>
+
       <View className="w-full items-center mb-8">
         <Image
           source={require("../assets/images/logo-modify-green.png")}
