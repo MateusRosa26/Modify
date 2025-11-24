@@ -40,18 +40,18 @@ const mapSupabaseOrderToMock = (supabaseOrder: any): Order => {
       customization: item.customization_details || ''
     })) || [],
     shippingAddress: {
-      id: supabaseOrder.shipping_address?.id || '',
-      userId: supabaseOrder.shipping_address?.user_id || '',
-      label: supabaseOrder.shipping_address?.label || 'Endereço de entrega',
-      recipientName: supabaseOrder.shipping_address?.recipient_name || 'Nome não informado',
-      street: supabaseOrder.shipping_address?.street_address || '',
-      city: supabaseOrder.shipping_address?.city || '',
-      state: supabaseOrder.shipping_address?.state || '',
-      zipCode: supabaseOrder.shipping_address?.postal_code || '',
-      country: supabaseOrder.shipping_address?.country || 'Brasil',
-      phone: supabaseOrder.shipping_address?.phone || 'Telefone não informado',
-      isDefault: supabaseOrder.shipping_address?.is_default || false,
-      instructions: supabaseOrder.shipping_address?.instructions || 'Instruções não informadas'
+      id: '',
+      userId: supabaseOrder.user_id || '',
+      label: 'Endereço de entrega',
+      recipientName: 'Nome não informado',
+      street: '',
+      city: '',
+      state: '',
+      zipCode: '',
+      country: 'Brasil',
+      phone: 'Telefone não informado',
+      isDefault: false,
+      instructions: 'Instruções não informadas'
     },
     paymentMethod: {
       id: 'default',
@@ -93,8 +93,6 @@ export const useOrders = () => {
           payment_method,
           payment_status,
           order_date,
-          estimated_delivery_date,
-          actual_delivery_date,
           customer_notes,
           seller_notes,
           created_at,
@@ -128,21 +126,6 @@ export const useOrders = () => {
                 is_primary
               )
             )
-          ),
-          shipping_address:addresses!shipping_address_id(
-            id,
-            user_id,
-            address_type,
-            label,
-            street_address,
-            address_line_2,
-            city,
-            state,
-            postal_code,
-            country,
-            is_default,
-            is_active,
-            recipient_name
           ),
           seller:seller_profiles!seller_id(
             id,
@@ -200,8 +183,6 @@ export const useOrder = (orderId: string) => {
           payment_method,
           payment_status,
           order_date,
-          estimated_delivery_date,
-          actual_delivery_date,
           customer_notes,
           seller_notes,
           created_at,
@@ -235,21 +216,6 @@ export const useOrder = (orderId: string) => {
                 is_primary
               )
             )
-          ),
-          shipping_address:addresses!shipping_address_id(
-            id,
-            user_id,
-            address_type,
-            label,
-            street_address,
-            address_line_2,
-            city,
-            state,
-            postal_code,
-            country,
-            is_default,
-            is_active,
-            recipient_name
           ),
           seller:seller_profiles!seller_id(
             id,
