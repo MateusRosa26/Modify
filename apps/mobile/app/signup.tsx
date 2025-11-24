@@ -125,6 +125,7 @@ export default function SignUp() {
     addressType: "" as "" | "HOME" | "WORK" | "OTHER",
     cep: "",
     street_address: "",
+    address_number: "",
     address_line_2: "",
     city: "",
     state: "",
@@ -249,7 +250,10 @@ export default function SignUp() {
         break;
       case 'street_address':
         if (!value) return "Endereço é obrigatório";
-        if (value.trim().length < 5) return "Endereço deve ter pelo menos 5 caracteres";
+        if (value.trim().length < 3) return "Endereço deve ter pelo menos 3 caracteres";
+        break;
+      case 'address_number':
+        if (!value) return "Número é obrigatório";
         break;
       case 'city':
         if (!value) return "Cidade é obrigatória";
@@ -362,13 +366,18 @@ export default function SignUp() {
           const addressLabel = formData.addressType === "OTHER" ? "Outro" : 
                               formData.addressType === "HOME" ? "Casa" : "Trabalho";
 
+          // Concatenar número ao endereço se fornecido
+          const fullStreetAddress = formData.address_number
+            ? `${formData.street_address}, ${formData.address_number}`.trim()
+            : formData.street_address;
+
           const { error: addressError } = await supabase
             .from("addresses")
             .insert({
               user_id: id,
               address_type: addressType as "HOME" | "WORK",
               label: addressLabel,
-              street_address: formData.street_address,
+              street_address: fullStreetAddress,
               address_line_2: formData.address_line_2 || null,
               city: formData.city,
               state: formData.state,
@@ -823,13 +832,30 @@ export default function SignUp() {
             <View className={`border rounded-lg px-4 py-3 ${errors.street_address ? 'border-error-500' : 'border-neutral-300'}`}>
               <TextInput
                 className="text-base"
-                placeholder="Rua, número, bairro"
+                placeholder="Rua, avenida, logradouro"
                 value={formData.street_address}
                 onChangeText={(value) => handleInputChange('street_address', value)}
                 editable={!isLoadingCEP}
               />
             </View>
             {errors.street_address && <Text className="text-error-500 text-sm mt-1">{errors.street_address}</Text>}
+          </View>
+
+          {/* Número */}
+          <View>
+            <Text className="text-sm font-medium text-text-secondary mb-2">
+              Número <Text className="text-error-500">*</Text>
+            </Text>
+            <View className={`border rounded-lg px-4 py-3 ${errors.address_number ? 'border-error-500' : 'border-neutral-300'}`}>
+              <TextInput
+                className="text-base"
+                placeholder="123"
+                value={formData.address_number}
+                onChangeText={(value) => handleInputChange('address_number', value)}
+                keyboardType="default"
+              />
+            </View>
+            {errors.address_number && <Text className="text-error-500 text-sm mt-1">{errors.address_number}</Text>}
           </View>
 
           {/* Complemento */}
