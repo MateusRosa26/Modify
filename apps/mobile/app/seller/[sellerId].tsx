@@ -35,19 +35,40 @@ export default function SellerStoreScreen() {
   
   const { data: sections, isLoading: isLoadingSections, error: sectionsError } = usePublicSellerSections(sellerId!);
   
+  // Debug: log inicial
+  useEffect(() => {
+    console.log("🎯 SellerStoreScreen - sellerId:", sellerId);
+    console.log("🎯 SellerStoreScreen - sections hook status:", {
+      isLoading: isLoadingSections,
+      hasError: !!sectionsError,
+      sectionsCount: sections?.length || 0,
+      sellerId: sellerId
+    });
+  }, [sellerId, isLoadingSections, sectionsError, sections]);
+  
   // Debug: log das seções
   useEffect(() => {
+    console.log("🏪 ========== DEBUG SEÇÕES ==========");
     console.log("🏪 Seções carregadas:", sections?.length || 0);
     if (sections && sections.length > 0) {
       console.log("🏪 Detalhes das seções:", sections.map(s => ({
+        id: s.id,
         name: s.name,
         type: s.section_type,
-        productsCount: s.products.length
+        productsCount: s.products.length,
+        slug: s.slug
       })));
+      sections.forEach(s => {
+        console.log(`🏪   - ${s.name} (${s.section_type}): ${s.products.length} produtos`);
+      });
+    } else {
+      console.warn("⚠️ NENHUMA SEÇÃO ENCONTRADA!");
     }
     if (sectionsError) {
       console.error("❌ Erro ao carregar seções:", sectionsError);
+      console.error("❌ Detalhes do erro:", JSON.stringify(sectionsError, null, 2));
     }
+    console.log("🏪 ====================================");
   }, [sections, sectionsError]);
 
   // Analytics
@@ -515,7 +536,11 @@ export default function SellerStoreScreen() {
             sections.map((section) => {
               const displayProducts = section.products.slice(0, section.display_limit || 4);
               
-              if (displayProducts.length === 0) return null;
+              // TEMPORÁRIO: Mostrar seções MANUAL mesmo sem produtos para debug
+              // Se for seção MANUAL sem produtos, mostrar mensagem
+              if (displayProducts.length === 0 && section.section_type !== "MANUAL") {
+                return null;
+              }
               
               return (
                 <View key={section.id} className="mb-8">
@@ -531,32 +556,42 @@ export default function SellerStoreScreen() {
                         </Text>
                       )}
                     </View>
-                    <TouchableOpacity
-                      onPress={() => router.push(`/seller/${sellerId}/products?section=${section.slug}`)}
-                      className="bg-brand-50 px-3 py-1 rounded-full ml-2"
-                    >
-                      <Text className="text-sm text-brand-600 font-medium">
-                        Ver todos ({section.products.length})
-                      </Text>
-                    </TouchableOpacity>
+                    {displayProducts.length > 0 && (
+                      <TouchableOpacity
+                        onPress={() => router.push(`/seller/${sellerId}/products?section=${section.slug}`)}
+                        className="bg-brand-50 px-3 py-1 rounded-full ml-2"
+                      >
+                        <Text className="text-sm text-brand-600 font-medium">
+                          Ver todos ({section.products.length})
+                        </Text>
+                      </TouchableOpacity>
+                    )}
                   </View>
                   
-                  <FlatList
-                    data={displayProducts}
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    keyExtractor={(item) => item.id}
-                    renderItem={({ item: product }) => (
-                      <View className="mr-4" style={{ width: width - 16 }}>
-                        <ProductCard
-                          product={product}
-                          width={width - 16}
-                          onPress={() => handleProductPress(product)}
-                        />
-                      </View>
-                    )}
-                    contentContainerStyle={{ paddingRight: 16 }}
-                  />
+                  {displayProducts.length > 0 ? (
+                    <FlatList
+                      data={displayProducts}
+                      horizontal
+                      showsHorizontalScrollIndicator={false}
+                      keyExtractor={(item) => item.id}
+                      renderItem={({ item: product }) => (
+                        <View className="mr-4" style={{ width: width - 16 }}>
+                          <ProductCard
+                            product={product}
+                            width={width - 16}
+                            onPress={() => handleProductPress(product)}
+                          />
+                        </View>
+                      )}
+                      contentContainerStyle={{ paddingRight: 16 }}
+                    />
+                  ) : section.section_type === "MANUAL" ? (
+                    <View className="bg-neutral-50 rounded-lg p-4 border border-neutral-200">
+                      <Text className="text-text-secondary text-center">
+                        Esta seção ainda não tem produtos adicionados.
+                      </Text>
+                    </View>
+                  ) : null}
                 </View>
               );
             })

@@ -258,9 +258,20 @@ export function useSellerStoreSections() {
         .single();
 
       if (error) {
-        console.error("Erro ao criar seção:", error);
-        throw new Error("Erro ao criar seção");
+        console.error("❌ Erro ao criar seção:", error);
+        console.error("❌ Código do erro:", error.code);
+        console.error("❌ Mensagem:", error.message);
+        console.error("❌ Detalhes:", JSON.stringify(error, null, 2));
+        throw new Error(`Erro ao criar seção: ${error.message}`);
       }
+
+      console.log("✅ Seção criada com sucesso no banco:", {
+        id: data.id,
+        name: data.name,
+        seller_id: data.seller_id,
+        is_active: data.is_active,
+        section_type: data.section_type
+      });
 
       return { ...data, products_count: 0 };
     },

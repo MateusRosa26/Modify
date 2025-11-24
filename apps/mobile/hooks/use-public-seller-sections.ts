@@ -14,9 +14,13 @@ export interface PublicSellerSection {
 }
 
 export function usePublicSellerSections(sellerId: string) {
+  console.log("🚀 usePublicSellerSections CHAMADO com sellerId:", sellerId);
+  
   return useQuery({
     queryKey: ["public-seller-sections", sellerId],
     queryFn: async (): Promise<PublicSellerSection[]> => {
+      console.log("🔥 usePublicSellerSections queryFn EXECUTANDO para sellerId:", sellerId);
+      
       if (!sellerId) {
         console.log("❌ usePublicSellerSections: sellerId vazio");
         return [];
@@ -35,10 +39,20 @@ export function usePublicSellerSections(sellerId: string) {
 
       if (sectionsError) {
         console.error("❌ Erro ao buscar seções:", sectionsError);
+        console.error("❌ Código do erro:", sectionsError.code);
+        console.error("❌ Mensagem do erro:", sectionsError.message);
+        console.error("❌ Detalhes completos:", JSON.stringify(sectionsError, null, 2));
         return [];
       }
 
       console.log("📦 Seções encontradas no banco:", sections?.length || 0);
+      if (sections && sections.length > 0) {
+        sections.forEach((s: any) => {
+          console.log(`  - ${s.name} (${s.section_type}) - ID: ${s.id} - Ativa: ${s.is_active} - Sort: ${s.sort_order}`);
+        });
+      } else {
+        console.warn("⚠️ Nenhuma seção encontrada no banco para sellerId:", sellerId);
+      }
 
       // 2. Buscar categorias dos produtos do vendedor para criar seções AUTO dinâmicas
       const { data: products, error: productsError } = await supabase
@@ -201,7 +215,7 @@ export function usePublicSellerSections(sellerId: string) {
               .select(`
                 product_id,
                 sort_order,
-                product:products!inner(
+                product:products(
                   id,
                   name,
                   description,
@@ -225,12 +239,12 @@ export function usePublicSellerSections(sellerId: string) {
                 )
               `)
               .eq("section_id", section.id)
-              .eq("product.status", "ACTIVE")
               .order("sort_order", { ascending: true })
               .limit(section.display_limit || 50);
 
             if (sectionProductsError) {
               console.error(`❌ Erro ao buscar produtos da seção ${section.name}:`, sectionProductsError);
+              console.error(`❌ Detalhes do erro:`, JSON.stringify(sectionProductsError, null, 2));
             } else {
               console.log(`✅ Produtos encontrados para seção ${section.name}:`, sectionProducts?.length || 0);
             }
@@ -239,7 +253,12 @@ export function usePublicSellerSections(sellerId: string) {
               products = sectionProducts
                 .map((sp: any) => {
                   if (!sp.product) {
-                    console.warn("⚠️ Produto nulo na seção:", section.name);
+                    console.warn("⚠️ Produto nulo na seção:", section.name, "product_id:", sp.product_id);
+                    return null;
+                  }
+                  // Filtrar apenas produtos ativos
+                  if (sp.product.status !== "ACTIVE") {
+                    console.warn("⚠️ Produto inativo na seção:", section.name, "product_id:", sp.product.id);
                     return null;
                   }
                   return {
@@ -248,6 +267,10 @@ export function usePublicSellerSections(sellerId: string) {
                   };
                 })
                 .filter((p: any) => p !== null) as PublicSellerProduct[];
+              
+              console.log(`✅ Produtos ativos após filtro para seção ${section.name}:`, products.length);
+            } else {
+              console.warn(`⚠️ Nenhum produto encontrado ou erro na busca para seção ${section.name}`);
             }
           } else if (section.section_type === "FILTER") {
             // Para FILTER: aplicar critérios de filtro (implementar no futuro)
@@ -255,6 +278,23 @@ export function usePublicSellerSections(sellerId: string) {
             products = [];
           }
 
+          // Filtrar produtos que têm pelo menos uma imagem válida
+          const productsWithImages = products.filter((p) => {
+            const hasValidImage = (
+              p.images &&
+              p.images.length > 0 &&
+              p.images.some((img: any) => img && img.image && img.image.trim() !== "")
+            );
+            if (!hasValidImage && section.section_type === "MANUAL") {
+              console.warn(`⚠️ Produto sem imagem válida na seção ${section.name}:`, p.id, p.name);
+            }
+            return hasValidImage;
+          });
+          
+          if (section.section_type === "MANUAL" && products.length > 0 && productsWithImages.length === 0) {
+            console.error(`❌ Seção MANUAL ${section.name} tem ${products.length} produtos mas nenhum com imagem válida!`);
+          }
+          
           return {
             id: section.id,
             name: section.name,
@@ -263,29 +303,46 @@ export function usePublicSellerSections(sellerId: string) {
             section_type: section.section_type,
             display_limit: section.display_limit,
             sort_order: section.sort_order,
-            products: products.filter((p) => {
-              // Filtrar produtos que têm pelo menos uma imagem válida
-              return (
-                p.images &&
-                p.images.length > 0 &&
-                p.images.some((img: any) => img && img.image && img.image.trim() !== "")
-              );
-            }),
+            products: productsWithImages,
           };
         })
       );
 
       // Filtrar seções que têm produtos
-      const filteredSections = sectionsWithProducts.filter((section) => section.products.length > 0);
+      // TEMPORÁRIO: Mostrar seções MANUAL mesmo sem produtos para debug
+      // TODO: Remover isso depois de identificar o problema
+      const filteredSections = sectionsWithProducts.filter((section) => {
+        const hasProducts = section.products.length > 0;
+        if (!hasProducts) {
+          if (section.section_type === "MANUAL") {
+            console.warn(`⚠️ Seção MANUAL sem produtos: ${section.name} (${section.id}) - MAS VAMOS MOSTRAR PARA DEBUG`);
+            // TEMPORÁRIO: Mostrar seção MANUAL mesmo sem produtos
+            return true;
+          }
+          return false;
+        }
+        return hasProducts;
+      });
       
       console.log(`✅ Seções com produtos: ${filteredSections.length} de ${sectionsWithProducts.length}`);
       filteredSections.forEach((section) => {
-        console.log(`  - ${section.name}: ${section.products.length} produtos`);
+        console.log(`  - ${section.name} (${section.section_type}): ${section.products.length} produtos`);
       });
+      
+      // Log de seções filtradas para debug
+      const filteredOut = sectionsWithProducts.filter((section) => section.products.length === 0);
+      if (filteredOut.length > 0) {
+        console.warn(`⚠️ Seções filtradas (sem produtos): ${filteredOut.length}`);
+        filteredOut.forEach((section) => {
+          console.warn(`  - ${section.name} (${section.section_type}) - ID: ${section.id}`);
+        });
+      }
       
       return filteredSections;
     },
     enabled: !!sellerId,
+    retry: 1,
+    refetchOnWindowFocus: false,
   });
 }
 
