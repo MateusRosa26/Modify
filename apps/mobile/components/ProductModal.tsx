@@ -1056,134 +1056,167 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                 />
               </TouchableOpacity>
               
-              {expandedSections.sizeTable && (
-                <View className="bg-white border border-gray-200 rounded-lg overflow-hidden">
-                  {/* Cabeçalho com tamanhos na horizontal */}
-                  <View className="flex-row bg-gray-100">
-                    <View 
-                      className="border-r border-gray-200"
-                      style={{ 
-                        width: isSmallScreen ? 60 : 80,
-                        padding: isSmallScreen ? 8 : 12,
-                      }}
-                    >
-                      <SafeText 
-                        className="font-semibold text-gray-900 text-center"
-                        style={{ fontSize: isSmallScreen ? 10 : 12 }}
-                      >
-                        Medida
-                      </SafeText>
-                    </View>
-                    {sizeTable.map((size: any, index: number) => {
-                      const sizeName = size.size || size.tamanho || size.name || size.label || size;
-                      return (
-                        <View 
-                          key={index}
-                          className="flex-1 border-l border-gray-200"
-                          style={{ 
-                            padding: isSmallScreen ? 8 : 12,
-                            minWidth: isSmallScreen ? 50 : 60,
-                          }}
-                        >
-                          <SafeText 
-                            className="font-semibold text-gray-900 text-center"
-                            style={{ fontSize: isSmallScreen ? 10 : 12 }}
-                          >
-                            {sizeName}
-                          </SafeText>
-                        </View>
-                      );
-                    })}
-                  </View>
+              {expandedSections.sizeTable && (() => {
+                // Extrair todas as medidas únicas dos tamanhos
+                const getAllMeasurements = () => {
+                  const measureSet = new Set<string>();
                   
-                  {/* Linhas de medidas na vertical - baseado nos dados reais do produto */}
-                  {(() => {
-                    // Pegar as medidas que existem nos dados do produto
-                    const firstSize = sizeTable[0];
-                    if (!firstSize) return [];
-                    
-                    // Verificar diferentes estruturas de measurements
-                    let measurements = null;
-                    
-                    if (firstSize.measurements) {
-                      if (typeof firstSize.measurements === 'string') {
+                  sizeTable.forEach((size: any) => {
+                    if (size.measurements) {
+                      if (typeof size.measurements === 'string') {
                         // Parsear string de measurements
-                        const measurementsString = firstSize.measurements;
-                        const measureNames = [];
+                        const measurementsString = size.measurements;
                         const measureRegex = /(\w+)\s+(\d+)-(\d+)cm/g;
                         let match;
                         
                         while ((match = measureRegex.exec(measurementsString)) !== null) {
-                          measureNames.push(match[1].toLowerCase());
+                          measureSet.add(match[1].toLowerCase());
                         }
-                        return measureNames;
-                      } else if (typeof firstSize.measurements === 'object') {
+                      } else if (typeof size.measurements === 'object') {
                         // Se measurements é um objeto, usar as chaves
-                        return Object.keys(firstSize.measurements);
+                        Object.keys(size.measurements).forEach(key => measureSet.add(key));
                       }
                     }
-                    
-                    // Fallback: usar medidas padrão se não houver dados específicos
+                  });
+                  
+                  // Se não encontrou medidas, usar padrão
+                  if (measureSet.size === 0) {
                     return ['bust', 'waist', 'hips', 'length'];
-                  })().map((measure: string) => (
-                    <View key={measure} className="flex-row border-b border-gray-200">
+                  }
+                  
+                  return Array.from(measureSet);
+                };
+                
+                const measurements = getAllMeasurements();
+                
+                // Mapear nomes de medidas para português (versões curtas)
+                const getMeasureName = (measure: string) => {
+                  const measureMap: { [key: string]: string } = {
+                    'bust': 'Torax',
+                    'torax': 'Torax',
+                    'chest': 'Torax',
+                    'waist': 'Cintura',
+                    'cintura': 'Cintura',
+                    'hips': 'Quadril',
+                    'quadril': 'Quadril',
+                    'length': 'Comp.',
+                    'comprimento': 'Comp.',
+                    'shoulder': 'Ombro',
+                    'ombro': 'Ombro',
+                    'sleeve': 'Manga',
+                    'manga': 'Manga',
+                  };
+                  
+                  return measureMap[measure.toLowerCase()] || measure.charAt(0).toUpperCase() + measure.slice(1);
+                };
+                
+                // Função para obter valor da medida de um tamanho
+                const getMeasureValue = (size: any, measure: string): string => {
+                  if (size.measurements) {
+                    if (typeof size.measurements === 'string') {
+                      // Parsear string de measurements
+                      const measurementsString = size.measurements;
+                      const measureRegex = new RegExp(`${measure}\\s+(\\d+)-(\\d+)cm`, 'i');
+                      const match = measurementsString.match(measureRegex);
+                      return match ? `${match[1]}-${match[2]}` : 'N/A';
+                    } else if (typeof size.measurements === 'object' && size.measurements[measure]) {
+                      // Se measurements é um objeto, usar o valor diretamente
+                      const measureData = size.measurements[measure];
+                      if (typeof measureData === 'object' && measureData.min && measureData.max) {
+                        return `${measureData.min}-${measureData.max}`;
+                      } else if (typeof measureData === 'string' || typeof measureData === 'number') {
+                        return String(measureData);
+                      }
+                    }
+                  }
+                  return 'N/A';
+                };
+                
+                return (
+                  <View className="bg-white border border-gray-200 rounded-lg overflow-hidden">
+                    {/* Cabeçalho com medidas na horizontal */}
+                    <View className="flex-row bg-gray-100">
                       <View 
-                        className="border-r border-gray-200 bg-gray-50"
+                        className="border-r border-gray-200"
                         style={{ 
                           width: isSmallScreen ? 60 : 80,
                           padding: isSmallScreen ? 8 : 12,
                         }}
                       >
                         <SafeText 
-                          className="font-medium text-gray-900 text-center"
+                          className="font-semibold text-gray-900 text-center"
                           style={{ fontSize: isSmallScreen ? 10 : 12 }}
                         >
-                          {measure.charAt(0).toUpperCase() + measure.slice(1)}
+                          Tamanho
                         </SafeText>
                       </View>
-                      {sizeTable.map((size: any, index: number) => {
-                        let measureValue = 'N/A';
-                        
-                        if (size.measurements) {
-                          if (typeof size.measurements === 'string') {
-                            // Parsear string de measurements
-                            const measurementsString = size.measurements;
-                            const measureRegex = new RegExp(`${measure}\\s+(\\d+)-(\\d+)cm`, 'i');
-                            const match = measurementsString.match(measureRegex);
-                            measureValue = match ? `${match[1]}-${match[2]}` : 'N/A';
-                          } else if (typeof size.measurements === 'object' && size.measurements[measure]) {
-                            // Se measurements é um objeto, usar o valor diretamente
-                            const measureData = size.measurements[measure];
-                            if (typeof measureData === 'object' && measureData.min && measureData.max) {
-                              measureValue = `${measureData.min}-${measureData.max}`;
-                            } else if (typeof measureData === 'string' || typeof measureData === 'number') {
-                              measureValue = String(measureData);
-                            }
-                          }
-                        }
-                        
-                        return (
+                      {measurements.map((measure: string, index: number) => (
+                        <View 
+                          key={index}
+                          className="flex-1 border-l border-gray-200"
+                          style={{ 
+                            padding: isSmallScreen ? 8 : 12,
+                            minWidth: isSmallScreen ? 55 : 70,
+                          }}
+                        >
+                          <SafeText 
+                            className="font-semibold text-gray-900 text-center"
+                            style={{ fontSize: isSmallScreen ? 10 : 12 }}
+                            numberOfLines={1}
+                            adjustsFontSizeToFit={true}
+                            minimumFontScale={0.8}
+                          >
+                            {getMeasureName(measure)}
+                          </SafeText>
+                        </View>
+                      ))}
+                    </View>
+                    
+                    {/* Linhas de tamanhos na vertical */}
+                    {sizeTable.map((size: any, index: number) => {
+                      const sizeName = size.size || size.tamanho || size.name || size.label || size;
+                      return (
+                        <View key={index} className="flex-row border-b border-gray-200">
                           <View 
-                            key={index}
-                            className="flex-1 border-l border-gray-200"
+                            className="border-r border-gray-200 bg-gray-50"
                             style={{ 
+                              width: isSmallScreen ? 60 : 80,
                               padding: isSmallScreen ? 8 : 12,
-                              minWidth: isSmallScreen ? 50 : 60,
                             }}
                           >
                             <SafeText 
-                              className="text-gray-700 text-center"
-                              style={{ fontSize: isSmallScreen ? 9 : 10 }}
+                              className="font-medium text-gray-900 text-center"
+                              style={{ fontSize: isSmallScreen ? 10 : 12 }}
                             >
-                              {measureValue}
+                              {sizeName}
                             </SafeText>
                           </View>
-                        );
-                      })}
-                    </View>
-                  ))}
-                </View>
-              )}
+                          {measurements.map((measure: string, measureIndex: number) => {
+                            const measureValue = getMeasureValue(size, measure);
+                            return (
+                              <View 
+                                key={measureIndex}
+                                className="flex-1 border-l border-gray-200"
+                                style={{ 
+                                  padding: isSmallScreen ? 8 : 12,
+                                  minWidth: isSmallScreen ? 55 : 70,
+                                }}
+                              >
+                                <SafeText 
+                                  className="text-gray-700 text-center"
+                                  style={{ fontSize: isSmallScreen ? 9 : 10 }}
+                                >
+                                  {measureValue}
+                                </SafeText>
+                              </View>
+                            );
+                          })}
+                        </View>
+                      );
+                    })}
+                  </View>
+                );
+              })()}
             </View>
           )}
 
