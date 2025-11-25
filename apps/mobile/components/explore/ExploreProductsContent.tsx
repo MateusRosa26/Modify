@@ -355,6 +355,32 @@ export const ExploreProductsContent = React.memo(() => {
     return () => clearTimeout(timeoutId);
   }, [productFilters, fetchProducts, isCacheValid]);
 
+  // Ordem desejada das categorias
+  const categoryOrder = [
+    'Camisetas e Tops',
+    'Blusas e Camisas',
+    'Calcas',
+    'Shorts e Bermudas',
+    'Saias',
+    'Vestidos',
+    'Praia',
+    'Casacos e Jaquetas',
+    'Macacoes',
+    'Calcados',
+    'Bolsas e Acessorios',
+    'Intima e Homewear',
+    'Infantil',
+    'Moda Pet'
+  ];
+
+  // Função para obter o índice de ordenação de uma categoria
+  const getCategoryOrderIndex = (categoryName: string): number => {
+    const index = categoryOrder.findIndex(
+      orderName => categoryName.toLowerCase().trim() === orderName.toLowerCase().trim()
+    );
+    return index === -1 ? 999 : index; // Categorias não encontradas vão para o final
+  };
+
   // Filtrar gêneros, categorias e subcategorias para mostrar apenas aqueles que têm produtos
   const availableGenders = useMemo(() => {
     const allGenders = getAvailableGenders();
@@ -364,27 +390,36 @@ export const ExploreProductsContent = React.memo(() => {
   const filteredCategories = useMemo(() => {
     const allCategories = getCategoriesByGender(selectedGender);
     
+    let filtered: typeof allCategories = [];
+    
     // Se não há gênero selecionado, mostrar todas as categorias que têm produtos
     if (!selectedGender) {
-      return allCategories.filter(category => availableFilters.categoryIds.has(category.id));
+      filtered = allCategories.filter(category => availableFilters.categoryIds.has(category.id));
+    } else {
+      // Se há gênero selecionado, verificar se a categoria tem produtos naquele gênero
+      // ou se a categoria é unissex (gender null) e tem produtos unissex
+      const genderCategoryIds = availableFilters.categoryIdsByGender.get(selectedGender) || new Set();
+      const unisexCategoryIds = availableFilters.categoryIdsByGender.get('UNISEX') || new Set();
+      
+      filtered = allCategories.filter(category => {
+        // Categoria tem produtos no gênero selecionado
+        if (genderCategoryIds.has(category.id)) return true;
+        
+        // Categoria é unissex (gender null) e tem produtos unissex
+        // ou categoria específica do gênero mas também tem produtos unissex
+        if (unisexCategoryIds.has(category.id)) return true;
+        
+        return false;
+      });
     }
     
-    // Se há gênero selecionado, verificar se a categoria tem produtos naquele gênero
-    // ou se a categoria é unissex (gender null) e tem produtos unissex
-    const genderCategoryIds = availableFilters.categoryIdsByGender.get(selectedGender) || new Set();
-    const unisexCategoryIds = availableFilters.categoryIdsByGender.get('UNISEX') || new Set();
-    
-    return allCategories.filter(category => {
-      // Categoria tem produtos no gênero selecionado
-      if (genderCategoryIds.has(category.id)) return true;
-      
-      // Categoria é unissex (gender null) e tem produtos unissex
-      // ou categoria específica do gênero mas também tem produtos unissex
-      if (unisexCategoryIds.has(category.id)) return true;
-      
-      return false;
+    // Ordenar categorias de acordo com a ordem desejada
+    return filtered.sort((a, b) => {
+      const indexA = getCategoryOrderIndex(a.name);
+      const indexB = getCategoryOrderIndex(b.name);
+      return indexA - indexB;
     });
-  }, [categories, selectedGender, availableFilters.categoryIds, availableFilters.categoryIdsByGender]);
+  }, [categories, selectedGender, availableFilters.categoryIds, availableFilters.categoryIdsByGender, getCategoriesByGender]);
 
   const filteredSubcategories = useMemo(() => {
     if (!selectedCategory) return [];
