@@ -4,6 +4,7 @@
 // =====================================================
 
 import { supabase } from '../../lib/supabase';
+import { validateStrongPassword } from '../validation';
 
 export interface SignupValidationResult {
   isValid: boolean;
@@ -87,8 +88,14 @@ export async function validateSignupData(data: SignupData): Promise<SignupValida
       errors.push('Email é obrigatório e deve ser válido');
     }
 
-    if (!data.password || data.password.length < 6) {
-      errors.push('Senha deve ter pelo menos 6 caracteres');
+    // Validação de senha forte (8 caracteres, maiúscula, minúscula, número e símbolo)
+    if (!data.password) {
+      errors.push('Senha é obrigatória');
+    } else {
+      const passwordValidation = validateStrongPassword(data.password);
+      if (!passwordValidation.isValid) {
+        errors.push(passwordValidation.error || 'Senha inválida');
+      }
     }
 
     if (!data.fullName || data.fullName.trim().length < 2) {
