@@ -116,6 +116,44 @@ export default function UserProfile() {
   const cartCount = items.reduce((sum, item) => sum + item.quantity, 0);
   const wishlistCount = wishlistItems?.length || 0;
 
+  // Memoizar o objeto user para garantir que seja recriado quando o profile mudar
+  // IMPORTANTE: Este hook deve ser chamado antes de qualquer early return
+  const userData = useMemo(() => {
+    if (!profile) return null;
+    return {
+      id: profile.id,
+      name: `${profile.first_name} ${profile.last_name}`.trim(),
+      email: profile.email,
+      avatar: profile.avatar_url || "https://via.placeholder.com/150",
+      phone: profile.phone || "",
+      dateOfBirth: profile.birth_date || "",
+      joinedDate: profile.created_at,
+      verified: profile.is_verified,
+      preferences: {
+        language: (profile.preferred_language as "es" | "pt" | "en") || "pt",
+        currency: (profile.preferred_currency as "BRL" | "USD" | "EUR") || "BRL",
+        notifications: {
+          email: profile.email_notifications || true,
+          push: true,
+          sms: profile.sms_notifications || false,
+          marketing: profile.marketing_emails || true,
+        },
+        privacy: {
+          showEmail: true,
+          showPhone: false,
+          showProfile: true,
+        },
+      },
+      stats: {
+        totalOrders: orders?.length || 0,
+        wishlistItems: wishlistCount,
+        loyaltyPoints: 0,
+        totalSpent: 0,
+        reviewsGiven: 0,
+      },
+    };
+  }, [profile, orders, wishlistCount]);
+
   // Função para lidar com navegação
   const handleNavigation = (item: any) => {
     if (item.id === "delete-account") {
@@ -274,41 +312,12 @@ export default function UserProfile() {
           showsVerticalScrollIndicator={false}
         >
       {/* Header do usuário */}
-      <UserHeader 
-        user={{
-          id: profile.id,
-          name: `${profile.first_name} ${profile.last_name}`.trim(),
-          email: profile.email,
-          avatar: profile.avatar_url || "https://via.placeholder.com/150",
-          phone: profile.phone || "",
-          dateOfBirth: profile.birth_date || "",
-          joinedDate: profile.created_at,
-          verified: profile.is_verified,
-          preferences: {
-            language: (profile.preferred_language as "es" | "pt" | "en") || "pt",
-            currency: (profile.preferred_currency as "BRL" | "USD" | "EUR") || "BRL",
-            notifications: {
-              email: profile.email_notifications || true,
-              push: true,
-              sms: profile.sms_notifications || false,
-              marketing: profile.marketing_emails || true,
-            },
-            privacy: {
-              showEmail: true,
-              showPhone: false,
-              showProfile: true,
-            },
-          },
-          stats: {
-            totalOrders: orders?.length || 0,
-            wishlistItems: wishlistCount,
-            loyaltyPoints: 0,
-            totalSpent: 0,
-            reviewsGiven: 0,
-          },
-        }} 
-        notificationCount={unreadCount} 
-      />
+      {userData && (
+        <UserHeader 
+          user={userData} 
+          notificationCount={unreadCount} 
+        />
+      )}
 
       <View className="px-5 py-6">
         {/* Pedidos Recentes */}

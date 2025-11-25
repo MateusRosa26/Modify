@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Modal,
   View,
@@ -12,8 +12,10 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
-import { useQueryClient, useMutation } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { User } from '../mock/types/user';
+import { useProfile } from '../hooks/use-profile';
+import { useAuthSupabase } from '../hooks/use-auth-supabase';
 
 interface ProfileEditModalProps {
   visible: boolean;
@@ -27,29 +29,32 @@ export const ProfileEditModal: React.FC<ProfileEditModalProps> = ({
   user,
 }) => {
   const queryClient = useQueryClient();
+  const { user: authUser } = useAuthSupabase();
+  const { profile, updateProfile, isUpdating } = useProfile();
   const [displayName, setDisplayName] = useState(user.name);
   const [profileImage, setProfileImage] = useState(user.avatar);
   const [isUploading, setIsUploading] = useState(false);
 
-  const updateMutation = useMutation({
-    mutationFn: async (data: { name: string; avatar: string }) => {
-      // Simulação de API call
-      return new Promise((resolve) => setTimeout(() => resolve(data), 1000));
-    },
-    onSuccess: (data) => {
-      // Atualizar cache do usuário
-      queryClient.setQueryData(['user'], (prev: any) => ({ 
-        ...prev, 
-        name: data.name,
-        avatar: data.avatar 
-      }));
-      Alert.alert('Sucesso', 'Perfil atualizado com sucesso!');
-      onClose();
-    },
-    onError: () => {
-      Alert.alert('Erro', 'Não foi possível atualizar o perfil. Tente novamente.');
-    },
-  });
+  // Sincronizar estado quando o modal abrir ou o user mudar
+  useEffect(() => {
+    if (visible && user) {
+      setDisplayName(user.name);
+      setProfileImage(user.avatar);
+    }
+  }, [visible, user]);
+
+  // Sincronizar com o perfil do banco quando disponível
+  useEffect(() => {
+    if (profile && visible) {
+      const fullName = `${profile.first_name || ''} ${profile.last_name || ''}`.trim();
+      if (fullName) {
+        setDisplayName(fullName);
+      }
+      if (profile.avatar_url) {
+        setProfileImage(profile.avatar_url);
+      }
+    }
+  }, [profile, visible]);
 
   const pickImage = async () => {
     try {
@@ -121,16 +126,45 @@ export const ProfileEditModal: React.FC<ProfileEditModalProps> = ({
     );
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!displayName.trim()) {
       Alert.alert('Erro', 'O nome não pode estar vazio.');
       return;
     }
 
-    updateMutation.mutate({
-      name: displayName.trim(),
-      avatar: profileImage,
-    });
+    if (!authUser) {
+      Alert.alert('Erro', 'Usuário não autenticado.');
+      return;
+    }
+
+    try {
+      // Separar o nome completo em first_name e last_name
+      const nameParts = displayName.trim().split(' ');
+      const firstName = nameParts[0] || '';
+      const lastName = nameParts.slice(1).join(' ') || '';
+
+      // Preparar dados para atualização
+      const updates: any = {
+        first_name: firstName,
+        last_name: lastName,
+      };
+
+      // Se a imagem foi alterada e é uma URL válida, atualizar avatar_url
+      if (profileImage && profileImage.startsWith('http') && profileImage !== user.avatar) {
+        updates.avatar_url = profileImage;
+      }
+
+      // Atualizar perfil no banco de dados
+      await updateProfile(updates);
+
+      // Invalidar queries para forçar atualização de todos os componentes que usam o perfil
+      queryClient.invalidateQueries({ queryKey: ['profile', authUser.id] });
+
+      onClose();
+    } catch (error) {
+      console.error('Erro ao atualizar perfil:', error);
+      Alert.alert('Erro', 'Não foi possível atualizar o perfil. Tente novamente.');
+    }
   };
 
   const resetForm = () => {
@@ -219,12 +253,12 @@ export const ProfileEditModal: React.FC<ProfileEditModalProps> = ({
               
               <TouchableOpacity
                 onPress={handleSave}
-                disabled={updateMutation.isPending}
+                disabled={isUpdating}
                 className={`flex-1 py-3 rounded-xl items-center ${
-                  updateMutation.isPending ? 'bg-primary/60' : 'bg-primary'
+                  isUpdating ? 'bg-primary/60' : 'bg-primary'
                 }`}
               >
-                {updateMutation.isPending ? (
+                {isUpdating ? (
                   <ActivityIndicator color="white" size="small" />
                 ) : (
                   <Text className="text-white font-medium">Salvar</Text>

@@ -10,6 +10,7 @@ export interface UserProfile {
   last_name: string;
   phone?: string;
   birth_date?: string;
+  avatar_url?: string;
   user_type: "CLIENT" | "SELLER" | "ADMIN";
   subscription_plan: "FREE" | "PLUS" | "PRO";
   is_verified: boolean;
@@ -90,7 +91,8 @@ export const useProfile = () => {
       return data as UserProfile;
     },
     onSuccess: (data) => {
-      queryClient.setQueryData(["profile"], data);
+      // Atualizar o cache com a query key correta
+      queryClient.setQueryData(["profile", user?.id], data);
     },
   });
 
