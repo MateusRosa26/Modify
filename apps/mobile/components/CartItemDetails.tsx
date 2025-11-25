@@ -202,23 +202,23 @@ export const CartItemDetails: React.FC<CartItemDetailsProps> = ({
                 </Text>
               </View>
             )}
-
-            {/* Total Price */}
-            <View className="mt-6 p-4 bg-neutral-50 rounded-lg">
-              <View className="flex-row items-center justify-between">
-                <Text className="text-lg font-semibold text-text-primary">
-                  Total do Item:
-                </Text>
-                <Text className="text-xl font-bold text-brand-500">
-                  R$ {(item.price * item.quantity).toFixed(2)}
-                </Text>
-              </View>
-            </View>
           </View>
         </ScrollView>
 
+        {/* Total Price */}
+        <View className="px-4 pt-3 pb-2 bg-background-surface border-t border-neutral-200">
+          <View className="flex-row items-center justify-between p-3 bg-neutral-50 rounded-lg">
+            <Text className="text-lg font-semibold text-text-primary">
+              Total do Item:
+            </Text>
+            <Text className="text-xl font-bold text-brand-500">
+              R$ {(item.price * item.quantity).toFixed(2)}
+            </Text>
+          </View>
+        </View>
+
         {/* Actions */}
-        <View className="p-4 bg-background-surface border-t border-neutral-200">
+        <View className="px-4 pb-4 bg-background-surface">
           <TouchableOpacity
             onPress={() => onRemoveItem(item.id)}
             className="w-full py-3 bg-red-500 rounded-lg items-center mb-3"
