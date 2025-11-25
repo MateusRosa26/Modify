@@ -48,6 +48,17 @@ const applyPhoneMask = (value: string) => {
 
 // Removido - seller tags são configuradas na loja, não no cadastro
 
+// Função para verificar requisitos da senha individualmente
+const checkPasswordRequirements = (password: string) => {
+  return {
+    minLength: password.length >= 8,
+    hasUpperCase: /[A-Z]/.test(password),
+    hasLowerCase: /[a-z]/.test(password),
+    hasNumber: /\d/.test(password),
+    hasSpecialChar: /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password),
+  };
+};
+
 export default function SellerSignUp() {
   const router = useRouter();
   const { validateForm } = useValidation();
@@ -749,6 +760,84 @@ export default function SellerSignUp() {
                 </TouchableOpacity>
               </View>
               {errors.password && <Text className="text-error-500 text-sm mt-1">{errors.password}</Text>}
+              
+              {/* Validação Visual da Senha */}
+              {formData.password.length > 0 && (
+                <View className="mt-3 bg-neutral-50 rounded-lg p-3 border border-neutral-200">
+                  <Text className="text-xs font-medium text-text-secondary mb-2">
+                    Requisitos da senha:
+                  </Text>
+                  {(() => {
+                    const requirements = checkPasswordRequirements(formData.password);
+                    const allValid = Object.values(requirements).every(v => v);
+                    
+                    return (
+                      <View>
+                        <View className="flex-row items-center mb-1.5">
+                          <Ionicons 
+                            name={requirements.minLength ? "checkmark-circle" : "close-circle"} 
+                            size={16} 
+                            color={requirements.minLength ? "#10b981" : "#ef4444"} 
+                          />
+                          <Text className={`text-xs ml-2 ${requirements.minLength ? 'text-emerald-600' : 'text-red-500'}`}>
+                            Pelo menos 8 caracteres
+                          </Text>
+                        </View>
+                        <View className="flex-row items-center mb-1.5">
+                          <Ionicons 
+                            name={requirements.hasUpperCase ? "checkmark-circle" : "close-circle"} 
+                            size={16} 
+                            color={requirements.hasUpperCase ? "#10b981" : "#ef4444"} 
+                          />
+                          <Text className={`text-xs ml-2 ${requirements.hasUpperCase ? 'text-emerald-600' : 'text-red-500'}`}>
+                            Uma letra maiúscula
+                          </Text>
+                        </View>
+                        <View className="flex-row items-center mb-1.5">
+                          <Ionicons 
+                            name={requirements.hasLowerCase ? "checkmark-circle" : "close-circle"} 
+                            size={16} 
+                            color={requirements.hasLowerCase ? "#10b981" : "#ef4444"} 
+                          />
+                          <Text className={`text-xs ml-2 ${requirements.hasLowerCase ? 'text-emerald-600' : 'text-red-500'}`}>
+                            Uma letra minúscula
+                          </Text>
+                        </View>
+                        <View className="flex-row items-center mb-1.5">
+                          <Ionicons 
+                            name={requirements.hasNumber ? "checkmark-circle" : "close-circle"} 
+                            size={16} 
+                            color={requirements.hasNumber ? "#10b981" : "#ef4444"} 
+                          />
+                          <Text className={`text-xs ml-2 ${requirements.hasNumber ? 'text-emerald-600' : 'text-red-500'}`}>
+                            Um número
+                          </Text>
+                        </View>
+                        <View className="flex-row items-center">
+                          <Ionicons 
+                            name={requirements.hasSpecialChar ? "checkmark-circle" : "close-circle"} 
+                            size={16} 
+                            color={requirements.hasSpecialChar ? "#10b981" : "#ef4444"} 
+                          />
+                          <Text className={`text-xs ml-2 ${requirements.hasSpecialChar ? 'text-emerald-600' : 'text-red-500'}`}>
+                            Um caractere especial (!@#$%^&*...)
+                          </Text>
+                        </View>
+                        {allValid && (
+                          <View className="mt-2 pt-2 border-t border-emerald-200">
+                            <View className="flex-row items-center">
+                              <Ionicons name="checkmark-circle" size={18} color="#10b981" />
+                              <Text className="text-xs font-semibold text-emerald-600 ml-2">
+                                Senha válida e segura!
+                              </Text>
+                            </View>
+                          </View>
+                        )}
+                      </View>
+                    );
+                  })()}
+                </View>
+              )}
             </View>
 
             {/* Confirmar Senha */}
