@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, TextInput, TouchableOpacity, ScrollView } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, ScrollView, Image } from 'react-native';
 // StepNavigation removido - usando navegação global
 
 interface StockStepProps {
@@ -290,11 +290,21 @@ export function StockStep({
   const combinations = generateCombinations();
 
   return (
-    <View className="flex-1 bg-gray-50">
-      <ScrollView className="flex-1 p-4">
+    <View className="flex-1 bg-background">
+      <ScrollView className="flex-1" contentContainerStyle={{ padding: 24 }}>
 
         {/* Resumo do estoque */}
-        <View className="bg-green-50 p-4 rounded-lg mb-4">
+        <View className="bg-green-50 p-4 rounded-lg mb-5">
+          <View className="flex-row items-center mb-2">
+            <Image
+              source={require('../../../assets/Icons/Cadastro de Produto/Resumo do estoque.webp')}
+              style={{ width: 28, height: 28, marginRight: 10 }}
+              resizeMode="contain"
+            />
+            <Text className="text-green-800 font-medium text-base">
+              Resumo do Estoque
+            </Text>
+          </View>
           <Text className="text-green-800 font-medium">
             Estoque Total: {Object.values(stockData).reduce((sum, qty) => sum + qty, 0)} peças
           </Text>

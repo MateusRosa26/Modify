@@ -174,7 +174,7 @@ export function ImagesStep({
 
   return (
     <View className="flex-1 bg-background">
-      <ScrollView className="flex-1 p-4">
+      <ScrollView className="flex-1" contentContainerStyle={{ padding: 24 }}>
         <View className="mb-6">
           <Text className="text-2xl font-bold text-gray-900 mb-2">
             Adicione as imagens do produto
@@ -185,7 +185,14 @@ export function ImagesStep({
           
           {/* Informações sobre imagens */}
           <View className="bg-blue-50 p-4 rounded-lg mb-4">
-            <Text className="text-blue-800 font-medium mb-2">📸 Sobre as Imagens:</Text>
+            <View className="flex-row items-center mb-2">
+              <Image
+                source={require('../../../assets/Icons/Cadastro de Produto/Imagens do produto.webp')}
+                style={{ width: 28, height: 28, marginRight: 10 }}
+                resizeMode="contain"
+              />
+              <Text className="text-blue-800 font-medium text-base">Sobre as Imagens:</Text>
+            </View>
             <Text className="text-blue-700 text-sm mb-1">
               • Você pode adicionar até 4 imagens base do produto
             </Text>
@@ -286,7 +293,14 @@ export function ImagesStep({
 
           {/* Dicas */}
           <View className="bg-yellow-50 p-4 rounded-lg">
-            <Text className="text-yellow-800 font-medium mb-2">💡 Dicas:</Text>
+            <View className="flex-row items-center mb-2">
+              <Image
+                source={require('../../../assets/Icons/Cadastro de Produto/Dica.webp')}
+                style={{ width: 20, height: 20, marginRight: 8 }}
+                resizeMode="contain"
+              />
+              <Text className="text-yellow-800 font-medium">Dicas:</Text>
+            </View>
             <Text className="text-yellow-700 text-sm mb-1">
               • A imagem de capa aparece no card do produto
             </Text>

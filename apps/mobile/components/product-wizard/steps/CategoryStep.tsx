@@ -3,7 +3,7 @@
 // =====================================================
 
 import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, TouchableOpacity, FlatList, ActivityIndicator } from 'react-native';
+import { View, Text, TouchableOpacity, FlatList, ActivityIndicator, Image, ImageSourcePropType } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { StepProps } from '../../../types/product-wizard';
 import { supabase } from '../../../lib/supabase';
@@ -63,14 +63,60 @@ export function CategoryStep({ data, onUpdate, onNext, errors }: StepProps) {
           .from('product_categories')
           .select('id, name, gender, description, icon')
           .in('gender', genderFilter)
-          .eq('is_active', true)
-          .order('name');
+          .eq('is_active', true);
 
         if (categoriesError) {
           throw categoriesError;
         }
 
-        setCategories(categoriesData || []);
+        // Ordem customizada das categorias
+        const categoryOrder = [
+          'Camisetas e Tops',
+          'Blusas e Camisas',
+          'Calças',
+          'Shorts e Bermudas',
+          'Saias',
+          'Vestidos',
+          'Praia',
+          'Casacos e Jaquetas',
+          'Macacões',
+          'Calçados',
+          'Bolsas e Acessórios',
+          'Íntima e Homewear',
+          'Infantil',
+          'Moda Pet'
+        ];
+
+        // Ordenar categorias de acordo com a ordem customizada
+        const sortedCategories = (categoriesData || []).sort((a, b) => {
+          const indexA = categoryOrder.findIndex(name => 
+            a.name.toLowerCase() === name.toLowerCase() || 
+            a.name.toLowerCase().includes(name.toLowerCase()) ||
+            name.toLowerCase().includes(a.name.toLowerCase())
+          );
+          const indexB = categoryOrder.findIndex(name => 
+            b.name.toLowerCase() === name.toLowerCase() || 
+            b.name.toLowerCase().includes(name.toLowerCase()) ||
+            name.toLowerCase().includes(b.name.toLowerCase())
+          );
+
+          // Se ambas as categorias estão na lista de ordem, ordenar por índice
+          if (indexA !== -1 && indexB !== -1) {
+            return indexA - indexB;
+          }
+          // Se apenas A está na lista, A vem primeiro
+          if (indexA !== -1) {
+            return -1;
+          }
+          // Se apenas B está na lista, B vem primeiro
+          if (indexB !== -1) {
+            return 1;
+          }
+          // Se nenhuma está na lista, manter ordem alfabética
+          return a.name.localeCompare(b.name);
+        });
+
+        setCategories(sortedCategories);
       } catch (err) {
         console.error('Erro ao carregar categorias:', err);
         setError('Erro ao carregar categorias');
@@ -91,7 +137,53 @@ export function CategoryStep({ data, onUpdate, onNext, errors }: StepProps) {
 
   const canGoNext = data.categoryId && data.categoryName;
 
-  const renderCategory = ({ item }: { item: Category }) => (
+  // Helper para obter a imagem da categoria
+  const getCategoryImage = (categoryName: string): ImageSourcePropType | null => {
+    const normalizedCategoryName = categoryName?.toLowerCase().trim() || '';
+    
+    // Mapear nomes de categorias para arquivos WEBP
+    const categoryImageMap: Record<string, ImageSourcePropType> = {
+      'blusas e camisas': require('../../../assets/Icons/Categorias/Blusas e Camisas.webp'),
+      'bolsas e acessórios': require('../../../assets/Icons/Categorias/Bolsas e Acessorios.webp'),
+      'bolsas e acessorios': require('../../../assets/Icons/Categorias/Bolsas e Acessorios.webp'),
+      'calçados': require('../../../assets/Icons/Categorias/Calcados.webp'),
+      'calcados': require('../../../assets/Icons/Categorias/Calcados.webp'),
+      'calças': require('../../../assets/Icons/Categorias/Calcas.webp'),
+      'calcas': require('../../../assets/Icons/Categorias/Calcas.webp'),
+      'camisetas e tops': require('../../../assets/Icons/Categorias/Camisetas e Tops.webp'),
+      'casacos e jaquetas': require('../../../assets/Icons/Categorias/Casacos e Jaquetas.webp'),
+      'infantil': require('../../../assets/Icons/Categorias/infantil.webp'),
+      'íntima e homewear': require('../../../assets/Icons/Categorias/Intima e Homewear.webp'),
+      'intima e homewear': require('../../../assets/Icons/Categorias/Intima e Homewear.webp'),
+      'macacões': require('../../../assets/Icons/Categorias/Macacoes.webp'),
+      'macacoes': require('../../../assets/Icons/Categorias/Macacoes.webp'),
+      'moda pet': require('../../../assets/Icons/Categorias/moda pet.webp'),
+      'praia': require('../../../assets/Icons/Categorias/Praia.webp'),
+      'saias': require('../../../assets/Icons/Categorias/Saias.webp'),
+      'shorts e bermudas': require('../../../assets/Icons/Categorias/Shorts e Bermudas.webp'),
+      'vestidos': require('../../../assets/Icons/Categorias/Vestidos.webp'),
+    };
+
+    // Tentar correspondência exata
+    if (categoryImageMap[normalizedCategoryName]) {
+      return categoryImageMap[normalizedCategoryName];
+    }
+
+    // Tentar correspondência parcial
+    for (const [key, value] of Object.entries(categoryImageMap)) {
+      if (normalizedCategoryName.includes(key) || key.includes(normalizedCategoryName)) {
+        return value;
+      }
+    }
+
+    return null;
+  };
+
+  const renderCategory = ({ item }: { item: Category }) => {
+    const isSelected = data.categoryId === item.id;
+    const categoryImage = getCategoryImage(item.name);
+
+    return (
     <TouchableOpacity
       className={`p-4 rounded-xl border-2 mb-3 ${
         data.categoryId === item.id
@@ -101,26 +193,31 @@ export function CategoryStep({ data, onUpdate, onNext, errors }: StepProps) {
       onPress={() => handleCategorySelect(item)}
     >
       <View className="flex-row items-center">
-        <View className="w-16 h-16 bg-neutral-100 rounded-lg items-center justify-center mr-4">
-          <Ionicons 
-            name={item.icon as any || "shirt-outline"} 
-            size={32} 
-            color={data.categoryId === item.id ? "#3B82F6" : "#6B7280"} 
-          />
+        <View className="w-20 h-20 bg-neutral-100 rounded-lg items-center justify-center mr-4 overflow-hidden">
+          {categoryImage ? (
+            <Image
+              source={categoryImage}
+              style={{ 
+                width: 56, 
+                height: 56
+              }}
+              resizeMode="contain"
+            />
+          ) : (
+            <Ionicons 
+              name={item.icon as any || "shirt-outline"} 
+              size={56}
+              color={isSelected ? "#3B82F6" : "#6B7280"} 
+            />
+          )}
         </View>
         
         <View className="flex-1">
           <Text className={`text-lg font-semibold ${
-            data.categoryId === item.id ? 'text-cta' : 'text-text-primary'
+            isSelected ? 'text-cta' : 'text-text-primary'
           }`}>
             {item.name}
           </Text>
-          
-          {item.description && (
-            <Text className="text-sm text-text-secondary mt-1">
-              {item.description}
-            </Text>
-          )}
           
           <View className="flex-row items-center mt-2">
             <View className="px-2 py-1 bg-secondary-100 rounded-full">
@@ -132,14 +229,15 @@ export function CategoryStep({ data, onUpdate, onNext, errors }: StepProps) {
           </View>
         </View>
 
-        {data.categoryId === item.id && (
+        {isSelected && (
           <View className="w-6 h-6 bg-cta rounded-full items-center justify-center">
             <Ionicons name="checkmark" size={16} color="white" />
           </View>
         )}
       </View>
     </TouchableOpacity>
-  );
+    );
+  };
 
   if (loading) {
     return (
@@ -187,11 +285,11 @@ export function CategoryStep({ data, onUpdate, onNext, errors }: StepProps) {
   return (
     <View className="flex-1">
       {/* Header Balanceado */}
-      <View className="p-5 bg-cardBg-primary border-b border-neutral-100">
+      <View className="p-6 bg-cardBg-primary border-b border-neutral-100">
         <Text className="text-2xl font-bold text-text-primary mb-2">
           Escolha a Categoria
         </Text>
-        <Text className="text-text-secondary mb-3">
+        <Text className="text-text-secondary mb-4">
           Selecione a categoria que melhor descreve seu produto
         </Text>
         
@@ -208,7 +306,7 @@ export function CategoryStep({ data, onUpdate, onNext, errors }: StepProps) {
       </View>
 
       {/* Categories List */}
-      <View className="flex-1 p-4">
+      <View className="flex-1 p-5">
         {categories.length === 0 ? (
           <View className="flex-1 items-center justify-center">
             <View className="w-12 h-12 bg-neutral-100 rounded-full items-center justify-center mb-3">
@@ -227,7 +325,7 @@ export function CategoryStep({ data, onUpdate, onNext, errors }: StepProps) {
             keyExtractor={(item) => item.id}
             renderItem={renderCategory}
             showsVerticalScrollIndicator={false}
-            contentContainerStyle={{ paddingBottom: 20 }}
+            contentContainerStyle={{ paddingBottom: 24 }}
           />
         )}
       </View>

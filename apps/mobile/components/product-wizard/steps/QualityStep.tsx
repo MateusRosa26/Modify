@@ -2,7 +2,7 @@
 // =====================================================
 
 import React, { useState, useEffect } from 'react';
-import { View, Text, TextInput, TouchableOpacity, ScrollView } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, ScrollView, Image } from 'react-native';
 import { useQualitySystem } from '../../../hooks/products/use-quality-system';
 
 interface QualityStepProps {
@@ -124,11 +124,18 @@ export function QualityStep({
   }
 
   return (
-    <View className="flex-1 bg-white">
-      <ScrollView className="flex-1 p-4">
+    <View className="flex-1 bg-background">
+      <ScrollView className="flex-1" contentContainerStyle={{ padding: 24 }}>
         {/* Header */}
         <View className="mb-6">
-          <Text className="text-2xl font-bold text-gray-900 mb-2">Sistema de Qualidade</Text>
+          <View className="flex-row items-center mb-3">
+            <Image
+              source={require('../../../assets/Icons/Cadastro de Produto/Informacao.webp')}
+              style={{ width: 28, height: 28, marginRight: 10 }}
+              resizeMode="contain"
+            />
+            <Text className="text-2xl font-bold text-gray-900">Sistema de Qualidade</Text>
+          </View>
           <Text className="text-gray-600">
             Configure a qualidade do produto para classificação automática
           </Text>

@@ -3,8 +3,7 @@
 // =====================================================
 
 import React, { useState, useEffect } from 'react';
-import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
-import { StepNavigation } from '../shared/StepNavigation';
+import { View, Text, TouchableOpacity, ScrollView, Image } from 'react-native';
 
 interface ExclusivityStepProps {
   data: any;
@@ -20,7 +19,7 @@ const EXCLUSIVITY_TYPES = [
     id: 'unique_piece',
     name: 'Peça Única',
     description: 'Apenas uma unidade disponível',
-    icon: '👑',
+    icon: require('../../../assets/Icons/Cadastro de Produto/Peca Unica.webp'),
     rules: [
       'Apenas 1 unidade disponível',
       'Produto especial e raro',
@@ -31,7 +30,7 @@ const EXCLUSIVITY_TYPES = [
     id: 'upcycling',
     name: 'Upcycling',
     description: 'Produto reciclado ou transformado',
-    icon: '♻️',
+    icon: require('../../../assets/Icons/Cadastro de Produto/upcycling.webp'),
     rules: [
       'Produto reciclado/transformado',
       'Quantidade limitada pelo material disponível',
@@ -67,8 +66,8 @@ export function ExclusivityStep({
   };
 
   return (
-    <View className="flex-1 bg-white">
-      <ScrollView className="flex-1 p-4">
+    <View className="flex-1 bg-background">
+      <ScrollView className="flex-1" contentContainerStyle={{ padding: 24 }}>
         {/* Título */}
         <View className="mb-6">
           <Text className="text-2xl font-bold text-gray-900 mb-2">
@@ -91,8 +90,14 @@ export function ExclusivityStep({
                   : 'border-gray-200 bg-white'
               }`}
             >
-              <View className="flex-row items-start space-x-3">
-                <Text className="text-2xl">{type.icon}</Text>
+              <View className="flex-row items-start">
+                <View className="mr-4">
+                  <Image
+                    source={type.icon}
+                    style={{ width: 40, height: 40 }}
+                    resizeMode="contain"
+                  />
+                </View>
                 <View className="flex-1">
                   <Text className="text-lg font-semibold text-gray-900 mb-1">
                     {type.name}
@@ -141,9 +146,16 @@ export function ExclusivityStep({
 
         {/* Informação adicional */}
         <View className="mt-6 p-4 bg-blue-50 rounded-lg">
-          <Text className="text-blue-800 font-medium mb-2">
-            💡 Dica Importante:
-          </Text>
+          <View className="flex-row items-center mb-2">
+            <Image
+              source={require('../../../assets/Icons/Cadastro de Produto/Dica.webp')}
+              style={{ width: 20, height: 20, marginRight: 8 }}
+              resizeMode="contain"
+            />
+            <Text className="text-blue-800 font-medium">
+              Dica Importante:
+            </Text>
+          </View>
           <Text className="text-blue-700 text-sm">
             A exclusividade define como seu produto será tratado na plataforma. 
             Escolha com cuidado, pois isso afeta a visibilidade e as regras de venda.

@@ -3,7 +3,7 @@
 // =====================================================
 
 import React, { useState, useEffect } from 'react';
-import { View, Text, TextInput, TouchableOpacity, ScrollView } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, ScrollView, Image } from 'react-native';
 // StepNavigation removido - usando navegação global
 
 interface ShippingStepProps {
@@ -83,8 +83,8 @@ export function ShippingStep({
   };
 
   return (
-    <View className="flex-1 bg-white">
-      <ScrollView className="flex-1 p-4">
+    <View className="flex-1 bg-background">
+      <ScrollView className="flex-1" contentContainerStyle={{ padding: 24 }}>
         {/* Título */}
         <View className="mb-6">
           <Text className="text-2xl font-bold text-gray-900 mb-2">
@@ -97,9 +97,16 @@ export function ShippingStep({
 
         {/* Peso do Produto */}
         <View className="mb-6">
-          <Text className="text-lg font-semibold text-gray-900 mb-3">
-            📦 Peso do Produto
-          </Text>
+          <View className="flex-row items-center mb-4">
+            <Image
+              source={require('../../../assets/Icons/Cadastro de Produto/Peso do produto.webp')}
+              style={{ width: 28, height: 28, marginRight: 10 }}
+              resizeMode="contain"
+            />
+            <Text className="text-lg font-semibold text-gray-900">
+              Peso do Produto
+            </Text>
+          </View>
           <View className="flex-row items-center space-x-2">
             <TextInput
               className="flex-1 bg-gray-50 border border-gray-300 rounded-lg px-4 py-3 text-gray-900"
@@ -120,9 +127,16 @@ export function ShippingStep({
 
         {/* Dimensões do Pacote */}
         <View className="mb-6">
-          <Text className="text-lg font-semibold text-gray-900 mb-3">
-            📏 Dimensões do Pacote
-          </Text>
+          <View className="flex-row items-center mb-4">
+            <Image
+              source={require('../../../assets/Icons/Cadastro de Produto/Dimensoes do pacote.webp')}
+              style={{ width: 28, height: 28, marginRight: 10 }}
+              resizeMode="contain"
+            />
+            <Text className="text-lg font-semibold text-gray-900">
+              Dimensões do Pacote
+            </Text>
+          </View>
           <Text className="text-gray-600 mb-3">
             Dimensões da embalagem para envio (em centímetros)
           </Text>
@@ -203,10 +217,17 @@ export function ShippingStep({
 
         {/* Informação adicional */}
         <View className="mt-6 p-4 bg-blue-50 rounded-lg">
-          <Text className="text-blue-800 font-medium mb-2">
-            💡 Dica Importante:
-          </Text>
-          <Text className="text-blue-700 text-sm">
+          <View className="flex-row items-center mb-2">
+            <Image
+              source={require('../../../assets/Icons/Cadastro de Produto/Dica.webp')}
+              style={{ width: 20, height: 20, marginRight: 8 }}
+              resizeMode="contain"
+            />
+            <Text className="text-blue-800 font-medium">
+              Dica Importante:
+            </Text>
+          </View>
+          <Text className="text-blue-700 text-sm leading-5">
             As informações de peso e dimensões são essenciais para o cálculo correto do frete. 
             Certifique-se de que os valores estão em gramas e centímetros.
           </Text>
