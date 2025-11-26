@@ -69,7 +69,11 @@ export const CartItemDetails: React.FC<CartItemDetailsProps> = ({
           <View className="w-10" />
         </View>
 
-        <ScrollView className="flex-1">
+        <ScrollView 
+          className="flex-1"
+          contentContainerStyle={{ paddingBottom: 0 }}
+          showsVerticalScrollIndicator={false}
+        >
           {/* Product Image */}
           {item.image && (
             <View className="aspect-square bg-background-surface">
@@ -82,16 +86,20 @@ export const CartItemDetails: React.FC<CartItemDetailsProps> = ({
           )}
 
           {/* Product Info */}
-          <View className="p-4 bg-background-surface">
-            <Text className="text-xl font-bold text-text-primary mb-2">
+          <View className="px-5 py-5 bg-background-surface">
+            <Text 
+              className="text-xl font-bold text-text-primary mb-3"
+              numberOfLines={2}
+              ellipsizeMode="tail"
+            >
               {item.name}
             </Text>
             
-            <View className="flex-row items-center justify-between mb-4">
+            <View className="flex-row items-center justify-between mb-5">
               <Text className="text-2xl font-bold text-brand-500">
                 R$ {item.price.toFixed(2)}
               </Text>
-              <View className={`px-3 py-1 rounded-full ${
+              <View className={`px-3 py-1.5 rounded-full ${
                 item.isAvailable 
                   ? 'bg-accent-100' 
                   : 'bg-red-100'
@@ -107,29 +115,39 @@ export const CartItemDetails: React.FC<CartItemDetailsProps> = ({
             </View>
 
             {/* Product Details */}
-            <View className="space-y-3">
+            <View className="space-y-4">
               {item.size && (
                 <View className="flex-row items-center">
-                  <Text className="text-text-secondary w-20">Tamanho:</Text>
-                  <Text className="text-text-primary font-medium">{item.size}</Text>
+                  <Text className="text-text-secondary w-24 mr-2">Tamanho:</Text>
+                  <Text 
+                    className="text-text-primary font-medium flex-1"
+                    numberOfLines={1}
+                  >
+                    {item.size}
+                  </Text>
                 </View>
               )}
               
               {item.color && (
                 <View className="flex-row items-center">
-                  <Text className="text-text-secondary w-20">Cor:</Text>
-                  <Text className="text-text-primary font-medium">{item.color}</Text>
+                  <Text className="text-text-secondary w-24 mr-2">Cor:</Text>
+                  <Text 
+                    className="text-text-primary font-medium flex-1"
+                    numberOfLines={1}
+                  >
+                    {item.color}
+                  </Text>
                 </View>
               )}
               
               <View className="flex-row items-center">
-                <Text className="text-text-secondary w-20">Quantidade:</Text>
-                <View className="flex-row items-center space-x-3">
+                <Text className="text-text-secondary w-24 mr-2">Quantidade:</Text>
+                <View className="flex-row items-center" style={{ gap: 12 }}>
                   <TouchableOpacity
                     onPress={() => handleQuantityChange(item.quantity - 1)}
-                    className="w-8 h-8 rounded-full bg-neutral-200 items-center justify-center"
+                    className="w-9 h-9 rounded-full bg-neutral-200 items-center justify-center"
                   >
-                    <Ionicons name="remove" size={16} color="#404040" />
+                    <Ionicons name="remove" size={17} color="#404040" />
                   </TouchableOpacity>
                   
                   <Text className="text-lg font-semibold text-text-primary min-w-[40px] text-center">
@@ -138,9 +156,9 @@ export const CartItemDetails: React.FC<CartItemDetailsProps> = ({
                   
                   <TouchableOpacity
                     onPress={() => handleQuantityChange(item.quantity + 1)}
-                    className="w-8 h-8 rounded-full bg-neutral-200 items-center justify-center"
+                    className="w-9 h-9 rounded-full bg-neutral-200 items-center justify-center"
                   >
-                    <Ionicons name="add" size={16} color="#404040" />
+                    <Ionicons name="add" size={17} color="#404040" />
                   </TouchableOpacity>
                 </View>
               </View>
@@ -148,20 +166,26 @@ export const CartItemDetails: React.FC<CartItemDetailsProps> = ({
 
             {/* Availability Status */}
             {!item.isAvailable && item.availabilityReason && (
-              <View className="mt-4 p-3 bg-red-50 rounded-lg border border-red-200">
-                <Text className="text-red-700 text-sm">
+              <View className="mt-5 p-3 bg-red-50 rounded-lg border border-red-200">
+                <Text 
+                  className="text-red-700 text-sm"
+                  numberOfLines={3}
+                >
                   {item.availabilityReason}
                 </Text>
               </View>
             )}
 
             {/* Total Price */}
-            <View className="mt-6 p-4 bg-neutral-50 rounded-lg">
+            <View className="mt-5 mb-0 p-4 bg-neutral-50 rounded-lg">
               <View className="flex-row items-center justify-between">
                 <Text className="text-lg font-semibold text-text-primary">
-                  Total do Item:
+                  Total:
                 </Text>
-                <Text className="text-xl font-bold text-brand-500">
+                <Text 
+                  className="text-xl font-bold text-brand-500"
+                  numberOfLines={1}
+                >
                   R$ {(item.price * item.quantity).toFixed(2)}
                 </Text>
               </View>
@@ -170,7 +194,7 @@ export const CartItemDetails: React.FC<CartItemDetailsProps> = ({
         </ScrollView>
 
         {/* Actions */}
-        <View className="p-4 bg-background-surface border-t border-neutral-200">
+        <View className="px-5 pt-1 pb-4 bg-background-surface border-t border-neutral-200">
           <TouchableOpacity
             onPress={() => onRemoveItem(item.id)}
             className="w-full py-3 bg-red-500 rounded-lg items-center mb-3"
