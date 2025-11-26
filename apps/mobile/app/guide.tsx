@@ -592,9 +592,9 @@ export default function Guide() {
                                 </View>
                               ) : (
                                 /* Layout normal para outros itens */
-                                <View className="text-sm">
-                                  {renderContentWithIcons(item.content, 15, '#171717')}
-                                </View>
+                              <View className="text-sm">
+                                {renderContentWithIcons(item.content, 15, '#171717')}
+                              </View>
                               )}
                             </View>
                           )}

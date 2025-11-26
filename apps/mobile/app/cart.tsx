@@ -160,13 +160,9 @@ export default function CartScreen() {
             </Text>
           </TouchableOpacity>
           <Text className="text-xl font-bold text-text-primary">Carrinho</Text>
-          <TouchableOpacity onPress={clearCart}>
-            <Text className="text-error-500">
-              <Ionicons name="trash-outline" size={20} color="currentColor" />
-            </Text>
-          </TouchableOpacity>
+          <View style={{ width: 24 }} />
         </View>
-        <Text className="text-text-muted mt-1">
+        <Text className="text-text-muted mt-1 text-right">
           {itemCount} {itemCount === 1 ? 'item' : 'itens'} no carrinho
         </Text>
       </View>

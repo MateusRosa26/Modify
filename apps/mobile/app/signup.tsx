@@ -512,29 +512,29 @@ export default function SignUp() {
         <ScrollView 
           className="flex-1"
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ paddingBottom: 40 }}
+          contentContainerStyle={{ paddingBottom: 60 }}
         >
-          <View className="px-6">
+          <View className="px-6 pt-6">
             {/* Header */}
-            <View className="items-center pt-4 pb-8">
+            <View className="items-center pb-8">
           <Image
             source={require("../assets/images/logo-modify-green.png")}
-            className="w-32 h-16 mb-4"
+            className="w-32 h-16 mb-5"
             resizeMode="contain"
             accessibilityLabel="Logo Modify"
           />
-          <Text className="text-2xl font-bold text-center text-text-primary">
-            Criar Conta de Usuário
+          <Text className="text-2xl font-bold text-center text-text-primary mb-2">
+            Conta de usuário
           </Text>
-          <Text className="text-sm text-text-muted text-center mt-2">
+          <Text className="text-sm text-text-muted text-center">
             Preencha seus dados para começar
           </Text>
         </View>
 
         {/* Formulário */}
-        <View className="space-y-4">
+        <View>
           {/* E-mail */}
-          <View>
+          <View className="mb-5">
             <Text className="text-sm font-medium text-text-secondary mb-2">
               Seu melhor e-mail <Text className="text-error-500">*</Text>
             </Text>
@@ -552,7 +552,7 @@ export default function SignUp() {
           </View>
 
           {/* Nome Completo */}
-          <View>
+          <View className="mb-5">
             <Text className="text-sm font-medium text-text-secondary mb-2">
               Nome Completo <Text className="text-error-500">*</Text>
             </Text>
@@ -569,7 +569,7 @@ export default function SignUp() {
           </View>
 
           {/* WhatsApp */}
-          <View>
+          <View className="mb-5">
             <Text className="text-sm font-medium text-text-secondary mb-2">
               WhatsApp <Text className="text-error-500">*</Text>
             </Text>
@@ -586,7 +586,7 @@ export default function SignUp() {
           </View>
 
           {/* CPF */}
-          <View>
+          <View className="mb-5">
             <Text className="text-sm font-medium text-text-secondary mb-2">
               CPF <Text className="text-error-500">*</Text>
             </Text>
@@ -603,7 +603,7 @@ export default function SignUp() {
           </View>
 
           {/* Data de Nascimento */}
-          <View>
+          <View className="mb-5">
             <Text className="text-sm font-medium text-text-secondary mb-2">
               Data de Nascimento <Text className="text-error-500">*</Text>
             </Text>
@@ -623,7 +623,7 @@ export default function SignUp() {
           </View>
 
           {/* Gênero */}
-          <View>
+          <View className="mb-5">
             <Text className="text-sm font-medium text-text-secondary mb-2">
               Gênero <Text className="text-error-500">*</Text>
             </Text>
@@ -681,7 +681,7 @@ export default function SignUp() {
           </View>
 
           {/* Instagram */}
-          <View>
+          <View className="mb-5">
             <Text className="text-sm font-medium text-text-secondary mb-2">
               Instagram <Text className="text-text-muted">(Opcional)</Text>
             </Text>
@@ -697,7 +697,7 @@ export default function SignUp() {
           </View>
 
           {/* Senha */}
-          <View>
+          <View className="mb-5">
             <Text className="text-sm font-medium text-text-secondary mb-2">
               Senha <Text className="text-error-500">*</Text>
             </Text>
@@ -801,7 +801,7 @@ export default function SignUp() {
           </View>
 
           {/* Confirmar Senha */}
-          <View>
+          <View className="mb-5">
             <Text className="text-sm font-medium text-text-secondary mb-2">
               Confirmar Senha <Text className="text-error-500">*</Text>
             </Text>
@@ -827,15 +827,15 @@ export default function SignUp() {
           </View>
 
           {/* Divisor */}
-          <View className="my-6">
-            <View className="border-t border-neutral-200" />
-            <Text className="text-lg font-bold text-text-primary mt-4 mb-4">
+          <View className="mt-8 mb-6">
+            <View className="border-t border-neutral-200 mb-5" />
+            <Text className="text-lg font-bold text-text-primary">
               Endereço
             </Text>
           </View>
 
           {/* Tipo de Endereço */}
-          <View>
+          <View className="mb-5">
             <Text className="text-sm font-medium text-text-secondary mb-2">
               Tipo de Endereço <Text className="text-error-500">*</Text>
             </Text>
@@ -893,7 +893,7 @@ export default function SignUp() {
           </View>
 
           {/* CEP */}
-          <View>
+          <View className="mb-5">
             <Text className="text-sm font-medium text-text-secondary mb-2">
               CEP <Text className="text-error-500">*</Text>
             </Text>
@@ -917,7 +917,7 @@ export default function SignUp() {
           </View>
 
           {/* Endereço */}
-          <View>
+          <View className="mb-5">
             <Text className="text-sm font-medium text-text-secondary mb-2">
               Endereço <Text className="text-error-500">*</Text>
             </Text>
@@ -951,7 +951,7 @@ export default function SignUp() {
           </View>
 
           {/* Complemento */}
-          <View>
+          <View className="mb-5">
             <Text className="text-sm font-medium text-text-secondary mb-2">
               Complemento <Text className="text-text-muted">(Opcional)</Text>
             </Text>
@@ -968,7 +968,7 @@ export default function SignUp() {
 
         {/* Botão de Cadastro */}
         <TouchableOpacity
-          className={`mt-8 py-4 rounded-full items-center ${isRegisterLoading ? 'bg-neutral-400' : 'bg-cta'}`}
+          className={`mt-6 mb-4 py-4 rounded-full items-center ${isRegisterLoading ? 'bg-neutral-400' : 'bg-cta'}`}
           onPress={handleRegister}
           disabled={isRegisterLoading}
         >
@@ -982,7 +982,7 @@ export default function SignUp() {
         </TouchableOpacity>
 
         {/* Link para Login */}
-        <View className="flex-row items-center justify-center mt-6">
+        <View className="flex-row items-center justify-center mb-6">
           <Text className="text-sm text-text-muted">
             Já tem uma conta?
           </Text>
