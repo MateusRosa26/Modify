@@ -1272,15 +1272,6 @@ export function SubcategoryStep({ data, onUpdate, onNext, errors }: StepProps) {
           }`}>
             {item.name}
           </Text>
-          
-          <View className="flex-row items-center mt-2">
-            <View className="px-2 py-1 bg-secondary-100 rounded-full">
-              <Text className="text-xs text-secondary-700 font-medium">
-                {item.gender === 'FEMININO' ? 'Feminino' : 
-                 item.gender === 'MASCULINO' ? 'Masculino' : 'Unisex'}
-              </Text>
-            </View>
-          </View>
         </View>
 
         {isSelected && (
@@ -1339,28 +1330,28 @@ export function SubcategoryStep({ data, onUpdate, onNext, errors }: StepProps) {
     <View className="flex-1">
       {/* Header Balanceado */}
       <View className="p-6 bg-cardBg-primary border-b border-neutral-100">
-        <Text className="text-2xl font-bold text-text-primary mb-2">
+        <Text className="text-2xl font-bold text-text-primary mb-3">
           Escolha a Subcategoria
         </Text>
-        <Text className="text-text-secondary mb-4">
-          Selecione a subcategoria que melhor descreve seu produto
+        <Text className="text-text-secondary mb-5 text-base leading-6">
+          Escolha o tipo que melhor define o seu produto
         </Text>
         
         {/* Contexto mais legível */}
-        <View className="flex-row items-center space-x-4">
+        <View className="flex-row items-center mt-1">
           <View className="flex-row items-center">
-            <Text className="text-sm text-text-muted mr-2">Categoria:</Text>
-            <View className="px-3 py-1 bg-info-100 rounded-full">
-              <Text className="text-sm text-info-700 font-medium">
+            <Text className="text-sm text-black mr-2 font-semibold">Categoria:</Text>
+            <View className="px-3 py-1.5 bg-info-100 rounded-full border border-info-200">
+              <Text className="text-sm text-info-700 font-semibold">
                 {data.categoryName}
               </Text>
             </View>
           </View>
           
-          <View className="flex-row items-center">
-            <Text className="text-sm text-text-muted mr-2">Gênero:</Text>
-            <View className="px-3 py-1 bg-secondary-100 rounded-full">
-              <Text className="text-sm text-secondary-700 font-medium">
+          <View className="flex-row items-center ml-6">
+            <Text className="text-sm text-black mr-2 font-semibold">Gênero:</Text>
+            <View className="px-3 py-1.5 bg-info-100 rounded-full border border-info-200">
+              <Text className="text-sm text-info-700 font-semibold">
                 {data.gender === 'FEMININO' ? 'Feminino' : 
                  data.gender === 'MASCULINO' ? 'Masculino' : 'Unisex'}
               </Text>

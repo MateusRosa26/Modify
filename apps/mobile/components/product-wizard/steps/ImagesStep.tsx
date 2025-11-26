@@ -296,10 +296,10 @@ export function ImagesStep({
             <View className="flex-row items-center mb-2">
               <Image
                 source={require('../../../assets/Icons/Cadastro de Produto/Dica.webp')}
-                style={{ width: 20, height: 20, marginRight: 8 }}
+                style={{ width: 28, height: 28, marginRight: 10 }}
                 resizeMode="contain"
               />
-              <Text className="text-yellow-800 font-medium">Dicas:</Text>
+              <Text className="text-base text-yellow-800 font-semibold">Dicas:</Text>
             </View>
             <Text className="text-yellow-700 text-sm mb-1">
               • A imagem de capa aparece no card do produto

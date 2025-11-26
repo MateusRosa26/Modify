@@ -422,7 +422,7 @@ export function useProductWizard() {
     const descriptions = [
       'Para quem é este produto?',
       'Qual categoria melhor descreve seu produto?',
-      'Escolha a subcategoria específica',
+      'Especifique o tipo de produto',
       'Informações básicas do produto',
       'Quais tamanhos você oferece?',
       'Quais cores estão disponíveis?',

@@ -20,16 +20,17 @@ export function GenderStep({ data, onUpdate, onNext }: StepProps) {
 
   return (
     <View className="flex-1 bg-background">
+      {/* Header Balanceado */}
+      <View className="p-6 bg-cardBg-primary border-b border-neutral-100">
+        <Text className="text-2xl font-bold text-text-primary mb-2">
+          Para quem foi pensado este produto?
+        </Text>
+        <Text className="text-text-secondary mb-4">
+          Isso melhora os filtros, recomendações e a busca no app.
+        </Text>
+      </View>
+
       <View className="p-6">
-        {/* Instruções */}
-        <View className="mb-6">
-          <Text className="text-lg text-gray-600 mb-2">
-            Para quem é este produto?
-          </Text>
-          <Text className="text-sm text-gray-500">
-            Isso nos ajuda a mostrar as categorias certas para você
-          </Text>
-        </View>
 
         {/* Opções de gênero */}
         <View className="space-y-3">
@@ -61,7 +62,7 @@ export function GenderStep({ data, onUpdate, onNext }: StepProps) {
                 Feminino
               </Text>
               <Text className="text-sm text-gray-500">
-                Vestidos, blusas, saias, etc.
+                Ex.: vestidos, blusas, saias
               </Text>
             </View>
             {data.gender === 'FEMININO' && (
@@ -98,7 +99,7 @@ export function GenderStep({ data, onUpdate, onNext }: StepProps) {
                 Masculino
               </Text>
               <Text className="text-sm text-gray-500">
-                Camisas, calças, bermudas, etc.
+                Ex.: camisas, calças, bermudas
               </Text>
             </View>
             {data.gender === 'MASCULINO' && (
@@ -132,10 +133,10 @@ export function GenderStep({ data, onUpdate, onNext }: StepProps) {
               <Text className={`text-lg font-semibold ${
                 data.gender === 'UNISEX' ? 'text-cta' : 'text-gray-900'
               }`}>
-                Unisex
+                Unissex
               </Text>
               <Text className="text-sm text-gray-500">
-                Acessórios, calçados, etc.
+                Ex.: camisetas, moletons, acessórios, calçados
               </Text>
             </View>
             {data.gender === 'UNISEX' && (
@@ -150,15 +151,15 @@ export function GenderStep({ data, onUpdate, onNext }: StepProps) {
           <View className="flex-row items-center mb-2">
             <Image
               source={require('../../../assets/Icons/Cadastro de Produto/Dica.webp')}
-              style={{ width: 20, height: 20, marginRight: 8 }}
+              style={{ width: 28, height: 28, marginRight: 10 }}
               resizeMode="contain"
             />
-            <Text className="text-sm text-blue-800 font-medium">
+            <Text className="text-base text-blue-800 font-semibold">
               Dica
             </Text>
           </View>
           <Text className="text-sm text-blue-700 leading-5">
-            Escolha o gênero que melhor descreve seu produto. Isso ajuda os clientes a encontrar o que procuram.
+            Isso garante que seu produto apareça nas buscas e filtros certos, com guias de medida apropriados.
           </Text>
         </View>
       </View>

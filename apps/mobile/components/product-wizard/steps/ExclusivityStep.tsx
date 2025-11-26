@@ -149,10 +149,10 @@ export function ExclusivityStep({
           <View className="flex-row items-center mb-2">
             <Image
               source={require('../../../assets/Icons/Cadastro de Produto/Dica.webp')}
-              style={{ width: 20, height: 20, marginRight: 8 }}
+              style={{ width: 28, height: 28, marginRight: 10 }}
               resizeMode="contain"
             />
-            <Text className="text-blue-800 font-medium">
+            <Text className="text-base text-blue-800 font-semibold">
               Dica Importante:
             </Text>
           </View>
