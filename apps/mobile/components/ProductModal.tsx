@@ -1312,7 +1312,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                               return (
                                 <View key={index} className="mb-2">
                                   <SafeText className="text-gray-700 text-base font-medium">
-                                    • {finishingData.display_name || finishingData.name || 'N/A'}
+                                    {finishingData.display_name || finishingData.name || 'N/A'}
                                   </SafeText>
                                   {finishingData.description && (
                                     <SafeText className="text-sm text-gray-600 ml-4 leading-4">
@@ -1335,7 +1335,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                               return (
                                 <View key={index} className="mb-2">
                                   <SafeText className="text-gray-700 text-base font-medium">
-                                    • {performanceData.display_name || performanceData.name || 'N/A'}
+                                    {performanceData.display_name || performanceData.name || 'N/A'}
                                   </SafeText>
                                   {performanceData.description && (
                                     <SafeText className="text-sm text-gray-600 ml-4 leading-4">
@@ -1358,7 +1358,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                               return (
                                 <View key={index} className="mb-2">
                                   <SafeText className="text-gray-700 text-base font-medium">
-                                    • {constructionData.display_name || constructionData.name || 'N/A'}
+                                    {constructionData.display_name || constructionData.name || 'N/A'}
                                   </SafeText>
                                   {constructionData.description && (
                                     <SafeText className="text-sm text-gray-600 ml-4 leading-4">

@@ -312,10 +312,10 @@ export function QualityStep({
           </View>
         </View>
 
-        {/* Confeção */}
+        {/* Confecção */}
         <View className="mb-6">
           <View className="flex-row justify-between items-center mb-3">
-            <Text className="text-lg font-semibold text-gray-900">Confeção</Text>
+            <Text className="text-lg font-semibold text-gray-900">Confecção</Text>
             <TouchableOpacity
               onPress={() => {
                 if (!showAllConstruction) {
@@ -413,7 +413,7 @@ export function QualityStep({
             Performance: {selectedPerformance.length} selecionado(s) (opcional)
           </Text>
           <Text className="text-sm text-gray-600">
-            Confeção: {selectedConstruction.length} selecionado(s) (opcional)
+            Confecção: {selectedConstruction.length} selecionado(s) (opcional)
           </Text>
           {isGrammageEnabled && (
             <Text className="text-sm text-gray-600">
