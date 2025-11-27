@@ -90,8 +90,15 @@ export function useProductCategories() {
   // Função para filtrar categorias por gênero
   const getCategoriesByGender = useCallback((gender: string | null) => {
     if (!gender) return categories;
+    
+    // Quando UNISEX for selecionado, mostrar TODAS as categorias
+    if (gender === 'UNISEX') {
+      return categories;
+    }
+    
+    // Para outros gêneros, mostrar categorias do gênero específico + UNISEX
     return categories.filter(category => 
-      category.gender === gender || category.gender === null
+      category.gender === gender || category.gender === 'UNISEX' || category.gender === null
     );
   }, [categories]);
 
@@ -100,8 +107,14 @@ export function useProductCategories() {
     let filtered = subcategories.filter(sub => sub.category_id === categoryId);
     
     if (gender) {
+      // Quando UNISEX for selecionado, mostrar TODAS as subcategorias da categoria
+      if (gender === 'UNISEX') {
+        return filtered;
+      }
+      
+      // Para outros gêneros, mostrar subcategorias do gênero específico + UNISEX
       filtered = filtered.filter(sub => 
-        sub.gender === gender || sub.gender === null
+        sub.gender === gender || sub.gender === 'UNISEX' || sub.gender === null
       );
     }
     

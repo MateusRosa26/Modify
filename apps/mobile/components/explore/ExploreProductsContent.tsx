@@ -392,11 +392,15 @@ export const ExploreProductsContent = React.memo(() => {
     
     let filtered: typeof allCategories = [];
     
-    // Se não há gênero selecionado, mostrar todas as categorias que têm produtos
-    if (!selectedGender) {
+    // Quando UNISEX for selecionado, mostrar TODAS as categorias retornadas pelo hook
+    // (que já retorna todas quando UNISEX é passado)
+    if (selectedGender === 'UNISEX') {
+      filtered = allCategories;
+    } else if (!selectedGender) {
+      // Se não há gênero selecionado, mostrar todas as categorias que têm produtos
       filtered = allCategories.filter(category => availableFilters.categoryIds.has(category.id));
     } else {
-      // Se há gênero selecionado, verificar se a categoria tem produtos naquele gênero
+      // Se há gênero selecionado (FEMININO ou MASCULINO), verificar se a categoria tem produtos naquele gênero
       // ou se a categoria é unissex (gender null) e tem produtos unissex
       const genderCategoryIds = availableFilters.categoryIdsByGender.get(selectedGender) || new Set();
       const unisexCategoryIds = availableFilters.categoryIdsByGender.get('UNISEX') || new Set();
@@ -425,6 +429,12 @@ export const ExploreProductsContent = React.memo(() => {
     if (!selectedCategory) return [];
     const allSubcategories = getSubcategoriesByCategoryAndGender(selectedCategory, selectedGender);
     
+    // Quando UNISEX for selecionado, mostrar TODAS as subcategorias retornadas pelo hook
+    // (que já retorna todas quando UNISEX é passado)
+    if (selectedGender === 'UNISEX') {
+      return allSubcategories;
+    }
+    
     // Se não há gênero selecionado, mostrar todas as subcategorias que têm produtos
     if (!selectedGender) {
       return allSubcategories.filter(subcategory => availableFilters.subcategoryIds.has(subcategory.id));
@@ -445,7 +455,7 @@ export const ExploreProductsContent = React.memo(() => {
       
       return false;
     });
-  }, [subcategories, selectedCategory, selectedGender, availableFilters.subcategoryIds, availableFilters.subcategoryIdsByCategoryAndGender]);
+  }, [subcategories, selectedCategory, selectedGender, availableFilters.subcategoryIds, availableFilters.subcategoryIdsByCategoryAndGender, getSubcategoriesByCategoryAndGender]);
 
   const clearFilters = useCallback(() => {
     setSelectedGender(null);

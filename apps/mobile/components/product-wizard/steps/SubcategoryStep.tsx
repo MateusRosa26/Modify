@@ -47,25 +47,29 @@ export function SubcategoryStep({ data, onUpdate, onNext, errors }: StepProps) {
         setLoading(true);
         setError(null);
 
-        // Lógica correta: FEMININO = feminino + unisex, MASCULINO = masculino + unisex, UNISEX = apenas unisex
-        let genderFilter;
-        if (data.gender === 'FEMININO') {
-          genderFilter = ['FEMININO', 'UNISEX'];
-        } else if (data.gender === 'MASCULINO') {
-          genderFilter = ['MASCULINO', 'UNISEX'];
-        } else if (data.gender === 'UNISEX') {
-          genderFilter = ['UNISEX'];
-        } else {
-          genderFilter = [data.gender];
-        }
-
-        const { data: subcategoriesData, error: subcategoriesError } = await supabase
+        // Lógica ajustada:
+        // - FEMININO = feminino + unisex
+        // - MASCULINO = masculino + unisex
+        // - UNISEX = TODAS as subcategorias da categoria (não filtrar por gênero)
+        let query = supabase
           .from('product_subcategories')
           .select('id, name, gender, description, category_id')
           .eq('category_id', data.categoryId)
-          .in('gender', genderFilter)
           .eq('is_active', true)
           .order('name');
+
+        if (data.gender === 'UNISEX') {
+          // Quando UNISEX, buscar TODAS as subcategorias da categoria (sem filtro de gênero)
+          // Não aplicar filtro .in('gender', ...)
+        } else if (data.gender === 'FEMININO') {
+          query = query.in('gender', ['FEMININO', 'UNISEX']);
+        } else if (data.gender === 'MASCULINO') {
+          query = query.in('gender', ['MASCULINO', 'UNISEX']);
+        } else {
+          query = query.in('gender', [data.gender, 'UNISEX']);
+        }
+
+        const { data: subcategoriesData, error: subcategoriesError } = await query;
 
         if (subcategoriesError) {
           throw subcategoriesError;
