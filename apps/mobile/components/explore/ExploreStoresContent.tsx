@@ -1,5 +1,5 @@
-import React, { useMemo, useState, useRef, useEffect } from 'react';
-import { View, Text, FlatList, TouchableOpacity, Image, ScrollView, ActivityIndicator, Dimensions } from 'react-native';
+import React, { useMemo, useState, useRef, useEffect, useCallback } from 'react';
+import { View, Text, FlatList, TouchableOpacity, Image, ScrollView, ActivityIndicator, Dimensions, Animated } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { FontAwesome } from '@expo/vector-icons';
@@ -74,6 +74,15 @@ export const ExploreStoresContent = React.memo(() => {
   const [isAtEnd, setIsAtEnd] = useState(false);
   const [isAtStart, setIsAtStart] = useState(true);
   const scrollViewRef = useRef<ScrollView>(null);
+  
+  // Estados para colapso de filtros
+  const [isFiltersCollapsed, setIsFiltersCollapsed] = useState(false);
+  const filtersHeight = useRef(new Animated.Value(1)).current;
+  const buttonOpacity = useRef(new Animated.Value(0)).current;
+  const lastScrollY = useRef(0);
+  const wasManuallyExpanded = useRef(false); // Flag para rastrear expansão manual
+  const scrollYWhenExpanded = useRef(0); // Posição do scroll quando expandido manualmente
+  const scrollThreshold = 50; // Pixels de scroll antes de colapsar
   
   // Atualizar cache quando selectedTag mudar
   useEffect(() => {
@@ -170,6 +179,75 @@ export const ExploreStoresContent = React.memo(() => {
     return filteredTags.length > 4;
   }, [filteredTags.length]);
 
+  // Função para colapsar/expandir filtros
+  const toggleFilters = useCallback((collapse: boolean, isManual = false, currentScrollY = 0) => {
+    setIsFiltersCollapsed(collapse);
+    
+    // Se foi expansão manual pelo botão, marcar a flag e salvar posição do scroll
+    if (!collapse && isManual) {
+      wasManuallyExpanded.current = true;
+      scrollYWhenExpanded.current = currentScrollY;
+    } else if (collapse) {
+      // Quando colapsar, resetar a flag
+      wasManuallyExpanded.current = false;
+    }
+    
+    Animated.parallel([
+      Animated.timing(filtersHeight, {
+        toValue: collapse ? 0 : 1,
+        duration: 300,
+        useNativeDriver: false,
+      }),
+      Animated.timing(buttonOpacity, {
+        toValue: collapse ? 1 : 0,
+        duration: 300,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, [filtersHeight, buttonOpacity]);
+
+  // Handler de scroll para detectar movimento
+  const handleScroll = useCallback((event: any) => {
+    const currentScrollY = event.nativeEvent.contentOffset.y;
+    const scrollDelta = currentScrollY - lastScrollY.current;
+    const { contentSize, layoutMeasurement } = event.nativeEvent;
+    const isNearBottom = contentSize.height - layoutMeasurement.height - currentScrollY < 100;
+    
+    // Se os filtros estão expandidos
+    if (!isFiltersCollapsed) {
+      // Se foi expandido manualmente, verificar se já passou tempo suficiente desde a expansão
+      if (wasManuallyExpanded.current) {
+        const scrollSinceExpanded = currentScrollY - scrollYWhenExpanded.current;
+        // Colapsar se scrollou para baixo (delta positivo) e já passou um pouco desde a expansão
+        // Isso evita colapso imediato mas permite colapso após qualquer scroll para baixo
+        if (scrollDelta > scrollThreshold && scrollSinceExpanded > 20 && currentScrollY > 100) {
+          toggleFilters(true, false, currentScrollY);
+        }
+      } else {
+        // Se foi expandido automaticamente, colapsar ao scrollar para baixo
+        if (scrollDelta > scrollThreshold && currentScrollY > 100) {
+          toggleFilters(true, false, currentScrollY);
+        }
+      }
+    } 
+    // Se os filtros estão colapsados, expandir apenas se scrollar significativamente para cima
+    // E não estiver perto do final da página
+    else if (scrollDelta < -scrollThreshold * 1.5 && !isNearBottom && currentScrollY > 0) {
+      // Resetar flag de expansão manual ao expandir automaticamente
+      wasManuallyExpanded.current = false;
+      toggleFilters(false, false, currentScrollY);
+    }
+    
+    lastScrollY.current = currentScrollY;
+  }, [isFiltersCollapsed, toggleFilters]);
+
+  // Calcular altura máxima dos filtros
+  const maxFiltersHeight = useMemo(() => {
+    let height = screenHeight * 0.08; // Altura base dos filtros de tags
+    if (selectedTag) height += screenHeight * 0.06; // Botão limpar filtros
+    return height;
+  }, [selectedTag, screenHeight]);
+
   const renderStore = ({ item: store }: { item: any }) => {
     return <StoreCard store={store} />;
   };
@@ -200,40 +278,49 @@ export const ExploreStoresContent = React.memo(() => {
 
   return (
     <View className="flex-1 bg-background-DEFAULT">
-      {/* Botão de limpar filtros */}
-      {selectedTag && (
-        <View className="flex-row justify-center py-2">
-          <TouchableOpacity
-            onPress={() => setSelectedTag(null)}
-            style={{
-              paddingHorizontal: screenWidth * 0.04,
-              paddingVertical: screenHeight * 0.01,
-              backgroundColor: '#F5F5F5',
-              borderRadius: screenWidth * 0.1,
-            }}
-            activeOpacity={0.7}
-          >
-            <Text 
-              style={{
-                fontSize: baseFontSize * 0.8,
-                fontWeight: '500',
-                color: '#404040',
-              }}
-            >
-              Limpar filtros
-            </Text>
-          </TouchableOpacity>
-        </View>
-      )}
-
-      {/* Filtros por tags */}
+      {/* Filtros por tags com animação de colapso */}
       {!tagsLoading && filteredTags.length > 0 && (
-        <View 
+        <Animated.View 
           className="bg-background-surface border-b border-neutral-200"
           style={{
-            paddingVertical: screenHeight * 0.015,
+            maxHeight: filtersHeight.interpolate({
+              inputRange: [0, 1],
+              outputRange: [0, maxFiltersHeight],
+            }),
+            overflow: 'hidden',
           }}
         >
+          {/* Botão de limpar filtros */}
+          {selectedTag && (
+            <View className="flex-row justify-center py-2">
+              <TouchableOpacity
+                onPress={() => setSelectedTag(null)}
+                style={{
+                  paddingHorizontal: screenWidth * 0.04,
+                  paddingVertical: screenHeight * 0.01,
+                  backgroundColor: '#F5F5F5',
+                  borderRadius: screenWidth * 0.1,
+                }}
+                activeOpacity={0.7}
+              >
+                <Text 
+                  style={{
+                    fontSize: baseFontSize * 0.8,
+                    fontWeight: '500',
+                    color: '#404040',
+                  }}
+                >
+                  Limpar filtros
+                </Text>
+              </TouchableOpacity>
+            </View>
+          )}
+          
+          <View
+            style={{
+              paddingVertical: screenHeight * 0.015,
+            }}
+          >
           <View className="relative">
             <ScrollView 
               ref={scrollViewRef}
@@ -384,6 +471,7 @@ export const ExploreStoresContent = React.memo(() => {
             )}
           </View>
         </View>
+        </Animated.View>
       )}
       
       <FlatList
@@ -395,7 +483,44 @@ export const ExploreStoresContent = React.memo(() => {
           paddingBottom: screenHeight * 0.1,
         }}
         showsVerticalScrollIndicator={false}
+        onScroll={handleScroll}
+        scrollEventThrottle={16}
       />
+
+      {/* Botão flutuante para expandir filtros quando colapsados */}
+      <Animated.View
+        style={{
+          position: 'absolute',
+          top: screenHeight * 0.15,
+          right: screenWidth * 0.04,
+          opacity: buttonOpacity,
+          zIndex: 1000,
+          pointerEvents: isFiltersCollapsed ? 'auto' : 'none',
+        }}
+      >
+        <TouchableOpacity
+          onPress={() => {
+            toggleFilters(false, true, lastScrollY.current); // Marcar como expansão manual com posição atual
+          }}
+          style={{
+            backgroundColor: '#3B82F6',
+            borderRadius: screenWidth * 0.12,
+            padding: screenWidth * 0.03,
+            shadowColor: '#000',
+            shadowOffset: { width: 0, height: 2 },
+            shadowOpacity: 0.25,
+            shadowRadius: 3.84,
+            elevation: 5,
+          }}
+          activeOpacity={0.8}
+        >
+          <Ionicons 
+            name="filter" 
+            size={screenWidth * 0.06} 
+            color="#FFFFFF" 
+          />
+        </TouchableOpacity>
+      </Animated.View>
     </View>
   );
 });

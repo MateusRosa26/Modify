@@ -95,23 +95,10 @@ export const CartItemDetails: React.FC<CartItemDetailsProps> = ({
               {item.name}
             </Text>
             
-            <View className="flex-row items-center justify-between mb-5">
+            <View className="mb-5">
               <Text className="text-2xl font-bold text-brand-500">
                 R$ {item.price.toFixed(2)}
               </Text>
-              <View className={`px-3 py-1.5 rounded-full ${
-                item.isAvailable 
-                  ? 'bg-accent-100' 
-                  : 'bg-red-100'
-              }`}>
-                <Text className={`text-sm font-medium ${
-                  item.isAvailable 
-                    ? 'text-accent-700' 
-                    : 'text-red-700'
-                }`}>
-                  {item.isAvailable ? 'Disponível' : 'Indisponível'}
-                </Text>
-              </View>
             </View>
 
             {/* Product Details */}
