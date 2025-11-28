@@ -1047,7 +1047,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                   className="font-semibold"
                   style={{ fontSize: isSmallScreen ? 16 : 18 }}
                 >
-                  Tabela de Tamanhos
+                  Guia de medidas
                 </SafeText>
                 <Ionicons 
                   name={expandedSections.sizeTable ? "chevron-up" : "chevron-down"} 

@@ -94,9 +94,16 @@ export function BasicInfoStep({ data, onUpdate, onNext, errors }: StepProps) {
             <Text className="text-lg font-semibold text-text-primary">
               Nome do Produto *
             </Text>
-            <Text className="text-xs text-text-muted">
-              {name.length}/100
-            </Text>
+            <View className="flex-row items-center gap-2">
+              <Text className={`text-xs ${name.length < 3 ? 'text-error-500' : 'text-text-muted'}`}>
+                {name.length}/100
+              </Text>
+              {name.length < 3 && name.length > 0 && (
+                <Text className="text-xs text-error-500">
+                  Mín. 3
+                </Text>
+              )}
+            </View>
           </View>
           <TextInput
             className="bg-white border border-neutral-200 rounded-xl px-4 py-3 text-text-primary text-base"
