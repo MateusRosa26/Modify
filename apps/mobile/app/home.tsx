@@ -322,7 +322,7 @@ export default function Home() {
         >
           <View className="w-full h-[100px] bg-background-surface rounded-[14px] flex-row items-center overflow-hidden shadow-md">
             <Image
-              source={{ uri: "https://images.unsplash.com/photo-1520975957406-1d5030023964?auto=format&fit=crop&w=400&q=60" }}
+              source={{ uri: STORAGE_URLS.FOTO_LOJA_CTA() }}
               resizeMode="cover"
               className="w-[100px] h-full"
             />
@@ -357,7 +357,7 @@ export default function Home() {
         >
           <View className="w-full h-[100px] bg-background-surface rounded-[14px] flex-row items-center overflow-hidden shadow-md">
             <Image
-              source={{ uri: "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?auto=format&fit=crop&w=400&q=60" }}
+              source={{ uri: STORAGE_URLS.FOTO_PRODUTO_CTA() }}
               resizeMode="cover"
               className="w-[100px] h-full"
             />

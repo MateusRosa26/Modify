@@ -82,6 +82,7 @@ interface HandleCheckoutParams {
   cartItems: CartItem[];
   userId: string;
   paymentData: PaymentData;
+  couponCode?: string;  // ✅ NOVO: Código do cupom (opcional)
 }
 
 interface HandleCheckoutResult {
@@ -435,7 +436,7 @@ export function useCheckout(): UseCheckoutReturn {
 
   // 🚀 FUNÇÃO COMPLETA DE CHECKOUT
   const handleCheckout = useCallback(async (params: HandleCheckoutParams): Promise<HandleCheckoutResult> => {
-    const { cartItems, userId, paymentData } = params;
+    const { cartItems, userId, paymentData, couponCode } = params;
     
     // Obter sellerId do primeiro item do carrinho
     const sellerId = cartItems[0]?.sellerId;
@@ -519,8 +520,58 @@ export function useCheckout(): UseCheckoutReturn {
       }
       console.log('✅ Items reserved');
 
-      // 5. Criar pedido no banco de dados
-      console.log('📝 Step 6: Creating order in database...');
+      // 5. Validar e processar cupom (se fornecido)
+      let couponDiscountAmount = 0;
+      let platformSubsidy = 0;
+      let sellerSubsidy = 0;
+      let couponId: string | null = null;
+      
+      if (couponCode) {
+        console.log('🎫 Step 5: Validating coupon...');
+        
+        try {
+          // Chamar Edge Function para validar cupom
+          const { data: couponValidation, error: couponError } = await supabase.functions.invoke('validate-coupon', {
+            body: {
+              code: couponCode.toUpperCase().trim(),
+              userId,
+              cartTotal: cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0),
+              sellerId
+            }
+          });
+          
+          if (couponError || !couponValidation?.isValid) {
+            console.error('❌ Cupom inválido:', couponError || couponValidation?.error);
+            return {
+              success: false,
+              error: couponValidation?.error || 'Cupom inválido ou expirado'
+            };
+          }
+          
+          // Cupom válido - extrair valores
+          couponId = couponValidation.coupon.id;
+          couponDiscountAmount = couponValidation.calculation.discountAmount;
+          platformSubsidy = couponValidation.calculation.platformSubsidy;
+          sellerSubsidy = couponValidation.calculation.sellerSubsidy;
+          
+          console.log('✅ Cupom validado:', {
+            code: couponCode,
+            discount: couponDiscountAmount,
+            platformSubsidy,
+            sellerSubsidy
+          });
+          
+        } catch (err) {
+          console.error('❌ Erro ao validar cupom:', err);
+          return {
+            success: false,
+            error: 'Erro ao validar cupom. Tente novamente.'
+          };
+        }
+      }
+
+      // 6. Criar pedido no banco de dados
+      console.log('📝 Step 7: Creating order in database...');
       
       // Calcular subtotal e desconto total
       let subtotalOriginal = 0;
@@ -589,13 +640,18 @@ export function useCheckout(): UseCheckoutReturn {
           shipping_cost: shippingCost,
           tax_amount: taxAmount,
           discount_amount: totalDiscount,
-          total_amount: totalAmount,
+          total_amount: totalAmount - couponDiscountAmount, // ✅ Aplicar desconto do cupom
           status: 'PENDING_PAYMENT',
           payment_status: 'PENDING',
           payment_method: 'MERCADO_PAGO',
           order_date: new Date().toISOString(),
           created_at: new Date().toISOString(),
-          updated_at: new Date().toISOString()
+          updated_at: new Date().toISOString(),
+          // ✅ NOVO: Campos do cupom
+          coupon_code: couponCode || null,
+          coupon_discount_amount: couponDiscountAmount,
+          platform_subsidy: platformSubsidy,
+          seller_subsidy: sellerSubsidy
         })
         .select()
         .single();
@@ -610,8 +666,40 @@ export function useCheckout(): UseCheckoutReturn {
       }
       console.log('✅ Order created:', order.id);
 
-      // 6. Criar itens do pedido
-      console.log('📋 Step 7: Creating order items...');
+      // 7. Registrar uso do cupom (se aplicável)
+      if (couponCode && couponId) {
+        console.log('🎫 Step 8: Recording coupon usage...');
+        
+        try {
+          const { error: couponUsageError } = await supabase
+            .from('coupon_usage')
+            .insert({
+              coupon_id: couponId,
+              user_id: userId,
+              order_id: order.id,
+              original_amount: subtotalFinal,
+              discount_amount: couponDiscountAmount,
+              final_amount: subtotalFinal - couponDiscountAmount,
+              platform_subsidy: platformSubsidy,
+              seller_subsidy: sellerSubsidy,
+              status: 'pending',
+              used_at: new Date().toISOString()
+            });
+          
+          if (couponUsageError) {
+            console.warn('⚠️ Failed to record coupon usage (non-critical):', couponUsageError);
+            // Não falha o checkout se o registro do uso falhar
+          } else {
+            console.log('✅ Coupon usage recorded');
+          }
+        } catch (err) {
+          console.warn('⚠️ Error recording coupon usage (non-critical):', err);
+          // Não falha o checkout
+        }
+      }
+
+      // 8. Criar itens do pedido
+      console.log('📋 Step 9: Creating order items...');
       const orderItems = cartItems.map(item => ({
         order_id: order.id,
         product_id: item.productId,
@@ -661,7 +749,7 @@ export function useCheckout(): UseCheckoutReturn {
       // console.log('✅ Inventory sales processed');
 
       // 9. 🎯 ANALYTICS: Tracking de vendas (SALE)
-      console.log('📊 Step 9: Tracking sales analytics...');
+      console.log('📊 Step 10: Tracking sales analytics...');
       for (const item of cartItems) {
         if (item.isAvailable) {
           await trackSale(
@@ -683,7 +771,7 @@ export function useCheckout(): UseCheckoutReturn {
       console.log('✅ Sales analytics tracked');
 
       // 10. Limpar carrinho
-      console.log('🧹 Step 10: Clearing cart...');
+      console.log('🧹 Step 11: Clearing cart...');
       const { data: cart } = await supabase
         .from('carts')
         .select('id')

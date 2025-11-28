@@ -23,6 +23,7 @@ import { useCheckout } from "@/hooks/checkout/use-checkout";
 import { openBrowserAsync } from "expo-web-browser";
 import { useAddresses, Address, CreateAddressData } from "../hooks/use-addresses-supabase";
 import { applyCEPMask, validateCEP } from "../utils/address-validation";
+import { CouponInput } from "../components/CouponInput";
 
 export default function CheckoutScreen() {
   const { items } = useCart();
@@ -60,6 +61,10 @@ export default function CheckoutScreen() {
   const [isCalculatingShipping, setIsCalculatingShipping] = useState(false);
   const [shippingError, setShippingError] = useState<string | null>(null);
   
+  // Estados para cupom de desconto
+  const [couponData, setCouponData] = useState<any>(null);
+  const [sellerId, setSellerId] = useState<string | null>(null);
+  
   const [formData, setFormData] = useState({
     fullName: "",
     email: "",
@@ -74,6 +79,29 @@ export default function CheckoutScreen() {
     cardExpiry: "",
     cardCvv: "",
   });
+  
+  // Buscar sellerId do primeiro produto
+  useEffect(() => {
+    const fetchSellerId = async () => {
+      if (items && items.length > 0) {
+        try {
+          const { data: firstProduct } = await supabase
+            .from('products')
+            .select('seller_id')
+            .eq('id', items[0].productId)
+            .single();
+          
+          if (firstProduct?.seller_id) {
+            setSellerId(firstProduct.seller_id);
+          }
+        } catch (error) {
+          console.error('Erro ao buscar seller_id:', error);
+        }
+      }
+    };
+    
+    fetchSellerId();
+  }, [items]);
   
   // Preencher automaticamente com endereço padrão ao carregar
   useEffect(() => {
@@ -225,10 +253,15 @@ export default function CheckoutScreen() {
     0
   );
   
+  // Calcular desconto do cupom
+  const couponDiscount = couponData?.calculation?.discountAmount || 0;
+  
   // Calcular frete selecionado
   const selectedShippingOption = shippingOptions.find(opt => opt.id === selectedShipping);
   const shipping = selectedShippingOption ? selectedShippingOption.price : 0;
-  const total = subtotal + shipping;
+  
+  // Total final com desconto de cupom
+  const total = subtotal - couponDiscount + shipping;
   
   // Função para calcular frete (placeholder - será integrado com Melhor Envio)
   const calculateShipping = async () => {
@@ -352,8 +385,9 @@ export default function CheckoutScreen() {
         userId: user?.id || '',
         paymentData: {
           provider: 'mercado_pago',
-          amount: total, // Total já inclui o shipping selecionado
-        }
+          amount: total, // Total já inclui o shipping e desconto de cupom
+        },
+        couponCode: couponData?.coupon?.code || undefined
       });
 
       console.log('Checkout result:', result);
@@ -521,11 +555,20 @@ export default function CheckoutScreen() {
                 <Text className="text-text-secondary">Subtotal:</Text>
                 <Text className="text-text-primary">R$ {subtotal.toFixed(2)}</Text>
               </View>
+              
+              {/* Mostrar desconto do cupom se aplicado */}
+              {couponDiscount > 0 && (
+                <View className="flex-row justify-between">
+                  <Text className="text-green-600 font-semibold">Desconto (Cupom):</Text>
+                  <Text className="text-green-600 font-semibold">- R$ {couponDiscount.toFixed(2)}</Text>
+                </View>
+              )}
+              
               <View className="flex-row justify-between">
                 <Text className="text-text-secondary">Frete:</Text>
                 <Text className="text-text-primary">
                   {selectedShippingOption 
-                    ? `R$ ${shipping.toFixed(2)}` 
+                    ? `R$ {shipping.toFixed(2)}` 
                     : 'Não calculado'}
                 </Text>
               </View>
@@ -536,6 +579,20 @@ export default function CheckoutScreen() {
             </View>
           </View>
         </View>
+
+        {/* Cupom de Desconto */}
+        {user && sellerId && (
+          <View className="mx-6 mt-6">
+            <CouponInput
+              userId={user.id}
+              cartTotal={subtotal}
+              sellerId={sellerId}
+              onCouponApplied={(data) => setCouponData(data)}
+              onCouponRemoved={() => setCouponData(null)}
+              disabled={isProcessing}
+            />
+          </View>
+        )}
 
         {/* Personal Information */}
         <View className="mx-6 mt-6">
