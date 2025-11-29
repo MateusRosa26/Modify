@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, TextInput, ActivityIndicator, Modal } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView, TextInput, ActivityIndicator, Modal, Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useColors, useCreateCustomColor, useDeleteCustomColor } from '../../../hooks/use-colors';
 import { useAuthSupabase } from '../../../hooks/use-auth-supabase';
@@ -230,7 +230,7 @@ export function ColorStep({ data, onUpdate, onNext, onPrevious, errors = [] }: S
 
   return (
     <View className="flex-1 bg-white">
-      <ScrollView className="flex-1 p-4">
+      <ScrollView className="flex-1 p-4" contentContainerStyle={{ paddingBottom: 24 }}>
         {/* Título */}
         <View className="mb-6">
           <Text className="text-2xl font-bold text-gray-900 mb-2">
@@ -354,10 +354,17 @@ export function ColorStep({ data, onUpdate, onNext, onPrevious, errors = [] }: S
         )}
 
         {/* Informação adicional */}
-        <View className="mt-6 p-4 bg-blue-50 rounded-lg">
-          <Text className="text-blue-800 font-medium mb-2">
-            💡 Dica Importante:
-          </Text>
+        <View className="mt-6 mb-6 p-4 bg-blue-50 rounded-lg">
+          <View className="flex-row items-center mb-2">
+            <Image
+              source={require('../../../assets/Icons/Cadastro de Produto/Dica.webp')}
+              style={{ width: 28, height: 28, marginRight: 10 }}
+              resizeMode="contain"
+            />
+            <Text className="text-base text-blue-800 font-semibold">
+              Dica Importante:
+            </Text>
+          </View>
           <Text className="text-blue-700 text-sm">
             Selecione pelo menos uma cor para continuar. Você pode adicionar cores customizadas 
             que ficarão salvas para uso futuro.

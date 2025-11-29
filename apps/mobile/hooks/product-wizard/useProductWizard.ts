@@ -406,7 +406,7 @@ export function useProductWizard() {
       'Informações Básicas',
       'Tamanhos',
       'Cores',
-      'Imagens',
+      'Fotos do produto',
       'Exclusividade',
       'Envio',
       'Estoque',
@@ -422,16 +422,16 @@ export function useProductWizard() {
     const descriptions = [
       'Para quem é este produto?',
       'Qual categoria melhor descreve seu produto?',
-      'Escolha a subcategoria específica',
+      'Especifique o tipo de produto',
       'Informações básicas do produto',
-      'Quais tamanhos você oferece?',
-      'Quais cores estão disponíveis?',
+      'Selecione os tamanhos que você oferece',
+      'Selecione as cores disponíveis',
       'Adicione as imagens do produto',
-      'Que tipo de exclusividade?',
-      'Configure peso e dimensões para envio',
+      'Como você quer vender esta peça?',
+      'Informe peso e tamanho para calcular o frete',
       'Configure o estoque por combinação',
-      'Sistema de qualidade (opcional)',
-      'Revise antes de criar'
+      'Selos de qualidade',
+      'Confira tudo antes de publicar'
     ];
     
     return descriptions[state.currentStep - 1] || '';

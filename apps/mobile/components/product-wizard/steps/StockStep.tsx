@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, TextInput, TouchableOpacity, ScrollView } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, ScrollView, Image } from 'react-native';
 // StepNavigation removido - usando navegação global
 
 interface StockStepProps {
@@ -130,6 +130,7 @@ export function StockStep({
   };
 
   // Gerar combinações com chaves únicas
+  // Ordenação: primeiro todas as cores, depois todos os tamanhos de cada cor
   const generateCombinations = () => {
     const combinations: string[] = [];
     const seenCombinations = new Set<string>();
@@ -138,8 +139,9 @@ export function StockStep({
       return combinations;
     }
 
-    data.selectedSizes.forEach((size: any, sizeIndex: number) => {
-      data.selectedColors.forEach((color: any, colorIndex: number) => {
+    // Primeiro iterar pelas cores, depois pelos tamanhos
+    data.selectedColors.forEach((color: any, colorIndex: number) => {
+      data.selectedSizes.forEach((size: any, sizeIndex: number) => {
         const sizeId = typeof size === 'string' ? size : size.id;
         const colorId = typeof color === 'string' ? color : color.id;
         
@@ -175,13 +177,13 @@ export function StockStep({
     return combinations;
   };
 
-  // Inicializar estoque - PERSISTIR DADOS EXISTENTES
+  // Inicializar estoque - PERSISTIR DADOS EXISTENTES APENAS DAS COMBINAÇÕES VÁLIDAS
   useEffect(() => {
     const combinations = generateCombinations();
     const initialStock: Record<string, number> = {};
     
     combinations.forEach(combination => {
-      // MANTER dados existentes se já existirem
+      // MANTER dados existentes se já existirem, mas apenas para combinações válidas
       if (stockData[combination] !== undefined) {
         initialStock[combination] = stockData[combination];
       } else {
@@ -189,18 +191,13 @@ export function StockStep({
       }
     });
 
+    // SUBSTITUIR completamente o stockData, removendo combinações antigas
     if (Object.keys(initialStock).length > 0) {
-      setStockData(prev => ({ ...prev, ...initialStock }));
+      setStockData(initialStock);
     }
   }, [data.selectedSizes, data.selectedColors]);
 
-  // PERSISTIR dados do estoque no wizard
-  useEffect(() => {
-    onUpdate({
-      stock: stockData,
-      stock_quantity: Object.values(stockData).reduce((sum, qty) => sum + qty, 0)
-    });
-  }, [stockData, onUpdate]);
+  // PERSISTIR dados do estoque no wizard - REMOVIDO (duplicado com o useEffect abaixo)
 
   // Limpeza inteligente de dados
   useEffect(() => {
@@ -277,26 +274,66 @@ export function StockStep({
     });
   };
 
-  // Salvar dados
-  useEffect(() => {
-    const totalQuantity = Object.values(stockData).reduce((sum, qty) => sum + qty, 0);
-    
-    onUpdate({
-      stock: stockData,
-      stock_quantity: totalQuantity,
-    });
-  }, [stockData, onUpdate]);
-
   const combinations = generateCombinations();
 
+  // Salvar dados - calcular apenas das combinações válidas
+  useEffect(() => {
+    // Filtrar apenas as combinações válidas para o cálculo
+    const validStockData: Record<string, number> = {};
+    combinations.forEach(combination => {
+      if (stockData[combination] !== undefined) {
+        validStockData[combination] = stockData[combination];
+      }
+    });
+    
+    // Calcular total apenas das combinações válidas
+    const totalQuantity = Object.values(validStockData).reduce((sum, qty) => sum + (qty || 0), 0);
+    
+    onUpdate({
+      stock: validStockData,
+      stock_quantity: totalQuantity,
+    });
+  }, [stockData, combinations, onUpdate]);
+
+  // Agrupar combinações por cor
+  const groupCombinationsByColor = () => {
+    const grouped: Record<string, string[]> = {};
+    
+    combinations.forEach((combination) => {
+      const parts = combination.split('_');
+      const colorId = parts[1] || 'N/A';
+      
+      if (colorId && colorId !== 'N/A') {
+        if (!grouped[colorId]) {
+          grouped[colorId] = [];
+        }
+        grouped[colorId].push(combination);
+      }
+    });
+    
+    return grouped;
+  };
+
+  const groupedByColor = groupCombinationsByColor();
+
   return (
-    <View className="flex-1 bg-gray-50">
-      <ScrollView className="flex-1 p-4">
+    <View className="flex-1 bg-background">
+      <ScrollView className="flex-1" contentContainerStyle={{ padding: 20, paddingBottom: 32 }}>
 
         {/* Resumo do estoque */}
-        <View className="bg-green-50 p-4 rounded-lg mb-4">
-          <Text className="text-green-800 font-medium">
-            Estoque Total: {Object.values(stockData).reduce((sum, qty) => sum + qty, 0)} peças
+        <View className="bg-green-50 p-5 rounded-lg mb-6 border border-green-200">
+          <View className="flex-row items-center mb-3">
+            <Image
+              source={require('../../../assets/Icons/Cadastro de Produto/Resumo do estoque.webp')}
+              style={{ width: 28, height: 28, marginRight: 12 }}
+              resizeMode="contain"
+            />
+            <Text className="text-green-800 font-medium text-base">
+              Resumo do Estoque
+            </Text>
+          </View>
+          <Text className="text-green-800 font-medium mb-1">
+            Estoque Total: {combinations.reduce((sum, combination) => sum + ((stockData[combination] || 0)), 0)} peças
           </Text>
           <Text className="text-green-700 text-sm">
             {combinations.length} combinações configuradas
@@ -304,7 +341,7 @@ export function StockStep({
           
           {/* Indicação de restrições baseadas na exclusividade */}
           {data?.exclusivityType === 'unique_piece' && (
-            <View className="mt-2 p-2 bg-yellow-100 rounded-lg">
+            <View className="mt-3 p-3 bg-yellow-100 rounded-lg">
               <Text className="text-yellow-800 text-sm font-medium">
                 ✅ Peça Única: Estoque auto-preenchido com 1 peça por combinação
               </Text>
@@ -313,90 +350,108 @@ export function StockStep({
           
         </View>
 
-        {/* Lista de combinações */}
-        <View className="space-y-3">
-          {combinations.map((combination) => {
-            const parts = combination.split('_');
-            const sizeId = parts[0] || 'N/A';
-            const colorId = parts[1] || 'N/A';
-            
-            // Verificação de segurança antes de chamar as funções
-            if (!sizeId || !colorId || sizeId === 'N/A' || colorId === 'N/A') {
-              console.log('⚠️ Combinação inválida:', { combination, sizeId, colorId });
-              return null;
-            }
-            
-            console.log('🔍 DEBUG renderizando combinação:', {
-              combination,
-              sizeId,
-              colorId,
-              parts
-            });
-            
-            const sizeName = getSizeName(sizeId);
+        {/* Lista de combinações agrupadas por cor */}
+        <View className="space-y-6">
+          {Object.entries(groupedByColor).map(([colorId, colorCombinations]) => {
             const colorName = getColorName(colorId);
             const colorHex = getColorHex(colorId);
             
             return (
-              <View key={combination} className="bg-white p-4 rounded-lg border border-gray-200">
-                <View className="flex-row justify-between items-center mb-3">
-                  <View className="flex-1">
-                    <View className="flex-row items-center space-x-3">
-                      <Text className="text-lg font-semibold text-gray-900">
-                        {sizeName}
-                      </Text>
-                      <Text className="text-gray-500">-</Text>
-                      <View className="flex-row items-center space-x-2">
-                        <View 
-                          className="w-5 h-5 rounded-full border-2 border-gray-300 shadow-sm"
-                          style={{ backgroundColor: colorHex }}
-                        />
-                        <Text className="text-lg font-semibold text-gray-900">
-                          {colorName}
-                        </Text>
-                      </View>
-                    </View>
-                    <Text className="text-gray-600 text-sm mt-1">
-                      Combinação de tamanho e cor
-                    </Text>
-                  </View>
-                  <TouchableOpacity
-                    onPress={() => removeCombination(combination)}
-                    className="bg-red-100 p-2 rounded-lg"
-                  >
-                    <Text className="text-red-600 text-sm font-medium">Remover</Text>
-                  </TouchableOpacity>
-                </View>
-                
-                <View className="flex-row items-center space-x-3">
-                  <Text className="text-gray-700 font-medium">Quantidade:</Text>
-                  <TextInput
-                    className={`border rounded-lg px-3 py-2 flex-1 text-center ${
-                      data?.exclusivityType === 'unique_piece' 
-                        ? 'bg-yellow-50 border-yellow-300' 
-                        : 'bg-gray-50 border-gray-300'
-                    }`}
-                    value={((stockData || {})[combination] || 0).toString()}
-                    onChangeText={(text) => {
-                      const quantity = parseInt(text) || 0;
-                      updateStock(combination, quantity);
-                    }}
-                    keyboardType="numeric"
-                    placeholder="0"
-                    maxLength={data?.exclusivityType === 'unique_piece' ? 1 : 4}
-                    editable={data?.exclusivityType !== 'unique_piece'}
+              <View key={colorId} className="mb-6">
+                {/* Cabeçalho da seção de cor */}
+                <View className="flex-row items-center mb-4">
+                  <Text className="text-xl font-bold text-gray-900">
+                    Cor: {colorName}
+                  </Text>
+                  <View 
+                    className="w-6 h-6 rounded-full border-2 border-gray-300 shadow-sm ml-3"
+                    style={{ backgroundColor: colorHex }}
                   />
-                  <Text className="text-gray-600 text-sm">
-                    {data?.exclusivityType === 'unique_piece' ? 'peça' : 'peças'}
-                  </Text>
                 </View>
                 
-                {/* Indicação de restrição para Peça Única */}
-                {data?.exclusivityType === 'unique_piece' && (
-                  <Text className="text-yellow-700 text-xs mt-1">
-                    ✅ Auto-preenchido com 1 peça (Peça Única)
-                  </Text>
-                )}
+                {/* Cards de combinações desta cor */}
+                <View className="space-y-4">
+                  {colorCombinations.map((combination) => {
+                    const parts = combination.split('_');
+                    const sizeId = parts[0] || 'N/A';
+                    const colorId = parts[1] || 'N/A';
+                    
+                    // Verificação de segurança antes de chamar as funções
+                    if (!sizeId || !colorId || sizeId === 'N/A' || colorId === 'N/A') {
+                      console.log('⚠️ Combinação inválida:', { combination, sizeId, colorId });
+                      return null;
+                    }
+                    
+                    console.log('🔍 DEBUG renderizando combinação:', {
+                      combination,
+                      sizeId,
+                      colorId,
+                      parts
+                    });
+                    
+                    const sizeName = getSizeName(sizeId);
+                    const sizeColorName = getColorName(colorId);
+                    const sizeColorHex = getColorHex(colorId);
+                    
+                    return (
+                      <View key={combination} className="bg-white p-5 rounded-lg border border-gray-200 shadow-sm" style={{ position: 'relative' }}>
+                        <View className="mb-4">
+                          <Text className="text-lg font-semibold text-gray-900">
+                            Tamanho: {sizeName}
+                          </Text>
+                        </View>
+                        
+                        <View className="flex-row items-center justify-between">
+                          <View className="flex-row items-center flex-1">
+                            <Text className="text-gray-700 font-medium mr-3">Quantidade:</Text>
+                            <View style={{ position: 'relative', flex: 1, marginRight: 12 }}>
+                              <TextInput
+                                className={`border rounded-lg px-4 py-3 text-left ${
+                                  data?.exclusivityType === 'unique_piece' 
+                                    ? 'bg-yellow-50 border-yellow-300' 
+                                    : 'bg-gray-50 border-gray-300'
+                                }`}
+                                value={((stockData || {})[combination] || 0).toString()}
+                                onChangeText={(text) => {
+                                  const quantity = parseInt(text) || 0;
+                                  updateStock(combination, quantity);
+                                }}
+                                keyboardType="numeric"
+                                placeholder="0"
+                                maxLength={data?.exclusivityType === 'unique_piece' ? 1 : 4}
+                                editable={data?.exclusivityType !== 'unique_piece'}
+                                style={{ paddingRight: 50 }}
+                              />
+                              <View style={{ position: 'absolute', right: 12, top: 0, bottom: 0, justifyContent: 'center', pointerEvents: 'none' }}>
+                                <Text className="text-gray-600 font-medium">
+                                  {data?.exclusivityType === 'unique_piece' ? 'peça' : 'peças'}
+                                </Text>
+                              </View>
+                            </View>
+                          </View>
+                          <TouchableOpacity
+                            onPress={() => removeCombination(combination)}
+                            className="p-2"
+                            activeOpacity={0.7}
+                          >
+                            <Image
+                              source={require('../../../assets/Icons/Icones Principais/Lixeira.webp')}
+                              style={{ width: 26, height: 26, tintColor: '#dc2626' }}
+                              resizeMode="contain"
+                            />
+                          </TouchableOpacity>
+                        </View>
+                        
+                        {/* Indicação de restrição para Peça Única */}
+                        {data?.exclusivityType === 'unique_piece' && (
+                          <Text className="text-yellow-700 text-xs mt-2">
+                            ✅ Auto-preenchido com 1 peça (Peça Única)
+                          </Text>
+                        )}
+                      </View>
+                    );
+                  })}
+                </View>
               </View>
             );
           })}

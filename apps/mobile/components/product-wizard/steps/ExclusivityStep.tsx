@@ -3,8 +3,8 @@
 // =====================================================
 
 import React, { useState, useEffect } from 'react';
-import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
-import { StepNavigation } from '../shared/StepNavigation';
+import { View, Text, TouchableOpacity, ScrollView, Image } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 
 interface ExclusivityStepProps {
   data: any;
@@ -19,23 +19,25 @@ const EXCLUSIVITY_TYPES = [
   {
     id: 'unique_piece',
     name: 'Peça Única',
-    description: 'Apenas uma unidade disponível',
-    icon: '👑',
+    description: 'Você tem só uma unidade desta peça',
+    icon: require('../../../assets/Icons/Cadastro de Produto/Peca Unica.webp'),
+    rulesTitle: 'O que isso significa:',
     rules: [
-      'Apenas 1 unidade disponível',
-      'Produto especial e raro',
-      'Ideal para peças artesanais ou vintage'
+      { label: 'Estoque:', text: 'Apenas 1 unidade à venda' },
+      { label: 'Destaque:', text: 'Seu produto ganha o selo "Peça Única"' },
+      { label: 'Ideal para:', text: 'Peças artesanais, vintage ou edição limitada' }
     ]
   },
   {
     id: 'upcycling',
     name: 'Upcycling',
-    description: 'Produto reciclado ou transformado',
-    icon: '♻️',
+    description: 'Peça feita de materiais reutilizados',
+    icon: require('../../../assets/Icons/Cadastro de Produto/upcycling.webp'),
+    rulesTitle: 'O que isso significa:',
     rules: [
-      'Produto reciclado/transformado',
-      'Quantidade limitada pelo material disponível',
-      'Ideal para sustentabilidade e criatividade'
+      'Produto reciclado ou transformado',
+      'Estoque limitado pelo material disponível',
+      { label: 'Ideal para:', text: 'moda sustentável e criações eco-conscientes' }
     ]
   }
 ];
@@ -67,32 +69,38 @@ export function ExclusivityStep({
   };
 
   return (
-    <View className="flex-1 bg-white">
-      <ScrollView className="flex-1 p-4">
+    <View className="flex-1 bg-background">
+      <ScrollView className="flex-1" contentContainerStyle={{ padding: 24 }}>
         {/* Título */}
         <View className="mb-6">
           <Text className="text-2xl font-bold text-gray-900 mb-2">
-            Exclusividade do Produto (Opcional)
+            Escolha o seu tipo de produto
           </Text>
           <Text className="text-gray-600">
-            Defina que tipo de produto você está vendendo e suas regras. Este passo é opcional.
+            Isso afeta como seu produto aparece na plataforma e as regras de estoque. Este passo é opcional.
           </Text>
         </View>
 
         {/* Tipos de Exclusividade */}
-        <View className="space-y-4">
+        <View>
           {EXCLUSIVITY_TYPES.map((type) => (
             <TouchableOpacity
               key={type.id}
               onPress={() => handleTypeSelect(type.id)}
-              className={`p-4 rounded-lg border-2 ${
+              className={`p-4 rounded-xl border-2 mb-3 ${
                 selectedType === type.id
                   ? 'border-blue-500 bg-blue-50'
                   : 'border-gray-200 bg-white'
               }`}
             >
-              <View className="flex-row items-start space-x-3">
-                <Text className="text-2xl">{type.icon}</Text>
+              <View className="flex-row items-center">
+                <View className="w-20 h-20 bg-neutral-100 rounded-lg items-center justify-center mr-4 overflow-hidden">
+                  <Image
+                    source={type.icon}
+                    style={{ width: 56, height: 56 }}
+                    resizeMode="contain"
+                  />
+                </View>
                 <View className="flex-1">
                   <Text className="text-lg font-semibold text-gray-900 mb-1">
                     {type.name}
@@ -115,16 +123,29 @@ export function ExclusivityStep({
                   {showRules === type.id && (
                     <View className="mt-3 p-3 bg-gray-50 rounded-lg">
                       <Text className="font-medium text-gray-900 mb-2">
-                        Regras desta exclusividade:
+                        {type.rulesTitle || 'Regras desta exclusividade:'}
                       </Text>
                       {type.rules.map((rule, index) => (
                         <Text key={index} className="text-sm text-gray-700 mb-1">
-                          • {rule}
+                          {typeof rule === 'object' && rule !== null && 'label' in rule ? (
+                            <>
+                              <Text className="font-semibold">{rule.label} </Text>
+                              {rule.text}
+                            </>
+                          ) : (
+                            `• ${rule}`
+                          )}
                         </Text>
                       ))}
                     </View>
                   )}
                 </View>
+
+                {selectedType === type.id && (
+                  <View className="w-6 h-6 bg-cta rounded-full items-center justify-center">
+                    <Ionicons name="checkmark" size={16} color="white" />
+                  </View>
+                )}
               </View>
             </TouchableOpacity>
           ))}
@@ -141,13 +162,18 @@ export function ExclusivityStep({
 
         {/* Informação adicional */}
         <View className="mt-6 p-4 bg-blue-50 rounded-lg">
-          <Text className="text-blue-800 font-medium mb-2">
-            💡 Dica Importante:
-          </Text>
+          <View className="flex-row items-center mb-2">
+            <Image
+              source={require('../../../assets/Icons/Cadastro de Produto/Dica.webp')}
+              style={{ width: 28, height: 28, marginRight: 10 }}
+              resizeMode="contain"
+            />
+            <Text className="text-base text-blue-800 font-semibold">
+              Por que isso importa?
+            </Text>
+          </View>
           <Text className="text-blue-700 text-sm">
-            A exclusividade define como seu produto será tratado na plataforma. 
-            Escolha com cuidado, pois isso afeta a visibilidade e as regras de venda.
-            Você pode pular este passo se preferir.
+            Produtos exclusivos ganham destaque especial na plataforma e atraem compradores que buscam peças diferenciadas.
           </Text>
         </View>
       </ScrollView>

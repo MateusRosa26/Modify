@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, Image } from 'react-native';
 import { SafeLayout } from '../../components/SafeLayout';
 import { NotificationToast } from '../../components/NotificationToast';
 import { useRouter } from 'expo-router';
@@ -148,6 +148,20 @@ export default function SubscriptionManagementScreen() {
     });
   };
 
+  const getAvailableUpgrades = () => {
+    if (!availablePlans) return [];
+    
+    // Se não há assinatura ativa, considera como 'free'
+    const currentPlanSlug = currentSubscription?.plan?.slug || 'free';
+    const planOrder = { 'free': 1, 'plus': 2, 'premium': 3, 'pro': 3 };
+    const currentOrder = planOrder[currentPlanSlug as keyof typeof planOrder] || 0;
+    
+    return availablePlans.filter(plan => {
+      const planOrderValue = planOrder[plan.slug as keyof typeof planOrder] || 0;
+      return planOrderValue > currentOrder;
+    });
+  };
+
   if (isLoadingSubscription) {
     return (
       <SafeLayout>
@@ -164,6 +178,9 @@ export default function SubscriptionManagementScreen() {
   const isActive = currentSubscription?.status === 'active';
   const isCancelled = currentSubscription?.status === 'cancelled';
   const availableDowngrades = getAvailableDowngrades();
+  const availableUpgrades = getAvailableUpgrades();
+  const canUpgrade = availableUpgrades.length > 0;
+  const canDowngrade = availableDowngrades.length > 0;
 
   return (
     <SafeLayout>
@@ -172,9 +189,18 @@ export default function SubscriptionManagementScreen() {
         <View className="px-4 pt-2 pb-6 flex-row items-center">
           <TouchableOpacity
             onPress={() => router.back()}
-            className="p-2 rounded-full bg-neutral-100 mr-3"
+            className="mr-3"
+            activeOpacity={0.7}
           >
-            <Ionicons name="arrow-back" size={20} color="#374151" />
+            <Image
+              source={require("../../assets/Icons/Icones Principais/Voltar.webp")}
+              style={{ 
+                width: 32, 
+                height: 32,
+                tintColor: '#1F2937'
+              }}
+              resizeMode="contain"
+            />
           </TouchableOpacity>
           <Text className="text-2xl font-bold text-text-primary">
             Gerenciar Assinatura
@@ -191,11 +217,33 @@ export default function SubscriptionManagementScreen() {
             <View className="flex-row items-center justify-between mb-4">
               <View className="flex-row items-center">
                 <View className={`w-12 h-12 ${planInfo.bgColor} rounded-xl items-center justify-center mr-4`}>
-                  <Ionicons 
-                    name={planInfo.icon} 
-                    size={24} 
-                    color={planInfo.color.replace('text-', '#').replace('-600', '')} 
-                  />
+                  {planSlug === 'premium' || planSlug === 'pro' ? (
+                    <Image
+                      source={require("../../assets/Icons/Cadastro de Produto/Peca Unica.webp")}
+                      style={{ 
+                        width: 48, 
+                        height: 48,
+                        tintColor: '#F87B2B'
+                      }}
+                      resizeMode="contain"
+                    />
+                  ) : planSlug === 'free' ? (
+                    <Image
+                      source={require("../../assets/Icons/Icones Principais/Presente.webp")}
+                      style={{ 
+                        width: 24, 
+                        height: 24,
+                        tintColor: '#737373'
+                      }}
+                      resizeMode="contain"
+                    />
+                  ) : (
+                    <Ionicons 
+                      name={planInfo.icon} 
+                      size={24} 
+                      color={planInfo.color.replace('text-', '#').replace('-600', '')} 
+                    />
+                  )}
                 </View>
                 <View>
                   <Text className={`text-2xl font-bold ${planInfo.color}`}>
@@ -275,7 +323,16 @@ export default function SubscriptionManagementScreen() {
                   <ActivityIndicator size="small" color="white" />
                 ) : (
                   <>
-                    <Ionicons name="refresh" size={20} color="white" className="mr-2" />
+                    <Image
+                      source={require("../../assets/Icons/Icones Principais/Processando.webp")}
+                      style={{ 
+                        width: 20, 
+                        height: 20,
+                        tintColor: '#FFFFFF',
+                        marginRight: 8
+                      }}
+                      resizeMode="contain"
+                    />
                     <Text className="text-white font-semibold text-lg">
                       Reativar Assinatura
                     </Text>
@@ -284,17 +341,50 @@ export default function SubscriptionManagementScreen() {
               </TouchableOpacity>
             )}
 
-            {/* Fazer downgrade (se ativa e não é free) */}
-            {isActive && planSlug !== 'free' && availableDowngrades.length > 0 && (
-              <TouchableOpacity
-                onPress={() => setShowDowngradeOptions(!showDowngradeOptions)}
-                className="bg-blue-500 rounded-xl p-4 flex-row items-center justify-center"
-              >
-                <Ionicons name="arrow-down" size={20} color="white" className="mr-2" />
-                <Text className="text-white font-semibold text-lg">
-                  Fazer Downgrade
-                </Text>
-              </TouchableOpacity>
+            {/* Fazer downgrade ou upgrade (se ativa e não é free) */}
+            {isActive && planSlug !== 'free' && (
+              <>
+                {canDowngrade && (
+                  <TouchableOpacity
+                    onPress={() => setShowDowngradeOptions(!showDowngradeOptions)}
+                    className="bg-blue-500 rounded-xl p-4 flex-row items-center justify-center mb-3"
+                  >
+                    <Image
+                      source={require("../../assets/Icons/Icones Principais/Downgrade.webp")}
+                      style={{ 
+                        width: 20, 
+                        height: 20,
+                        tintColor: '#FFFFFF',
+                        marginRight: 8
+                      }}
+                      resizeMode="contain"
+                    />
+                    <Text className="text-white font-semibold text-lg">
+                      Fazer Downgrade
+                    </Text>
+                  </TouchableOpacity>
+                )}
+                {canUpgrade && (
+                  <TouchableOpacity
+                    onPress={() => router.push('/seller-dashboard/pricing')}
+                    className="bg-brand-500 rounded-xl p-4 flex-row items-center justify-center mb-3"
+                  >
+                    <Image
+                      source={require("../../assets/Icons/Icones Principais/Avancar.webp")}
+                      style={{ 
+                        width: 20, 
+                        height: 20,
+                        tintColor: '#FFFFFF',
+                        marginRight: 8
+                      }}
+                      resizeMode="contain"
+                    />
+                    <Text className="text-white font-semibold text-lg">
+                      Fazer Upgrade
+                    </Text>
+                  </TouchableOpacity>
+                )}
+              </>
             )}
 
             {/* Cancelar assinatura (se ativa e não é free) */}
@@ -303,7 +393,16 @@ export default function SubscriptionManagementScreen() {
                 onPress={() => setShowCancelConfirmation(true)}
                 className="bg-warning-500 rounded-xl p-4 flex-row items-center justify-center"
               >
-                <Ionicons name="close-circle" size={20} color="white" className="mr-2" />
+                <Image
+                  source={require("../../assets/Icons/Icones Principais/Fechar.webp")}
+                  style={{ 
+                    width: 24, 
+                    height: 24,
+                    tintColor: '#FFFFFF',
+                    marginRight: 8
+                  }}
+                  resizeMode="contain"
+                />
                 <Text className="text-white font-semibold text-lg">
                   Cancelar Assinatura
                 </Text>
@@ -316,7 +415,16 @@ export default function SubscriptionManagementScreen() {
                 onPress={() => router.push('/seller-dashboard/pricing')}
                 className="bg-brand-500 rounded-xl p-4 flex-row items-center justify-center"
               >
-                <Ionicons name="arrow-up" size={20} color="white" className="mr-2" />
+                <Image
+                  source={require("../../assets/Icons/Icones Principais/Avancar.webp")}
+                  style={{ 
+                    width: 20, 
+                    height: 20,
+                    tintColor: '#FFFFFF',
+                    marginRight: 8
+                  }}
+                  resizeMode="contain"
+                />
                 <Text className="text-white font-semibold text-lg">
                   Fazer Upgrade
                 </Text>
@@ -340,14 +448,36 @@ export default function SubscriptionManagementScreen() {
                   onPress={() => handleDowngrade(plan.slug)}
                   className="bg-cardBg-primary rounded-xl p-4 shadow-sm border border-neutral-100 mb-3"
                 >
-                  <View className="flex-row items-center justify-between">
+                    <View className="flex-row items-center justify-between">
                     <View className="flex-row items-center">
                       <View className={`w-10 h-10 ${downgradePlanInfo.bgColor} rounded-lg items-center justify-center mr-3`}>
-                        <Ionicons 
-                          name={downgradePlanInfo.icon} 
-                          size={20} 
-                          color={downgradePlanInfo.color.replace('text-', '#').replace('-600', '')} 
-                        />
+                        {plan.slug === 'premium' || plan.slug === 'pro' ? (
+                          <Image
+                            source={require("../../assets/Icons/Cadastro de Produto/Peca Unica.webp")}
+                            style={{ 
+                              width: 40, 
+                              height: 40,
+                              tintColor: '#F87B2B'
+                            }}
+                            resizeMode="contain"
+                          />
+                        ) : plan.slug === 'free' ? (
+                          <Image
+                            source={require("../../assets/Icons/Icones Principais/Presente.webp")}
+                            style={{ 
+                              width: 20, 
+                              height: 20,
+                              tintColor: '#737373'
+                            }}
+                            resizeMode="contain"
+                          />
+                        ) : (
+                          <Ionicons 
+                            name={downgradePlanInfo.icon} 
+                            size={20} 
+                            color={downgradePlanInfo.color.replace('text-', '#').replace('-600', '')} 
+                          />
+                        )}
                       </View>
                       <View>
                         <Text className={`text-lg font-bold ${downgradePlanInfo.color}`}>
@@ -358,7 +488,15 @@ export default function SubscriptionManagementScreen() {
                         </Text>
                       </View>
                     </View>
-                    <Ionicons name="chevron-forward" size={16} color="#9CA3AF" />
+                    <Image
+                      source={require("../../assets/Icons/Icones Principais/Avancar.webp")}
+                      style={{ 
+                        width: 16, 
+                        height: 16,
+                        tintColor: '#9CA3AF'
+                      }}
+                      resizeMode="contain"
+                    />
                   </View>
                 </TouchableOpacity>
               );
@@ -390,11 +528,33 @@ export default function SubscriptionManagementScreen() {
                       <View className="flex-row items-center justify-between mb-2">
                         <View className="flex-row items-center">
                           <View className={`w-8 h-8 ${historyPlanInfo.bgColor} rounded-lg items-center justify-center mr-3`}>
-                            <Ionicons 
-                              name={historyPlanInfo.icon} 
-                              size={16} 
-                              color={historyPlanInfo.color.replace('text-', '#').replace('-600', '')} 
-                            />
+                            {subscription.plan.slug === 'premium' || subscription.plan.slug === 'pro' ? (
+                              <Image
+                                source={require("../../assets/Icons/Cadastro de Produto/Peca Unica.webp")}
+                                style={{ 
+                                  width: 32, 
+                                  height: 32,
+                                  tintColor: '#F87B2B'
+                                }}
+                                resizeMode="contain"
+                              />
+                            ) : subscription.plan.slug === 'free' ? (
+                              <Image
+                                source={require("../../assets/Icons/Icones Principais/Presente.webp")}
+                                style={{ 
+                                  width: 16, 
+                                  height: 16,
+                                  tintColor: '#737373'
+                                }}
+                                resizeMode="contain"
+                              />
+                            ) : (
+                              <Ionicons 
+                                name={historyPlanInfo.icon} 
+                                size={16} 
+                                color={historyPlanInfo.color.replace('text-', '#').replace('-600', '')} 
+                              />
+                            )}
                           </View>
                           <Text className={`font-bold ${historyPlanInfo.color}`}>
                             {historyPlanInfo.name}
@@ -435,7 +595,15 @@ export default function SubscriptionManagementScreen() {
         <View className="px-4 mb-6">
           <View className="bg-blue-50 rounded-xl p-4">
             <View className="flex-row items-center mb-2">
-              <Ionicons name="information-circle" size={20} color="#3B82F6" />
+              <Image
+                source={require("../../assets/Icons/Icones Principais/Help.webp")}
+                style={{ 
+                  width: 20, 
+                  height: 20,
+                  tintColor: '#3B82F6'
+                }}
+                resizeMode="contain"
+              />
               <Text className="text-blue-800 font-semibold ml-2">
                 Precisa de Ajuda?
               </Text>

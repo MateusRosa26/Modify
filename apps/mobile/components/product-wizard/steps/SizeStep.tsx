@@ -132,25 +132,10 @@ export function SizeStep({ data, onUpdate, onNext, onPrevious, errors = [] }: St
   // Cenário: Com tabela de tamanho
   return (
     <ScrollView className="flex-1 px-6 py-4">
-        {/* Informações da tabela */}
-        <View className="bg-white rounded-xl p-4 mb-6">
-          <Text className="text-lg font-semibold text-gray-900 mb-2">
-            {table?.name}
-          </Text>
-          {table?.description && (
-            <Text className="text-gray-600 text-sm">
-              {table.description}
-            </Text>
-          )}
-          <Text className="text-gray-500 text-xs mt-2">
-            Gênero: {table?.gender} • Tipo: {type === 'subcategory' ? 'Subcategoria' : 'Categoria'}
-          </Text>
-        </View>
-
         {/* Seleção de tamanhos */}
         <View className="bg-white rounded-xl p-4 mb-6">
           <Text className="text-lg font-semibold text-gray-900 mb-4">
-            Selecione os Tamanhos Disponíveis
+            Tamanhos disponíveis
           </Text>
           <Text className="text-gray-600 text-sm mb-4">
             Escolha quais tamanhos você oferece para este produto

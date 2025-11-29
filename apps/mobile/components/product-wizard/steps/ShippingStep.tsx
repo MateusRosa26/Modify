@@ -3,7 +3,7 @@
 // =====================================================
 
 import React, { useState, useEffect } from 'react';
-import { View, Text, TextInput, TouchableOpacity, ScrollView } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, ScrollView, Image } from 'react-native';
 // StepNavigation removido - usando navegação global
 
 interface ShippingStepProps {
@@ -83,133 +83,150 @@ export function ShippingStep({
   };
 
   return (
-    <View className="flex-1 bg-white">
-      <ScrollView className="flex-1 p-4">
+    <View className="flex-1 bg-background">
+      <ScrollView className="flex-1" contentContainerStyle={{ padding: 24 }}>
         {/* Título */}
         <View className="mb-6">
           <Text className="text-2xl font-bold text-gray-900 mb-2">
             Informações de Envio
           </Text>
           <Text className="text-gray-600">
-            Defina o peso e dimensões do produto para cálculo de frete
+            Essas informações calculam o frete para seus clientes
           </Text>
+        </View>
+
+        {/* Dimensões do Pacote */}
+        <View className="mb-6">
+          <View className="flex-row items-center mb-4">
+            <Image
+              source={require('../../../assets/Icons/Cadastro de Produto/Dimensoes do pacote.webp')}
+              style={{ width: 28, height: 28, marginRight: 10, tintColor: '#000000' }}
+              resizeMode="contain"
+            />
+            <Text className="text-lg font-semibold text-gray-900">
+              Dimensões do Pacote
+            </Text>
+          </View>
+          <Text className="text-gray-600 mb-3">
+            Meça a caixa ou envelope que você vai usar (em cm)
+          </Text>
+          
+          <View className="space-y-3">
+            <View>
+              <Text className="text-gray-700 font-medium mb-1">Comprimento</Text>
+              <View style={{ position: 'relative' }}>
+                <TextInput
+                  className="bg-gray-50 border border-gray-300 rounded-lg px-4 py-3 text-gray-900"
+                  placeholder="Ex: 30"
+                  value={length}
+                  onChangeText={(value) => handleDimensionChange(value, setLength)}
+                  keyboardType="numeric"
+                  style={{ paddingRight: 40 }}
+                />
+                <View style={{ position: 'absolute', right: 12, top: 0, bottom: 0, justifyContent: 'center', pointerEvents: 'none' }}>
+                  <Text className="text-gray-600 font-medium">cm</Text>
+                </View>
+              </View>
+            </View>
+
+            <View>
+              <Text className="text-gray-700 font-medium mb-1">Largura</Text>
+              <View style={{ position: 'relative' }}>
+                <TextInput
+                  className="bg-gray-50 border border-gray-300 rounded-lg px-4 py-3 text-gray-900"
+                  placeholder="Ex: 20"
+                  value={width}
+                  onChangeText={(value) => handleDimensionChange(value, setWidth)}
+                  keyboardType="numeric"
+                  style={{ paddingRight: 40 }}
+                />
+                <View style={{ position: 'absolute', right: 12, top: 0, bottom: 0, justifyContent: 'center', pointerEvents: 'none' }}>
+                  <Text className="text-gray-600 font-medium">cm</Text>
+                </View>
+              </View>
+            </View>
+
+            <View>
+              <Text className="text-gray-700 font-medium mb-1">Altura</Text>
+              <View style={{ position: 'relative' }}>
+                <TextInput
+                  className="bg-gray-50 border border-gray-300 rounded-lg px-4 py-3 text-gray-900"
+                  placeholder="Ex: 5"
+                  value={height}
+                  onChangeText={(value) => handleDimensionChange(value, setHeight)}
+                  keyboardType="numeric"
+                  style={{ paddingRight: 40 }}
+                />
+                <View style={{ position: 'absolute', right: 12, top: 0, bottom: 0, justifyContent: 'center', pointerEvents: 'none' }}>
+                  <Text className="text-gray-600 font-medium">cm</Text>
+                </View>
+              </View>
+            </View>
+          </View>
         </View>
 
         {/* Peso do Produto */}
         <View className="mb-6">
-          <Text className="text-lg font-semibold text-gray-900 mb-3">
-            📦 Peso do Produto
+          <View className="flex-row items-center mb-4">
+            <Image
+              source={require('../../../assets/Icons/Cadastro de Produto/Peso do produto.webp')}
+              style={{ width: 28, height: 28, marginRight: 10 }}
+              resizeMode="contain"
+            />
+            <Text className="text-lg font-semibold text-gray-900">
+              Peso do Produto
+            </Text>
+          </View>
+          <Text className="text-gray-600 mb-3">
+            Peso com embalagem
           </Text>
-          <View className="flex-row items-center space-x-2">
+          <View style={{ position: 'relative' }}>
             <TextInput
-              className="flex-1 bg-gray-50 border border-gray-300 rounded-lg px-4 py-3 text-gray-900"
-              placeholder="Ex: 250"
+              className="bg-gray-50 border border-gray-300 rounded-lg px-4 py-3 text-gray-900"
+              placeholder="Ex: 0.250"
               value={weight}
               onChangeText={handleWeightChange}
               keyboardType="numeric"
+              style={{ paddingRight: 40 }}
             />
-            <Text className="text-gray-600 font-medium">gramas</Text>
+            <View style={{ position: 'absolute', right: 12, top: 0, bottom: 0, justifyContent: 'center', pointerEvents: 'none' }}>
+              <Text className="text-gray-600 font-medium">kg</Text>
+            </View>
           </View>
           <Text className="text-gray-500 text-sm mt-1">
-            Peso em gramas (ex: 250 para 250g)
+            Peso em quilogramas (ex: 0.250kg para 250g)
           </Text>
           {errors.weight && (
             <Text className="text-red-600 text-sm mt-1">{errors.weight}</Text>
           )}
         </View>
 
-        {/* Dimensões do Pacote */}
-        <View className="mb-6">
-          <Text className="text-lg font-semibold text-gray-900 mb-3">
-            📏 Dimensões do Pacote
-          </Text>
-          <Text className="text-gray-600 mb-3">
-            Dimensões da embalagem para envio (em centímetros)
-          </Text>
-          
-          <View className="space-y-3">
-            <View>
-              <Text className="text-gray-700 font-medium mb-1">Comprimento</Text>
-              <View className="flex-row items-center space-x-2">
-                <TextInput
-                  className="flex-1 bg-gray-50 border border-gray-300 rounded-lg px-4 py-3 text-gray-900"
-                  placeholder="Ex: 30"
-                  value={length}
-                  onChangeText={(value) => handleDimensionChange(value, setLength)}
-                  keyboardType="numeric"
-                />
-                <Text className="text-gray-600 font-medium">cm</Text>
-              </View>
-            </View>
-
-            <View>
-              <Text className="text-gray-700 font-medium mb-1">Largura</Text>
-              <View className="flex-row items-center space-x-2">
-                <TextInput
-                  className="flex-1 bg-gray-50 border border-gray-300 rounded-lg px-4 py-3 text-gray-900"
-                  placeholder="Ex: 20"
-                  value={width}
-                  onChangeText={(value) => handleDimensionChange(value, setWidth)}
-                  keyboardType="numeric"
-                />
-                <Text className="text-gray-600 font-medium">cm</Text>
-              </View>
-            </View>
-
-            <View>
-              <Text className="text-gray-700 font-medium mb-1">Altura</Text>
-              <View className="flex-row items-center space-x-2">
-                <TextInput
-                  className="flex-1 bg-gray-50 border border-gray-300 rounded-lg px-4 py-3 text-gray-900"
-                  placeholder="Ex: 5"
-                  value={height}
-                  onChangeText={(value) => handleDimensionChange(value, setHeight)}
-                  keyboardType="numeric"
-                />
-                <Text className="text-gray-600 font-medium">cm</Text>
-              </View>
-            </View>
-          </View>
-        </View>
-
-        {/* Campos Opcionais */}
-        <View className="mb-6">
-          <Text className="text-lg font-semibold text-gray-900 mb-3">
-            📋 Informações Adicionais (Opcionais)
-          </Text>
-          
-          <View className="space-y-4">
-            <View>
-              <Text className="text-gray-700 font-medium mb-1">Tipo de Embalagem</Text>
-              <TextInput
-                className="bg-gray-50 border border-gray-300 rounded-lg px-4 py-3 text-gray-900"
-                placeholder="Ex: Caixa, Envelope, Saco"
-                value={packageType}
-                onChangeText={setPackageType}
-              />
-            </View>
-
-            <View>
-              <Text className="text-gray-700 font-medium mb-1">Fragilidade</Text>
-              <TextInput
-                className="bg-gray-50 border border-gray-300 rounded-lg px-4 py-3 text-gray-900"
-                placeholder="Ex: Frágil, Resistente"
-                value={fragility}
-                onChangeText={setFragility}
-              />
-            </View>
-          </View>
-        </View>
-
         {/* Informação adicional */}
         <View className="mt-6 p-4 bg-blue-50 rounded-lg">
-          <Text className="text-blue-800 font-medium mb-2">
-            💡 Dica Importante:
-          </Text>
-          <Text className="text-blue-700 text-sm">
-            As informações de peso e dimensões são essenciais para o cálculo correto do frete. 
-            Certifique-se de que os valores estão em gramas e centímetros.
-          </Text>
+          <View className="flex-row items-center mb-2">
+            <Image
+              source={require('../../../assets/Icons/Cadastro de Produto/Dica.webp')}
+              style={{ width: 28, height: 28, marginRight: 10 }}
+              resizeMode="contain"
+            />
+            <Text className="text-base text-blue-800 font-semibold">
+              Como medir corretamente:
+            </Text>
+          </View>
+          <View className="text-blue-700 text-sm leading-5">
+            <Text className="text-blue-700 text-sm leading-5 mb-1">
+              1. Embale o produto como se fosse enviar
+            </Text>
+            <Text className="text-blue-700 text-sm leading-5 mb-1">
+              2. Meça o comprimento, largura e altura da embalagem
+            </Text>
+            <Text className="text-blue-700 text-sm leading-5 mb-2">
+              3. Pese tudo junto (produto + embalagem)
+            </Text>
+            <Text className="text-blue-700 text-sm leading-5">
+              Exemplo para camiseta: 25cm × 18cm × 2cm, peso 0.250kg
+            </Text>
+          </View>
         </View>
       </ScrollView>
 

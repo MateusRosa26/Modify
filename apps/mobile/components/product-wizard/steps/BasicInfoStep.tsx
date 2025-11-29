@@ -3,7 +3,7 @@
 // =====================================================
 
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, ScrollView, Alert } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, ScrollView, Alert, Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { StepProps } from '../../../types/product-wizard';
 
@@ -78,90 +78,122 @@ export function BasicInfoStep({ data, onUpdate, onNext, errors }: StepProps) {
   return (
     <ScrollView className="flex-1 bg-background">
       {/* Header */}
-      <View className="p-6 bg-cardBg-primary border-b border-neutral-100">
+      <View className="p-4 bg-cardBg-primary border-b border-neutral-100">
         <Text className="text-2xl font-bold text-text-primary mb-2">
-          Informações Básicas
+          Informações essenciais
         </Text>
-        <Text className="text-text-secondary">
-          Preencha as informações principais do seu produto
+        <Text className="text-text-secondary text-sm leading-5">
+          Conte mais sobre o produto que você está cadastrando
         </Text>
       </View>
 
-      <View className="p-6 space-y-8">
+      <View className="p-4 space-y-4">
         {/* Nome do Produto */}
         <View>
-          <Text className="text-lg font-semibold text-text-primary mb-2">
-            Nome do Produto *
-          </Text>
+          <View className="flex-row justify-between items-center mb-2">
+            <Text className="text-lg font-semibold text-text-primary">
+              Nome do Produto *
+            </Text>
+            <View className="flex-row items-center gap-2">
+              <Text className={`text-xs ${name.length < 3 ? 'text-error-500' : 'text-text-muted'}`}>
+                {name.length}/100
+              </Text>
+              {name.length < 3 && name.length > 0 && (
+                <Text className="text-xs text-error-500">
+                  Mín. 3
+                </Text>
+              )}
+            </View>
+          </View>
           <TextInput
-            className="bg-white border border-neutral-200 rounded-xl px-4 py-4 text-text-primary text-base"
+            className="bg-white border border-neutral-200 rounded-xl px-4 py-3 text-text-primary text-base"
             placeholder="Ex: Camiseta Básica Algodão"
             value={name}
             onChangeText={setName}
             maxLength={100}
           />
-          <Text className="text-xs text-text-muted mt-1">
-            {name.length}/100 caracteres
-          </Text>
         </View>
 
-
         {/* Descrição Completa */}
-        <View>
-          <Text className="text-lg font-semibold text-text-primary mb-2">
-            Descrição Completa *
-          </Text>
+        <View className="mt-6">
+          <View className="flex-row justify-between items-center mb-2">
+            <Text className="text-lg font-semibold text-text-primary">
+              Descrição Completa *
+            </Text>
+            <View className="flex-row items-center gap-2">
+              <Text className={`text-xs ${description.length < 10 ? 'text-error-500' : 'text-text-muted'}`}>
+                {description.length}/1500
+              </Text>
+              {description.length < 10 && description.length > 0 && (
+                <Text className="text-xs text-error-500">
+                  Mín. 10
+                </Text>
+              )}
+            </View>
+          </View>
           <TextInput
-            className="bg-white border border-neutral-200 rounded-xl px-4 py-4 text-text-primary text-base"
+            className="bg-white border border-neutral-200 rounded-xl px-4 py-3 text-text-primary text-base"
             placeholder="Descreva detalhadamente seu produto, materiais, cuidados, etc."
             value={description}
             onChangeText={setDescription}
             maxLength={1500}
             multiline
-            numberOfLines={6}
+            numberOfLines={4}
           />
-          <Text className={`text-xs mt-1 ${description.length < 10 ? 'text-error-500' : 'text-text-muted'}`}>
-            {description.length}/1500 caracteres (mínimo 10)
-            {description.length < 10 && description.length > 0 && (
-              <Text className="text-error-500"> - Adicione mais {10 - description.length} caracteres</Text>
-            )}
-          </Text>
         </View>
 
         {/* Preço Normal */}
-        <View>
+        <View className="mt-6">
           <Text className="text-lg font-semibold text-text-primary mb-2">
-            Preço Normal (R$) *
+            Preço *
           </Text>
-          <View className="flex-row items-center">
-            <Text className="text-lg text-text-primary mr-2">R$</Text>
+          <View className="relative">
             <TextInput
-              className="flex-1 bg-white border border-neutral-200 rounded-xl px-4 py-4 text-text-primary text-base"
+              className="bg-white border border-neutral-200 rounded-xl px-4 py-3 pl-12 text-text-primary text-base"
               placeholder="0,00"
               value={price}
               onChangeText={handlePriceChange}
               keyboardType="numeric"
             />
+            <View className="absolute left-4 top-0 bottom-0 justify-center">
+              <Text className="text-lg text-text-primary font-medium">R$</Text>
+            </View>
           </View>
         </View>
 
-
         {/* Resumo das Informações */}
-        <View className="bg-neutral-50 rounded-xl p-4">
-          <Text className="text-sm font-semibold text-text-primary mb-2">
-            Resumo das Informações:
+        <View className="bg-neutral-50 rounded-xl p-3 mt-6">
+          <Text className="text-base font-semibold text-text-primary mb-2">
+            Confira os dados:
           </Text>
           <View className="space-y-1">
-            <Text className="text-sm text-text-secondary">
-              <Text className="font-medium">Nome:</Text> {name || 'Não informado'}
+            <Text className="text-sm text-text-secondary leading-5">
+              <Text className="font-semibold">Nome:</Text> {name || 'Não informado'}
             </Text>
-            <Text className="text-sm text-text-secondary">
-              <Text className="font-medium">Preço:</Text> {price ? `R$ ${price}` : 'Não informado'}
+            <Text className="text-sm text-text-secondary leading-5">
+              <Text className="font-semibold">Preço:</Text> {price ? `R$ ${price}` : 'Não informado'}
             </Text>
-            <Text className="text-sm text-text-secondary">
-              <Text className="font-medium">Descrição:</Text> {description || 'Não informada'}
+            <Text className="text-sm text-text-secondary leading-5">
+              <Text className="font-semibold">Descrição:</Text> {description || 'Não informada'}
             </Text>
           </View>
+        </View>
+
+        {/* Dica */}
+        <View className="mt-3 p-3 bg-blue-50 rounded-lg">
+          <View className="flex-row items-center mb-1">
+            <Image
+              source={require('../../../assets/Icons/Cadastro de Produto/Dica.webp')}
+              style={{ width: 24, height: 24, marginRight: 8 }}
+              resizeMode="contain"
+            />
+            <Text className="text-base text-blue-800 font-semibold">
+              Dica
+            </Text>
+          </View>
+          <Text className="text-sm text-blue-700 leading-5">
+            Descrições completas ajudam o cliente a decidir e reduzem devoluções. Conte sobre tecido, caimento, inspiração da peça!
+          </Text>
         </View>
       </View>
 

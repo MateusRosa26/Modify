@@ -3,7 +3,7 @@
 // =====================================================
 
 import React from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text, TouchableOpacity, Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { StepProps, Gender } from '../../../types/product-wizard';
 
@@ -19,38 +19,40 @@ export function GenderStep({ data, onUpdate, onNext }: StepProps) {
   };
 
   return (
-    <View className="flex-1 p-6">
-      {/* Instruções */}
-      <View className="mb-8">
-        <Text className="text-lg text-gray-600 mb-2">
-          Para quem é este produto?
+    <View className="flex-1 bg-background">
+      {/* Header Balanceado */}
+      <View className="p-6 bg-cardBg-primary border-b border-neutral-100">
+        <Text className="text-2xl font-bold text-text-primary mb-2">
+          Para quem foi pensado este produto?
         </Text>
-        <Text className="text-sm text-gray-500">
-          Isso nos ajuda a mostrar as categorias certas para você
+        <Text className="text-text-secondary mb-4">
+          Isso melhora os filtros, recomendações e a busca no app.
         </Text>
       </View>
 
-      {/* Opções de gênero */}
-      <View className="space-y-4">
+      <View className="p-6">
+
+        {/* Opções de gênero */}
+        <View className="space-y-3">
         {/* Feminino */}
         <TouchableOpacity
           onPress={() => handleGenderSelect('FEMININO')}
-          className={`p-6 rounded-xl border-2 ${
+          className={`p-5 rounded-xl border-2 ${
             data.gender === 'FEMININO'
               ? 'border-cta bg-cta/10'
               : 'border-gray-200 bg-white'
           }`}
         >
           <View className="flex-row items-center">
-            <View className={`w-12 h-12 rounded-full items-center justify-center mr-4 ${
+            <View className={`w-14 h-14 rounded-full items-center justify-center mr-4 overflow-hidden ${
               data.gender === 'FEMININO'
                 ? 'bg-cta'
                 : 'bg-gray-100'
             }`}>
-              <Ionicons 
-                name="woman" 
-                size={24} 
-                color={data.gender === 'FEMININO' ? '#FFFFFF' : '#6B7280'} 
+              <Image
+                source={require('../../../assets/Icons/Cadastro de Produto/Genero Feminino.webp')}
+                style={{ width: 28, height: 28 }}
+                resizeMode="contain"
               />
             </View>
             <View className="flex-1">
@@ -60,7 +62,7 @@ export function GenderStep({ data, onUpdate, onNext }: StepProps) {
                 Feminino
               </Text>
               <Text className="text-sm text-gray-500">
-                Vestidos, blusas, saias, etc.
+                Ex.: vestidos, blusas, saias
               </Text>
             </View>
             {data.gender === 'FEMININO' && (
@@ -72,22 +74,22 @@ export function GenderStep({ data, onUpdate, onNext }: StepProps) {
         {/* Masculino */}
         <TouchableOpacity
           onPress={() => handleGenderSelect('MASCULINO')}
-          className={`p-6 rounded-xl border-2 ${
+          className={`p-5 rounded-xl border-2 ${
             data.gender === 'MASCULINO'
               ? 'border-cta bg-cta/10'
               : 'border-gray-200 bg-white'
           }`}
         >
           <View className="flex-row items-center">
-            <View className={`w-12 h-12 rounded-full items-center justify-center mr-4 ${
+            <View className={`w-14 h-14 rounded-full items-center justify-center mr-4 overflow-hidden ${
               data.gender === 'MASCULINO'
                 ? 'bg-cta'
                 : 'bg-gray-100'
             }`}>
-              <Ionicons 
-                name="man" 
-                size={24} 
-                color={data.gender === 'MASCULINO' ? '#FFFFFF' : '#6B7280'} 
+              <Image
+                source={require('../../../assets/Icons/Cadastro de Produto/Genero Masculino.webp')}
+                style={{ width: 28, height: 28 }}
+                resizeMode="contain"
               />
             </View>
             <View className="flex-1">
@@ -97,7 +99,7 @@ export function GenderStep({ data, onUpdate, onNext }: StepProps) {
                 Masculino
               </Text>
               <Text className="text-sm text-gray-500">
-                Camisas, calças, bermudas, etc.
+                Ex.: camisas, calças, bermudas
               </Text>
             </View>
             {data.gender === 'MASCULINO' && (
@@ -109,32 +111,32 @@ export function GenderStep({ data, onUpdate, onNext }: StepProps) {
         {/* Unisex */}
         <TouchableOpacity
           onPress={() => handleGenderSelect('UNISEX')}
-          className={`p-6 rounded-xl border-2 ${
+          className={`p-5 rounded-xl border-2 ${
             data.gender === 'UNISEX'
               ? 'border-cta bg-cta/10'
               : 'border-gray-200 bg-white'
           }`}
         >
           <View className="flex-row items-center">
-            <View className={`w-12 h-12 rounded-full items-center justify-center mr-4 ${
+            <View className={`w-14 h-14 rounded-full items-center justify-center mr-4 overflow-hidden ${
               data.gender === 'UNISEX'
                 ? 'bg-cta'
                 : 'bg-gray-100'
             }`}>
-              <Ionicons 
-                name="people" 
-                size={24} 
-                color={data.gender === 'UNISEX' ? '#FFFFFF' : '#6B7280'} 
+              <Image
+                source={require('../../../assets/Icons/Cadastro de Produto/Genero Unisex.webp')}
+                style={{ width: 28, height: 28 }}
+                resizeMode="contain"
               />
             </View>
             <View className="flex-1">
               <Text className={`text-lg font-semibold ${
                 data.gender === 'UNISEX' ? 'text-cta' : 'text-gray-900'
               }`}>
-                Unisex
+                Unissex
               </Text>
               <Text className="text-sm text-gray-500">
-                Acessórios, calçados, etc.
+                Ex.: camisetas, moletons, acessórios, calçados
               </Text>
             </View>
             {data.gender === 'UNISEX' && (
@@ -144,14 +146,22 @@ export function GenderStep({ data, onUpdate, onNext }: StepProps) {
         </TouchableOpacity>
       </View>
 
-      {/* Dica */}
-      <View className="mt-8 p-4 bg-blue-50 rounded-lg">
-        <Text className="text-sm text-blue-800 font-medium mb-1">
-          💡 Dica
-        </Text>
-        <Text className="text-sm text-blue-700">
-          Escolha o gênero que melhor descreve seu produto. Isso ajuda os clientes a encontrar o que procuram.
-        </Text>
+        {/* Dica */}
+        <View className="mt-6 p-4 bg-blue-50 rounded-lg">
+          <View className="flex-row items-center mb-2">
+            <Image
+              source={require('../../../assets/Icons/Cadastro de Produto/Dica.webp')}
+              style={{ width: 28, height: 28, marginRight: 10 }}
+              resizeMode="contain"
+            />
+            <Text className="text-base text-blue-800 font-semibold">
+              Dica
+            </Text>
+          </View>
+          <Text className="text-sm text-blue-700 leading-5">
+            Isso garante que seu produto apareça nas buscas e filtros certos, com guias de medida apropriados.
+          </Text>
+        </View>
       </View>
     </View>
   );

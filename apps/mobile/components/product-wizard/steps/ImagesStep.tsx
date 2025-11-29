@@ -174,34 +174,44 @@ export function ImagesStep({
 
   return (
     <View className="flex-1 bg-background">
-      <ScrollView className="flex-1 p-4">
+      <ScrollView className="flex-1" contentContainerStyle={{ padding: 24, paddingBottom: 24 }}>
         <View className="mb-6">
           <Text className="text-2xl font-bold text-gray-900 mb-2">
-            Adicione as imagens do produto
+            Selecione suas melhores fotos
           </Text>
           <Text className="text-gray-600 mb-4">
-            Adicione até 4 imagens. Escolha uma como imagem de capa.
+            Escolha uma como imagem de capa.
           </Text>
           
           {/* Informações sobre imagens */}
           <View className="bg-blue-50 p-4 rounded-lg mb-4">
-            <Text className="text-blue-800 font-medium mb-2">📸 Sobre as Imagens:</Text>
+            <Text className="text-blue-800 font-medium text-base mb-2">Sobre as imagens:</Text>
             <Text className="text-blue-700 text-sm mb-1">
-              • Você pode adicionar até 4 imagens base do produto
+              • Você pode adicionar uma imagem extra para cada variação de cor
+            </Text>
+            <Text className="text-blue-700 text-sm mb-1">
+              • Use luz natural ou ambiente bem iluminado
+            </Text>
+            <Text className="text-blue-700 text-sm mb-1">
+              • Mostre detalhes, texturas e acabamentos
             </Text>
             <Text className="text-blue-700 text-sm">
-              • + 1 imagem adicional para cada variação de cor
-            </Text>
-            <Text className="text-blue-600 text-xs mt-2">
-              Total máximo: {4 + (data?.selectedColors?.length || 0)} imagens
+              • Fotos nítidas vendem mais (Mínimo 600x800px)
             </Text>
           </View>
           
           {/* Contador de imagens */}
           <View className="bg-blue-50 p-3 rounded-lg mb-4">
-            <Text className="text-blue-800 font-medium">
-              {data.images.length} de 4 imagens adicionadas
-            </Text>
+            <View className="flex-row items-center">
+              <Image
+                source={require('../../../assets/Icons/Cadastro de Produto/Imagens do produto.webp')}
+                style={{ width: 28, height: 28, marginRight: 10 }}
+                resizeMode="contain"
+              />
+              <Text className="text-blue-800 font-medium">
+                {data.images.length} de 4 imagens adicionadas
+              </Text>
+            </View>
             {data.images.length > 0 && (
               <Text className="text-blue-600 text-sm mt-1">
                 Imagem de capa: {data.coverImageIndex + 1}
@@ -284,22 +294,6 @@ export function ImagesStep({
             )}
           </View>
 
-          {/* Dicas */}
-          <View className="bg-yellow-50 p-4 rounded-lg">
-            <Text className="text-yellow-800 font-medium mb-2">💡 Dicas:</Text>
-            <Text className="text-yellow-700 text-sm mb-1">
-              • A imagem de capa aparece no card do produto
-            </Text>
-            <Text className="text-yellow-700 text-sm mb-1">
-              • Use imagens de boa qualidade (mínimo 600x800px)
-            </Text>
-            <Text className="text-yellow-700 text-sm mb-1">
-              • Mostre o produto de diferentes ângulos
-            </Text>
-            <Text className="text-yellow-700 text-sm">
-              • O app precisa acessar sua câmera/galeria para adicionar imagens
-            </Text>
-          </View>
         </View>
       </ScrollView>
 
