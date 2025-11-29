@@ -110,10 +110,7 @@ export const validateCEP = (cep: string): boolean => {
   
   const cleanCEP = cep.replace(/\D/g, '');
   
-  // CEPs válidos começam com dígitos de 1 a 9
-  if (cleanCEP.startsWith('0')) return false;
-  
-  // Verificar se não é um CEP com todos os dígitos iguais
+  // Verificar se não é um CEP com todos os dígitos iguais (ex: 00000000, 11111111)
   if (/^(\d)\1{7}$/.test(cleanCEP)) return false;
   
   return true;
