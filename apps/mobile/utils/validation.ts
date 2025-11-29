@@ -39,13 +39,25 @@ export const validatePhone = (phone: string): ValidationResult => {
 // Formatação de telefone brasileiro
 export const formatPhone = (phone: string): string => {
   const cleanPhone = phone.replace(/\D/g, "");
+  
+  // Limitar a 11 dígitos (DDD + 8 ou 9 dígitos)
+  const limitedPhone = cleanPhone.slice(0, 11);
 
-  if (cleanPhone.length === 11) {
+  if (limitedPhone.length === 11) {
     // Celular: (XX) 9XXXX-XXXX
-    return cleanPhone.replace(/(\d{2})(\d{5})(\d{4})/, "($1) $2-$3");
-  } else if (cleanPhone.length === 10) {
+    return limitedPhone.replace(/(\d{2})(\d{5})(\d{4})/, "($1) $2-$3");
+  } else if (limitedPhone.length === 10) {
     // Fixo: (XX) XXXX-XXXX
-    return cleanPhone.replace(/(\d{2})(\d{4})(\d{4})/, "($1) $2-$3");
+    return limitedPhone.replace(/(\d{2})(\d{4})(\d{4})/, "($1) $2-$3");
+  } else if (limitedPhone.length > 0) {
+    // Formatação parcial durante a digitação
+    if (limitedPhone.length <= 2) {
+      return `(${limitedPhone}`;
+    } else if (limitedPhone.length <= 7) {
+      return limitedPhone.replace(/(\d{2})(\d+)/, "($1) $2");
+    } else if (limitedPhone.length <= 10) {
+      return limitedPhone.replace(/(\d{2})(\d{4})(\d+)/, "($1) $2-$3");
+    }
   }
 
   return phone;

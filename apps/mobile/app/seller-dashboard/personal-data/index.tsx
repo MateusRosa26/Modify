@@ -73,11 +73,33 @@ export default function SellerPersonalData() {
   // Função para aplicar máscara de telefone
   const applyPhoneMask = (value: string) => {
     const cleaned = value.replace(/\D/g, '');
-    const match = cleaned.match(/^(\d{2})(\d{5})(\d{4})$/);
-    if (match) {
-      return `(${match[1]}) ${match[2]}-${match[3]}`;
+    // Limitar a 11 dígitos (DDD + 8 ou 9 dígitos)
+    const limitedCleaned = cleaned.slice(0, 11);
+    
+    if (limitedCleaned.length === 11) {
+      // Celular: (XX) 9XXXX-XXXX
+      const match = limitedCleaned.match(/^(\d{2})(\d{5})(\d{4})$/);
+      if (match) {
+        return `(${match[1]}) ${match[2]}-${match[3]}`;
+      }
+    } else if (limitedCleaned.length === 10) {
+      // Fixo: (XX) XXXX-XXXX
+      const match = limitedCleaned.match(/^(\d{2})(\d{4})(\d{4})$/);
+      if (match) {
+        return `(${match[1]}) ${match[2]}-${match[3]}`;
+      }
+    } else if (limitedCleaned.length > 0) {
+      // Formatação parcial durante a digitação
+      if (limitedCleaned.length <= 2) {
+        return `(${limitedCleaned}`;
+      } else if (limitedCleaned.length <= 7) {
+        return limitedCleaned.replace(/(\d{2})(\d+)/, '($1) $2');
+      } else if (limitedCleaned.length <= 10) {
+        return limitedCleaned.replace(/(\d{2})(\d{4})(\d+)/, '($1) $2-$3');
+      }
     }
-    return value;
+    
+    return limitedCleaned;
   };
 
   // Função para aplicar máscara de CEP
@@ -310,6 +332,7 @@ export default function SellerPersonalData() {
                 onChangeText={handlePhoneChange}
                 placeholder="(11) 99999-9999"
                 keyboardType="phone-pad"
+                maxLength={15}
                 className="bg-cardBg-primary border border-neutral-200 rounded-lg px-3 py-2"
               />
             </View>

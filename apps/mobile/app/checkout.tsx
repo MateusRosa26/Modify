@@ -23,6 +23,7 @@ import { useCheckout } from "@/hooks/checkout/use-checkout";
 import { openBrowserAsync } from "expo-web-browser";
 import { useAddresses, Address, CreateAddressData } from "../hooks/use-addresses-supabase";
 import { applyCEPMask, validateCEP } from "../utils/address-validation";
+import { formatPhone } from "../utils/validation";
 import { CouponInput } from "../components/CouponInput";
 
 export default function CheckoutScreen() {
@@ -329,7 +330,14 @@ export default function CheckoutScreen() {
   };
 
   const handleInputChange = (field: string, value: string) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
+    let processedValue = value;
+    
+    // Aplicar formatação de telefone
+    if (field === 'phone') {
+      processedValue = formatPhone(value);
+    }
+    
+    setFormData(prev => ({ ...prev, [field]: processedValue }));
   };
 
   const formatCardNumber = (text: string) => {
@@ -625,6 +633,7 @@ export default function CheckoutScreen() {
               className="bg-background-surface p-4 rounded-xl border border-neutral-200 text-text-primary"
               placeholderTextColor="#737373"
               keyboardType="phone-pad"
+              maxLength={15}
             />
             
             <TextInput

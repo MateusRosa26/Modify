@@ -29,10 +29,27 @@ const applyCPFMask = (value: string) => {
 // Função para aplicar máscara de telefone
 const applyPhoneMask = (value: string) => {
   const numbers = value.replace(/\D/g, '');
-  if (numbers.length <= 11) {
-    return numbers.replace(/(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
+  // Limitar a 11 dígitos (DDD + 8 ou 9 dígitos)
+  const limitedNumbers = numbers.slice(0, 11);
+  
+  if (limitedNumbers.length === 11) {
+    // Celular: (XX) 9XXXX-XXXX
+    return limitedNumbers.replace(/(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
+  } else if (limitedNumbers.length === 10) {
+    // Fixo: (XX) XXXX-XXXX
+    return limitedNumbers.replace(/(\d{2})(\d{4})(\d{4})/, '($1) $2-$3');
+  } else if (limitedNumbers.length > 0) {
+    // Formatação parcial durante a digitação
+    if (limitedNumbers.length <= 2) {
+      return `(${limitedNumbers}`;
+    } else if (limitedNumbers.length <= 7) {
+      return limitedNumbers.replace(/(\d{2})(\d+)/, '($1) $2');
+    } else if (limitedNumbers.length <= 10) {
+      return limitedNumbers.replace(/(\d{2})(\d{4})(\d+)/, '($1) $2-$3');
+    }
   }
-  return value;
+  
+  return limitedNumbers;
 };
 
 // Função para aplicar máscara de data
@@ -580,6 +597,7 @@ export default function SignUp() {
                 keyboardType="phone-pad"
                 value={formData.whatsapp}
                 onChangeText={(value) => handleInputChange('whatsapp', value)}
+                maxLength={15}
               />
             </View>
             {errors.whatsapp && <Text className="text-error-500 text-sm mt-1">{errors.whatsapp}</Text>}

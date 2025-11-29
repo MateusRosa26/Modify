@@ -242,6 +242,7 @@ export default function EditProfile() {
                   handleChange("phone", formatted);
                 }}
                 placeholder="(11) 91234-5678"
+                maxLength={15}
               />
               {formErrors.phone && (
                 <Text className="text-error-500 text-xs mt-1">{formErrors.phone}</Text>

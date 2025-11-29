@@ -974,6 +974,7 @@ export default function SellerSignUp() {
                   keyboardType="phone-pad"
                   value={formData.phone}
                   onChangeText={(value) => handleInputChange('phone', value)}
+                  maxLength={15}
                 />
               </View>
               {errors.phone && <Text className="text-error-500 text-sm mt-1">{errors.phone}</Text>}
