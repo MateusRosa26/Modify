@@ -4,6 +4,9 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useSubscriptionManagement } from '../hooks/use-subscription-management';
 
+// Otimização: Carregar ícone uma vez fora do componente
+const PECA_UNICA_ICON = require("../assets/Icons/Cadastro de Produto/Peca Unica.webp");
+
 interface SubscriptionStatusCardProps {
   onPress?: () => void;
 }
@@ -88,7 +91,7 @@ export const SubscriptionStatusCard: React.FC<SubscriptionStatusCardProps> = ({ 
           <View className={`w-8 h-8 ${planInfo.bgColor} rounded-lg items-center justify-center mr-3`}>
             {(planSlug === 'premium' || planSlug === 'pro') ? (
               <Image
-                source={require("../assets/Icons/Cadastro de Produto/Peca Unica.webp")}
+                source={PECA_UNICA_ICON}
                 style={{ 
                   width: 32, 
                   height: 32,

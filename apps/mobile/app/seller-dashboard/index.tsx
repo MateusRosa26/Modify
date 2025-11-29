@@ -8,7 +8,7 @@ import {
   ActivityIndicator,
   Image,
 } from "react-native";
-import React, { useState } from "react";
+import React, { useState, useMemo, useCallback } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { useAuthSupabase } from "../../hooks/use-auth-supabase";
 import { useSellerAnalytics } from "../../hooks/use-seller-analytics";
@@ -19,7 +19,27 @@ import { SubscriptionStatusCard } from "../../components/SubscriptionStatusCard"
 
 const { width } = Dimensions.get("window");
 
-const StatCard = ({
+// Otimização: Carregar ícones uma vez fora do componente
+const ICONS = {
+  alerta: require("../../assets/Icons/Icones Principais/Alerta.webp"),
+  vendedor: require("../../assets/Icons/Icones Principais/Vendedor.webp"),
+  voltar: require("../../assets/Icons/Icones Principais/Voltar.webp"),
+  adicionar: require("../../assets/Icons/Icones Principais/Adicionar.webp"),
+  carteira: require("../../assets/Icons/Icones Principais/Carteira.webp"),
+  expandir: require("../../assets/Icons/Icones Principais/Expandir.webp"),
+  suporte: require("../../assets/Icons/Icones Principais/Suporte.webp"),
+  sairConta: require("../../assets/Icons/Icones Principais/Sair da conta.webp"),
+  usuario: require("../../assets/Icons/Icones Principais/Usuario.webp"),
+  crescimentoGrowth: require("../../assets/Icons/Dashboard/Crescimento growth.webp"),
+  produtosAtivos: require("../../assets/Icons/Dashboard/Produtos Ativos.webp"),
+  totalPedidos: require("../../assets/Icons/Dashboard/Total de pedidos.webp"),
+  visitas: require("../../assets/Icons/Dashboard/visitas.webp"),
+  ticketMedio: require("../../assets/Icons/Dashboard/Ticket medio.webp"),
+} as const;
+
+// StatCard otimizado - removendo tintColor para melhor performance
+// tintColor em webp é muito custoso, então removemos quando possível
+const StatCard = React.memo(({
   title,
   value,
   subtitle,
@@ -50,7 +70,6 @@ const StatCard = ({
             style={{ 
               width: iconSize, 
               height: iconSize,
-              tintColor: '#000000'
             }}
             resizeMode="contain"
           />
@@ -64,7 +83,17 @@ const StatCard = ({
       <Text className="text-xs text-text-secondary">{subtitle}</Text>
     )}
   </TouchableOpacity>
-);
+), (prevProps, nextProps) => {
+  // Comparação customizada para evitar re-renderizações desnecessárias
+  return (
+    prevProps.title === nextProps.title &&
+    prevProps.value === nextProps.value &&
+    prevProps.subtitle === nextProps.subtitle &&
+    prevProps.icon === nextProps.icon &&
+    prevProps.iconSize === nextProps.iconSize &&
+    prevProps.iconImage === nextProps.iconImage
+  );
+});
 
 // Componente para seleção de período
 const PeriodSelector = ({
@@ -284,14 +313,10 @@ export default function SellerDashboard() {
   if (analyticsError || ordersError) {
     return (
       <SafeLayout className="flex-1 bg-background items-center justify-center p-4">
-        <Image
-          source={require("../../assets/Icons/Icones Principais/Alerta.webp")}
-          style={{ 
-            width: 48, 
-            height: 48,
-            tintColor: '#EF4444'
-          }}
-          resizeMode="contain"
+        <Ionicons
+          name="alert-circle-outline"
+          size={48}
+          color="#EF4444"
         />
         <Text className="text-lg font-semibold text-text-primary mt-4 text-center">
           Erro ao carregar dashboard
@@ -314,14 +339,10 @@ export default function SellerDashboard() {
   if (needsUpgrade) {
     return (
       <SafeLayout className="flex-1 bg-background items-center justify-center p-4">
-        <Image
-          source={require("../../assets/Icons/Icones Principais/Vendedor.webp")}
-          style={{ 
-            width: 64, 
-            height: 64,
-            tintColor: '#F87B2B'
-          }}
-          resizeMode="contain"
+        <Ionicons
+          name="storefront-outline"
+          size={64}
+          color="#F87B2B"
         />
         <Text className="text-2xl font-bold text-text-primary mt-4 text-center">
           Torne-se um Vendedor
@@ -369,14 +390,10 @@ export default function SellerDashboard() {
              onPress={() => router.push("/home")}
              className="p-2 rounded-full bg-neutral-100 ml-2"
            >
-             <Image
-               source={require("../../assets/Icons/Icones Principais/Voltar.webp")}
-               style={{ 
-                 width: 20, 
-                 height: 20,
-                 tintColor: '#6B7280'
-               }}
-               resizeMode="contain"
+             <Ionicons
+               name="arrow-back-outline"
+               size={20}
+               color="#6B7280"
              />
            </TouchableOpacity>
         </View>
@@ -396,14 +413,10 @@ export default function SellerDashboard() {
                className="bg-cta rounded-xl p-4 flex-1 items-center"
                onPress={() => handleQuickAction("add-product")}
              >
-               <Image
-                 source={require("../../assets/Icons/Icones Principais/Adicionar.webp")}
-                 style={{ 
-                   width: 24, 
-                   height: 24,
-                   tintColor: '#FFFFFF'
-                 }}
-                 resizeMode="contain"
+               <Ionicons
+                 name="add-outline"
+                 size={24}
+                 color="#FFFFFF"
                />
                <Text className="text-white font-medium mt-1">
                  Adicionar Produto
@@ -414,14 +427,10 @@ export default function SellerDashboard() {
                className="bg-brand-400 rounded-xl p-4 flex-1 items-center"
                onPress={() => handleQuickAction("view-orders")}
              >
-               <Image
-                 source={require("../../assets/Icons/Dashboard/Total de pedidos.webp")}
-                 style={{ 
-                   width: 24, 
-                   height: 24,
-                   tintColor: '#FFFFFF'
-                 }}
-                 resizeMode="contain"
+               <Ionicons
+                 name="receipt-outline"
+                 size={24}
+                 color="#FFFFFF"
                />
                <Text className="text-white font-medium mt-1">Ver Pedidos</Text>
              </TouchableOpacity>
@@ -448,13 +457,13 @@ export default function SellerDashboard() {
               title="Receita Total"
               value={analytics ? formatCurrency(analytics.sales_revenue) : "R$ 0"}
               subtitle={`Últimos ${selectedPeriod === '7d' ? '7' : selectedPeriod === '30d' ? '30' : '60'} dias`}
-              iconImage={require("../../assets/Icons/Dashboard/Crescimento growth.webp")}
+              iconImage={ICONS.crescimentoGrowth}
             />
             <StatCard
               title="Vendas"
               value={analytics ? analytics.sales_count.toString() : "0"}
               subtitle="Vendas realizadas"
-              iconImage={require("../../assets/Icons/Dashboard/Produtos Ativos.webp")}
+              iconImage={ICONS.produtosAtivos}
               onPress={() => handleQuickAction("view-orders")}
             />
           </View>
@@ -465,13 +474,13 @@ export default function SellerDashboard() {
               title="Visitas a Produtos"
               value={analytics ? analytics.product_views.toString() : "0"}
               subtitle="Visualizações de produtos"
-              iconImage={require("../../assets/Icons/Dashboard/Total de pedidos.webp")}
+              iconImage={ICONS.totalPedidos}
             />
             <StatCard
               title="Visitas à Loja"
               value={analytics ? analytics.store_views.toString() : "0"}
               subtitle="Visualizações da loja"
-              iconImage={require("../../assets/Icons/Dashboard/visitas.webp")}
+              iconImage={ICONS.visitas}
             />
           </View>
 
@@ -481,7 +490,7 @@ export default function SellerDashboard() {
               title="Ticket Médio"
               value={analytics ? formatCurrency(analytics.avg_ticket) : "R$ 0"}
               subtitle="Por pedido"
-              iconImage={require("../../assets/Icons/Dashboard/Ticket medio.webp")}
+              iconImage={ICONS.ticketMedio}
             />
             <StatCard
               title="Conversão"
@@ -503,7 +512,8 @@ export default function SellerDashboard() {
               title="Saldo a Receber"
               value={analytics ? formatCurrency(analytics.pending_balance) : "R$ 0"}
               subtitle="Valores pendentes"
-              iconImage={require("../../assets/Icons/Icones Principais/Carteira.webp")}
+              iconImage={ICONS.carteira}
+              iconSize={28}
             />
           </View>
         </View>
@@ -526,14 +536,10 @@ export default function SellerDashboard() {
             ))
           ) : (
                          <View className="bg-cardBg-primary rounded-lg p-8 items-center">
-               <Image
-                 source={require("../../assets/Icons/Dashboard/Total de pedidos.webp")}
-                 style={{ 
-                   width: 48, 
-                   height: 48,
-                   tintColor: '#9CA3AF'
-                 }}
-                 resizeMode="contain"
+               <Ionicons
+                 name="receipt-outline"
+                 size={48}
+                 color="#9CA3AF"
                />
                <Text className="text-text-secondary mt-2">
                  Nenhum pedido ainda
@@ -554,14 +560,10 @@ export default function SellerDashboard() {
               className="bg-cardBg-primary border border-brand-500 rounded-xl p-5 flex-1 items-center"
               onPress={() => router.push("/seller-dashboard/settings")}
             >
-              <Image
-                source={require("../../assets/Icons/Icones Principais/Vendedor.webp")}
-                style={{ 
-                  width: 28, 
-                  height: 28,
-                  tintColor: '#F87B2B'
-                }}
-                resizeMode="contain"
+              <Ionicons
+                name="settings-outline"
+                size={28}
+                color="#F87B2B"
               />
               <Text className="text-text-secondary font-medium mt-2">Configurações da Loja</Text>
             </TouchableOpacity>
@@ -570,14 +572,10 @@ export default function SellerDashboard() {
               className="bg-cardBg-primary border border-brand-500 rounded-xl p-5 flex-1 items-center"
               onPress={() => router.push("/seller-dashboard/personal-data")}
             >
-              <Image
-                source={require("../../assets/Icons/Icones Principais/Usuario.webp")}
-                style={{ 
-                  width: 28, 
-                  height: 28,
-                  tintColor: '#F87B2B'
-                }}
-                resizeMode="contain"
+              <Ionicons
+                name="person-outline"
+                size={28}
+                color="#F87B2B"
               />
               <Text className="text-text-secondary font-medium mt-2">Dados Pessoais</Text>
             </TouchableOpacity>
@@ -589,14 +587,10 @@ export default function SellerDashboard() {
               className="bg-cardBg-primary border border-brand-500 rounded-xl p-5 flex-[2] items-center"
               onPress={() => router.push("/seller-dashboard/store-sections")}
             >
-              <Image
-                source={require("../../assets/Icons/Icones Principais/Expandir.webp")}
-                style={{ 
-                  width: 28, 
-                  height: 28,
-                  tintColor: '#F87B2B'
-                }}
-                resizeMode="contain"
+              <Ionicons
+                name="grid-outline"
+                size={28}
+                color="#F87B2B"
               />
               <Text className="text-text-secondary font-medium mt-2 text-center">
                 Seções da Loja
@@ -610,14 +604,10 @@ export default function SellerDashboard() {
               className="bg-cardBg-primary border border-brand-500 rounded-xl p-5 flex-1 items-center"
               onPress={() => router.push("/seller-dashboard/support")}
             >
-              <Image
-                source={require("../../assets/Icons/Icones Principais/Suporte.webp")}
-                style={{ 
-                  width: 28, 
-                  height: 28,
-                  tintColor: '#F87B2B'
-                }}
-                resizeMode="contain"
+              <Ionicons
+                name="help-circle-outline"
+                size={28}
+                color="#F87B2B"
               />
               <Text className="text-text-secondary font-medium mt-2">Suporte</Text>
             </TouchableOpacity>
@@ -640,14 +630,10 @@ export default function SellerDashboard() {
                 router.replace("/home");
               }}
             >
-              <Image
-                source={require("../../assets/Icons/Icones Principais/Sair da conta.webp")}
-                style={{ 
-                  width: 20, 
-                  height: 20,
-                  tintColor: '#DC2626'
-                }}
-                resizeMode="contain"
+              <Ionicons
+                name="log-out-outline"
+                size={24}
+                color="#DC2626"
               />
               <Text className="text-error-500 font-medium ml-2">Sair da Conta</Text>
             </TouchableOpacity>
