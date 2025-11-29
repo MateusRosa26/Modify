@@ -37,7 +37,7 @@ const guideData: GuideCategory[] = [
       {
         id: 'required-data',
         title: 'Dados necessários para cadastro',
-        content: '• CPF/CNPJ\n\n• Nome completo\n\n• IE/IM (quando houver)\n\n• Razão social\n\n• Nome fantasia\n\n• Endereço comercial\n\n• RG/CPF do responsável\n\n• E-mail\n\n• Instagram'
+        content: '• CNPJ\n\n• Razão social ou nome empresarial\n\n• Nome fantasia\n\n• IE/IM (quando aplicável)\n\n• Nome completo do responsável legal\n\n• RG/CPF do responsável legal\n\n• Endereço comercial\n\n• E-mail\n\n• Instagram'
       },
       {
         id: 'registration-process',
@@ -47,7 +47,7 @@ const guideData: GuideCategory[] = [
       {
         id: 'important-info',
         title: 'Informações importantes',
-        content: '• Intermediadora de Pagamentos: Utilizamos o Mercado Pago como provedor de pagamentos (PSP). O vínculo é feito de forma segura através de redirecionamento oficial.\n\n• Verificação: Pode haver etapas extras de verificação documental solicitadas pelo Mercado Pago.\n\n• É permitido apenas uma conta por CPF/CNPJ'
+        content: '• Intermediadora de Pagamentos: Utilizamos o Mercado Pago como provedor de pagamentos (PSP). O vínculo é feito de forma segura através de redirecionamento oficial.\n\n• Verificação: Pode haver etapas extras de verificação documental solicitadas pelo Mercado Pago.\n\n• É permitido apenas uma conta por CNPJ'
       }
     ]
   },
@@ -358,7 +358,7 @@ const guideData: GuideCategory[] = [
       {
         id: 'mandatory-issuance',
         title: 'Emissão obrigatória',
-        content: 'Como vendedor PJ, você deve emitir Nota Fiscal Eletrônica (NF-e) para cada venda.\n\nComo funciona:\n\n1. Pedido é confirmado no sistema\n\n2. Você emite a NF-e\n\n3. Anexe a NF-e no pedido através do dashboard no site\n\n4. Cliente recebe acesso à nota automaticamente'
+        content: 'Como vendedor formalizado, você deve emitir Nota Fiscal Eletrônica (NF-e) para cada venda realizada através da Modify.\n\nPrazo de emissão e anexação:\n\n• Emita a NF-e em até 2 dias úteis após a confirmação do pagamento\n\n• Anexe a nota no pedido através do dashboard no site\n\n• O cliente recebe acesso à nota automaticamente após o anexo\n\n⚠️ Atrasos recorrentes na emissão ou anexação podem resultar em sanções, incluindo suspensão temporária ou desativação da loja.\n\nComo funciona:\n\n1. Pedido é confirmado no sistema\n\n2. Você emite a NF-e no sistema da sua prefeitura/SEFAZ\n\n3. Anexe o PDF da NF-e no pedido através do dashboard\n\n4. Cliente recebe acesso à nota automaticamente'
       },
       {
         id: 'physical-invoice-package',
@@ -366,14 +366,9 @@ const guideData: GuideCategory[] = [
         content: 'Incluir uma cópia impressa da nota dentro do pacote é opcional, mas recomendado:\n\n✅ Facilita conferência do cliente\n\n✅ Evita dúvidas e chamados\n\n✅ Alguns clientes preferem ter o documento físico'
       },
       {
-        id: 'non-fiscal-receipt',
-        title: 'Recibo não-fiscal',
-        content: 'Vendedores pessoa física não podem emitir nota fiscal, mas a Modify gera automaticamente um recibo para o cliente.\n\nComo funciona:\n\n1. Pedido é confirmado no sistema\n\n2. A Modify gera o recibo automaticamente com seus dados cadastrados\n\n3. Cliente recebe o recibo por e-mail'
-      },
-      {
         id: 'fiscal-responsibility',
         title: 'Responsabilidade fiscal',
-        content: 'Você é responsável por:\n\n• Emitir NF-e (PJ) ou fornecer recibo (PF)\n\n• Recolher impostos devidos\n\n• Manter sua contabilidade em dia\n\n• Vendedores PF: Declarar rendimentos no IR e formalizar-se como MEI ao atingir R$81.000/ano\n\n⚠️ A Modify não retém impostos nem presta consultoria fiscal.'
+        content: 'Você é responsável por:\n\n• Emitir NF-e conforme legislação vigente\n\n• Anexar a nota fiscal no sistema dentro do prazo\n\n• Recolher impostos devidos sobre suas vendas\n\n• Manter sua contabilidade em dia\n\n• Declarar rendimentos conforme seu regime tributário\n\n⚠️ A Modify não retém impostos, não presta consultoria fiscal e não emite notas em nome do vendedor. Consulte sempre um contador.'
       }
     ]
   },

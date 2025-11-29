@@ -291,21 +291,21 @@ export function StockStep({
 
   return (
     <View className="flex-1 bg-background">
-      <ScrollView className="flex-1" contentContainerStyle={{ padding: 24 }}>
+      <ScrollView className="flex-1" contentContainerStyle={{ padding: 20, paddingBottom: 32 }}>
 
         {/* Resumo do estoque */}
-        <View className="bg-green-50 p-4 rounded-lg mb-5">
-          <View className="flex-row items-center mb-2">
+        <View className="bg-green-50 p-5 rounded-lg mb-6">
+          <View className="flex-row items-center mb-3">
             <Image
               source={require('../../../assets/Icons/Cadastro de Produto/Resumo do estoque.webp')}
-              style={{ width: 28, height: 28, marginRight: 10 }}
+              style={{ width: 28, height: 28, marginRight: 12 }}
               resizeMode="contain"
             />
             <Text className="text-green-800 font-medium text-base">
               Resumo do Estoque
             </Text>
           </View>
-          <Text className="text-green-800 font-medium">
+          <Text className="text-green-800 font-medium mb-1">
             Estoque Total: {Object.values(stockData).reduce((sum, qty) => sum + qty, 0)} peças
           </Text>
           <Text className="text-green-700 text-sm">
@@ -314,7 +314,7 @@ export function StockStep({
           
           {/* Indicação de restrições baseadas na exclusividade */}
           {data?.exclusivityType === 'unique_piece' && (
-            <View className="mt-2 p-2 bg-yellow-100 rounded-lg">
+            <View className="mt-3 p-3 bg-yellow-100 rounded-lg">
               <Text className="text-yellow-800 text-sm font-medium">
                 ✅ Peça Única: Estoque auto-preenchido com 1 peça por combinação
               </Text>
@@ -324,7 +324,7 @@ export function StockStep({
         </View>
 
         {/* Lista de combinações */}
-        <View className="space-y-3">
+        <View className="space-y-4">
           {combinations.map((combination) => {
             const parts = combination.split('_');
             const sizeId = parts[0] || 'N/A';
@@ -348,62 +348,69 @@ export function StockStep({
             const colorHex = getColorHex(colorId);
             
             return (
-              <View key={combination} className="bg-white p-4 rounded-lg border border-gray-200">
-                <View className="flex-row justify-between items-center mb-3">
-                  <View className="flex-1">
-                    <View className="flex-row items-center space-x-3">
+              <View key={combination} className="bg-white p-5 rounded-lg border border-gray-200 shadow-sm">
+                <View className="mb-4">
+                  <View className="flex-row items-center">
+                    <Text className="text-lg font-semibold text-gray-900">
+                      {sizeName}
+                    </Text>
+                    <Text className="text-gray-500 text-lg mx-2">-</Text>
+                    <View className="flex-row items-center">
+                      <View 
+                        className="w-5 h-5 rounded-full border-2 border-gray-300 shadow-sm mr-2"
+                        style={{ backgroundColor: colorHex }}
+                      />
                       <Text className="text-lg font-semibold text-gray-900">
-                        {sizeName}
+                        {colorName}
                       </Text>
-                      <Text className="text-gray-500">-</Text>
-                      <View className="flex-row items-center space-x-2">
-                        <View 
-                          className="w-5 h-5 rounded-full border-2 border-gray-300 shadow-sm"
-                          style={{ backgroundColor: colorHex }}
-                        />
-                        <Text className="text-lg font-semibold text-gray-900">
-                          {colorName}
+                    </View>
+                  </View>
+                </View>
+                
+                <View className="flex-row items-center justify-between">
+                  <View className="flex-row items-center flex-1">
+                    <Text className="text-gray-700 font-medium mr-3">Quantidade:</Text>
+                    <View style={{ position: 'relative', width: 140 }}>
+                      <TextInput
+                        className={`border rounded-lg px-4 py-3 text-center ${
+                          data?.exclusivityType === 'unique_piece' 
+                            ? 'bg-yellow-50 border-yellow-300' 
+                            : 'bg-gray-50 border-gray-300'
+                        }`}
+                        value={((stockData || {})[combination] || 0).toString()}
+                        onChangeText={(text) => {
+                          const quantity = parseInt(text) || 0;
+                          updateStock(combination, quantity);
+                        }}
+                        keyboardType="numeric"
+                        placeholder="0"
+                        maxLength={data?.exclusivityType === 'unique_piece' ? 1 : 4}
+                        editable={data?.exclusivityType !== 'unique_piece'}
+                        style={{ paddingRight: 50 }}
+                      />
+                      <View style={{ position: 'absolute', right: 12, top: 0, bottom: 0, justifyContent: 'center', pointerEvents: 'none' }}>
+                        <Text className="text-gray-600 font-medium">
+                          {data?.exclusivityType === 'unique_piece' ? 'peça' : 'peças'}
                         </Text>
                       </View>
                     </View>
-                    <Text className="text-gray-600 text-sm mt-1">
-                      Combinação de tamanho e cor
-                    </Text>
                   </View>
                   <TouchableOpacity
                     onPress={() => removeCombination(combination)}
-                    className="bg-red-100 p-2 rounded-lg"
+                    className="p-2"
+                    activeOpacity={0.7}
                   >
-                    <Text className="text-red-600 text-sm font-medium">Remover</Text>
+                    <Image
+                      source={require('../../../assets/Icons/Icones Principais/Lixeira.webp')}
+                      style={{ width: 24, height: 24, tintColor: '#dc2626' }}
+                      resizeMode="contain"
+                    />
                   </TouchableOpacity>
-                </View>
-                
-                <View className="flex-row items-center space-x-3">
-                  <Text className="text-gray-700 font-medium">Quantidade:</Text>
-                  <TextInput
-                    className={`border rounded-lg px-3 py-2 flex-1 text-center ${
-                      data?.exclusivityType === 'unique_piece' 
-                        ? 'bg-yellow-50 border-yellow-300' 
-                        : 'bg-gray-50 border-gray-300'
-                    }`}
-                    value={((stockData || {})[combination] || 0).toString()}
-                    onChangeText={(text) => {
-                      const quantity = parseInt(text) || 0;
-                      updateStock(combination, quantity);
-                    }}
-                    keyboardType="numeric"
-                    placeholder="0"
-                    maxLength={data?.exclusivityType === 'unique_piece' ? 1 : 4}
-                    editable={data?.exclusivityType !== 'unique_piece'}
-                  />
-                  <Text className="text-gray-600 text-sm">
-                    {data?.exclusivityType === 'unique_piece' ? 'peça' : 'peças'}
-                  </Text>
                 </View>
                 
                 {/* Indicação de restrição para Peça Única */}
                 {data?.exclusivityType === 'unique_piece' && (
-                  <Text className="text-yellow-700 text-xs mt-1">
+                  <Text className="text-yellow-700 text-xs mt-2">
                     ✅ Auto-preenchido com 1 peça (Peça Única)
                   </Text>
                 )}
