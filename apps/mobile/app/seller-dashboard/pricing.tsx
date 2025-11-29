@@ -4,12 +4,17 @@ import { SafeLayout } from '../../components/SafeLayout';
 import { useRouter } from 'expo-router';
 import { FontAwesome } from '@expo/vector-icons';
 import { useSubscriptionPlans, SubscriptionPlan } from '../../hooks/use-subscription-plans';
+import { useAuthSupabase } from '../../hooks/use-auth-supabase';
+import { supabase } from '../../lib/supabase';
+import EmailService from '../../utils/email/EmailService';
 
 export default function SellerPricingScreen() {
   const router = useRouter();
   const [selectedPeriod, setSelectedPeriod] = useState<'monthly' | 'yearly'>('monthly');
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [isSendingEmail, setIsSendingEmail] = useState(false);
   const { data: plans, isLoading, error } = useSubscriptionPlans();
+  const { user } = useAuthSupabase();
   
   const { width: screenWidth } = Dimensions.get('window');
   const cardWidth = screenWidth * 0.75; // 75% da largura da tela (mais fino)
@@ -26,20 +31,71 @@ export default function SellerPricingScreen() {
     }
   }, [plans]);
 
-  const handlePlanSelect = (plan: SubscriptionPlan) => {
+  const handlePlanSelect = async (plan: SubscriptionPlan) => {
     if (plan.slug === 'free') {
       Alert.alert('Plano Free', 'Você já está no plano gratuito!');
       return;
     }
 
-    router.push({
-      pathname: '/subscription-checkout',
-      params: {
+    if (!user) {
+      Alert.alert('Erro', 'Você precisa estar autenticado para solicitar um plano.');
+      return;
+    }
+
+    setIsSendingEmail(true);
+
+    try {
+      // Buscar dados do vendedor
+      const { data: userData, error: userError } = await supabase
+        .from('users')
+        .select('email, first_name, last_name, phone')
+        .eq('id', user.id)
+        .single();
+
+      if (userError || !userData) {
+        throw new Error('Erro ao buscar dados do vendedor');
+      }
+
+      // Montar nome completo
+      const sellerName = userData.first_name && userData.last_name
+        ? `${userData.first_name} ${userData.last_name}`
+        : userData.first_name || userData.last_name || 'Vendedor';
+
+      // Preparar dados do plano
+      const price = (selectedPeriod === 'monthly' ? plan.price_monthly : plan.price_yearly).toFixed(2);
+      const periodLabel = selectedPeriod === 'monthly' ? 'Mensal' : 'Anual';
+
+      // Enviar email
+      const emailService = EmailService.getInstance();
+      const emailSent = await emailService.sendPlanRequestEmail({
+        planName: plan.name,
         planSlug: plan.slug,
         period: selectedPeriod,
-        price: (selectedPeriod === 'monthly' ? plan.price_monthly : plan.price_yearly).toFixed(2)
+        price: `R$ ${price} (${periodLabel})`,
+        sellerName,
+        sellerEmail: userData.email || '',
+        sellerPhone: userData.phone || 'Não informado',
+      });
+
+      if (emailSent) {
+        Alert.alert(
+          'Solicitação Enviada!',
+          `Sua solicitação para o plano ${plan.name} foi enviada com sucesso. Entraremos em contato em breve!`,
+          [{ text: 'OK', onPress: () => router.back() }]
+        );
+      } else {
+        throw new Error('Falha ao enviar email');
       }
-    });
+    } catch (error) {
+      console.error('Erro ao solicitar plano:', error);
+      Alert.alert(
+        'Erro',
+        'Não foi possível enviar sua solicitação. Por favor, tente novamente mais tarde.',
+        [{ text: 'OK' }]
+      );
+    } finally {
+      setIsSendingEmail(false);
+    }
   };
 
   const togglePeriod = () => {
@@ -244,15 +300,20 @@ export default function SellerPricingScreen() {
                     plan.slug === 'free'
                       ? 'bg-neutral-200'
                       : 'bg-brand-400'
-                  }`}
-                  disabled={plan.slug === 'free'} // Disable if already on free plan
+                  } ${isSendingEmail ? 'opacity-50' : ''}`}
+                  disabled={plan.slug === 'free' || isSendingEmail} // Disable if already on free plan or sending email
                 >
                   <Text
                     className={`text-center font-semibold text-lg ${
                       plan.slug === 'free' ? 'text-text-muted' : 'text-cta-contrast'
                     }`}
                   >
-                    {plan.slug === 'free' ? 'Plano Atual' : 'Escolher Plano'}
+                    {isSendingEmail 
+                      ? 'Enviando...' 
+                      : plan.slug === 'free' 
+                        ? 'Plano Atual' 
+                        : 'Solicitar Plano'
+                    }
                   </Text>
                 </TouchableOpacity>
               </View>

@@ -97,6 +97,41 @@ export class EmailService {
   }
 
   /**
+   * Enviar email de solicitação de plano do vendedor
+   */
+  async sendPlanRequestEmail(planData: {
+    planName: string;
+    planSlug: string;
+    period: 'monthly' | 'yearly';
+    price: string;
+    sellerName: string;
+    sellerEmail: string;
+    sellerPhone: string;
+  }): Promise<boolean> {
+    try {
+      const emailData: EmailData = {
+        to: 'contato@modifybr.com',
+        template: 'plan_request',
+        data: {
+          email: planData.sellerEmail,
+          planName: planData.planName,
+          planSlug: planData.planSlug,
+          period: planData.period,
+          price: planData.price,
+          sellerName: planData.sellerName,
+          sellerEmail: planData.sellerEmail,
+          sellerPhone: planData.sellerPhone || 'Não informado',
+        }
+      };
+
+      return await this.sendEmail(emailData);
+    } catch (error) {
+      console.error('Erro ao enviar email de solicitação de plano:', error);
+      return false;
+    }
+  }
+
+  /**
    * Enviar email de ticket de suporte
    */
   async sendSupportTicketEmail(ticketData: {
