@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Text, TouchableOpacity } from "react-native";
+import { View, Text, TouchableOpacity, Image } from "react-native";
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useSubscriptionManagement } from '../hooks/use-subscription-management';
@@ -86,13 +86,25 @@ export const SubscriptionStatusCard: React.FC<SubscriptionStatusCardProps> = ({ 
       <View className="flex-row items-center justify-between">
         <View className="flex-row items-center flex-1">
           <View className={`w-8 h-8 ${planInfo.bgColor} rounded-lg items-center justify-center mr-3`}>
-            <Ionicons 
-              name={planInfo.icon} 
-              size={16} 
-              color={planInfo.color === 'text-neutral-600' ? '#737373' : 
-                     planInfo.color === 'text-info-600' ? '#2563EB' : 
-                     '#F87B2B'} 
-            />
+            {(planSlug === 'premium' || planSlug === 'pro') ? (
+              <Image
+                source={require("../assets/Icons/Cadastro de Produto/Peca Unica.webp")}
+                style={{ 
+                  width: 32, 
+                  height: 32,
+                  tintColor: '#F87B2B'
+                }}
+                resizeMode="contain"
+              />
+            ) : (
+              <Ionicons 
+                name={planInfo.icon} 
+                size={16} 
+                color={planInfo.color === 'text-neutral-600' ? '#737373' : 
+                       planInfo.color === 'text-info-600' ? '#2563EB' : 
+                       '#F87B2B'} 
+              />
+            )}
           </View>
           <View className="flex-1">
             <View className="flex-row items-center">

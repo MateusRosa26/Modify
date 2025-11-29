@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   Dimensions,
   ActivityIndicator,
+  Image,
 } from "react-native";
 import React, { useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
@@ -23,12 +24,16 @@ const StatCard = ({
   value,
   subtitle,
   icon,
+  iconImage,
+  iconSize = 24,
   onPress,
 }: {
   title: string;
   value: string;
   subtitle?: string;
-  icon: string;
+  icon?: string;
+  iconImage?: any;
+  iconSize?: number;
   onPress?: () => void;
 }) => (
   <TouchableOpacity
@@ -38,10 +43,20 @@ const StatCard = ({
   >
     <View className="flex-row items-center justify-between mb-3">
       <Text className="text-sm font-medium text-text-secondary">{title}</Text>
-      <View className="w-8 h-8 bg-brand-100 rounded-lg items-center justify-center">
-        <Text className="text-icon-primary">
-          <Ionicons name={icon as any} size={16} color="currentColor" />
-        </Text>
+      <View className="w-9 h-9 bg-brand-100 rounded-lg items-center justify-center">
+        {iconImage ? (
+          <Image
+            source={iconImage}
+            style={{ 
+              width: iconSize, 
+              height: iconSize,
+              tintColor: '#000000'
+            }}
+            resizeMode="contain"
+          />
+        ) : (
+          <Ionicons name={icon as any} size={iconSize} color="#000000" />
+        )}
       </View>
     </View>
     <Text className="text-xl font-bold text-text-primary mb-1">{value}</Text>
@@ -269,9 +284,15 @@ export default function SellerDashboard() {
   if (analyticsError || ordersError) {
     return (
       <SafeLayout className="flex-1 bg-background items-center justify-center p-4">
-        <Text className="text-error-500">
-          <Ionicons name="alert-circle-outline" size={48} color="currentColor" />
-        </Text>
+        <Image
+          source={require("../../assets/Icons/Icones Principais/Alerta.webp")}
+          style={{ 
+            width: 48, 
+            height: 48,
+            tintColor: '#EF4444'
+          }}
+          resizeMode="contain"
+        />
         <Text className="text-lg font-semibold text-text-primary mt-4 text-center">
           Erro ao carregar dashboard
         </Text>
@@ -293,9 +314,15 @@ export default function SellerDashboard() {
   if (needsUpgrade) {
     return (
       <SafeLayout className="flex-1 bg-background items-center justify-center p-4">
-        <Text className="text-icon-primary">
-          <Ionicons name="storefront-outline" size={64} color="currentColor" />
-        </Text>
+        <Image
+          source={require("../../assets/Icons/Icones Principais/Vendedor.webp")}
+          style={{ 
+            width: 64, 
+            height: 64,
+            tintColor: '#F87B2B'
+          }}
+          resizeMode="contain"
+        />
         <Text className="text-2xl font-bold text-text-primary mt-4 text-center">
           Torne-se um Vendedor
         </Text>
@@ -342,9 +369,15 @@ export default function SellerDashboard() {
              onPress={() => router.push("/home")}
              className="p-2 rounded-full bg-neutral-100 ml-2"
            >
-             <Text className="text-icon-neutral">
-               <Ionicons name="home" size={20} color="currentColor" />
-             </Text>
+             <Image
+               source={require("../../assets/Icons/Icones Principais/Voltar.webp")}
+               style={{ 
+                 width: 20, 
+                 height: 20,
+                 tintColor: '#6B7280'
+               }}
+               resizeMode="contain"
+             />
            </TouchableOpacity>
         </View>
 
@@ -363,7 +396,15 @@ export default function SellerDashboard() {
                className="bg-cta rounded-xl p-4 flex-1 items-center"
                onPress={() => handleQuickAction("add-product")}
              >
-               <Ionicons name="add-circle-outline" size={24} color="white" />
+               <Image
+                 source={require("../../assets/Icons/Icones Principais/Adicionar.webp")}
+                 style={{ 
+                   width: 24, 
+                   height: 24,
+                   tintColor: '#FFFFFF'
+                 }}
+                 resizeMode="contain"
+               />
                <Text className="text-white font-medium mt-1">
                  Adicionar Produto
                </Text>
@@ -373,7 +414,15 @@ export default function SellerDashboard() {
                className="bg-brand-400 rounded-xl p-4 flex-1 items-center"
                onPress={() => handleQuickAction("view-orders")}
              >
-               <Ionicons name="receipt-outline" size={24} color="white" />
+               <Image
+                 source={require("../../assets/Icons/Dashboard/Total de pedidos.webp")}
+                 style={{ 
+                   width: 24, 
+                   height: 24,
+                   tintColor: '#FFFFFF'
+                 }}
+                 resizeMode="contain"
+               />
                <Text className="text-white font-medium mt-1">Ver Pedidos</Text>
              </TouchableOpacity>
           </View>
@@ -399,13 +448,13 @@ export default function SellerDashboard() {
               title="Receita Total"
               value={analytics ? formatCurrency(analytics.sales_revenue) : "R$ 0"}
               subtitle={`Últimos ${selectedPeriod === '7d' ? '7' : selectedPeriod === '30d' ? '30' : '60'} dias`}
-              icon="trending-up-outline"
+              iconImage={require("../../assets/Icons/Dashboard/Crescimento growth.webp")}
             />
             <StatCard
               title="Vendas"
               value={analytics ? analytics.sales_count.toString() : "0"}
               subtitle="Vendas realizadas"
-              icon="bag-outline"
+              iconImage={require("../../assets/Icons/Dashboard/Produtos Ativos.webp")}
               onPress={() => handleQuickAction("view-orders")}
             />
           </View>
@@ -416,13 +465,13 @@ export default function SellerDashboard() {
               title="Visitas a Produtos"
               value={analytics ? analytics.product_views.toString() : "0"}
               subtitle="Visualizações de produtos"
-              icon="cube-outline"
+              iconImage={require("../../assets/Icons/Dashboard/Total de pedidos.webp")}
             />
             <StatCard
               title="Visitas à Loja"
               value={analytics ? analytics.store_views.toString() : "0"}
               subtitle="Visualizações da loja"
-              icon="storefront-outline"
+              iconImage={require("../../assets/Icons/Dashboard/visitas.webp")}
             />
           </View>
 
@@ -432,7 +481,7 @@ export default function SellerDashboard() {
               title="Ticket Médio"
               value={analytics ? formatCurrency(analytics.avg_ticket) : "R$ 0"}
               subtitle="Por pedido"
-              icon="calculator-outline"
+              iconImage={require("../../assets/Icons/Dashboard/Ticket medio.webp")}
             />
             <StatCard
               title="Conversão"
@@ -454,7 +503,7 @@ export default function SellerDashboard() {
               title="Saldo a Receber"
               value={analytics ? formatCurrency(analytics.pending_balance) : "R$ 0"}
               subtitle="Valores pendentes"
-              icon="wallet-outline"
+              iconImage={require("../../assets/Icons/Icones Principais/Carteira.webp")}
             />
           </View>
         </View>
@@ -477,9 +526,15 @@ export default function SellerDashboard() {
             ))
           ) : (
                          <View className="bg-cardBg-primary rounded-lg p-8 items-center">
-               <Text className="text-icon-neutral">
-                 <Ionicons name="receipt-outline" size={48} color="currentColor" />
-               </Text>
+               <Image
+                 source={require("../../assets/Icons/Dashboard/Total de pedidos.webp")}
+                 style={{ 
+                   width: 48, 
+                   height: 48,
+                   tintColor: '#9CA3AF'
+                 }}
+                 resizeMode="contain"
+               />
                <Text className="text-text-secondary mt-2">
                  Nenhum pedido ainda
                </Text>
@@ -496,36 +551,54 @@ export default function SellerDashboard() {
           {/* Row 1 - Configurações da Loja */}
           <View className="flex-row gap-3 mb-3">
             <TouchableOpacity
-              className="bg-cardBg-primary border border-brand-500 rounded-xl p-4 flex-1 items-center"
+              className="bg-cardBg-primary border border-brand-500 rounded-xl p-5 flex-1 items-center"
               onPress={() => router.push("/seller-dashboard/settings")}
             >
-              <Text className="text-icon-primary">
-                <Ionicons name="storefront-outline" size={24} color="currentColor" />
-              </Text>
-              <Text className="text-text-secondary font-medium mt-1">Configurações da Loja</Text>
+              <Image
+                source={require("../../assets/Icons/Icones Principais/Vendedor.webp")}
+                style={{ 
+                  width: 28, 
+                  height: 28,
+                  tintColor: '#F87B2B'
+                }}
+                resizeMode="contain"
+              />
+              <Text className="text-text-secondary font-medium mt-2">Configurações da Loja</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
-              className="bg-cardBg-primary border border-brand-400 rounded-xl p-4 flex-1 items-center"
+              className="bg-cardBg-primary border border-brand-500 rounded-xl p-5 flex-1 items-center"
               onPress={() => router.push("/seller-dashboard/personal-data")}
             >
-              <Text className="text-icon-primary">
-                <Ionicons name="person-outline" size={24} color="currentColor" />
-              </Text>
-              <Text className="text-text-secondary font-medium mt-1">Dados Pessoais</Text>
+              <Image
+                source={require("../../assets/Icons/Icones Principais/Usuario.webp")}
+                style={{ 
+                  width: 28, 
+                  height: 28,
+                  tintColor: '#F87B2B'
+                }}
+                resizeMode="contain"
+              />
+              <Text className="text-text-secondary font-medium mt-2">Dados Pessoais</Text>
             </TouchableOpacity>
           </View>
 
           {/* Row 2 - Seções da Loja (ocupa espaço de 2 botões) */}
           <View className="flex-row gap-3 mb-3">
             <TouchableOpacity
-              className="bg-cardBg-primary border border-brand-500 rounded-xl p-4 flex-[2] items-center"
+              className="bg-cardBg-primary border border-brand-500 rounded-xl p-5 flex-[2] items-center"
               onPress={() => router.push("/seller-dashboard/store-sections")}
             >
-              <Text className="text-icon-primary">
-                <Ionicons name="grid-outline" size={24} color="currentColor" />
-              </Text>
-              <Text className="text-text-secondary font-medium mt-1 text-center">
+              <Image
+                source={require("../../assets/Icons/Icones Principais/Expandir.webp")}
+                style={{ 
+                  width: 28, 
+                  height: 28,
+                  tintColor: '#F87B2B'
+                }}
+                resizeMode="contain"
+              />
+              <Text className="text-text-secondary font-medium mt-2 text-center">
                 Seções da Loja
               </Text>
             </TouchableOpacity>
@@ -534,23 +607,27 @@ export default function SellerDashboard() {
           {/* Row 3 - Suporte e Avaliações */}
           <View className="flex-row gap-3 mb-3">
             <TouchableOpacity
-              className="bg-cardBg-primary border border-neutral-300 rounded-xl p-4 flex-1 items-center"
+              className="bg-cardBg-primary border border-brand-500 rounded-xl p-5 flex-1 items-center"
               onPress={() => router.push("/seller-dashboard/support")}
             >
-              <Text className="text-icon-primary">
-                <Ionicons name="help-circle-outline" size={24} color="currentColor" />
-              </Text>
-              <Text className="text-text-secondary font-medium mt-1">Suporte</Text>
+              <Image
+                source={require("../../assets/Icons/Icones Principais/Suporte.webp")}
+                style={{ 
+                  width: 28, 
+                  height: 28,
+                  tintColor: '#F87B2B'
+                }}
+                resizeMode="contain"
+              />
+              <Text className="text-text-secondary font-medium mt-2">Suporte</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
-              className="bg-cardBg-primary border border-neutral-300 rounded-xl p-4 flex-1 items-center"
+              className="bg-cardBg-primary border border-brand-500 rounded-xl p-5 flex-1 items-center"
               onPress={() => router.push("/seller-dashboard/reviews")}
             >
-              <Text className="text-icon-neutral">
-                <Ionicons name="star-outline" size={24} color="currentColor" />
-              </Text>
-              <Text className="text-text-secondary font-medium mt-1">Avaliações</Text>
+              <Ionicons name="star-outline" size={28} color="#F87B2B" />
+              <Text className="text-text-secondary font-medium mt-2">Avaliações</Text>
             </TouchableOpacity>
           </View>
 
@@ -563,9 +640,15 @@ export default function SellerDashboard() {
                 router.replace("/home");
               }}
             >
-              <Text className="text-error-500">
-                <Ionicons name="log-out-outline" size={20} color="currentColor" />
-              </Text>
+              <Image
+                source={require("../../assets/Icons/Icones Principais/Sair da conta.webp")}
+                style={{ 
+                  width: 20, 
+                  height: 20,
+                  tintColor: '#DC2626'
+                }}
+                resizeMode="contain"
+              />
               <Text className="text-error-500 font-medium ml-2">Sair da Conta</Text>
             </TouchableOpacity>
           </View>
