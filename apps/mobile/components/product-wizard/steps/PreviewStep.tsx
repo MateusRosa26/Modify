@@ -69,19 +69,28 @@ export function PreviewStep({
 
   // Obter cores formatadas
   const getFormattedColors = () => {
-    const colors = [...(data.selectedColors || [])];
-    const customColors = data.customColors?.map(c => c.name) || [];
-    const allColors = [...colors, ...customColors];
+    // selectedColors pode ser um array de objetos { id, name, hex } ou strings
+    const selectedColorsNames = (data.selectedColors || []).map((color: any) => {
+      // Se for objeto, extrair o nome
+      if (typeof color === 'object' && color !== null && color.name) {
+        return color.name;
+      }
+      // Se for string, usar diretamente
+      if (typeof color === 'string') {
+        return color;
+      }
+      return null;
+    }).filter((name: string | null) => name && name.trim() !== '');
     
-    // Filtrar apenas strings válidas e remover duplicatas
-    return allColors
-      .filter(color => typeof color === 'string' && color.trim() !== '')
-      .slice(0, 3); // Mostrar apenas 3 cores
+    // Remover duplicatas
+    const uniqueColors = Array.from(new Set(selectedColorsNames));
+    
+    return uniqueColors; // Mostrar todas as cores
   };
 
   // Obter tamanhos formatados
   const getFormattedSizes = () => {
-    return data.selectedSizes?.slice(0, 5) || []; // Mostrar apenas 5 tamanhos
+    return data.selectedSizes || []; // Mostrar todos os tamanhos
   };
 
   // Calcular variações totais
@@ -116,13 +125,10 @@ export function PreviewStep({
     return total;
   };
 
-  // Navegar para editar imagens
-  const handleEditImages = () => {
-    // Voltar para o step de imagens (step 7)
-    onPrevious(); // Isso vai para o step anterior, que seria o QualityStep
-    // Precisaríamos de uma função específica para ir para um step específico
-    setAlertMessage('Funcionalidade de edição será implementada em breve');
-    setShowAlert(true);
+  // Formatar gênero com apenas primeira letra maiúscula
+  const formatGender = (gender: string | null | undefined) => {
+    if (!gender) return 'Não definido';
+    return gender.charAt(0).toUpperCase() + gender.slice(1).toLowerCase();
   };
 
   // Salvar como rascunho
@@ -183,7 +189,7 @@ export function PreviewStep({
       >
         <View className="px-4 pt-4">
           <Text className="text-2xl font-bold text-gray-900 mb-2">
-            Preview do Produto
+            Revisão final
           </Text>
           <Text className="text-gray-600 mb-6 text-base">
             Veja como seu produto aparecerá para os clientes
@@ -216,19 +222,12 @@ export function PreviewStep({
                 <FontAwesome name="heart-o" size={16} color="white" />
               </TouchableOpacity>
 
-              {/* Botão de Editar Imagem */}
-              <TouchableOpacity
-                className="absolute bottom-3 right-3 bg-blue-500 px-3 py-2 rounded-full flex-row items-center shadow-md"
-                onPress={handleEditImages}
-              >
-                <FontAwesome name="edit" size={12} color="white" />
-                <Text className="text-white text-xs ml-1 font-medium">Editar</Text>
-              </TouchableOpacity>
             </View>
 
             {/* Informações do Produto */}
             <View className="p-5">
-              <Text className="text-xl font-bold text-gray-900 mb-2" numberOfLines={2}>
+              {/* Nome */}
+              <Text className="text-xl font-bold text-gray-900 mb-3" numberOfLines={2}>
                 {data.name || 'Nome do Produto'}
               </Text>
               
@@ -250,24 +249,42 @@ export function PreviewStep({
                 )}
               </View>
 
+              {/* Descrição */}
+              {data.description && (
+                <View className="mb-3">
+                  <Text className="text-sm font-medium text-gray-600 mb-1">Descrição:</Text>
+                  <Text className="text-sm text-gray-800 leading-5">
+                    {data.description}
+                  </Text>
+                </View>
+              )}
+
               {/* Cores */}
               {colors.length > 0 && (
                 <View className="mb-3">
                   <Text className="text-sm font-medium text-gray-600 mb-1">Cores:</Text>
                   <Text className="text-sm text-gray-800">
                     {colors.join(', ')}
-                    {colors.length === 3 && '...'}
                   </Text>
                 </View>
               )}
 
               {/* Tamanhos */}
               {sizes.length > 0 && (
-                <View className="mb-2">
+                <View className="mb-3">
                   <Text className="text-sm font-medium text-gray-600 mb-1">Tamanhos:</Text>
                   <Text className="text-sm text-gray-800">
                     {sizes.join(', ')}
-                    {sizes.length === 5 && '...'}
+                  </Text>
+                </View>
+              )}
+
+              {/* Cuidados */}
+              {data.careInstructions && (
+                <View className="mb-2">
+                  <Text className="text-sm font-medium text-gray-600 mb-1">Cuidados:</Text>
+                  <Text className="text-sm text-gray-800">
+                    {data.careInstructions}
                   </Text>
                 </View>
               )}
@@ -296,7 +313,7 @@ export function PreviewStep({
               <View className="flex-row justify-between items-center py-2 border-b border-gray-200">
                 <Text className="text-gray-600 font-medium">Gênero:</Text>
                 <Text className="text-gray-900 font-semibold text-right flex-1 ml-2">
-                  {data.gender || 'Não definido'}
+                  {formatGender(data.gender)}
                 </Text>
               </View>
               
@@ -323,15 +340,6 @@ export function PreviewStep({
             </View>
           </View>
 
-          {/* Descrição */}
-          {data.description && (
-            <View className="bg-white rounded-xl p-5 mb-6 mx-2 shadow-sm">
-              <Text className="text-lg font-bold text-gray-900 mb-3">Descrição</Text>
-              <Text className="text-gray-700 leading-6 text-base">
-                {data.description}
-              </Text>
-            </View>
-          )}
 
           {/* Ações */}
           <View className="mb-6 px-4">

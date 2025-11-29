@@ -52,6 +52,11 @@ const guideData: GuideCategory[] = [
         id: 'principles',
         title: 'Nossos Princípios',
         content: '• Simplicidade e clareza em cada etapa da experiência.\n\n• Respeito ao consumidor: informação honesta e útil.\n\n• Valorização de marcas brasileiras, celebrando criatividade e autenticidade.'
+      },
+      {
+        id: 'company-info',
+        title: 'Informações da empresa',
+        content: 'MODIFY PLATAFORMA DE MODA E TECNOLOGIA LTDA\n\nCNPJ: 62.671.289/0001-28\n\nAv. Paulista, 1636 - Conj. 4, Pavimento 15\n\nBela Vista, São Paulo/SP - CEP 01310-200'
       }
     ]
   },

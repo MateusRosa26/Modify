@@ -393,7 +393,18 @@ const guideData: GuideCategory[] = [
     id: 'support-modify',
     title: 'Suporte Modify',
     icon: 'help-circle-outline',
-    content: 'Canais de atendimento\n\nEstamos aqui para ajudar você a ter sucesso na plataforma!\n\n📧 E-mail\n\ncontato@modifybr.com\n\n🎫 Sistema de tickets\n\nAcesse pelo painel do vendedor - organize suas solicitações por tipo de atendimento\n\n💬 WhatsApp\n\n(21) 98821-9077\n\n⏰ Horário de atendimento\n\nSegunda a sexta, 10h às 18h (horário de Brasília)'
+    items: [
+      {
+        id: 'support-channels',
+        title: 'Canais de atendimento',
+        content: 'Estamos aqui para ajudar você a ter sucesso na plataforma!\n\n📧 E-mail\n\ncontato@modifybr.com\n\n🎫 Sistema de tickets\n\nAcesse pelo painel do vendedor - organize suas solicitações por tipo de atendimento\n\n💬 WhatsApp\n\n(21) 98821-9077\n\n⏰ Horário de atendimento\n\nSegunda a sexta, 10h às 18h (horário de Brasília)'
+      },
+      {
+        id: 'company-info',
+        title: 'Informações da empresa',
+        content: 'MODIFY PLATAFORMA DE MODA E TECNOLOGIA LTDA\n\nCNPJ: 62.671.289/0001-28\n\nAv. Paulista, 1636 - Conj. 4, Pavimento 15\n\nBela Vista, São Paulo/SP - CEP 01310-200'
+      }
+    ]
   }
 ];
 
@@ -610,31 +621,6 @@ export default function SellerGuideScreen() {
                     </View>
                   )}
 
-                  {/* Barra vertical com aviso - apenas para Suporte Modify (card principal) */}
-                  {isSelected && category.id === 'support-modify' && category.content && !category.items && (
-                    <View style={{ flexDirection: 'row', marginTop: 20, marginBottom: 8, marginLeft: 20, alignItems: 'center' }}>
-                      <View style={{ 
-                        width: 3, 
-                        backgroundColor: '#FFD0B8', 
-                        marginRight: 10,
-                        borderRadius: 1.5,
-                        minHeight: 40,
-                        alignSelf: 'stretch'
-                      }} />
-                      <Text 
-                        style={{ 
-                          flex: 1, 
-                          fontSize: 15, 
-                          color: '#404040', 
-                          lineHeight: 22,
-                          fontWeight: '700'
-                        }}
-                        {...textProps}
-                      >
-                        Fora do horário comercial, faremos o possível para atender, mas não garantimos resposta imediata.
-                      </Text>
-                    </View>
-                  )}
 
                   {/* Segundo Nível - Aparece embaixo do card principal quando selecionado */}
                   {isSelected && category.items && (
@@ -683,6 +669,32 @@ export default function SellerGuideScreen() {
                               <View className="text-sm">
                                 {renderContentWithIcons(item.content, 15, '#171717')}
                               </View>
+                            </View>
+                          )}
+
+                          {/* Barra vertical com aviso - apenas para Canais de atendimento em Suporte Modify */}
+                          {category.id === 'support-modify' && item.id === 'support-channels' && expandedItems.has(item.id) && (
+                            <View style={{ flexDirection: 'row', marginTop: 12, marginBottom: 8, marginLeft: 16, alignItems: 'center' }}>
+                              <View style={{ 
+                                width: 3, 
+                                backgroundColor: '#FFD0B8', 
+                                marginRight: 10,
+                                borderRadius: 1.5,
+                                minHeight: 40,
+                                alignSelf: 'stretch'
+                              }} />
+                              <Text 
+                                style={{ 
+                                  flex: 1, 
+                                  fontSize: 15, 
+                                  color: '#404040', 
+                                  lineHeight: 22,
+                                  fontWeight: '700'
+                                }}
+                                {...textProps}
+                              >
+                                Fora do horário comercial, faremos o possível para atender, mas não garantimos resposta imediata.
+                              </Text>
                             </View>
                           )}
 

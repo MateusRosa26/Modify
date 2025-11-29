@@ -68,7 +68,12 @@ export function QualityStep({
 
   // Handlers
   const handleFabricChange = (fabricId: string) => {
-    setSelectedFabric(fabricId);
+    // Se o mesmo tecido já estiver selecionado, desmarcar
+    if (selectedFabric === fabricId) {
+      setSelectedFabric('');
+    } else {
+      setSelectedFabric(fabricId);
+    }
   };
 
   const handleFinishingToggle = (finishingId: string) => {
@@ -101,6 +106,49 @@ export function QualityStep({
     setGrammage(formattedValue);
   };
 
+  // Função para formatar unidade de peso
+  const formatWeightUnit = (unit: string | undefined) => {
+    if (!unit) return 'g/m²';
+    const upperUnit = unit.toUpperCase();
+    if (upperUnit === 'GSM') return 'g/m²';
+    if (upperUnit === 'OZ') return 'Oz (onça)';
+    return unit;
+  };
+
+  // Função para obter a unidade de peso no resumo (sem o texto opcional)
+  const getWeightUnitForSummary = (unit: string | undefined) => {
+    if (!unit) return 'g/m²';
+    const upperUnit = unit.toUpperCase();
+    if (upperUnit === 'GSM') return 'g/m²';
+    if (upperUnit === 'OZ') return 'Oz';
+    return unit;
+  };
+
+  // Função para formatar lista de itens selecionados
+  const formatSelectedItems = (selectedIds: string[], itemsList: any[], allItemsList: any[]) => {
+    if (selectedIds.length === 0) return 'Nenhum selecionado';
+    
+    // Buscar em ambas as listas para garantir que encontre todos os itens
+    const allAvailableItems = [...itemsList, ...allItemsList];
+    const uniqueItems = Array.from(new Map(allAvailableItems.map(item => [item.id, item])).values());
+    
+    const selectedItems = selectedIds
+      .map(id => {
+        const item = uniqueItems.find(i => i.id === id);
+        return item?.display_name || item?.name;
+      })
+      .filter(Boolean);
+    
+    if (selectedItems.length === 0) return 'Nenhum selecionado';
+    if (selectedItems.length === 1) return selectedItems[0];
+    if (selectedItems.length === 2) return `${selectedItems[0]} e ${selectedItems[1]}`;
+    
+    // Mais de 2 itens: "Item1, Item2 e Item3"
+    const lastItem = selectedItems[selectedItems.length - 1];
+    const otherItems = selectedItems.slice(0, -1).join(', ');
+    return `${otherItems} e ${lastItem}`;
+  };
+
   // Validação - TODOS OS CAMPOS SÃO OPCIONAIS
   const canGoNext = () => {
     return true; // Todos os campos são opcionais
@@ -125,26 +173,33 @@ export function QualityStep({
 
   return (
     <View className="flex-1 bg-background">
-      <ScrollView className="flex-1" contentContainerStyle={{ padding: 24 }}>
+      <ScrollView className="flex-1" contentContainerStyle={{ padding: 20, paddingBottom: 32 }}>
         {/* Header */}
-        <View className="mb-6">
-          <View className="flex-row items-center mb-3">
+        <View className="mb-8">
+          <View className="flex-row items-center mb-4">
             <Image
-              source={require('../../../assets/Icons/Cadastro de Produto/Informacao.webp')}
-              style={{ width: 28, height: 28, marginRight: 10 }}
+              source={require('../../../assets/Icons/Qualidade/Tecido Natural vegetal.webp')}
+              style={{ width: 40, height: 40, marginRight: 12, tintColor: '#000000' }}
               resizeMode="contain"
             />
-            <Text className="text-2xl font-bold text-gray-900">Sistema de Qualidade</Text>
+            <Text className="text-2xl font-bold text-gray-900">Sistema de qualidade</Text>
           </View>
-          <Text className="text-gray-600">
-            Configure a qualidade do produto para classificação automática
+          <Text className="text-gray-600 leading-5">
+            Destaque a qualidade do seu produto com selos que educam e inspiram confiança nos compradores. Preenchimento opcional.
           </Text>
         </View>
 
         {/* Tecido */}
-        <View className="mb-6">
-          <View className="flex-row justify-between items-center mb-3">
-            <Text className="text-lg font-semibold text-gray-900">Tecido</Text>
+        <View className="mb-8">
+          <View className="flex-row justify-between items-center mb-4">
+            <View className="flex-row items-center">
+              <Image
+                source={require('../../../assets/Icons/Qualidade/Novilho.webp')}
+                style={{ width: 32, height: 32, marginRight: 10, tintColor: '#000000' }}
+                resizeMode="contain"
+              />
+              <Text className="text-lg font-semibold text-gray-900">Tecido</Text>
+            </View>
             <TouchableOpacity
               onPress={() => {
                 if (!showAllFabrics) {
@@ -161,38 +216,64 @@ export function QualityStep({
           </View>
           <View className="border border-gray-300 rounded-lg bg-white">
             <ScrollView 
-              className="max-h-40"
+              className="max-h-80"
               showsVerticalScrollIndicator={true}
               nestedScrollEnabled={true}
             >
-              {(showAllFabrics ? allFabrics : fabrics).map((fabric) => (
-                <TouchableOpacity
-                  key={fabric.id}
-                  onPress={() => handleFabricChange(fabric.id)}
-                  className={`p-3 border-b border-gray-200 ${
-                    selectedFabric === fabric.id ? 'bg-blue-50' : 'bg-white'
-                  }`}
-                >
-                  <Text className={`font-medium ${
-                    selectedFabric === fabric.id ? 'text-blue-900' : 'text-gray-900'
-                  }`}>
-                    {fabric.display_name || fabric.name}
-                  </Text>
-                  {fabric.description && (
-                    <Text className="text-sm text-gray-600 mt-1">
-                      {fabric.description}
-                    </Text>
-                  )}
-                </TouchableOpacity>
-              ))}
+              <View className="p-3 space-y-3">
+                {(showAllFabrics ? allFabrics : fabrics).map((fabric) => (
+                  <TouchableOpacity
+                    key={fabric.id}
+                    onPress={() => handleFabricChange(fabric.id)}
+                    className={`p-4 border rounded-lg ${
+                      selectedFabric === fabric.id 
+                        ? 'border-blue-500 bg-blue-50' 
+                        : 'border-gray-300 bg-white'
+                    }`}
+                  >
+                    <View className="flex-row items-center">
+                      <View className={`w-5 h-5 border-2 rounded-full mr-4 ${
+                        selectedFabric === fabric.id 
+                          ? 'border-blue-500 bg-blue-500' 
+                          : 'border-gray-300'
+                      }`}>
+                        {selectedFabric === fabric.id && (
+                          <View className="w-full h-full items-center justify-center">
+                            <View className="w-2 h-2 rounded-full bg-white" />
+                          </View>
+                        )}
+                      </View>
+                      <View className="flex-1">
+                        <Text className={`font-medium ${
+                          selectedFabric === fabric.id ? 'text-blue-900' : 'text-gray-900'
+                        }`}>
+                          {fabric.display_name || fabric.name}
+                        </Text>
+                        {fabric.description && (
+                          <Text className="text-sm text-gray-600 mt-1">
+                            {fabric.description}
+                          </Text>
+                        )}
+                      </View>
+                    </View>
+                  </TouchableOpacity>
+                ))}
+              </View>
             </ScrollView>
           </View>
         </View>
 
         {/* Acabamento */}
-        <View className="mb-6">
-          <View className="flex-row justify-between items-center mb-3">
-            <Text className="text-lg font-semibold text-gray-900">Acabamento</Text>
+        <View className="mb-8">
+          <View className="flex-row justify-between items-center mb-4">
+            <View className="flex-row items-center">
+              <Image
+                source={require('../../../assets/Icons/Qualidade/Acabamento.webp')}
+                style={{ width: 32, height: 32, marginRight: 10, tintColor: '#000000' }}
+                resizeMode="contain"
+              />
+              <Text className="text-lg font-semibold text-gray-900">Acabamento</Text>
+            </View>
             <TouchableOpacity
               onPress={() => {
                 if (!showAllFinishing) {
@@ -207,57 +288,69 @@ export function QualityStep({
               </Text>
             </TouchableOpacity>
           </View>
-          <Text className="text-sm text-gray-600 mb-3">
-            Selecione as opções desejadas (opcional)
-          </Text>
-          <View className="space-y-2">
-            {(showAllFinishing ? allFinishing : finishing).map((finish) => (
-              <TouchableOpacity
-                key={finish.id}
-                onPress={() => handleFinishingToggle(finish.id)}
-                className={`p-3 border rounded-lg ${
-                  selectedFinishing.includes(finish.id) 
-                    ? 'border-blue-500 bg-blue-50' 
-                    : 'border-gray-300 bg-white'
-                }`}
-              >
-                <View className="flex-row items-center">
-                  <View className={`w-5 h-5 border-2 rounded mr-3 ${
-                    selectedFinishing.includes(finish.id) 
-                      ? 'border-blue-500 bg-blue-500' 
-                      : 'border-gray-300'
-                  }`}>
-                    {selectedFinishing.includes(finish.id) && (
-                      <View className="w-full h-full items-center justify-center">
-                        <Text className="text-white text-xs">✓</Text>
+          <View className="border border-gray-300 rounded-lg bg-white">
+            <ScrollView 
+              className="max-h-80"
+              showsVerticalScrollIndicator={true}
+              nestedScrollEnabled={true}
+            >
+              <View className="p-3 space-y-3">
+                {(showAllFinishing ? allFinishing : finishing).map((finish) => (
+                  <TouchableOpacity
+                    key={finish.id}
+                    onPress={() => handleFinishingToggle(finish.id)}
+                    className={`p-4 border rounded-lg ${
+                      selectedFinishing.includes(finish.id) 
+                        ? 'border-blue-500 bg-blue-50' 
+                        : 'border-gray-300 bg-white'
+                    }`}
+                  >
+                    <View className="flex-row items-center">
+                      <View className={`w-5 h-5 border-2 rounded mr-4 ${
+                        selectedFinishing.includes(finish.id) 
+                          ? 'border-blue-500 bg-blue-500' 
+                          : 'border-gray-300'
+                      }`}>
+                        {selectedFinishing.includes(finish.id) && (
+                          <View className="w-full h-full items-center justify-center">
+                            <Text className="text-white text-xs">✓</Text>
+                          </View>
+                        )}
                       </View>
-                    )}
-                  </View>
-                  <View className="flex-1">
-                    <Text className={`font-medium ${
-                      selectedFinishing.includes(finish.id) ? 'text-blue-900' : 'text-gray-900'
-                    }`}>
-                      {finish.display_name || finish.name}
-                    </Text>
-                    {finish.description && (
-                      <Text className="text-sm text-gray-600 mt-1">
-                        {finish.description}
-                      </Text>
-                    )}
-                    <Text className="text-xs text-gray-500 mt-1">
-                      Pontuação: {finish.points} pts
-                    </Text>
-                  </View>
-                </View>
-              </TouchableOpacity>
-            ))}
+                      <View className="flex-1">
+                        <Text className={`font-medium ${
+                          selectedFinishing.includes(finish.id) ? 'text-blue-900' : 'text-gray-900'
+                        }`}>
+                          {finish.display_name || finish.name}
+                        </Text>
+                        {finish.description && (
+                          <Text className="text-sm text-gray-600 mt-1">
+                            {finish.description}
+                          </Text>
+                        )}
+                        <Text className="text-xs text-gray-500 mt-1">
+                          Pontuação: {finish.points} pts
+                        </Text>
+                      </View>
+                    </View>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </ScrollView>
           </View>
         </View>
 
         {/* Performance */}
-        <View className="mb-6">
-          <View className="flex-row justify-between items-center mb-3">
-            <Text className="text-lg font-semibold text-gray-900">Performance</Text>
+        <View className="mb-8">
+          <View className="flex-row justify-between items-center mb-4">
+            <View className="flex-row items-center">
+              <Image
+                source={require('../../../assets/Icons/Qualidade/Performance.webp')}
+                style={{ width: 32, height: 32, marginRight: 10, tintColor: '#000000' }}
+                resizeMode="contain"
+              />
+              <Text className="text-lg font-semibold text-gray-900">Performance</Text>
+            </View>
             <TouchableOpacity
               onPress={() => {
                 if (!showAllPerformance) {
@@ -272,57 +365,69 @@ export function QualityStep({
               </Text>
             </TouchableOpacity>
           </View>
-          <Text className="text-sm text-gray-600 mb-3">
-            Selecione as opções desejadas (opcional)
-          </Text>
-          <View className="space-y-2">
-            {(showAllPerformance ? allPerformance : performance).map((perf) => (
-              <TouchableOpacity
-                key={perf.id}
-                onPress={() => handlePerformanceToggle(perf.id)}
-                className={`p-3 border rounded-lg ${
-                  selectedPerformance.includes(perf.id) 
-                    ? 'border-blue-500 bg-blue-50' 
-                    : 'border-gray-300 bg-white'
-                }`}
-              >
-                <View className="flex-row items-center">
-                  <View className={`w-5 h-5 border-2 rounded mr-3 ${
-                    selectedPerformance.includes(perf.id) 
-                      ? 'border-blue-500 bg-blue-500' 
-                      : 'border-gray-300'
-                  }`}>
-                    {selectedPerformance.includes(perf.id) && (
-                      <View className="w-full h-full items-center justify-center">
-                        <Text className="text-white text-xs">✓</Text>
+          <View className="border border-gray-300 rounded-lg bg-white">
+            <ScrollView 
+              className="max-h-80"
+              showsVerticalScrollIndicator={true}
+              nestedScrollEnabled={true}
+            >
+              <View className="p-3 space-y-3">
+                {(showAllPerformance ? allPerformance : performance).map((perf) => (
+                  <TouchableOpacity
+                    key={perf.id}
+                    onPress={() => handlePerformanceToggle(perf.id)}
+                    className={`p-4 border rounded-lg ${
+                      selectedPerformance.includes(perf.id) 
+                        ? 'border-blue-500 bg-blue-50' 
+                        : 'border-gray-300 bg-white'
+                    }`}
+                  >
+                    <View className="flex-row items-center">
+                      <View className={`w-5 h-5 border-2 rounded mr-4 ${
+                        selectedPerformance.includes(perf.id) 
+                          ? 'border-blue-500 bg-blue-500' 
+                          : 'border-gray-300'
+                      }`}>
+                        {selectedPerformance.includes(perf.id) && (
+                          <View className="w-full h-full items-center justify-center">
+                            <Text className="text-white text-xs">✓</Text>
+                          </View>
+                        )}
                       </View>
-                    )}
-                  </View>
-                  <View className="flex-1">
-                    <Text className={`font-medium ${
-                      selectedPerformance.includes(perf.id) ? 'text-blue-900' : 'text-gray-900'
-                    }`}>
-                      {perf.display_name || perf.name}
-                    </Text>
-                    {perf.description && (
-                      <Text className="text-sm text-gray-600 mt-1">
-                        {perf.description}
-                      </Text>
-                    )}
-                    <Text className="text-xs text-gray-500 mt-1">
-                      Pontuação: {perf.points} pts
-                    </Text>
-                  </View>
-                </View>
-              </TouchableOpacity>
-            ))}
+                      <View className="flex-1">
+                        <Text className={`font-medium ${
+                          selectedPerformance.includes(perf.id) ? 'text-blue-900' : 'text-gray-900'
+                        }`}>
+                          {perf.display_name || perf.name}
+                        </Text>
+                        {perf.description && (
+                          <Text className="text-sm text-gray-600 mt-1">
+                            {perf.description}
+                          </Text>
+                        )}
+                        <Text className="text-xs text-gray-500 mt-1">
+                          Pontuação: {perf.points} pts
+                        </Text>
+                      </View>
+                    </View>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </ScrollView>
           </View>
         </View>
 
         {/* Confeção */}
-        <View className="mb-6">
-          <View className="flex-row justify-between items-center mb-3">
-            <Text className="text-lg font-semibold text-gray-900">Confeção</Text>
+        <View className="mb-8">
+          <View className="flex-row justify-between items-center mb-4">
+            <View className="flex-row items-center">
+              <Image
+                source={require('../../../assets/Icons/Qualidade/thread and needle.webp')}
+                style={{ width: 32, height: 32, marginRight: 10, tintColor: '#000000' }}
+                resizeMode="contain"
+              />
+              <Text className="text-lg font-semibold text-gray-900">Confeção</Text>
+            </View>
             <TouchableOpacity
               onPress={() => {
                 if (!showAllConstruction) {
@@ -337,106 +442,116 @@ export function QualityStep({
               </Text>
             </TouchableOpacity>
           </View>
-          <Text className="text-sm text-gray-600 mb-3">
-            Selecione as opções desejadas (opcional)
-          </Text>
-          <View className="space-y-2">
-            {(showAllConstruction ? allConstruction : construction).map((construct) => (
-              <TouchableOpacity
-                key={construct.id}
-                onPress={() => handleConstructionToggle(construct.id)}
-                className={`p-3 border rounded-lg ${
-                  selectedConstruction.includes(construct.id) 
-                    ? 'border-blue-500 bg-blue-50' 
-                    : 'border-gray-300 bg-white'
-                }`}
-              >
-                <View className="flex-row items-center">
-                  <View className={`w-5 h-5 border-2 rounded mr-3 ${
-                    selectedConstruction.includes(construct.id) 
-                      ? 'border-blue-500 bg-blue-500' 
-                      : 'border-gray-300'
-                  }`}>
-                    {selectedConstruction.includes(construct.id) && (
-                      <View className="w-full h-full items-center justify-center">
-                        <Text className="text-white text-xs">✓</Text>
+          <View className="border border-gray-300 rounded-lg bg-white">
+            <ScrollView 
+              className="max-h-80"
+              showsVerticalScrollIndicator={true}
+              nestedScrollEnabled={true}
+            >
+              <View className="p-3 space-y-3">
+                {(showAllConstruction ? allConstruction : construction).map((construct) => (
+                  <TouchableOpacity
+                    key={construct.id}
+                    onPress={() => handleConstructionToggle(construct.id)}
+                    className={`p-4 border rounded-lg ${
+                      selectedConstruction.includes(construct.id) 
+                        ? 'border-blue-500 bg-blue-50' 
+                        : 'border-gray-300 bg-white'
+                    }`}
+                  >
+                    <View className="flex-row items-center">
+                      <View className={`w-5 h-5 border-2 rounded mr-4 ${
+                        selectedConstruction.includes(construct.id) 
+                          ? 'border-blue-500 bg-blue-500' 
+                          : 'border-gray-300'
+                      }`}>
+                        {selectedConstruction.includes(construct.id) && (
+                          <View className="w-full h-full items-center justify-center">
+                            <Text className="text-white text-xs">✓</Text>
+                          </View>
+                        )}
                       </View>
-                    )}
-                  </View>
-                  <View className="flex-1">
-                    <Text className={`font-medium ${
-                      selectedConstruction.includes(construct.id) ? 'text-blue-900' : 'text-gray-900'
-                    }`}>
-                      {construct.display_name || construct.name}
-                    </Text>
-                    {construct.description && (
-                      <Text className="text-sm text-gray-600 mt-1">
-                        {construct.description}
-                      </Text>
-                    )}
-                    <Text className="text-xs text-gray-500 mt-1">
-                      Pontuação: {construct.points} pts
-                    </Text>
-                  </View>
-                </View>
-              </TouchableOpacity>
-            ))}
+                      <View className="flex-1">
+                        <Text className={`font-medium ${
+                          selectedConstruction.includes(construct.id) ? 'text-blue-900' : 'text-gray-900'
+                        }`}>
+                          {construct.display_name || construct.name}
+                        </Text>
+                        {construct.description && (
+                          <Text className="text-sm text-gray-600 mt-1">
+                            {construct.description}
+                          </Text>
+                        )}
+                        <Text className="text-xs text-gray-500 mt-1">
+                          Pontuação: {construct.points} pts
+                        </Text>
+                      </View>
+                    </View>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </ScrollView>
           </View>
         </View>
 
         {/* Gramatura - Condicional */}
         {isGrammageEnabled && (
-          <View className="mb-6">
-            <Text className="text-lg font-semibold text-gray-900 mb-3">Gramatura</Text>
-            <Text className="text-sm text-gray-600 mb-3">
-              {grammageRules[0]?.display_name || 'Informe a gramatura do tecido (opcional)'}
-            </Text>
-            <TextInput
-              value={grammage}
-              onChangeText={handleGrammageChange}
-              placeholder={`Ex: ${grammageRules[0]?.min_weight || '160'}`}
-              keyboardType="numeric"
-              className="border border-gray-300 rounded-lg p-3 text-gray-900"
-            />
-            <Text className="text-xs text-gray-500 mt-2">
-              Unidade: {grammageRules[0]?.weight_unit || 'GSM'} (opcional)
-            </Text>
-            <Text className="text-xs text-gray-500 mt-1">
-              Peso mínimo: {grammageRules[0]?.min_weight || 'N/A'} {grammageRules[0]?.weight_unit || 'GSM'}
+          <View className="mb-8">
+            <View className="flex-row items-center mb-4">
+              <Image
+                source={require('../../../assets/Icons/Qualidade/Balanca.webp')}
+                style={{ width: 32, height: 32, marginRight: 10, tintColor: '#000000' }}
+                resizeMode="contain"
+              />
+              <Text className="text-lg font-semibold text-gray-900">Peso</Text>
+            </View>
+            <View className="border border-gray-300 rounded-lg bg-white">
+              <TextInput
+                value={grammage}
+                onChangeText={handleGrammageChange}
+                placeholder={`Ex: ${grammageRules[0]?.min_weight || '160'}`}
+                keyboardType="numeric"
+                className="p-4 text-gray-900 bg-white"
+              />
+            </View>
+            <Text className="text-xs text-gray-500 mt-3">
+              Unidade: {formatWeightUnit(grammageRules[0]?.weight_unit)}
             </Text>
           </View>
         )}
 
         {/* Resumo da Pontuação */}
-        <View className="bg-gray-50 p-4 rounded-lg">
-          <Text className="text-lg font-semibold text-gray-900 mb-2">Resumo da Qualidade</Text>
-          <Text className="text-sm text-gray-600">
-            Tecido: {selectedFabric ? (fabrics.find(f => f.id === selectedFabric)?.display_name || fabrics.find(f => f.id === selectedFabric)?.name) : 'Não selecionado (opcional)'}
-          </Text>
-          <Text className="text-sm text-gray-600">
-            Acabamentos: {selectedFinishing.length} selecionado(s) (opcional)
-          </Text>
-          <Text className="text-sm text-gray-600">
-            Performance: {selectedPerformance.length} selecionado(s) (opcional)
-          </Text>
-          <Text className="text-sm text-gray-600">
-            Confeção: {selectedConstruction.length} selecionado(s) (opcional)
-          </Text>
-          {isGrammageEnabled && (
+        <View className="bg-gray-50 p-5 rounded-lg border border-gray-200">
+          <Text className="text-lg font-semibold text-gray-900 mb-4">Resumo da Qualidade</Text>
+          <View className="space-y-2 mb-4">
             <Text className="text-sm text-gray-600">
-              Gramatura: {grammage || 'Não informada (opcional)'}
+              Tecido: {selectedFabric ? (fabrics.find(f => f.id === selectedFabric)?.display_name || fabrics.find(f => f.id === selectedFabric)?.name) : 'Não selecionado'}
             </Text>
-          )}
-          <Text className="text-xs text-gray-500 mt-2">
-            Todos os campos são opcionais. Você pode pular este passo se desejar.
+            <Text className="text-sm text-gray-600">
+              Acabamentos: {formatSelectedItems(selectedFinishing, finishing, allFinishing)}
+            </Text>
+            <Text className="text-sm text-gray-600">
+              Performance: {formatSelectedItems(selectedPerformance, performance, allPerformance)}
+            </Text>
+            <Text className="text-sm text-gray-600">
+              Confeção: {formatSelectedItems(selectedConstruction, construction, allConstruction)}
+            </Text>
+            {isGrammageEnabled && (
+              <Text className="text-sm text-gray-600">
+                Peso: {grammage ? `${grammage} ${getWeightUnitForSummary(grammageRules[0]?.weight_unit)}` : 'Não selecionado'}
+              </Text>
+            )}
+          </View>
+          <Text className="text-xs text-gray-500 leading-4 font-medium">
+            Todos os campos são opcionais. Em caso de dúvidas, consulte o seu fabricante. Os dados poderão ser editados posteriormente.
           </Text>
         </View>
 
         {/* Erros */}
         {errors.length > 0 && (
-          <View className="mt-4">
+          <View className="mt-6">
             {errors.map((error, index) => (
-              <Text key={index} className="text-red-600 text-sm mb-1">
+              <Text key={index} className="text-red-600 text-sm mb-2">
                 {error}
               </Text>
             ))}

@@ -430,8 +430,8 @@ export function useProductWizard() {
       'Como você quer vender esta peça?',
       'Informe peso e tamanho para calcular o frete',
       'Configure o estoque por combinação',
-      'Sistema de qualidade (opcional)',
-      'Revise antes de criar'
+      'Selos de qualidade',
+      'Confira tudo antes de publicar'
     ];
     
     return descriptions[state.currentStep - 1] || '';
