@@ -55,7 +55,6 @@ export function SubcategoryStep({ data, onUpdate, onNext, errors }: StepProps) {
           .from('product_subcategories')
           .select('id, name, gender, description, category_id')
           .eq('category_id', data.categoryId)
-          .in('gender', genderFilter)
           .eq('is_active', true);
 
         if (data.gender === 'UNISEX') {

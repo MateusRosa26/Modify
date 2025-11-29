@@ -54,7 +54,6 @@ export function CategoryStep({ data, onUpdate, onNext, errors }: StepProps) {
         let query = supabase
           .from('product_categories')
           .select('id, name, gender, description, icon')
-          .in('gender', genderFilter)
           .eq('is_active', true);
 
         if (data.gender === 'UNISEX') {
