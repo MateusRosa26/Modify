@@ -1,6 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { useSizeTables } from '../../../hooks/use-size-tables';
+import { useCustomSizeTables } from '../../../hooks/use-custom-size-tables';
+import { CustomSizeTableManager } from './CustomSizeTableManager';
 
 interface StepProps {
   data: {
@@ -10,6 +13,7 @@ interface StepProps {
     selectedSizes: string[];
     sizeTableId?: string;
     subcategorySizeTableId?: string;
+    customSizeTableId?: string;
   };
   onUpdate: (data: Partial<StepProps['data']>) => void;
   onNext: () => void;
@@ -19,14 +23,21 @@ interface StepProps {
 
 export function SizeStep({ data, onUpdate, onNext, onPrevious, errors = [] }: StepProps) {
   const [selectedSizes, setSelectedSizes] = useState<string[]>(data.selectedSizes || []);
+  const [showCustomTableManager, setShowCustomTableManager] = useState(false);
+  const [selectedCustomTableId, setSelectedCustomTableId] = useState<string | null>(
+    data.customSizeTableId || null
+  );
   const prevCategoryRef = useRef<string | null>(data.categoryId);
   const prevSubcategoryRef = useRef<string | null>(data.subcategoryId);
   
   const { table, type, loading, error } = useSizeTables(
     data.categoryId,
     data.subcategoryId,
-    data.gender
+    data.gender,
+    selectedCustomTableId
   );
+
+  const { customTables } = useCustomSizeTables(data.categoryId, data.subcategoryId);
 
   // Limpar tamanhos selecionados quando categoria/subcategoria mudar
   useEffect(() => {
@@ -44,12 +55,34 @@ export function SizeStep({ data, onUpdate, onNext, onPrevious, errors = [] }: St
 
   // Atualizar dados sempre que os tamanhos mudarem
   useEffect(() => {
-    onUpdate({
-      selectedSizes,
-      sizeTableId: type === 'category' ? table?.id : undefined,
-      subcategorySizeTableId: type === 'subcategory' ? table?.id : undefined,
-    });
+    if (table?.isCustom) {
+      // Tabela customizada: salvar no campo apropriado baseado no tipo
+      onUpdate({
+        selectedSizes,
+        sizeTableId: type === 'category' ? table.id : undefined,
+        subcategorySizeTableId: type === 'subcategory' ? table.id : undefined,
+        customSizeTableId: table.id,
+      });
+    } else {
+      // Tabela padrão: salvar normalmente
+      onUpdate({
+        selectedSizes,
+        sizeTableId: type === 'category' ? table?.id : undefined,
+        subcategorySizeTableId: type === 'subcategory' ? table?.id : undefined,
+        customSizeTableId: undefined,
+      });
+    }
   }, [selectedSizes, table, type, onUpdate]);
+
+  // Limpar seleção de tabela customizada quando categoria/subcategoria mudar
+  useEffect(() => {
+    const categoryChanged = prevCategoryRef.current !== data.categoryId;
+    const subcategoryChanged = prevSubcategoryRef.current !== data.subcategoryId;
+    
+    if ((categoryChanged || subcategoryChanged) && selectedCustomTableId) {
+      setSelectedCustomTableId(null);
+    }
+  }, [data.categoryId, data.subcategoryId, selectedCustomTableId]);
 
   const handleSizeToggle = (size: string) => {
     setSelectedSizes(prev => 
@@ -131,7 +164,66 @@ export function SizeStep({ data, onUpdate, onNext, onPrevious, errors = [] }: St
 
   // Cenário: Com tabela de tamanho
   return (
-    <ScrollView className="flex-1 px-6 py-4">
+    <>
+      <ScrollView className="flex-1 px-6 py-4">
+        {/* Header com informações da tabela */}
+        <View className="bg-white rounded-xl p-4 mb-4 border border-gray-200">
+          <View className="flex-row items-center justify-between mb-2">
+            <View className="flex-1">
+              <Text className="text-lg font-semibold text-gray-900">{table?.name}</Text>
+              {table?.description && (
+                <Text className="text-gray-600 text-sm mt-1">{table.description}</Text>
+              )}
+            </View>
+            {table?.isCustom && (
+              <View className="bg-cta/10 px-2 py-1 rounded">
+                <Text className="text-cta text-xs font-medium">Customizada</Text>
+              </View>
+            )}
+          </View>
+          <View className="flex-row items-center gap-2 mt-2">
+            <View className="bg-info-100 px-2 py-1 rounded">
+              <Text className="text-info-700 text-xs font-medium">{table?.gender}</Text>
+            </View>
+            {!table?.isCustom && (
+              <TouchableOpacity
+                onPress={() => setShowCustomTableManager(true)}
+                className="flex-row items-center bg-gray-100 px-3 py-1.5 rounded-lg"
+              >
+                <Ionicons name="settings-outline" size={16} color="#374151" />
+                <Text className="text-gray-700 text-xs font-medium ml-1">
+                  Gerenciar Tabelas
+                </Text>
+              </TouchableOpacity>
+            )}
+            {table?.isCustom && (
+              <>
+                <TouchableOpacity
+                  onPress={() => {
+                    setSelectedCustomTableId(null);
+                    setSelectedSizes([]);
+                  }}
+                  className="flex-row items-center bg-green-100 px-3 py-1.5 rounded-lg"
+                >
+                  <Ionicons name="arrow-back-outline" size={16} color="#059669" />
+                  <Text className="text-green-700 text-xs font-medium ml-1">
+                    Voltar ao Padrão
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => setShowCustomTableManager(true)}
+                  className="flex-row items-center bg-gray-100 px-3 py-1.5 rounded-lg"
+                >
+                  <Ionicons name="settings-outline" size={16} color="#374151" />
+                  <Text className="text-gray-700 text-xs font-medium ml-1">
+                    Gerenciar
+                  </Text>
+                </TouchableOpacity>
+              </>
+            )}
+          </View>
+        </View>
+
         {/* Seleção de tamanhos */}
         <View className="bg-white rounded-xl p-4 mb-6">
           <Text className="text-lg font-semibold text-gray-900 mb-4">
@@ -204,6 +296,39 @@ export function SizeStep({ data, onUpdate, onNext, onPrevious, errors = [] }: St
             ))}
           </View>
         )}
-    </ScrollView>
+      </ScrollView>
+
+      {/* Modal de Gerenciamento de Tabelas Customizadas */}
+      {showCustomTableManager && (
+        <>
+          {console.log('🔍 DEBUG SizeStep - Valores passados para CustomSizeTableManager:', {
+            categoryId: data.categoryId,
+            subcategoryId: data.subcategoryId,
+            gender: data.gender,
+          })}
+          <CustomSizeTableManager
+            visible={showCustomTableManager}
+            onClose={() => setShowCustomTableManager(false)}
+            categoryId={data.categoryId}
+            subcategoryId={data.subcategoryId}
+            gender={data.gender}
+            templateTable={table}
+            onTableSelect={(tableId) => {
+              // Se tableId for null ou vazio, limpar seleção de custom table para voltar à padrão
+              if (!tableId) {
+                setSelectedCustomTableId(null);
+              } else {
+                setSelectedCustomTableId(tableId);
+              }
+              setSelectedSizes([]); // Limpar seleção de tamanhos ao trocar tabela
+            }}
+            onTableCreated={(tableId) => {
+              setSelectedCustomTableId(tableId);
+              setSelectedSizes([]);
+            }}
+          />
+        </>
+      )}
+    </>
   );
 }

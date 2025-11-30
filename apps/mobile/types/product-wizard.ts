@@ -56,8 +56,9 @@ export interface WizardData {
   
   // Passo 5: Tamanhos (tabela products + size_data)
   selectedSizes: string[];         // products.size_data
-  sizeTableId?: string;          // products.size_chart_id
-  subcategorySizeTableId?: string; // products.subcategory_size_chart_id
+  sizeTableId?: string;          // products.size_chart_id (tabela padrão de categoria)
+  subcategorySizeTableId?: string; // products.subcategory_size_chart_id (tabela padrão de subcategoria)
+  customSizeTableId?: string;    // ID da tabela customizada criada pelo vendedor
   
   // Passo 6: Cores (tabela products + color_data)
   selectedColors: string[];       // products.color_data

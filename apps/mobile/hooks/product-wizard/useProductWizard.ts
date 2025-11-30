@@ -28,6 +28,7 @@ const INITIAL_DATA: WizardData = {
   selectedSizes: [],
   sizeTableId: undefined,
   subcategorySizeTableId: undefined,
+  customSizeTableId: undefined,
   selectedColors: [],
   customColors: [],
   colorImages: [],
@@ -330,7 +331,7 @@ export function useProductWizard() {
       
             case 5: // Tamanhos
               // Se não há tabela de tamanho, passo é opcional
-              if (!data.sizeTableId && !data.subcategorySizeTableId) {
+              if (!data.sizeTableId && !data.subcategorySizeTableId && !data.customSizeTableId) {
                 return true;
               }
               return data.selectedSizes.length > 0;
@@ -451,6 +452,8 @@ export function useProductWizard() {
       }
 
       // 1. CRIAR/ATUALIZAR PRODUTO PRINCIPAL
+      // Determinar qual campo de tabela usar
+      // Se há customSizeTableId, ele já está salvo no campo correto (sizeTableId ou subcategorySizeTableId)
       const productData = {
         name: state.data.name,
         description: state.data.description,
@@ -459,10 +462,13 @@ export function useProductWizard() {
         subcategory_id: state.data.subcategoryId,
         gender: state.data.gender,
         status: 'DRAFT' as const,
+        size_chart_id: state.data.sizeTableId || null,
+        subcategory_size_chart_id: state.data.subcategorySizeTableId || null,
         size_data: {
           selectedSizes: state.data.selectedSizes,
           sizeTableId: state.data.sizeTableId,
           subcategorySizeTableId: state.data.subcategorySizeTableId,
+          customSizeTableId: state.data.customSizeTableId,
         },
         color_data: {
           selectedColors: state.data.selectedColors,

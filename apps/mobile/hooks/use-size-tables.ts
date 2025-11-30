@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
+import { useSellerProfile } from './use-seller-profile';
 
 export interface SizeTable {
   id: string;
@@ -11,6 +12,8 @@ export interface SizeTable {
   }>;
   description?: string;
   type: 'subcategory' | 'category';
+  isCustom?: boolean;
+  created_by?: string | null;
 }
 
 export interface SizeTableResult {
@@ -20,7 +23,13 @@ export interface SizeTableResult {
   error: string | null;
 }
 
-export function useSizeTables(categoryId: string | null, subcategoryId: string | null, gender: string | null) {
+export function useSizeTables(
+  categoryId: string | null, 
+  subcategoryId: string | null, 
+  gender: string | null,
+  customTableId?: string | null
+) {
+  const { sellerProfile } = useSellerProfile();
   const [result, setResult] = useState<SizeTableResult>({
     table: null,
     type: 'none',
@@ -43,13 +52,77 @@ export function useSizeTables(categoryId: string | null, subcategoryId: string |
       setResult(prev => ({ ...prev, loading: true, error: null }));
 
       try {
-        // 1. PRIORIDADE: Buscar tabela da subcategoria
+        // Se uma tabela customizada foi selecionada, buscar ela
+        if (customTableId && sellerProfile?.id) {
+          // Tentar buscar na subcategoria primeiro
+          if (subcategoryId) {
+            const { data: customSubcategoryTable, error: customSubError } = await supabase
+              .from('subcategory_size_tables')
+              .select('*')
+              .eq('id', customTableId)
+              .eq('subcategory_id', subcategoryId)
+              .eq('created_by', sellerProfile.id)
+              .eq('is_active', true)
+              .single();
+
+            if (!customSubError && customSubcategoryTable) {
+              setResult({
+                table: {
+                  id: customSubcategoryTable.id,
+                  name: customSubcategoryTable.name,
+                  gender: customSubcategoryTable.gender,
+                  sizes: customSubcategoryTable.sizes || [],
+                  description: customSubcategoryTable.description,
+                  type: 'subcategory',
+                  isCustom: true,
+                  created_by: customSubcategoryTable.created_by,
+                },
+                type: 'subcategory',
+                loading: false,
+                error: null
+              });
+              return;
+            }
+          }
+
+          // Tentar buscar na categoria
+          const { data: customCategoryTable, error: customCatError } = await supabase
+            .from('category_size_tables')
+            .select('*')
+            .eq('id', customTableId)
+            .eq('category_id', categoryId)
+            .eq('created_by', sellerProfile.id)
+            .eq('is_active', true)
+            .single();
+
+          if (!customCatError && customCategoryTable) {
+            setResult({
+              table: {
+                id: customCategoryTable.id,
+                name: customCategoryTable.name,
+                gender: customCategoryTable.gender,
+                sizes: customCategoryTable.sizes || [],
+                description: customCategoryTable.description,
+                type: 'category',
+                isCustom: true,
+                created_by: customCategoryTable.created_by,
+              },
+              type: 'category',
+              loading: false,
+              error: null
+            });
+            return;
+          }
+        }
+
+        // 1. Buscar tabela padrão da subcategoria (sempre priorizar padrão quando não há customTableId)
         if (subcategoryId) {
           const { data: subcategoryTable, error: subcategoryError } = await supabase
             .from('subcategory_size_tables')
             .select('*')
             .eq('subcategory_id', subcategoryId)
             .eq('gender', gender)
+            .is('created_by', null)
             .eq('is_active', true)
             .single();
 
@@ -61,7 +134,9 @@ export function useSizeTables(categoryId: string | null, subcategoryId: string |
                 gender: subcategoryTable.gender,
                 sizes: subcategoryTable.sizes || [],
                 description: subcategoryTable.description,
-                type: 'subcategory'
+                type: 'subcategory',
+                isCustom: false,
+                created_by: null,
               },
               type: 'subcategory',
               loading: false,
@@ -71,12 +146,13 @@ export function useSizeTables(categoryId: string | null, subcategoryId: string |
           }
         }
 
-        // 2. FALLBACK: Buscar tabela da categoria
+        // 3. FALLBACK: Buscar tabela padrão da categoria
         const { data: categoryTable, error: categoryError } = await supabase
           .from('category_size_tables')
           .select('*')
           .eq('category_id', categoryId)
           .eq('gender', gender)
+          .is('created_by', null)
           .eq('is_active', true)
           .single();
 
@@ -88,7 +164,9 @@ export function useSizeTables(categoryId: string | null, subcategoryId: string |
               gender: categoryTable.gender,
               sizes: categoryTable.sizes || [],
               description: categoryTable.description,
-              type: 'category'
+              type: 'category',
+              isCustom: false,
+              created_by: null,
             },
             type: 'category',
             loading: false,
@@ -97,7 +175,7 @@ export function useSizeTables(categoryId: string | null, subcategoryId: string |
           return;
         }
 
-        // 3. SEM TAMANHO: Nenhuma tabela encontrada
+        // 5. SEM TAMANHO: Nenhuma tabela encontrada
         setResult({
           table: null,
           type: 'none',
@@ -116,7 +194,7 @@ export function useSizeTables(categoryId: string | null, subcategoryId: string |
     };
 
     fetchSizeTable();
-  }, [categoryId, subcategoryId, gender]);
+  }, [categoryId, subcategoryId, gender, customTableId, sellerProfile?.id]);
 
   return result;
 }
