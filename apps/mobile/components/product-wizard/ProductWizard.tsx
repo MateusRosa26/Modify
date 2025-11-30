@@ -100,13 +100,13 @@ export default function ProductWizard({
       case 6:
         return <ColorStep {...stepProps} />;
       case 7:
-        return <ImagesStep {...stepProps} />;
-      case 8:
-        return <ExclusivityStep {...stepProps} />;
-      case 9:
-        return <ShippingStep {...stepProps} />;
-      case 10:
         return <StockStep {...stepProps} />;
+      case 8:
+        return <ImagesStep {...stepProps} />;
+      case 9:
+        return <ExclusivityStep {...stepProps} />;
+      case 10:
+        return <ShippingStep {...stepProps} />;
       case 11:
         return <QualityStep {...stepProps} />;
       case 12:

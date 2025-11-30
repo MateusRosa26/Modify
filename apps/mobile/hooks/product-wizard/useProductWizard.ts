@@ -339,18 +339,18 @@ export function useProductWizard() {
       case 6: // Cores
         return data.selectedColors.length > 0;
       
-      case 7: // Imagens
-        return data.images.length > 0;
-      
-      case 8: // Exclusividade (opcional)
-        return true; // Sempre válido pois é opcional
-      
-      case 9: // Envio
-        return data.weight && data.packageLength && data.packageWidth && data.packageHeight;
-      
-      case 10: // Estoque
+      case 7: // Estoque
         return Object.keys(data.stock).length > 0 && 
                Object.values(data.stock).some(qty => qty > 0);
+      
+      case 8: // Imagens
+        return data.images.length > 0;
+      
+      case 9: // Exclusividade (opcional)
+        return true; // Sempre válido pois é opcional
+      
+      case 10: // Envio
+        return data.weight && data.packageLength && data.packageWidth && data.packageHeight;
       
       case 11: // Qualidade (opcional)
         return true; // Sempre válido pois é opcional
@@ -407,10 +407,10 @@ export function useProductWizard() {
       'Informações Básicas',
       'Tamanhos',
       'Cores',
+      'Estoque',
       'Fotos do produto',
       'Exclusividade',
       'Envio',
-      'Estoque',
       'Qualidade',
       'Preview'
     ];
@@ -427,10 +427,10 @@ export function useProductWizard() {
       'Informações básicas do produto',
       'Selecione os tamanhos que você oferece',
       'Selecione as cores disponíveis',
+      'Configure o estoque por combinação',
       'Adicione as imagens do produto',
       'Como você quer vender esta peça?',
       'Informe peso e tamanho para calcular o frete',
-      'Configure o estoque por combinação',
       'Selos de qualidade',
       'Confira tudo antes de publicar'
     ];
