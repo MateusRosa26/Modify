@@ -60,7 +60,12 @@ export function ExclusivityStep({
   }, [selectedType, onUpdate]);
 
   const handleTypeSelect = (typeId: string) => {
-    setSelectedType(typeId);
+    // Se o mesmo tipo já está selecionado, deselecionar (tornar opcional)
+    if (selectedType === typeId) {
+      setSelectedType(null);
+    } else {
+      setSelectedType(typeId);
+    }
   };
 
   const handleNext = () => {
