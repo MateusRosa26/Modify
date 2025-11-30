@@ -630,50 +630,6 @@ export default function SellerProducts() {
         )}
       </View>
 
-      {/* Filtro por Categoria */}
-      <View className="px-4 py-3 bg-cardBg-primary border-b border-neutral-100">
-        <TouchableOpacity 
-          className="flex-row items-center justify-between mb-2"
-          onPress={() => setCategoryFilterExpanded(!categoryFilterExpanded)}
-        >
-          <Text className="text-sm font-medium text-text-secondary">Filtrar por Categoria:</Text>
-          <Ionicons 
-            name={categoryFilterExpanded ? "chevron-up" : "chevron-down"} 
-            size={20} 
-            color="#6B7280" 
-          />
-        </TouchableOpacity>
-        {categoryFilterExpanded && (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-            <View className="flex-row gap-2">
-              <TouchableOpacity 
-                className={`rounded-full px-4 py-2 ${categoryFilter === "all" ? "bg-cta" : "bg-neutral-100"}`}
-                onPress={() => setCategoryFilter("all")}
-              >
-                <Text className={`text-sm font-medium ${categoryFilter === "all" ? "text-white" : "text-text-secondary"}`}>
-                  Todas
-                </Text>
-              </TouchableOpacity>
-              {products && Array.from(new Set(products.map(p => p.categories?.id).filter(Boolean))).map((categoryId) => {
-                const category = products.find(p => p.categories?.id === categoryId)?.categories;
-                if (!category) return null;
-                return (
-                  <TouchableOpacity 
-                    key={categoryId}
-                    className={`rounded-full px-4 py-2 ${categoryFilter === categoryId ? "bg-cta" : "bg-neutral-100"}`}
-                    onPress={() => setCategoryFilter(categoryId)}
-                  >
-                    <Text className={`text-sm font-medium ${categoryFilter === categoryId ? "text-white" : "text-text-secondary"}`}>
-                      {category.name}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
-          </ScrollView>
-        )}
-      </View>
-
       {/* Filtro por Gênero */}
       <View className="px-4 py-3 bg-cardBg-primary border-b border-neutral-100">
         <TouchableOpacity 
@@ -722,6 +678,50 @@ export default function SellerProducts() {
                   Unisex
                 </Text>
               </TouchableOpacity>
+            </View>
+          </ScrollView>
+        )}
+      </View>
+
+      {/* Filtro por Categoria */}
+      <View className="px-4 py-3 bg-cardBg-primary border-b border-neutral-100">
+        <TouchableOpacity 
+          className="flex-row items-center justify-between mb-2"
+          onPress={() => setCategoryFilterExpanded(!categoryFilterExpanded)}
+        >
+          <Text className="text-sm font-medium text-text-secondary">Filtrar por Categoria:</Text>
+          <Ionicons 
+            name={categoryFilterExpanded ? "chevron-up" : "chevron-down"} 
+            size={20} 
+            color="#6B7280" 
+          />
+        </TouchableOpacity>
+        {categoryFilterExpanded && (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+            <View className="flex-row gap-2">
+              <TouchableOpacity 
+                className={`rounded-full px-4 py-2 ${categoryFilter === "all" ? "bg-cta" : "bg-neutral-100"}`}
+                onPress={() => setCategoryFilter("all")}
+              >
+                <Text className={`text-sm font-medium ${categoryFilter === "all" ? "text-white" : "text-text-secondary"}`}>
+                  Todas
+                </Text>
+              </TouchableOpacity>
+              {products && Array.from(new Set(products.map(p => p.categories?.id).filter(Boolean))).map((categoryId) => {
+                const category = products.find(p => p.categories?.id === categoryId)?.categories;
+                if (!category) return null;
+                return (
+                  <TouchableOpacity 
+                    key={categoryId}
+                    className={`rounded-full px-4 py-2 ${categoryFilter === categoryId ? "bg-cta" : "bg-neutral-100"}`}
+                    onPress={() => setCategoryFilter(categoryId)}
+                  >
+                    <Text className={`text-sm font-medium ${categoryFilter === categoryId ? "text-white" : "text-text-secondary"}`}>
+                      {category.name}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
             </View>
           </ScrollView>
         )}
