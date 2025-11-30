@@ -301,10 +301,10 @@ export default function ProductDetailsScreen() {
             {product.sale_price && product.sale_price > 0 ? (
               <>
                 <Text className="text-3xl font-bold text-success-600 mr-3">
-                  R$ {parseFloat(String(product.sale_price)).toFixed(2).replace('.', ',')}
+                  R$ {parseFloat(String(product.sale_price)).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </Text>
                 <Text className="text-xl text-error-500 line-through mr-3">
-                  R$ {parseFloat(String(product.price)).toFixed(2).replace('.', ',')}
+                  R$ {parseFloat(String(product.price)).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </Text>
                 {product.discount_value && (
                   <View className="bg-success-100 px-3 py-1 rounded-full">
@@ -316,7 +316,7 @@ export default function ProductDetailsScreen() {
               </>
             ) : (
               <Text className="text-3xl font-bold text-success-600">
-                R$ {parseFloat(String(product.price)).toFixed(2).replace('.', ',')}
+                R$ {parseFloat(String(product.price)).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </Text>
             )}
           </View>

@@ -6,39 +6,29 @@ import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, ScrollView, Alert, Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { StepProps } from '../../../types/product-wizard';
+import { formatCurrencyInput, parseFormattedValue, formatCurrency } from '../../../utils/format';
 
 export function BasicInfoStep({ data, onUpdate, onNext, errors }: StepProps) {
   const [name, setName] = useState(data.name || '');
   const [description, setDescription] = useState(data.description || '');
-  const [price, setPrice] = useState(data.price ? data.price.toFixed(2).replace('.', ',') : '0,00');
+  const [price, setPrice] = useState(data.price ? formatCurrency(data.price) : '0,00');
   const [cuidados, setCuidados] = useState(data.cuidadosConservacao || '');
 
   // Atualizar dados sempre que os campos mudarem
   React.useEffect(() => {
+    // Converter preço formatado (1.000,00) de volta para número
+    const priceValue = parseFormattedValue(price);
+    
     onUpdate({
       name: name.trim(),
       description: description.trim(),
-      price: parseFloat(price.replace(',', '.')) || 0,
+      price: priceValue,
       cuidadosConservacao: cuidados.trim() || undefined,
     });
   }, [name, description, price, cuidados, onUpdate]);
 
-  // Função para formatar preço automaticamente
-  const formatPrice = (value: string) => {
-    // Remove tudo que não é número
-    const numbers = value.replace(/\D/g, '');
-    
-    if (numbers === '') return '0,00';
-    
-    // Converte para centavos e formata
-    const cents = parseInt(numbers);
-    const formatted = (cents / 100).toFixed(2).replace('.', ',');
-    
-    return formatted;
-  };
-
   const handlePriceChange = (value: string) => {
-    const formatted = formatPrice(value);
+    const formatted = formatCurrencyInput(value);
     setPrice(formatted);
   };
 
@@ -57,8 +47,8 @@ export function BasicInfoStep({ data, onUpdate, onNext, errors }: StepProps) {
     if (!price.trim()) {
       validationErrors.push('Preço é obrigatório');
     } else {
-      // Converter preço formatado (0,00) para número
-      const priceValue = parseFloat(price.replace(',', '.'));
+      // Converter preço formatado (1.000,00) para número
+      const priceValue = parseFormattedValue(price);
       if (isNaN(priceValue) || priceValue <= 0) {
         validationErrors.push('Preço deve ser um valor válido maior que zero');
       }

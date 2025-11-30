@@ -136,10 +136,10 @@ const ProductItem = ({ product, onTogglePause }: { product: SellerProduct; onTog
               {product.sale_price && product.sale_price > 0 ? (
                 <>
                   <Text className="font-bold text-success-600 text-base">
-                    R$ {product.sale_price.toFixed(2).replace('.', ',')}
+                    R$ {product.sale_price.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </Text>
                   <Text className="text-error-500 line-through text-xs">
-                    R$ {product.price.toFixed(2).replace('.', ',')}
+                    R$ {product.price.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </Text>
                   {product.discount_value && (
                     <View className="bg-success-100 px-1.5 py-0.5 rounded-full mt-0.5">
@@ -151,7 +151,7 @@ const ProductItem = ({ product, onTogglePause }: { product: SellerProduct; onTog
                 </>
               ) : (
                 <Text className="font-bold text-text-primary text-base">
-                  R$ {product.price.toFixed(2).replace('.', ',')}
+                  R$ {product.price.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </Text>
               )}
             </View>
