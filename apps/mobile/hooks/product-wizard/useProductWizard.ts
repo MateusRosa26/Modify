@@ -3,10 +3,12 @@
 // =====================================================
 
 import { useState, useCallback } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { WizardState, WizardData, Gender, ExclusivityType, QualityLevel } from '../../types/product-wizard';
 import { useSellerProducts } from '../products/seller-products';
 import { useInventoryManagement } from '../inventory/use-inventory-management';
 import { useProductQuality } from '../products/product-quality';
+import { useAuthSupabase } from '../use-auth-supabase';
 import { supabase } from '../../lib/supabase';
 
 const INITIAL_DATA: WizardData = {
@@ -74,7 +76,11 @@ export function useProductWizard() {
   // =====================================================
   // INTEGRAÇÃO COM HOOKS EXISTENTES DO PROJETO
   // =====================================================
-  const { createProduct, updateProduct } = useSellerProducts();
+  const queryClient = useQueryClient();
+  const sellerProducts = useSellerProducts();
+  const createProduct = sellerProducts.createProduct;
+  const updateProduct = sellerProducts.updateProduct;
+  const { user } = useAuthSupabase();
   const [currentProductId, setCurrentProductId] = useState<string | null>(null);
   
   const [state, setState] = useState<WizardState>({
@@ -451,16 +457,95 @@ export function useProductWizard() {
         return;
       }
 
+      // A política RLS de INSERT verifica:
+      // EXISTS (SELECT 1 FROM seller_profiles WHERE seller_profiles.id = products.seller_id AND seller_profiles.user_id = auth.uid())
+      // Precisamos garantir que o seller_id corresponde ao seller_profile.id do usuário autenticado (auth.uid())
+      
+      // Verificar sessão ativa do Supabase - CRÍTICO para RLS funcionar
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError || !session) {
+        console.error('❌ ERRO: Sessão não encontrada', { 
+          sessionError,
+          hasSession: !!session 
+        });
+        throw new Error("Sessão expirada. Por favor, faça login novamente.");
+      }
+
+      const authUser = session.user;
+      if (!authUser) {
+        console.error('❌ ERRO: Usuário não encontrado na sessão');
+        throw new Error("Usuário não autenticado. Por favor, faça login novamente.");
+      }
+
+      console.log('✅ DEBUG Auth Session ATIVA:', {
+        userId: authUser.id,
+        sessionExpiry: session.expires_at,
+        hasAccessToken: !!session.access_token
+      });
+
+      // Buscar sellerProfile usando auth.uid() para garantir correspondência com a política RLS
+      const { data: sellerProfile, error: profileError } = await supabase
+        .from("seller_profiles")
+        .select("id, user_id")
+        .eq("user_id", authUser.id) // DEVE corresponder a auth.uid() usado na política RLS
+        .single();
+
+      if (profileError || !sellerProfile?.id) {
+        console.error('❌ ERRO: sellerProfile não encontrado', { 
+          profileError, 
+          authUserId: authUser.id,
+          sellerProfile 
+        });
+        throw new Error("Perfil de vendedor não encontrado. Por favor, faça login novamente.");
+      }
+
+      // Verificar se o seller_profile.user_id corresponde ao auth.uid() (exigido pela política RLS)
+      if (sellerProfile.user_id !== authUser.id) {
+        console.error('❌ ERRO: seller_profile.user_id não corresponde a auth.uid()', {
+          sellerProfileUserId: sellerProfile.user_id,
+          authUserId: authUser.id
+        });
+        throw new Error("Erro de autenticação: perfil não corresponde ao usuário autenticado.");
+      }
+
+      console.log('✅ DEBUG RLS - Autenticação verificada:', {
+        authUserId: authUser.id,
+        sellerProfileId: sellerProfile.id,
+        sellerProfileUserId: sellerProfile.user_id,
+        match: authUser.id === sellerProfile.user_id
+      });
+
       // 1. CRIAR/ATUALIZAR PRODUTO PRINCIPAL
       // Determinar qual campo de tabela usar
       // Se há customSizeTableId, ele já está salvo no campo correto (sizeTableId ou subcategorySizeTableId)
+      
+      // Validar campos obrigatórios (NOT NULL) - mesmo para rascunhos precisam ter valores válidos
+      const validName = (state.data.name || '').trim() || 'Produto sem nome'; // name é NOT NULL
+      const validDescription = (state.data.description || '').trim() || 'Descrição não informada'; // description é NOT NULL
+      
+      // Validar e normalizar o preço (limite: 99.999.999,99)
+      let validPrice = state.data.price || 0;
+      if (isNaN(validPrice) || !isFinite(validPrice)) {
+        validPrice = 0;
+      }
+      // Limitar o preço ao máximo permitido pelo banco (precision 10, scale 2 = 99.999.999,99)
+      const MAX_PRICE = 99999999.99;
+      if (validPrice > MAX_PRICE) {
+        validPrice = MAX_PRICE;
+      }
+      if (validPrice < 0) {
+        validPrice = 0;
+      }
+      // Arredondar para 2 casas decimais
+      validPrice = Math.round(validPrice * 100) / 100;
+      
       const productData = {
-        name: state.data.name,
-        description: state.data.description,
-        price: state.data.price,
-        category_id: state.data.categoryId,
-        subcategory_id: state.data.subcategoryId,
-        gender: state.data.gender,
+        name: validName, // NOT NULL - sempre terá um valor
+        description: validDescription, // NOT NULL - sempre terá um valor
+        price: validPrice, // NOT NULL - sempre terá um valor (mínimo 0)
+        category_id: state.data.categoryId || null,
+        subcategory_id: state.data.subcategoryId || null,
+        gender: state.data.gender || null,
         status: 'DRAFT' as const,
         cuidados_conservacao: state.data.cuidadosConservacao || null,
         size_chart_id: state.data.sizeTableId || null,
@@ -486,19 +571,76 @@ export function useProductWizard() {
       
       if (currentProductId) {
         // Atualizar produto existente
-        updateProduct({
-          id: currentProductId,
-          data: productData,
+        await new Promise<void>((resolve, reject) => {
+          updateProduct({
+            id: currentProductId,
+            data: productData,
+          }, {
+            onSuccess: () => resolve(),
+            onError: (error) => reject(error),
+          });
         });
+        productId = currentProductId;
       } else {
-        // Criar novo produto
-        createProduct({
-          ...productData,
-          stock_quantity: 0, // Campo obrigatório
+        // Criar novo produto usando Supabase diretamente para obter o ID
+        if (!sellerProfile?.id) {
+          console.error('❌ ERRO: sellerProfile não encontrado', { sellerProfile });
+          throw new Error("Perfil de vendedor não encontrado. Por favor, faça login novamente.");
+        }
+
+        console.log('🔍 DEBUG saveAsDraft - Criando produto:', {
+          seller_id: sellerProfile.id,
+          seller_user_id: sellerProfile.user_id,
+          auth_user_id: authUser.id,
+          name: productData.name,
+          price: productData.price,
+          category_id: productData.category_id,
         });
-        // Como não temos retorno direto, vamos usar o ID do estado ou gerar um temporário
-        productId = currentProductId || `temp-${Date.now()}`;
-        setCurrentProductId(productId);
+
+        // Usar função RPC para contornar problema de RLS com cliente JavaScript
+        // A função usa SECURITY DEFINER para garantir o contexto de autenticação correto
+        const { data: newProduct, error: createError } = await supabase
+          .rpc('create_product_draft', {
+            p_name: productData.name,
+            p_description: productData.description,
+            p_price: productData.price,
+            p_category_id: productData.category_id,
+            p_subcategory_id: productData.subcategory_id,
+            p_gender: productData.gender,
+            p_cuidados_conservacao: productData.cuidados_conservacao,
+            p_size_chart_id: productData.size_chart_id,
+            p_subcategory_size_chart_id: productData.subcategory_size_chart_id,
+            p_size_data: productData.size_data,
+            p_color_data: productData.color_data,
+            p_exclusivity_type: productData.exclusivity_type,
+            p_exclusivity_data: productData.exclusivity_data,
+            p_exclusivity_metadata: productData.exclusivity_metadata,
+            p_track_inventory: productData.track_inventory,
+            p_is_featured: productData.is_featured,
+            p_slug: (productData.name || 'produto').toLowerCase().replace(/\s+/g, "-"),
+          })
+          .single();
+
+        if (createError) {
+          console.error('❌ ERRO ao criar produto via RPC:', createError);
+          throw createError;
+        }
+        
+        if (newProduct && newProduct.id) {
+          productId = newProduct.id;
+          setCurrentProductId(productId);
+          console.log('✅ Produto criado com sucesso via RPC:', productId);
+          
+          // Invalidar cache de produtos do seller para atualizar a lista
+          if (sellerProfile?.id) {
+            queryClient.invalidateQueries({ 
+              queryKey: ['seller-products', sellerProfile.id] 
+            });
+            console.log('✅ Cache invalidado para seller:', sellerProfile.id);
+          }
+        } else {
+          throw new Error('Erro ao criar produto: ID não retornado');
+        }
       }
 
       // 2. CRIAR/ATUALIZAR EXCLUSIVIDADE

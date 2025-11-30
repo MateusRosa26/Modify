@@ -3,7 +3,8 @@
 // =====================================================
 
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 
 interface StepHeaderProps {
   title: string;
@@ -11,6 +12,8 @@ interface StepHeaderProps {
   currentStep: number;
   totalSteps: number;
   progress: number;
+  onSaveDraft?: () => void;
+  isSaving?: boolean;
 }
 
 export function StepHeader({ 
@@ -18,15 +21,35 @@ export function StepHeader({
   description, 
   currentStep, 
   totalSteps, 
-  progress 
+  progress,
+  onSaveDraft,
+  isSaving = false
 }: StepHeaderProps) {
   return (
     <View className="bg-white border-b border-gray-200 px-4 py-4">
       {/* Título e descrição */}
       <View className="mb-3">
-        <Text className="text-2xl font-bold text-gray-900 mb-1">
-          {title}
-        </Text>
+        <View className="flex-row items-start justify-between mb-1">
+          <View className="flex-1 pr-3">
+            <Text className="text-2xl font-bold text-gray-900">
+              {title}
+            </Text>
+          </View>
+          {/* Botão de salvar rascunho - canto superior direito */}
+          {onSaveDraft && (
+            <TouchableOpacity
+              onPress={onSaveDraft}
+              disabled={isSaving}
+              className="p-2 bg-gray-100 rounded-lg"
+            >
+              <Ionicons 
+                name="save-outline" 
+                size={22} 
+                color={isSaving ? "#9CA3AF" : "#374151"} 
+              />
+            </TouchableOpacity>
+          )}
+        </View>
         <Text className="text-gray-600">
           {description}
         </Text>

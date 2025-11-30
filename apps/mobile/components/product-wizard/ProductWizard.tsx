@@ -2,7 +2,7 @@
 // COMPONENTE PRINCIPAL DO WIZARD DE PRODUTOS
 // =====================================================
 
-import React from 'react';
+import React, { useState } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { useProductWizard } from '../../hooks/product-wizard/useProductWizard';
 import { useProductWizardAlert } from '../../hooks/useProductWizardAlert';
@@ -27,14 +27,18 @@ import { PreviewStep } from './steps/PreviewStep';
 interface ProductWizardProps {
   onComplete?: (data: any) => void;
   onCancel?: () => void;
+  onSaveDraft?: () => void;
   initialData?: any;
 }
 
 export default function ProductWizard({ 
   onComplete, 
   onCancel,
+  onSaveDraft: onSaveDraftCallback,
   initialData 
 }: ProductWizardProps) {
+  const [isSavingDraft, setIsSavingDraft] = useState(false);
+  
   const {
     state,
     updateData,
@@ -46,11 +50,14 @@ export default function ProductWizard({
     getCurrentStepTitle,
     getCurrentStepDescription,
     resetWizard,
+    saveAsDraft,
   } = useProductWizard();
 
   const {
     alertState,
     showConfirm,
+    showSuccess,
+    showError,
     hideAlert
   } = useProductWizardAlert();
 
@@ -65,6 +72,31 @@ export default function ProductWizard({
       'Sim, Cancelar',
       'Continuar Cadastro'
     );
+  };
+
+  const handleSaveDraft = async () => {
+    setIsSavingDraft(true);
+    try {
+      await saveAsDraft();
+      // Mostrar modal de sucesso antes de sair
+      showSuccess(
+        'Rascunho Salvo',
+        'Seu produto foi salvo como rascunho. Você pode continuar o cadastro depois.',
+        () => {
+          // Chamar callback para sair da tela após salvar
+          if (onSaveDraftCallback) {
+            onSaveDraftCallback();
+          }
+        }
+      );
+    } catch (error) {
+      console.error('Erro ao salvar rascunho:', error);
+      showError(
+        'Erro ao Salvar',
+        'Não foi possível salvar o rascunho. Tente novamente.'
+      );
+      setIsSavingDraft(false);
+    }
   };
 
   // Renderizar passo atual
@@ -131,6 +163,8 @@ export default function ProductWizard({
         currentStep={state.currentStep}
         totalSteps={state.totalSteps}
         progress={getProgress()}
+        onSaveDraft={handleSaveDraft}
+        isSaving={isSavingDraft}
       />
 
       {/* Conteúdo do passo atual */}

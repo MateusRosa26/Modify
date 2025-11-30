@@ -50,7 +50,7 @@ export function useSellerProducts() {
   const options: ProductsOptions = {
     filter: {
       sellerId: sellerProfile?.id,
-      status: 'ACTIVE', // Incluir todos os status para o vendedor
+      // Não filtrar por status - incluir todos os status (ACTIVE, DRAFT, ARCHIVED, etc) para o vendedor
     },
     orderBy: {
       field: 'created_at',
@@ -66,6 +66,18 @@ export function useSellerProducts() {
     queryKey: ['seller-products', sellerProfile?.id],
     queryFn: async () => {
       if (!sellerProfile?.id) return [];
+      
+      // Verificar sessão antes de fazer a query
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        console.warn('⚠️ Nenhuma sessão ativa ao buscar produtos');
+      }
+      
+      console.log('🔍 Buscando produtos do seller:', {
+        sellerId: sellerProfile.id,
+        hasSession: !!session,
+        userId: session?.user?.id
+      });
       
       const { data, error } = await supabase
         .from('products')
@@ -130,10 +142,23 @@ export function useSellerProducts() {
         .eq('seller_id', sellerProfile.id)
         .order('created_at', { ascending: false });
 
-      if (error) throw error;
+      if (error) {
+        console.error('❌ Erro ao buscar produtos:', error);
+        throw error;
+      }
+      
+      console.log('✅ Produtos encontrados:', {
+        total: data?.length || 0,
+        drafts: data?.filter(p => p.status === 'DRAFT').length || 0,
+        active: data?.filter(p => p.status === 'ACTIVE').length || 0,
+        statuses: data?.map(p => p.status) || []
+      });
+      
       return data || [];
     },
     enabled: !!sellerProfile?.id,
+    staleTime: 0, // Sempre buscar dados frescos
+    cacheTime: 0, // Não cachear
   });
 
   // Mapear para interface original

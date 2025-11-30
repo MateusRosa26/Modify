@@ -34,11 +34,17 @@ export default function ProductWizardScreen() {
     router.push('/seller-dashboard/products/');
   };
 
+  // Lidar com salvamento de rascunho
+  const handleSaveDraft = () => {
+    router.push('/seller-dashboard/products/');
+  };
+
   return (
     <SafeLayout className="flex-1 bg-background">
       <ProductWizard
         onComplete={handleComplete}
         onCancel={handleCancel}
+        onSaveDraft={handleSaveDraft}
       />
     </SafeLayout>
   );
