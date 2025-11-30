@@ -328,9 +328,6 @@ export function QualityStep({
                             {finish.description}
                           </Text>
                         )}
-                        <Text className="text-xs text-gray-500 mt-1">
-                          Pontuação: {finish.points} pts
-                        </Text>
                       </View>
                     </View>
                   </TouchableOpacity>
@@ -405,9 +402,6 @@ export function QualityStep({
                             {perf.description}
                           </Text>
                         )}
-                        <Text className="text-xs text-gray-500 mt-1">
-                          Pontuação: {perf.points} pts
-                        </Text>
                       </View>
                     </View>
                   </TouchableOpacity>
@@ -482,9 +476,6 @@ export function QualityStep({
                             {construct.description}
                           </Text>
                         )}
-                        <Text className="text-xs text-gray-500 mt-1">
-                          Pontuação: {construct.points} pts
-                        </Text>
                       </View>
                     </View>
                   </TouchableOpacity>
