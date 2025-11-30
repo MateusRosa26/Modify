@@ -151,7 +151,15 @@ export default function SectionDetailScreen() {
         {/* Header */}
         <View className="bg-background-surface px-6 py-6 border-b border-neutral-200">
           <TouchableOpacity onPress={() => router.back()} className="mb-4">
-            <Ionicons name="arrow-back" size={24} color="#171717" />
+            <Image
+              source={require("../../../assets/Icons/Icones Principais/Voltar.webp")}
+              style={{ 
+                width: 32, 
+                height: 32,
+                tintColor: '#1F2937'
+              }}
+              resizeMode="contain"
+            />
           </TouchableOpacity>
 
           <Text className="text-3xl font-bold text-text-primary">

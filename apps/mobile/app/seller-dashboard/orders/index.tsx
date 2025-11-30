@@ -6,6 +6,7 @@ import {
   FlatList,
   TouchableOpacity,
   RefreshControl,
+  Image,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
@@ -194,9 +195,15 @@ export default function SellerOrders() {
           onPress={handleBack}
           className="p-2 rounded-full bg-neutral-100"
         >
-          <Text className="text-icon-neutral">
-            <Ionicons name="arrow-back" size={20} color="currentColor" />
-          </Text>
+          <Image
+            source={require("../../../assets/Icons/Icones Principais/Voltar.webp")}
+            style={{ 
+              width: 32, 
+              height: 32,
+              tintColor: '#1F2937'
+            }}
+            resizeMode="contain"
+          />
         </TouchableOpacity>
         <Text className="text-lg font-semibold text-text-primary">Pedidos</Text>
         <View style={{ width: 32 }} />

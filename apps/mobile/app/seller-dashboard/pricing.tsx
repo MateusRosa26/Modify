@@ -201,7 +201,7 @@ export default function SellerPricingScreen() {
         </View>
 
         {/* Carrossel de Planos */}
-        <View className="flex-1 mb-6 pt-4">
+        <View className="mb-6 pt-4" style={{ minHeight: 600 }}>
           <FlatList
             ref={flatListRef}
             data={plans}
@@ -212,11 +212,11 @@ export default function SellerPricingScreen() {
             decelerationRate="fast"
             onViewableItemsChanged={onViewableItemsChanged}
             viewabilityConfig={{ itemVisiblePercentThreshold: 50 }}
-            contentContainerStyle={{ paddingHorizontal: 20 }}
+            contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 20 }}
             keyExtractor={(item) => item.id}
             renderItem={({ item: plan }) => (
             <View style={{ width: cardWidth, marginRight: cardSpacing }}>
-              <View className={`bg-background-surface rounded-2xl p-8 shadow-lg border-2 h-full ${
+              <View className={`bg-background-surface rounded-2xl p-8 shadow-lg border-2 ${
                 plan.is_popular ? 'border-brand-400' : 'border-neutral-100'
               }`} style={{
                 shadowColor: '#000',
@@ -224,6 +224,7 @@ export default function SellerPricingScreen() {
                 shadowOpacity: 0.12,
                 shadowRadius: 16,
                 elevation: 8,
+                minHeight: 575, // Altura padrão para todos os cards (igual ao FREE)
               }}>
                                  {/* Badge Popular */}
                  {plan.is_popular && (
@@ -231,13 +232,16 @@ export default function SellerPricingScreen() {
                      <View 
                        className="bg-brand-400 rounded-full shadow-lg mx-auto w-fit"
                        style={{
-                         paddingHorizontal: screenWidth * 0.04, // 4% da largura da tela
-                         paddingVertical: screenWidth * 0.015   // 1.5% da largura da tela
+                         paddingHorizontal: screenWidth * 0.035, // Reduzido de 4% para 3.5%
+                         paddingVertical: screenWidth * 0.012   // Reduzido de 1.5% para 1.2%
                        }}
                      >
                        <Text 
                          className="text-cta-contrast font-semibold text-center"
-                         style={{ fontSize: screenWidth * 0.03 }} // 3% da largura da tela
+                         style={{ 
+                           fontSize: screenWidth * 0.027, // Reduzido de 3% para 2.7%
+                           paddingTop: 4 // Abaixa o texto dentro do container
+                         }}
                        >
                          Mais Popular
                        </Text>
@@ -245,41 +249,111 @@ export default function SellerPricingScreen() {
                    </View>
                  )}
 
-                {/* Header do Plano */}
-                <View className="text-center mb-6">
-                  <Text className="text-2xl font-bold text-text-primary mb-2">
-                    {plan.name}
-                  </Text>
-                  <View className="flex-row items-baseline justify-center">
-                    <Text 
-                      className="font-bold text-text-primary"
-                      style={{ 
-                        fontSize: screenWidth * 0.05, // 5% da largura da tela
-                        lineHeight: screenWidth * 0.06 
+                {/* Badge de taxa - dentro do card */}
+                {plan.slug === 'free' && (
+                  <View className="absolute top-4 right-4 z-10">
+                    <View 
+                      className="bg-brand-400 rounded-full shadow-sm"
+                      style={{
+                        paddingHorizontal: 12,
+                        paddingVertical: 6
                       }}
                     >
-                      R$ {(selectedPeriod === 'monthly' ? plan.price_monthly : plan.price_yearly).toFixed(2)}
-                    </Text>
-                    {plan.slug !== 'free' && (
-                      <Text className="text-lg text-text-muted ml-1">
-                        /{selectedPeriod === 'monthly' ? 'mês' : 'ano'}
-                      </Text>
-                    )}
-                  </View>
-                  {/* Mostrar economia anual */}
-                  {selectedPeriod === 'yearly' && plan.slug !== 'free' && (
-                    <View className="mt-2">
-                      <Text className="text-sm text-success-600 font-medium">
-                        Economia de R$ {((plan.price_monthly * 12) - plan.price_yearly).toFixed(2)} por ano
+                      <Text 
+                        className="text-cta-contrast font-semibold text-center text-xs"
+                      >
+                        15% DE TAXA
                       </Text>
                     </View>
-                  )}
+                  </View>
+                )}
+                {plan.slug === 'plus' && (
+                  <View className="absolute top-4 right-4 z-10">
+                    <View 
+                      className="bg-brand-400 rounded-full shadow-sm"
+                      style={{
+                        paddingHorizontal: 12,
+                        paddingVertical: 6
+                      }}
+                    >
+                      <Text 
+                        className="text-cta-contrast font-semibold text-center text-xs"
+                      >
+                        12% DE TAXA
+                      </Text>
+                    </View>
+                  </View>
+                )}
+                {(plan.slug === 'pro' || plan.slug === 'premium') && (
+                  <View className="absolute top-4 right-4 z-10">
+                    <View 
+                      className="bg-brand-400 rounded-full shadow-sm"
+                      style={{
+                        paddingHorizontal: 12,
+                        paddingVertical: 6
+                      }}
+                    >
+                      <Text 
+                        className="text-cta-contrast font-semibold text-center text-xs"
+                      >
+                        10% DE TAXA
+                      </Text>
+                    </View>
+                  </View>
+                )}
+
+                {/* Header do Plano */}
+                <View className="text-center mb-4" style={{ marginTop: 20 }}>
+                  <Text 
+                    className="font-bold text-text-primary mb-2 text-center"
+                    style={{ fontSize: 28 }}
+                  >
+                    {plan.slug === 'free' ? 'FREE' : plan.name.toUpperCase()}
+                  </Text>
+                  
+                  {/* Texto introdutório para todos os planos */}
+                  <Text 
+                    className="text-text-secondary mb-4 text-center"
+                    style={{ fontSize: 15 }}
+                  >
+                    {plan.slug === 'free' 
+                      ? 'Descubra como a Modify pode ser o seu novo canal de vendas'
+                      : plan.slug === 'plus'
+                      ? 'Mais produtos na vitrine e mais vendas no carrinho'
+                      : (plan.slug === 'pro' || plan.slug === 'premium')
+                      ? 'O melhor da Modify com insights que viram ações e resultados'
+                      : 'Máximo desempenho e recursos ilimitados para seu negócio'
+                    }
+                  </Text>
                 </View>
 
                 {/* Features */}
-                <View className="mb-6 flex-1">
-                  {plan.features.map((feature, index) => (
-                    <View key={index} className="flex-row items-center mb-3">
+                <View className="mb-1 flex-1">
+                  {(plan.slug === 'free' ? [
+                    'Catálogo e perfil da marca',
+                    'Pagamento e entrega integrados',
+                    'Gestão de estoque',
+                    'Dashboard com métricas básicas',
+                    'Desconto em produtos',
+                    'Tags visuais para destaque',
+                    'Suporte',
+                    'Até 20 produtos ativos*'
+                  ] : plan.slug === 'plus' ? [
+                    'Tudo do free+',
+                    'Cupons e promoções',
+                    'Suporte prioritário',
+                    'Destaque elevado em buscas e seções',
+                    'Até 50 produtos ativos'
+                  ] : (plan.slug === 'pro' || plan.slug === 'premium') ? [
+                    'Tudo do plus+',
+                    'Dashboard com insights avançados',
+                    'Marketing para clientes (push notification)',
+                    'Superbanner rotativo na homepage',
+                    'Posicionamento prioritário em toda plataforma',
+                    'Onboarding 1:1',
+                    'Produtos ativos ilimitados'
+                  ] : plan.features).map((feature, index) => (
+                    <View key={index} className="flex-row items-center mb-4">
                       <FontAwesome
                         name="check"
                         size={16}
@@ -291,6 +365,31 @@ export default function SellerPricingScreen() {
                       </Text>
                     </View>
                   ))}
+                </View>
+
+                {/* Preço - logo acima do botão para todos os planos */}
+                <View style={{ marginTop: 8, marginBottom: 8 }}>
+                  <View className="flex-row items-baseline justify-center">
+                    <Text 
+                      className="font-bold text-text-primary"
+                      style={{ 
+                        fontSize: screenWidth * 0.05, // 5% da largura da tela
+                        lineHeight: screenWidth * 0.06 
+                      }}
+                    >
+                      {plan.slug === 'free' 
+                        ? 'R$0'
+                        : plan.slug === 'plus'
+                        ? `R$${(selectedPeriod === 'monthly' ? plan.price_monthly : plan.price_yearly).toFixed(2).replace('.', ',')}`
+                        : (plan.slug === 'pro' || plan.slug === 'premium')
+                        ? `R$${(selectedPeriod === 'monthly' ? plan.price_monthly : plan.price_yearly).toFixed(2).replace('.', ',')}`
+                        : `R$ ${(selectedPeriod === 'monthly' ? plan.price_monthly : plan.price_yearly).toFixed(2)}`
+                      }
+                    </Text>
+                    <Text className="text-lg text-text-muted ml-1">
+                      /{plan.slug === 'free' ? 'MÊS' : plan.slug === 'plus' || plan.slug === 'pro' || plan.slug === 'premium' ? 'MÊS' : selectedPeriod === 'monthly' ? 'mês' : 'ano'}
+                    </Text>
+                  </View>
                 </View>
 
                 {/* Botão */}
@@ -321,6 +420,9 @@ export default function SellerPricingScreen() {
           )}
           />
         </View>
+        
+        {/* Padding extra no final para evitar corte */}
+        <View style={{ height: 40 }} />
       </ScrollView>
     </SafeLayout>
   );

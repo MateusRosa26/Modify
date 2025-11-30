@@ -5,6 +5,7 @@ import {
   ActivityIndicator,
   FlatList,
   TouchableOpacity,
+  Image,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSellerDashboardReviews } from '../../../hooks/use-seller-dashboard-reviews';
@@ -34,9 +35,15 @@ export default function SellerDashboardReviewsScreen() {
         <View className="bg-background-surface px-4 py-6 border-b border-neutral-100">
           <View className="flex-row items-center justify-between">
             <TouchableOpacity onPress={() => router.back()} className="py-2 pr-4">
-              <Text className="text-icon-primary">
-                <Ionicons name="arrow-back" size={24} color="currentColor" />
-              </Text>
+              <Image
+                source={require("../../../assets/Icons/Icones Principais/Voltar.webp")}
+                style={{ 
+                  width: 32, 
+                  height: 32,
+                  tintColor: '#1F2937'
+                }}
+                resizeMode="contain"
+              />
             </TouchableOpacity>
             <Text className="text-xl font-bold text-text-primary">Avaliações dos Clientes</Text>
             <View style={{ width: 60 }} />
@@ -87,9 +94,15 @@ export default function SellerDashboardReviewsScreen() {
         <View className="bg-background-surface px-4 py-6 border-b border-neutral-100">
           <View className="flex-row items-center justify-between">
             <TouchableOpacity onPress={() => router.back()} className="py-2 pr-4">
-              <Text className="text-icon-primary">
-                <Ionicons name="arrow-back" size={24} color="currentColor" />
-              </Text>
+              <Image
+                source={require("../../../assets/Icons/Icones Principais/Voltar.webp")}
+                style={{ 
+                  width: 32, 
+                  height: 32,
+                  tintColor: '#1F2937'
+                }}
+                resizeMode="contain"
+              />
             </TouchableOpacity>
             <Text className="text-xl font-bold text-text-primary">Avaliações dos Clientes</Text>
             <View style={{ width: 60 }} />

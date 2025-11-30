@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   Dimensions,
   ActivityIndicator,
+  Image,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
@@ -270,7 +271,15 @@ export default function Analytics30d() {
               className="flex-row items-center"
               onPress={() => router.back()}
             >
-              <Ionicons name="arrow-back" size={20} color="#3b82f6" />
+              <Image
+                source={require("../../../../assets/Icons/Icones Principais/Voltar.webp")}
+                style={{ 
+                  width: 32, 
+                  height: 32,
+                  tintColor: '#1F2937'
+                }}
+                resizeMode="contain"
+              />
               <Text className="text-primary-600 font-medium ml-2">Voltar</Text>
             </TouchableOpacity>
           </View>

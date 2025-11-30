@@ -215,9 +215,15 @@ export default function ProductDetailsScreen() {
           onPress={handleBack}
           className="flex-row items-center"
         >
-          <Text className="text-icon-neutral">
-            <Ionicons name="arrow-back" size={24} color="currentColor" />
-          </Text>
+          <Image
+            source={require("../../../../assets/Icons/Icones Principais/Voltar.webp")}
+            style={{ 
+              width: 32, 
+              height: 32,
+              tintColor: '#1F2937'
+            }}
+            resizeMode="contain"
+          />
           <Text className="ml-2 text-text-secondary font-medium">Voltar</Text>
         </TouchableOpacity>
         

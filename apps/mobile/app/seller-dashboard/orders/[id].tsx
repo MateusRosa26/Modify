@@ -1,5 +1,5 @@
 import React from 'react';
-import { SafeAreaView, View, Text, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
+import { SafeAreaView, View, Text, TouchableOpacity, ScrollView, ActivityIndicator, Image } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useSellerOrders, SellerOrder } from '../../../hooks/use-seller-orders';
@@ -31,9 +31,15 @@ export default function OrderDetail() {
       <SafeAreaView className="flex-1 bg-background">
         <View className="px-4 pt-4 pb-2 flex-row items-center justify-between bg-cardBg-primary border-b border-neutral-100">
           <TouchableOpacity onPress={handleBack} className="p-2 rounded-full bg-neutral-100">
-            <Text className="text-icon-neutral">
-              <Ionicons name="arrow-back" size={20} color="currentColor" />
-            </Text>
+            <Image
+              source={require("../../../assets/Icons/Icones Principais/Voltar.webp")}
+              style={{ 
+                width: 32, 
+                height: 32,
+                tintColor: '#1F2937'
+              }}
+              resizeMode="contain"
+            />
           </TouchableOpacity>
           <Text className="text-lg font-semibold text-text-primary">Pedido não encontrado</Text>
           <View style={{ width: 32 }} />

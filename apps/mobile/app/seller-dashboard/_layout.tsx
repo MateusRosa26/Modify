@@ -1,9 +1,62 @@
 import React from 'react';
 import { Stack, useRouter, useSegments, usePathname } from 'expo-router';
-import { View, TouchableOpacity, Text } from 'react-native';
+import { View, TouchableOpacity, Text, Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAnalyticsAccess } from '../../hooks/use-analytics-access';
+
+// Função helper para renderizar ícone com espessura aumentada (otimizada para navbar)
+const renderBoldIconImage = (
+  source: any,
+  size: number,
+  tintColor: string
+) => {
+  const offset = 0.5; // Offset reduzido para manter nitidez
+  const offsets = [
+    { x: 0, y: -offset }, // Norte
+    { x: 0, y: offset },  // Sul
+    { x: -offset, y: 0 }, // Oeste
+    { x: offset, y: 0 },  // Leste
+  ];
+  
+  return (
+    <View style={{
+      position: 'relative',
+      width: size,
+      height: size,
+    }}>
+      {/* Camadas de fundo para criar efeito de espessura - opacidade reduzida para nitidez */}
+      {offsets.map(({ x, y }, index) => (
+        <Image
+          key={`offset-${index}`}
+          source={source}
+          style={{
+            position: 'absolute',
+            width: size,
+            height: size,
+            left: x,
+            top: y,
+            tintColor: tintColor,
+            opacity: 0.15, // Opacidade reduzida para manter nitidez
+          }}
+          resizeMode="contain"
+        />
+      ))}
+      {/* Camada principal */}
+      <Image
+        source={source}
+        style={{
+          position: 'absolute',
+          width: size,
+          height: size,
+          tintColor: tintColor,
+          opacity: 1,
+        }}
+        resizeMode="contain"
+      />
+    </View>
+  );
+};
 
 // Componente de navbar customizada
 function CustomNavbar() {
@@ -12,15 +65,41 @@ function CustomNavbar() {
   const { canAccessAnalyticsPro, userType } = useAnalyticsAccess();
 
   const tabs = [
-    { name: 'index', title: 'Dashboard', icon: 'home-outline', path: '/seller-dashboard' },
-    { name: 'products', title: 'Produtos', icon: 'cube-outline', path: '/seller-dashboard/products' },
-    { name: 'pricing', title: 'Planos', icon: 'card-outline', path: '/seller-dashboard/pricing' },
-    { name: 'guide', title: 'Guia', icon: 'book-outline', path: '/seller-dashboard/guide' },
+    { 
+      name: 'index', 
+      title: 'Início', 
+      icon: 'home-outline',
+      path: '/seller-dashboard' 
+    },
+    { 
+      name: 'products', 
+      title: 'Produtos', 
+      iconImage: require('../../assets/Icons/Dashboard/Total de pedidos.webp'),
+      path: '/seller-dashboard/products' 
+    },
+    { 
+      name: 'pricing', 
+      title: 'Planos', 
+      iconImage: require('../../assets/Icons/Icones Principais/Cartao.webp'),
+      iconSize: 28,
+      boldIcon: true,
+      path: '/seller-dashboard/pricing' 
+    },
+    { 
+      name: 'guide', 
+      title: 'Guia', 
+      iconImage: require('../../assets/Icons/Icones Principais/Guia do app.webp'),
+      iconSize: 28,
+      boldIcon: true,
+      path: '/seller-dashboard/guide' 
+    },
     // Botão Analytics sempre visível para sellers (estratégia de upsell)
     ...(userType === 'SELLER' ? [{
       name: 'analytics', 
       title: 'Analytics', 
-      icon: 'analytics-outline', 
+      iconImage: require('../../assets/Icons/Icones Principais/Analytics.webp'),
+      iconSize: 28,
+      boldIcon: true,
       path: '/seller-dashboard/analytics',
       disabled: !canAccessAnalyticsPro // Apenas PRO pode acessar
     }] : []),
@@ -35,8 +114,27 @@ function CustomNavbar() {
     <SafeAreaView edges={['bottom']} className="bg-background-surface">
       <View className="h-[68px] bg-background-surface flex-row items-center justify-around border-t border-primary-400 shadow-lg">
         {tabs.map((tab) => {
-          const isActive = pathname === tab.path;
+          // Lógica de detecção de rota ativa
+          let isActive = false;
+          if (pathname === tab.path) {
+            // Match exato
+            isActive = true;
+          } else if (pathname.startsWith(tab.path + '/')) {
+            // Para rotas aninhadas, verifica se não é outro path de tab
+            // Ex: /seller-dashboard/analytics/periods/30d deve ativar Analytics
+            // Mas /seller-dashboard/products não deve ativar Início
+            const otherTabPaths = tabs
+              .filter(t => t.path !== tab.path)
+              .map(t => t.path);
+            const isOtherTabPath = otherTabPaths.some(otherPath => 
+              pathname === otherPath || pathname.startsWith(otherPath + '/')
+            );
+            // Só ativa se não for outro path de tab
+            isActive = !isOtherTabPath;
+          }
+          
           const isDisabled = tab.disabled;
+          const iconSize = tab.iconSize || 24;
           
           return (
             <TouchableOpacity
@@ -45,11 +143,31 @@ function CustomNavbar() {
               className={`items-center py-2 ${isDisabled ? 'opacity-50' : ''}`}
               disabled={isDisabled}
             >
-              <Ionicons
-                name={tab.icon as any}
-                size={24}
-                color={isActive ? '#E6A57E' : isDisabled ? '#9CA3AF' : '#6B7280'}
-              />
+              {tab.iconImage ? (
+                tab.boldIcon ? (
+                  renderBoldIconImage(
+                    tab.iconImage,
+                    iconSize,
+                    isActive ? '#E6A57E' : isDisabled ? '#9CA3AF' : '#6B7280'
+                  )
+                ) : (
+                  <Image
+                    source={tab.iconImage}
+                    style={{
+                      width: iconSize,
+                      height: iconSize,
+                      tintColor: isActive ? '#E6A57E' : isDisabled ? '#9CA3AF' : '#6B7280'
+                    }}
+                    resizeMode="contain"
+                  />
+                )
+              ) : tab.icon ? (
+                <Ionicons
+                  name={tab.icon as any}
+                  size={iconSize}
+                  color={isActive ? '#E6A57E' : isDisabled ? '#9CA3AF' : '#6B7280'}
+                />
+              ) : null}
               <Text
                 className={`text-xs font-medium mt-1 ${
                   isActive ? 'text-brand-400' : isDisabled ? 'text-neutral-400' : 'text-neutral-500'

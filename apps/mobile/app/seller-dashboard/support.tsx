@@ -8,7 +8,8 @@ import {
   TextInput, 
   Alert,
   Modal,
-  ActivityIndicator
+  ActivityIndicator,
+  Image
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
@@ -367,7 +368,15 @@ export default function SellerSupportPage() {
               onPress={() => router.back()}
               className="mr-4"
             >
-              <Ionicons name="arrow-back" size={24} color="#171717" />
+              <Image
+                source={require("../../assets/Icons/Icones Principais/Voltar.webp")}
+                style={{ 
+                  width: 32, 
+                  height: 32,
+                  tintColor: '#1F2937'
+                }}
+                resizeMode="contain"
+              />
             </TouchableOpacity>
             <Text className="text-2xl font-bold text-text-primary">
               Suporte para Vendedores

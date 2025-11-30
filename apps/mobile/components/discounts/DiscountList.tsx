@@ -1,9 +1,64 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, TextInput, Alert } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView, TextInput, Alert, Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSellerProducts } from '../../hooks/products/seller-products';
 import { useDiscounts } from '../../hooks/discounts/useDiscounts';
 import { useQueryClient } from '@tanstack/react-query';
+
+// Função helper para renderizar ícone com espessura aumentada
+const renderBoldIconImage = (
+  source: any,
+  size: number,
+  tintColor: string,
+  isExtraBold: boolean = false
+) => {
+  // Offset maior para ícones que precisam de mais espessura
+  const offset = isExtraBold ? 0.8 : 0.5;
+  const offsets = [
+    { x: 0, y: -offset }, // Norte
+    { x: 0, y: offset },  // Sul
+    { x: -offset, y: 0 }, // Oeste
+    { x: offset, y: 0 },  // Leste
+  ];
+  
+  return (
+    <View style={{
+      position: 'relative',
+      width: size,
+      height: size,
+    }}>
+      {/* Camadas de fundo para criar efeito de espessura - opacidade ajustada */}
+      {offsets.map(({ x, y }, index) => (
+        <Image
+          key={`offset-${index}`}
+          source={source}
+          style={{
+            position: 'absolute',
+            width: size,
+            height: size,
+            left: x,
+            top: y,
+            tintColor: tintColor,
+            opacity: isExtraBold ? 0.2 : 0.15, // Opacidade um pouco maior para mais espessura
+          }}
+          resizeMode="contain"
+        />
+      ))}
+      {/* Camada principal */}
+      <Image
+        source={source}
+        style={{
+          position: 'absolute',
+          width: size,
+          height: size,
+          tintColor: tintColor,
+          opacity: 1,
+        }}
+        resizeMode="contain"
+      />
+    </View>
+  );
+};
 
 interface DiscountListProps {
   onEditDiscount: (productId: string) => void;
@@ -209,9 +264,14 @@ export function DiscountList({ onEditDiscount, onRemoveDiscount }: DiscountListP
                 {editingProductId === product.id ? null : (
                   <TouchableOpacity
                     onPress={() => handleStartEdit(product.id, discountPercentage)}
-                    className="flex-1 bg-brand-100 px-4 py-3 rounded-lg flex-row items-center justify-center"
+                    className="flex-1 bg-brand-100 px-4 py-2 rounded-lg flex-row items-center justify-center"
                   >
-                    <Ionicons name="create-outline" size={16} color="#3B82F6" />
+                    {renderBoldIconImage(
+                      require('../../assets/Icons/Icones Principais/Editar.webp'),
+                      24,
+                      '#3B82F6',
+                      true // isExtraBold = true para mais espessura
+                    )}
                     <Text className="text-brand-600 font-medium ml-2">Editar %</Text>
                   </TouchableOpacity>
                 )}
@@ -219,9 +279,14 @@ export function DiscountList({ onEditDiscount, onRemoveDiscount }: DiscountListP
                 <TouchableOpacity
                   onPress={() => handleRemoveDiscount(product.id)}
                   disabled={isRemovingDiscount}
-                  className="flex-1 bg-error-100 px-4 py-3 rounded-lg flex-row items-center justify-center"
+                  className="flex-1 bg-error-100 px-4 py-2 rounded-lg flex-row items-center justify-center"
                 >
-                  <Ionicons name="trash-outline" size={16} color="#EF4444" />
+                  {renderBoldIconImage(
+                    require('../../assets/Icons/Icones Principais/Lixeira.webp'),
+                    20,
+                    '#EF4444',
+                    true // isExtraBold = true para mais espessura
+                  )}
                   <Text className="text-error-600 font-medium ml-2">
                     {isRemovingDiscount ? 'Removendo...' : 'Remover'}
                   </Text>

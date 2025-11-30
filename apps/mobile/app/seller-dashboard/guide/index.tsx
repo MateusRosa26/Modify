@@ -4,7 +4,8 @@ import {
   Text, 
   ScrollView, 
   TouchableOpacity, 
-  Platform
+  Platform,
+  Image
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -534,7 +535,15 @@ export default function SellerGuideScreen() {
             onPress={() => router.back()}
             className="mr-2"
           >
-            <Ionicons name="arrow-back" size={20} color="#7A8450" />
+            <Image
+              source={require("../../../assets/Icons/Icones Principais/Voltar.webp")}
+              style={{ 
+                width: 32, 
+                height: 32,
+                tintColor: '#1F2937'
+              }}
+              resizeMode="contain"
+            />
           </TouchableOpacity>
           <View className="flex-row items-center flex-1">
             <Ionicons name="book-outline" size={20} color="#7A8450" />
