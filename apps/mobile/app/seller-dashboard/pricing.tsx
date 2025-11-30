@@ -224,7 +224,7 @@ export default function SellerPricingScreen() {
                 shadowOpacity: 0.12,
                 shadowRadius: 16,
                 elevation: 8,
-                minHeight: 575, // Altura do card
+                minHeight: 575, // Altura padrão para todos os cards (igual ao FREE)
               }}>
                                  {/* Badge Popular */}
                  {plan.is_popular && (
@@ -328,7 +328,7 @@ export default function SellerPricingScreen() {
                 </View>
 
                 {/* Features */}
-                <View className="mb-3 flex-1">
+                <View className="mb-1 flex-1">
                   {(plan.slug === 'free' ? [
                     'Catálogo e perfil da marca',
                     'Pagamento e entrega integrados',
@@ -368,7 +368,7 @@ export default function SellerPricingScreen() {
                 </View>
 
                 {/* Preço - logo acima do botão para todos os planos */}
-                <View style={{ marginBottom: 16 }}>
+                <View style={{ marginTop: 8, marginBottom: 8 }}>
                   <View className="flex-row items-baseline justify-center">
                     <Text 
                       className="font-bold text-text-primary"
@@ -389,14 +389,6 @@ export default function SellerPricingScreen() {
                     <Text className="text-lg text-text-muted ml-1">
                       /{plan.slug === 'free' ? 'MÊS' : plan.slug === 'plus' || plan.slug === 'pro' || plan.slug === 'premium' ? 'MÊS' : selectedPeriod === 'monthly' ? 'mês' : 'ano'}
                     </Text>
-                  </View>
-                  {/* Espaço fixo para economia anual - sempre mantém altura consistente */}
-                  <View style={{ height: 28, marginTop: 8, justifyContent: 'center', alignItems: 'center' }}>
-                    {selectedPeriod === 'yearly' && plan.slug !== 'free' ? (
-                      <Text className="text-sm text-success-600 font-medium text-center">
-                        Economia de R$ {((plan.price_monthly * 12) - plan.price_yearly).toFixed(2)} por ano
-                      </Text>
-                    ) : null}
                   </View>
                 </View>
 
