@@ -87,6 +87,8 @@ const ProductItem = ({ product, onTogglePause }: { product: SellerProduct; onTog
   };
 
   const isPaused = product.status === 'ARCHIVED';
+  // Produtos podem ser pausados se estiverem ACTIVE ou já estiverem ARCHIVED (para reativar)
+  // DRAFT não pode ser pausado (ainda não foi publicado)
   const canBePaused = product.status === 'ACTIVE' || product.status === 'ARCHIVED';
 
   // Obter primeira imagem do produto (priorizar imagem primária)
