@@ -35,6 +35,7 @@ import {
 } from "../utils/validation";
 import { useMPOAuth } from "@/hooks/mercado-pago/use-mp-oauth";
 import { EmailService } from "../utils/email";
+import { TermosDeUsoVendedorModal } from "../components/TermosDeUsoVendedorModal";
 
 // Função para aplicar máscara de CNPJ/CPF (mantida para compatibilidade)
 const applyCNPJCPFMask = (value: string) => {
@@ -236,6 +237,8 @@ export default function SellerSignUp() {
   const [mercadoPagoAuthorized, setMercadoPagoAuthorized] = useState(false);
   const [showWebView, setShowWebView] = useState(false);
   const [webViewUrl, setWebViewUrl] = useState('');
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [showTermsModal, setShowTermsModal] = useState(false);
 
   // Função para atualizar campos do formulário
   const handleInputChange = (field: string, value: string) => {
@@ -359,6 +362,13 @@ export default function SellerSignUp() {
               setErrors({ inscricao_estadual_municipal: "Inscrição estadual ou municipal é obrigatória para CNPJ" });
               return false;
             }
+          }
+          
+          // Validar aceite dos termos de uso
+          if (!acceptedTerms) {
+            console.log("❌ Termos de uso não aceitos");
+            setErrors(prev => ({ ...prev, terms: "Você deve aceitar os termos de uso para continuar" }));
+            return false;
           }
           break;
           
@@ -1057,6 +1067,54 @@ export default function SellerSignUp() {
                 />
               </View>
             </View>
+
+            {/* Checkbox de Termos de Uso */}
+            <View className="mb-5 mt-4">
+              <View className="flex-row items-start">
+                <TouchableOpacity
+                  onPress={() => {
+                    setAcceptedTerms(!acceptedTerms);
+                    // Limpar erro quando aceitar os termos
+                    if (errors.terms) {
+                      setErrors(prev => {
+                        const newErrors = { ...prev };
+                        delete newErrors.terms;
+                        return newErrors;
+                      });
+                    }
+                  }}
+                  className="mr-3 mt-0.5"
+                  activeOpacity={0.7}
+                >
+                  <View className={`w-5 h-5 rounded border-2 items-center justify-center ${
+                    acceptedTerms 
+                      ? 'bg-cta border-cta' 
+                      : errors.terms 
+                        ? 'border-error-500' 
+                        : 'border-neutral-300'
+                  }`}>
+                    {acceptedTerms && (
+                      <Ionicons name="checkmark" size={16} color="#FFFFFF" />
+                    )}
+                  </View>
+                </TouchableOpacity>
+                <View className="flex-1">
+                  <Text className="text-sm text-text-primary leading-5">
+                    Eu li e aceito os{' '}
+                    <Text 
+                      className="text-cta font-semibold underline"
+                      onPress={() => setShowTermsModal(true)}
+                    >
+                      termos de uso
+                    </Text>
+                    {' '}da plataforma <Text className="text-error-500">*</Text>
+                  </Text>
+                </View>
+              </View>
+              {errors.terms && (
+                <Text className="text-error-500 text-sm mt-1 ml-8">{errors.terms}</Text>
+              )}
+            </View>
           </View>
         );
 
@@ -1330,6 +1388,12 @@ export default function SellerSignUp() {
         />
       </View>
     </Modal>
+
+    {/* Modal de Termos de Uso do Vendedor */}
+    <TermosDeUsoVendedorModal
+      visible={showTermsModal}
+      onClose={() => setShowTermsModal(false)}
+    />
     </>
   );
 }
