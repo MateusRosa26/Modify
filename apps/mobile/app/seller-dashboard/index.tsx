@@ -19,6 +19,61 @@ import { SubscriptionStatusCard } from "../../components/SubscriptionStatusCard"
 
 const { width } = Dimensions.get("window");
 
+// Função helper para renderizar ícone com espessura aumentada (reutilizável)
+const renderBoldIconImage = (
+  iconImage: any,
+  iconSize: number = 28,
+  tintColor: string = '#F87B2B'
+) => {
+  // Técnica otimizada: 4 offsets (norte, sul, leste, oeste) para simular maior espessura
+  // Offset reduzido e opacidade ajustada para melhor nitidez
+  const offset = 0.5;
+  const offsets = [
+    { x: 0, y: -offset }, // Norte
+    { x: 0, y: offset },  // Sul
+    { x: -offset, y: 0 }, // Oeste
+    { x: offset, y: 0 },  // Leste
+  ];
+  
+  return (
+    <View style={{ 
+      position: 'relative', 
+      width: iconSize, 
+      height: iconSize,
+    }}>
+      {/* Camadas de fundo para criar efeito de espessura - opacidade reduzida para nitidez */}
+      {offsets.map(({ x, y }, index) => (
+        <Image
+          key={`offset-${index}`}
+          source={iconImage}
+          style={{
+            position: 'absolute',
+            width: iconSize,
+            height: iconSize,
+            left: x,
+            top: y,
+            tintColor: tintColor,
+            opacity: 0.15, // Reduzido para menos borrão
+          }}
+          resizeMode="contain"
+        />
+      ))}
+      {/* Camada principal - 100% opaca para máxima nitidez */}
+      <Image
+        source={iconImage}
+        style={{
+          position: 'absolute',
+          width: iconSize,
+          height: iconSize,
+          tintColor: tintColor,
+          opacity: 1,
+        }}
+        resizeMode="contain"
+      />
+    </View>
+  );
+};
+
 const StatCard = ({
   title,
   value,
@@ -27,6 +82,7 @@ const StatCard = ({
   iconImage,
   iconSize = 24,
   onPress,
+  boldIcon = false,
 }: {
   title: string;
   value: string;
@@ -35,36 +91,100 @@ const StatCard = ({
   iconImage?: any;
   iconSize?: number;
   onPress?: () => void;
-}) => (
-  <TouchableOpacity
-    className="bg-cardBg-primary rounded-xl p-4 shadow-sm border border-neutral-100 flex-1 mx-1"
-    onPress={onPress}
-    activeOpacity={0.7}
-  >
-    <View className="flex-row items-center justify-between mb-3">
-      <Text className="text-sm font-medium text-text-secondary">{title}</Text>
-      <View className="w-9 h-9 bg-brand-100 rounded-lg items-center justify-center">
-        {iconImage ? (
+  boldIcon?: boolean;
+}) => {
+  // Componente para renderizar ícone com efeito de espessura aumentada
+  const renderBoldIcon = () => {
+    if (!iconImage) return null;
+    
+    // Técnica otimizada: 4 offsets (norte, sul, leste, oeste) para simular maior espessura
+    // Offset reduzido e opacidade ajustada para melhor nitidez
+    const offset = 0.5;
+    const offsets = [
+      { x: 0, y: -offset }, // Norte
+      { x: 0, y: offset },  // Sul
+      { x: -offset, y: 0 }, // Oeste
+      { x: offset, y: 0 },  // Leste
+    ];
+    
+    // Scale para aumentar o tamanho visual do ícone (compensa padding extra na imagem)
+    const scale = 1.15;
+    
+    return (
+      <View style={{ 
+        position: 'relative', 
+        width: iconSize, 
+        height: iconSize,
+        transform: [{ scale }]
+      }}>
+        {/* Camadas de fundo para criar efeito de espessura - opacidade reduzida para nitidez */}
+        {offsets.map(({ x, y }, index) => (
           <Image
+            key={`offset-${index}`}
             source={iconImage}
-            style={{ 
-              width: iconSize, 
+            style={{
+              position: 'absolute',
+              width: iconSize,
               height: iconSize,
-              tintColor: '#000000'
+              left: x,
+              top: y,
+              tintColor: '#000000',
+              opacity: 0.15, // Reduzido de 0.25 para 0.15 para menos borrão
             }}
             resizeMode="contain"
           />
-        ) : (
-          <Ionicons name={icon as any} size={iconSize} color="#000000" />
-        )}
+        ))}
+        {/* Camada principal - 100% opaca para máxima nitidez */}
+        <Image
+          source={iconImage}
+          style={{
+            position: 'absolute',
+            width: iconSize,
+            height: iconSize,
+            tintColor: '#000000',
+            opacity: 1,
+          }}
+          resizeMode="contain"
+        />
       </View>
-    </View>
-    <Text className="text-xl font-bold text-text-primary mb-1">{value}</Text>
-    {subtitle && (
-      <Text className="text-xs text-text-secondary">{subtitle}</Text>
-    )}
-  </TouchableOpacity>
-);
+    );
+  };
+
+  return (
+    <TouchableOpacity
+      className="bg-cardBg-primary rounded-xl p-4 shadow-sm border border-neutral-100 flex-1 mx-1"
+      onPress={onPress}
+      activeOpacity={0.7}
+    >
+      <View className="flex-row items-center justify-between mb-3">
+        <Text className="text-sm font-medium text-text-secondary">{title}</Text>
+        <View className="w-9 h-9 rounded-lg items-center justify-center">
+          {iconImage ? (
+            boldIcon ? (
+              renderBoldIcon()
+            ) : (
+              <Image
+                source={iconImage}
+                style={{ 
+                  width: iconSize, 
+                  height: iconSize,
+                  tintColor: '#000000'
+                }}
+                resizeMode="contain"
+              />
+            )
+          ) : (
+            <Ionicons name={icon as any} size={iconSize} color="#000000" />
+          )}
+        </View>
+      </View>
+      <Text className="text-xl font-bold text-text-primary mb-1">{value}</Text>
+      {subtitle && (
+        <Text className="text-xs text-text-secondary">{subtitle}</Text>
+      )}
+    </TouchableOpacity>
+  );
+};
 
 // Componente para seleção de período
 const PeriodSelector = ({
@@ -455,6 +575,7 @@ export default function SellerDashboard() {
               value={analytics ? analytics.sales_count.toString() : "0"}
               subtitle="Vendas realizadas"
               iconImage={require("../../assets/Icons/Dashboard/Produtos Ativos.webp")}
+              boldIcon={true}
               onPress={() => handleQuickAction("view-orders")}
             />
           </View>
@@ -472,6 +593,7 @@ export default function SellerDashboard() {
               value={analytics ? analytics.store_views.toString() : "0"}
               subtitle="Visualizações da loja"
               iconImage={require("../../assets/Icons/Dashboard/visitas.webp")}
+              boldIcon={true}
             />
           </View>
 
@@ -482,6 +604,7 @@ export default function SellerDashboard() {
               value={analytics ? formatCurrency(analytics.avg_ticket) : "R$ 0"}
               subtitle="Por pedido"
               iconImage={require("../../assets/Icons/Dashboard/Ticket medio.webp")}
+              boldIcon={true}
             />
             <StatCard
               title="Conversão"
@@ -504,6 +627,8 @@ export default function SellerDashboard() {
               value={analytics ? formatCurrency(analytics.pending_balance) : "R$ 0"}
               subtitle="Valores pendentes"
               iconImage={require("../../assets/Icons/Icones Principais/Carteira.webp")}
+              iconSize={30}
+              boldIcon={true}
             />
           </View>
         </View>
@@ -554,15 +679,11 @@ export default function SellerDashboard() {
               className="bg-cardBg-primary border border-brand-500 rounded-xl p-5 flex-1 items-center"
               onPress={() => router.push("/seller-dashboard/settings")}
             >
-              <Image
-                source={require("../../assets/Icons/Icones Principais/Vendedor.webp")}
-                style={{ 
-                  width: 28, 
-                  height: 28,
-                  tintColor: '#F87B2B'
-                }}
-                resizeMode="contain"
-              />
+              {renderBoldIconImage(
+                require("../../assets/Icons/Icones Principais/Configuracao.webp"),
+                30,
+                '#F87B2B'
+              )}
               <Text className="text-text-secondary font-medium mt-2">Configurações da Loja</Text>
             </TouchableOpacity>
 
@@ -573,8 +694,8 @@ export default function SellerDashboard() {
               <Image
                 source={require("../../assets/Icons/Icones Principais/Usuario.webp")}
                 style={{ 
-                  width: 28, 
-                  height: 28,
+                  width: 36, 
+                  height: 36,
                   tintColor: '#F87B2B'
                 }}
                 resizeMode="contain"
@@ -589,15 +710,11 @@ export default function SellerDashboard() {
               className="bg-cardBg-primary border border-brand-500 rounded-xl p-5 flex-[2] items-center"
               onPress={() => router.push("/seller-dashboard/store-sections")}
             >
-              <Image
-                source={require("../../assets/Icons/Icones Principais/Expandir.webp")}
-                style={{ 
-                  width: 28, 
-                  height: 28,
-                  tintColor: '#F87B2B'
-                }}
-                resizeMode="contain"
-              />
+              {renderBoldIconImage(
+                require("../../assets/Icons/Icones Principais/Vendedor.webp"),
+                36,
+                '#F87B2B'
+              )}
               <Text className="text-text-secondary font-medium mt-2 text-center">
                 Seções da Loja
               </Text>
