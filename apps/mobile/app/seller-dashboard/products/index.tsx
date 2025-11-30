@@ -64,7 +64,13 @@ const ProductItem = ({ product, onTogglePause }: { product: SellerProduct; onTog
   };
 
   const handleEdit = () => {
-    router.push(`/seller-dashboard/products/${product.id}/edit`);
+    if (product.status === 'DRAFT') {
+      // Para rascunhos, ir para o wizard para retomar o cadastro
+      router.push(`/seller-dashboard/products/wizard?productId=${product.id}`);
+    } else {
+      // Para produtos ativos, ir para a tela de edição
+      router.push(`/seller-dashboard/products/${product.id}/edit`);
+    }
   };
 
   const handleOptions = () => {
@@ -333,23 +339,43 @@ const ProductItem = ({ product, onTogglePause }: { product: SellerProduct; onTog
                 <Ionicons name="chevron-forward" size={20} color="#9CA3AF" />
               </TouchableOpacity>
 
-              <TouchableOpacity
-                className="flex-row items-center px-6 py-4 active:bg-neutral-50"
-                onPress={() => handleOptionPress('edit')}
-              >
-                <View className="w-10 h-10 bg-brand-100 rounded-full items-center justify-center mr-3">
-                  <Ionicons name="create-outline" size={20} color="#FF9552" />
-                </View>
-                <View className="flex-1">
-                  <Text className="text-base font-medium text-text-primary">
-                    Editar
-                  </Text>
-                  <Text className="text-sm text-text-secondary">
-                    Modificar informações do produto
-                  </Text>
-                </View>
-                <Ionicons name="chevron-forward" size={20} color="#9CA3AF" />
-              </TouchableOpacity>
+              {product.status === 'DRAFT' ? (
+                <TouchableOpacity
+                  className="flex-row items-center px-6 py-4 active:bg-neutral-50"
+                  onPress={() => handleOptionPress('edit')}
+                >
+                  <View className="w-10 h-10 bg-cta rounded-full items-center justify-center mr-3">
+                    <Ionicons name="play-outline" size={20} color="#FFFFFF" />
+                  </View>
+                  <View className="flex-1">
+                    <Text className="text-base font-medium text-text-primary">
+                      Retomar Cadastro
+                    </Text>
+                    <Text className="text-sm text-text-secondary">
+                      Continuar de onde parou
+                    </Text>
+                  </View>
+                  <Ionicons name="chevron-forward" size={20} color="#9CA3AF" />
+                </TouchableOpacity>
+              ) : (
+                <TouchableOpacity
+                  className="flex-row items-center px-6 py-4 active:bg-neutral-50"
+                  onPress={() => handleOptionPress('edit')}
+                >
+                  <View className="w-10 h-10 bg-brand-100 rounded-full items-center justify-center mr-3">
+                    <Ionicons name="create-outline" size={20} color="#FF9552" />
+                  </View>
+                  <View className="flex-1">
+                    <Text className="text-base font-medium text-text-primary">
+                      Editar
+                    </Text>
+                    <Text className="text-sm text-text-secondary">
+                      Modificar informações do produto
+                    </Text>
+                  </View>
+                  <Ionicons name="chevron-forward" size={20} color="#9CA3AF" />
+                </TouchableOpacity>
+              )}
 
               {canBePaused && (
                 <TouchableOpacity

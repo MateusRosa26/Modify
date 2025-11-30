@@ -2,7 +2,7 @@
 // HOOK PRINCIPAL DO WIZARD DE PRODUTOS
 // =====================================================
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { WizardState, WizardData, Gender, ExclusivityType, QualityLevel } from '../../types/product-wizard';
 import { useSellerProducts } from '../products/seller-products';
@@ -72,7 +72,7 @@ const INITIAL_DATA: WizardData = {
 
   const TOTAL_STEPS = 12;
 
-export function useProductWizard() {
+export function useProductWizard(initialData?: Partial<WizardData>, productId?: string) {
   // =====================================================
   // INTEGRAÇÃO COM HOOKS EXISTENTES DO PROJETO
   // =====================================================
@@ -81,15 +81,37 @@ export function useProductWizard() {
   const createProduct = sellerProducts.createProduct;
   const updateProduct = sellerProducts.updateProduct;
   const { user } = useAuthSupabase();
-  const [currentProductId, setCurrentProductId] = useState<string | null>(null);
+  const [currentProductId, setCurrentProductId] = useState<string | null>(productId || null);
+  
+  // Inicializar dados com initialData se fornecido
+  const initialWizardData: WizardData = initialData 
+    ? { ...INITIAL_DATA, ...initialData }
+    : INITIAL_DATA;
   
   const [state, setState] = useState<WizardState>({
     currentStep: 1,
     totalSteps: TOTAL_STEPS,
-    data: INITIAL_DATA,
+    data: initialWizardData,
     isValid: false,
     errors: {},
   });
+  
+  // Carregar dados iniciais se fornecido
+  useEffect(() => {
+    if (initialData) {
+      setState(prev => ({
+        ...prev,
+        data: { ...INITIAL_DATA, ...initialData }
+      }));
+    }
+  }, [initialData]);
+  
+  // Inicializar currentProductId quando productId é fornecido
+  useEffect(() => {
+    if (productId && !currentProductId) {
+      setCurrentProductId(productId);
+    }
+  }, [productId, currentProductId]);
 
   // Verificação de segurança
   if (!state || !state.data) {
@@ -576,7 +598,16 @@ export function useProductWizard() {
             id: currentProductId,
             data: productData,
           }, {
-            onSuccess: () => resolve(),
+            onSuccess: () => {
+              // Invalidar cache de produtos do seller para atualizar a lista
+              if (sellerProfile?.id) {
+                queryClient.invalidateQueries({ 
+                  queryKey: ['seller-products', sellerProfile.id] 
+                });
+                console.log('✅ Cache invalidado para seller:', sellerProfile.id);
+              }
+              resolve();
+            },
             onError: (error) => reject(error),
           });
         });
@@ -775,6 +806,14 @@ export function useProductWizard() {
     }
   }, [currentProductId, saveAsDraft, updateProduct]);
 
+  // Função para carregar dados de produto (usado quando retomando rascunho)
+  const loadProductData = useCallback((data: Partial<WizardData>) => {
+    setState(prev => ({
+      ...prev,
+      data: { ...INITIAL_DATA, ...data }
+    }));
+  }, []);
+
   return {
     // Estado
     state,
@@ -785,6 +824,7 @@ export function useProductWizard() {
     previousStep,
     goToStep,
     resetWizard,
+    loadProductData,
     
     // Gestão de Imagens
     addImages,

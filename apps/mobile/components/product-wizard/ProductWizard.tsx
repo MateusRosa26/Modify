@@ -29,13 +29,15 @@ interface ProductWizardProps {
   onCancel?: () => void;
   onSaveDraft?: () => void;
   initialData?: any;
+  productId?: string;
 }
 
 export default function ProductWizard({ 
   onComplete, 
   onCancel,
   onSaveDraft: onSaveDraftCallback,
-  initialData 
+  initialData,
+  productId
 }: ProductWizardProps) {
   const [isSavingDraft, setIsSavingDraft] = useState(false);
   
@@ -51,7 +53,8 @@ export default function ProductWizard({
     getCurrentStepDescription,
     resetWizard,
     saveAsDraft,
-  } = useProductWizard();
+    loadProductData,
+  } = useProductWizard(initialData, productId);
 
   const {
     alertState,
