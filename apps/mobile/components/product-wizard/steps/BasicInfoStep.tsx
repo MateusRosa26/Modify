@@ -11,6 +11,7 @@ export function BasicInfoStep({ data, onUpdate, onNext, errors }: StepProps) {
   const [name, setName] = useState(data.name || '');
   const [description, setDescription] = useState(data.description || '');
   const [price, setPrice] = useState(data.price ? data.price.toFixed(2).replace('.', ',') : '0,00');
+  const [cuidados, setCuidados] = useState(data.cuidadosConservacao || '');
 
   // Atualizar dados sempre que os campos mudarem
   React.useEffect(() => {
@@ -18,8 +19,9 @@ export function BasicInfoStep({ data, onUpdate, onNext, errors }: StepProps) {
       name: name.trim(),
       description: description.trim(),
       price: parseFloat(price.replace(',', '.')) || 0,
+      cuidadosConservacao: cuidados.trim() || undefined,
     });
-  }, [name, description, price, onUpdate]);
+  }, [name, description, price, cuidados, onUpdate]);
 
   // Função para formatar preço automaticamente
   const formatPrice = (value: string) => {
@@ -140,6 +142,25 @@ export function BasicInfoStep({ data, onUpdate, onNext, errors }: StepProps) {
             multiline
             numberOfLines={4}
           />
+        </View>
+
+        {/* Cuidados e Conservação */}
+        <View className="mt-6">
+          <Text className="text-lg font-semibold text-text-primary mb-2">
+            Cuidados e Conservação
+          </Text>
+          <TextInput
+            className="bg-white border border-neutral-200 rounded-xl px-4 py-3 text-text-primary text-base"
+            placeholder="Ex: Lavar à mão, não usar alvejante, passar a ferro em temperatura baixa..."
+            value={cuidados}
+            onChangeText={setCuidados}
+            maxLength={500}
+            multiline
+            numberOfLines={4}
+          />
+          <Text className="text-xs text-text-muted mt-1 text-right">
+            {cuidados.length}/500
+          </Text>
         </View>
 
         {/* Preço Normal */}

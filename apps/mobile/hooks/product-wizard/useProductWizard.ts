@@ -462,6 +462,7 @@ export function useProductWizard() {
         subcategory_id: state.data.subcategoryId,
         gender: state.data.gender,
         status: 'DRAFT' as const,
+        cuidados_conservacao: state.data.cuidadosConservacao || null,
         size_chart_id: state.data.sizeTableId || null,
         subcategory_size_chart_id: state.data.subcategorySizeTableId || null,
         size_data: {
