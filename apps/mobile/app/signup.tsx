@@ -19,6 +19,7 @@ import { SafeLayout } from "../components/SafeLayout";
 import { EmailService } from "../utils/email";
 import { applyCEPMask, validateCEP } from "../utils/address-validation";
 import { validateStrongPassword, validatePasswordConfirmation } from "../utils/validation";
+import { TermosDeUsoModal } from "../components/TermosDeUsoModal";
 
 // Função para aplicar máscara de CPF
 const applyCPFMask = (value: string) => {
@@ -165,6 +166,8 @@ export default function SignUp() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoadingCEP, setIsLoadingCEP] = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [showTermsModal, setShowTermsModal] = useState(false);
 
   const userType = "CLIENT"; // Focando apenas no cadastro de usuário por enquanto
 
@@ -307,6 +310,11 @@ export default function SignUp() {
         newErrors[field] = error;
       }
     });
+
+    // Validar aceite dos termos
+    if (!acceptedTerms) {
+      newErrors.terms = "Você deve aceitar os termos de uso para continuar";
+    }
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -984,6 +992,44 @@ export default function SignUp() {
           </View>
         </View>
 
+        {/* Checkbox de Termos de Uso */}
+        <View className="mb-6 mt-4">
+          <View className="flex-row items-start">
+            <TouchableOpacity
+              onPress={() => setAcceptedTerms(!acceptedTerms)}
+              className="mr-3 mt-0.5"
+              activeOpacity={0.7}
+            >
+              <View className={`w-5 h-5 rounded border-2 items-center justify-center ${
+                acceptedTerms 
+                  ? 'bg-cta border-cta' 
+                  : errors.terms 
+                    ? 'border-error-500' 
+                    : 'border-neutral-300'
+              }`}>
+                {acceptedTerms && (
+                  <Ionicons name="checkmark" size={16} color="#FFFFFF" />
+                )}
+              </View>
+            </TouchableOpacity>
+            <View className="flex-1">
+              <Text className="text-sm text-text-primary leading-5">
+                Eu li e aceito os{' '}
+                <Text 
+                  className="text-cta font-semibold underline"
+                  onPress={() => setShowTermsModal(true)}
+                >
+                  termos de uso
+                </Text>
+                {' '}da plataforma <Text className="text-error-500">*</Text>
+              </Text>
+            </View>
+          </View>
+          {errors.terms && (
+            <Text className="text-error-500 text-sm mt-1 ml-8">{errors.terms}</Text>
+          )}
+        </View>
+
         {/* Botão de Cadastro */}
         <TouchableOpacity
           className={`mt-6 mb-4 py-4 rounded-full items-center ${isRegisterLoading ? 'bg-neutral-400' : 'bg-cta'}`}
@@ -1013,6 +1059,12 @@ export default function SignUp() {
             </View>
           </ScrollView>
         </KeyboardAvoidingView>
+
+        {/* Modal de Termos de Uso */}
+        <TermosDeUsoModal
+          visible={showTermsModal}
+          onClose={() => setShowTermsModal(false)}
+        />
       </SafeLayout>
     );
 }
