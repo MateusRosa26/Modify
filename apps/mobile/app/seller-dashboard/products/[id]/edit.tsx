@@ -348,7 +348,15 @@ export default function EditProductScreen() {
           onPress={handleBack}
           className="flex-row items-center"
         >
-          <Ionicons name="arrow-back" size={24} color="#6B7280" />
+          <Image
+            source={require("../../../../assets/Icons/Icones Principais/Voltar.webp")}
+            style={{ 
+              width: 32, 
+              height: 32,
+              tintColor: '#1F2937'
+            }}
+            resizeMode="contain"
+          />
           <Text className="ml-2 text-text-secondary font-medium">Voltar</Text>
         </TouchableOpacity>
         

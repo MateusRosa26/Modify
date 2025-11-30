@@ -477,7 +477,7 @@ export default function SellerDashboard() {
         <View className="px-4 pt-2 pb-6 flex-row items-start justify-between">
           <View className="flex-1">
                        <Text className="text-2xl font-bold text-text-primary mb-1">
-             Olá, {profile?.first_name || user?.name || "Vendedor"}! 👋
+             Olá, {profile?.first_name || user?.name || "Vendedor"}!
            </Text>
             <Text className="text-text-secondary">
               Gerencie seu negócio e acompanhe suas vendas
@@ -487,14 +487,14 @@ export default function SellerDashboard() {
              accessibilityRole="button"
              accessibilityLabel="Home"
              onPress={() => router.push("/home")}
-             className="p-2 rounded-full bg-neutral-100 ml-2"
+             className="p-2 ml-2"
            >
              <Image
                source={require("../../assets/Icons/Icones Principais/Voltar.webp")}
                style={{ 
-                 width: 20, 
-                 height: 20,
-                 tintColor: '#6B7280'
+                 width: 32, 
+                 height: 32,
+                 tintColor: '#1F2937'
                }}
                resizeMode="contain"
              />
