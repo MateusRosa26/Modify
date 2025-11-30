@@ -64,16 +64,60 @@ export function CustomSizeTableManager({
     description: '',
     sizes: [],
   });
+  const [customMeasurements, setCustomMeasurements] = useState<string[]>([]); // Medidas customizadas adicionadas pelo usuário
   const [saving, setSaving] = useState(false);
+  const [showAddMeasurementModal, setShowAddMeasurementModal] = useState(false);
+  const [newMeasurementName, setNewMeasurementName] = useState('');
+
+  // Função para extrair medidas do texto de measurements
+  // Melhorada para capturar nomes completos e abreviados
+  const parseMeasurements = (measurementsText: string): MeasurementField[] => {
+    if (!measurementsText.trim()) return [];
+    
+    const measurements: MeasurementField[] = [];
+    // Regex melhorada: captura nomes com múltiplas palavras e valores
+    // Formato esperado: "NomeMedida 37-38cm" ou "Nome Medida 37-38cm"
+    const measureRegex = /([A-Za-zÀ-ÿ\s]+?)\s+(\d+)-(\d+)\s*cm/gi;
+    let match;
+    
+    while ((match = measureRegex.exec(measurementsText)) !== null) {
+      const measureName = match[1].trim();
+      // Capitalizar primeira letra de cada palavra
+      const formattedName = measureName
+        .split(/\s+/)
+        .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+        .join(' ');
+      
+      measurements.push({
+        name: formattedName,
+        value: `${match[2]}-${match[3]}`,
+      });
+    }
+    
+    return measurements;
+  };
 
   // Inicializar form com template quando criar nova tabela
   useEffect(() => {
     if (mode === 'create' && templateTable) {
+      // Extrair medidas do template para inicializar customMeasurements
+      const templateMeasurements = new Set<string>();
+      templateTable.sizes.forEach(size => {
+        if (size.measurements) {
+          const parsed = parseMeasurements(size.measurements);
+          parsed.forEach(m => templateMeasurements.add(m.name));
+        }
+      });
+      
       setFormData({
         name: `${templateTable.name} (Customizada)`,
         description: templateTable.description || '',
         sizes: templateTable.sizes.map(s => ({ ...s })),
       });
+      setCustomMeasurements(Array.from(templateMeasurements));
+    } else if (mode === 'create') {
+      // Se não há template, inicializar com medidas padrão
+      setCustomMeasurements(['Torax', 'Cintura', 'Quadril', 'Comprimento']);
     }
   }, [mode, templateTable]);
 
@@ -223,28 +267,15 @@ export function CustomSizeTableManager({
     }));
   };
 
-  // Função para extrair medidas do texto de measurements
-  const parseMeasurements = (measurementsText: string): MeasurementField[] => {
-    if (!measurementsText.trim()) return [];
-    
-    const measurements: MeasurementField[] = [];
-    const measureRegex = /(\w+)\s+(\d+)-(\d+)cm/gi;
-    let match;
-    
-    while ((match = measureRegex.exec(measurementsText)) !== null) {
-      measurements.push({
-        name: match[1].charAt(0).toUpperCase() + match[1].slice(1).toLowerCase(),
-        value: `${match[2]}-${match[3]}`,
-      });
-    }
-    
-    return measurements;
-  };
-
   // Função para obter todas as medidas únicas de todos os tamanhos
+  // Combina medidas do template/parsed com medidas customizadas adicionadas pelo usuário
   const getAllMeasurements = (): string[] => {
     const measureSet = new Set<string>();
     
+    // Adicionar medidas customizadas primeiro
+    customMeasurements.forEach(m => measureSet.add(m));
+    
+    // Adicionar medidas encontradas nos tamanhos existentes
     formData.sizes.forEach(size => {
       if (size.measurements) {
         const parsed = parseMeasurements(size.measurements);
@@ -274,17 +305,31 @@ export function CustomSizeTableManager({
       const sizeItem = newSizes[sizeIndex];
       const parsed = parseMeasurements(sizeItem.measurements);
       
+      // Normalizar valor: se não tem "cm", adicionar; se tem "-", manter
+      let normalizedValue = value.trim();
+      if (normalizedValue && !normalizedValue.includes('cm')) {
+        // Se o valor já tem formato "37-38", adicionar "cm"
+        if (normalizedValue.match(/^\d+-\d+$/)) {
+          normalizedValue = normalizedValue; // Manter sem "cm" por enquanto
+        }
+      }
+      
       // Atualizar ou adicionar medida
       const measureIndex = parsed.findIndex(m => m.name.toLowerCase() === measureName.toLowerCase());
       if (measureIndex >= 0) {
-        parsed[measureIndex].value = value;
+        parsed[measureIndex].value = normalizedValue;
       } else {
-        parsed.push({ name: measureName, value });
+        parsed.push({ name: measureName, value: normalizedValue });
       }
       
-      // Reconstruir string de measurements
+      // Reconstruir string de measurements no formato: "NomeMedida 37-38cm, OutraMedida 40-42cm"
       const measurementsString = parsed
-        .map(m => `${m.name} ${m.value.replace('-', '-')}cm`)
+        .filter(m => m.value.trim()) // Filtrar medidas vazias
+        .map(m => {
+          // Garantir que o valor tenha formato correto
+          const valueStr = m.value.includes('cm') ? m.value : `${m.value}cm`;
+          return `${m.name} ${valueStr}`;
+        })
         .join(', ');
       
       newSizes[sizeIndex] = {
@@ -297,6 +342,68 @@ export function CustomSizeTableManager({
         sizes: newSizes,
       };
     });
+  };
+  
+  // Função para adicionar nova coluna de medida
+  const handleAddMeasurement = () => {
+    console.log('🔍 DEBUG: handleAddMeasurement chamado');
+    setShowAddMeasurementModal(true);
+    setNewMeasurementName('');
+    console.log('🔍 DEBUG: showAddMeasurementModal definido como true');
+  };
+  
+  // Função para confirmar adição de medida
+  const handleConfirmAddMeasurement = () => {
+    console.log('🔍 DEBUG: handleConfirmAddMeasurement chamado', { newMeasurementName });
+    if (newMeasurementName.trim()) {
+      const formattedName = newMeasurementName.trim()
+        .split(/\s+/)
+        .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+        .join(' ');
+      
+      console.log('🔍 DEBUG: Nome formatado:', formattedName);
+      console.log('🔍 DEBUG: Medidas atuais:', customMeasurements);
+      
+      // Verificar se a medida já existe
+      if (!customMeasurements.some(m => m.toLowerCase() === formattedName.toLowerCase())) {
+        setCustomMeasurements(prev => {
+          const newMeasurements = [...prev, formattedName];
+          console.log('🔍 DEBUG: Nova lista de medidas:', newMeasurements);
+          return newMeasurements;
+        });
+      } else {
+        console.log('🔍 DEBUG: Medida já existe');
+      }
+      setShowAddMeasurementModal(false);
+      setNewMeasurementName('');
+    } else {
+      console.log('🔍 DEBUG: Nome vazio, não adicionando');
+    }
+  };
+  
+  // Função para remover coluna de medida
+  const handleRemoveMeasurement = (measureName: string) => {
+    setCustomMeasurements(prev => prev.filter(m => m !== measureName));
+    
+    // Remover a medida de todos os tamanhos
+    setFormData(prev => ({
+      ...prev,
+      sizes: prev.sizes.map(size => {
+        const parsed = parseMeasurements(size.measurements);
+        const filtered = parsed.filter(m => m.name !== measureName);
+        const measurementsString = filtered
+          .filter(m => m.value.trim())
+          .map(m => {
+            const valueStr = m.value.includes('cm') ? m.value : `${m.value}cm`;
+            return `${m.name} ${valueStr}`;
+          })
+          .join(', ');
+        return {
+          ...size,
+          measurements: measurementsString,
+        };
+      }),
+    }));
   };
 
   const handleSelectTable = (tableId: string | null) => {
@@ -453,6 +560,53 @@ export function CustomSizeTableManager({
         />
       </View>
 
+      {/* Seção de Medidas - Mostrar lista de medidas atuais */}
+      <View className="mb-4">
+        <View className="flex-row items-center justify-between mb-3">
+          <Text className="text-sm font-semibold text-gray-700">Medidas</Text>
+          <TouchableOpacity
+            onPress={handleAddMeasurement}
+            className="bg-cta px-4 py-2 rounded-lg flex-row items-center"
+          >
+            <Ionicons name="add" size={20} color="white" />
+            <Text className="text-white text-sm font-semibold ml-2">Adicionar Medida</Text>
+          </TouchableOpacity>
+        </View>
+        <View className="bg-white border border-gray-200 rounded-lg p-3">
+          {getAllMeasurements().length === 0 ? (
+            <View className="items-center py-4">
+              <Ionicons name="ruler-outline" size={32} color="#9CA3AF" />
+              <Text className="text-gray-500 text-sm text-center mt-2">
+                Nenhuma medida adicionada
+              </Text>
+              <Text className="text-gray-400 text-xs text-center mt-1">
+                Use o botão acima para adicionar medidas
+              </Text>
+            </View>
+          ) : (
+            <View className="flex-row flex-wrap gap-2">
+              {getAllMeasurements().map((measure, index) => (
+                <View
+                  key={index}
+                  className="flex-row items-center bg-gray-100 px-3 py-2 rounded-lg"
+                >
+                  <Text className="text-gray-900 text-sm font-medium mr-2">{measure}</Text>
+                  {getAllMeasurements().length > 1 && (
+                    <TouchableOpacity
+                      onPress={() => handleRemoveMeasurement(measure)}
+                      className="ml-1"
+                      hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                    >
+                      <Ionicons name="close-circle" size={18} color="#DC2626" />
+                    </TouchableOpacity>
+                  )}
+                </View>
+              ))}
+            </View>
+          )}
+        </View>
+      </View>
+
       <View className="mb-4">
         <View className="flex-row items-center justify-between mb-3">
           <Text className="text-sm font-semibold text-gray-700">Tamanhos *</Text>
@@ -480,8 +634,9 @@ export function CustomSizeTableManager({
               <View 
                 className="border-r border-gray-200"
                 style={{ 
-                  width: 80,
-                  padding: 12,
+                  width: 100,
+                  paddingVertical: 12,
+                  paddingHorizontal: 12,
                 }}
               >
                 <Text className="font-semibold text-gray-900 text-center text-xs">
@@ -491,28 +646,41 @@ export function CustomSizeTableManager({
               {getAllMeasurements().map((measure, index) => (
                 <View 
                   key={index}
-                  className="flex-1 border-l border-gray-200"
+                  className="border-l border-gray-200 relative"
                   style={{ 
-                    padding: 12,
-                    minWidth: 70,
+                    width: 110,
+                    paddingVertical: 12,
+                    paddingHorizontal: 8,
                   }}
                 >
-                  <Text 
-                    className="font-semibold text-gray-900 text-center text-xs"
-                    numberOfLines={1}
-                    adjustsFontSizeToFit={true}
-                    minimumFontScale={0.8}
-                  >
-                    {measure}
-                  </Text>
+                  <View className="flex-row items-center justify-center">
+                    <Text 
+                      className="font-semibold text-gray-900 text-center text-xs flex-1"
+                      numberOfLines={1}
+                      adjustsFontSizeToFit={true}
+                      minimumFontScale={0.7}
+                    >
+                      {measure}
+                    </Text>
+                    {getAllMeasurements().length > 1 && (
+                      <TouchableOpacity
+                        onPress={() => handleRemoveMeasurement(measure)}
+                        className="ml-1"
+                        hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                      >
+                        <Ionicons name="close-circle" size={18} color="#DC2626" />
+                      </TouchableOpacity>
+                    )}
+                  </View>
                 </View>
               ))}
               {formData.sizes.length > 1 && (
                 <View 
                   className="border-l border-gray-200"
                   style={{ 
-                    width: 50,
-                    padding: 12,
+                    width: 60,
+                    paddingVertical: 12,
+                    paddingHorizontal: 8,
                   }}
                 >
                   <Text className="font-semibold text-gray-900 text-center text-xs">
@@ -527,12 +695,13 @@ export function CustomSizeTableManager({
               const measurements = getAllMeasurements();
               return (
                 <View key={index} className="flex-row border-b border-gray-200">
-                  {/* Coluna do nome do tamanho */}
+                  {/* Coluna do nome do tamanho - mesma largura do cabeçalho */}
                   <View 
                     className="border-r border-gray-200 bg-gray-50"
                     style={{ 
-                      width: 80,
-                      padding: 12,
+                      width: 100,
+                      paddingVertical: 12,
+                      paddingHorizontal: 12,
                     }}
                   >
                     <TextInput
@@ -544,22 +713,23 @@ export function CustomSizeTableManager({
                     />
                   </View>
                   
-                  {/* Colunas de medidas */}
+                  {/* Colunas de medidas - mesma largura dos cabeçalhos */}
                   {measurements.map((measure, measureIndex) => {
                     const measureValue = getMeasureValue(sizeItem, measure);
                     return (
                       <View 
                         key={measureIndex}
-                        className="flex-1 border-l border-gray-200"
+                        className="border-l border-gray-200"
                         style={{ 
-                          padding: 8,
-                          minWidth: 70,
+                          width: 110,
+                          paddingVertical: 12,
+                          paddingHorizontal: 8,
                         }}
                       >
                         <TextInput
                           value={measureValue}
                           onChangeText={text => handleMeasureChange(index, measure, text)}
-                          placeholder="Ex: 78-82"
+                          placeholder="37-38"
                           className="text-gray-700 text-center text-xs"
                           placeholderTextColor="#9CA3AF"
                           keyboardType="numeric"
@@ -568,13 +738,14 @@ export function CustomSizeTableManager({
                     );
                   })}
                   
-                  {/* Coluna de ações */}
+                  {/* Coluna de ações - mesma largura do cabeçalho */}
                   {formData.sizes.length > 1 && (
                     <View 
                       className="border-l border-gray-200 bg-gray-50"
                       style={{ 
-                        width: 50,
-                        padding: 8,
+                        width: 60,
+                        paddingVertical: 12,
+                        paddingHorizontal: 8,
                         justifyContent: 'center',
                         alignItems: 'center',
                       }}
@@ -598,6 +769,7 @@ export function CustomSizeTableManager({
   );
 
   return (
+    <>
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet">
       <View className="flex-1 bg-gray-50">
         {/* Header */}
@@ -664,6 +836,48 @@ export function CustomSizeTableManager({
         )}
       </View>
     </Modal>
+    
+    {/* Modal para adicionar nova medida - FORA do modal principal para evitar conflito */}
+    <Modal
+      visible={showAddMeasurementModal}
+      transparent
+      animationType="fade"
+      onRequestClose={() => setShowAddMeasurementModal(false)}
+    >
+      <View className="flex-1 bg-black/50 items-center justify-center px-4">
+        <View className="bg-white rounded-xl p-6 w-full max-w-sm">
+          <Text className="text-lg font-semibold text-gray-900 mb-4">
+            Adicionar Medida
+          </Text>
+          <TextInput
+            value={newMeasurementName}
+            onChangeText={setNewMeasurementName}
+            placeholder="Ex: Ombro, Entreperna, Comprimento"
+            className="bg-gray-50 border border-gray-300 rounded-lg px-4 py-3 text-gray-900 mb-4"
+            placeholderTextColor="#9CA3AF"
+            autoFocus
+          />
+          <View className="flex-row gap-3">
+            <TouchableOpacity
+              onPress={() => {
+                setShowAddMeasurementModal(false);
+                setNewMeasurementName('');
+              }}
+              className="flex-1 bg-gray-200 py-3 rounded-lg items-center"
+            >
+              <Text className="text-gray-700 font-semibold">Cancelar</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={handleConfirmAddMeasurement}
+              className="flex-1 bg-cta py-3 rounded-lg items-center"
+            >
+              <Text className="text-white font-semibold">Adicionar</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </View>
+    </Modal>
+    </>
   );
 }
 
