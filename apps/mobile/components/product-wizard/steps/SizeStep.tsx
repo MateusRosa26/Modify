@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useSizeTables } from '../../../hooks/use-size-tables';
+import { useSizeTables, SizeTable } from '../../../hooks/use-size-tables';
 import { useCustomSizeTables } from '../../../hooks/use-custom-size-tables';
 import { CustomSizeTableManager } from './CustomSizeTableManager';
+import { supabase } from '../../../lib/supabase';
 
 interface StepProps {
   data: {
@@ -27,6 +28,7 @@ export function SizeStep({ data, onUpdate, onNext, onPrevious, errors = [] }: St
   const [selectedCustomTableId, setSelectedCustomTableId] = useState<string | null>(
     data.customSizeTableId || null
   );
+  const [defaultTable, setDefaultTable] = useState<SizeTable | null>(null);
   const prevCategoryRef = useRef<string | null>(data.categoryId);
   const prevSubcategoryRef = useRef<string | null>(data.subcategoryId);
   
@@ -38,6 +40,74 @@ export function SizeStep({ data, onUpdate, onNext, onPrevious, errors = [] }: St
   );
 
   const { customTables } = useCustomSizeTables(data.categoryId, data.subcategoryId);
+
+  // Buscar sempre a tabela padrão do sistema (created_by IS NULL)
+  useEffect(() => {
+    const fetchDefaultTable = async () => {
+      if (!data.categoryId || !data.gender) {
+        setDefaultTable(null);
+        return;
+      }
+
+      try {
+        // 1. Tentar buscar tabela padrão da subcategoria primeiro
+        if (data.subcategoryId) {
+          const { data: subcategoryTable, error: subError } = await supabase
+            .from('subcategory_size_tables')
+            .select('*')
+            .eq('subcategory_id', data.subcategoryId)
+            .eq('gender', data.gender)
+            .is('created_by', null)
+            .eq('is_active', true)
+            .single();
+
+          if (!subError && subcategoryTable) {
+            setDefaultTable({
+              id: subcategoryTable.id,
+              name: subcategoryTable.name,
+              gender: subcategoryTable.gender,
+              sizes: subcategoryTable.sizes || [],
+              description: subcategoryTable.description,
+              type: 'subcategory',
+              isCustom: false,
+              created_by: null,
+            });
+            return;
+          }
+        }
+
+        // 2. Buscar tabela padrão da categoria
+        const { data: categoryTable, error: catError } = await supabase
+          .from('category_size_tables')
+          .select('*')
+          .eq('category_id', data.categoryId)
+          .eq('gender', data.gender)
+          .is('created_by', null)
+          .eq('is_active', true)
+          .single();
+
+        if (!catError && categoryTable) {
+          setDefaultTable({
+            id: categoryTable.id,
+            name: categoryTable.name,
+            gender: categoryTable.gender,
+            sizes: categoryTable.sizes || [],
+            description: categoryTable.description,
+            type: 'category',
+            isCustom: false,
+            created_by: null,
+          });
+        } else {
+          setDefaultTable(null);
+        }
+      } catch (err) {
+        console.error('Erro ao buscar tabela padrão:', err);
+        setDefaultTable(null);
+      }
+    };
+
+    fetchDefaultTable();
+  }, [data.categoryId, data.subcategoryId, data.gender]);
 
   // Limpar tamanhos selecionados quando categoria/subcategoria mudar
   useEffect(() => {
@@ -312,7 +382,7 @@ export function SizeStep({ data, onUpdate, onNext, onPrevious, errors = [] }: St
             categoryId={data.categoryId}
             subcategoryId={data.subcategoryId}
             gender={data.gender}
-            templateTable={table}
+            templateTable={defaultTable}
             onTableSelect={(tableId) => {
               // Se tableId for null ou vazio, limpar seleção de custom table para voltar à padrão
               if (!tableId) {

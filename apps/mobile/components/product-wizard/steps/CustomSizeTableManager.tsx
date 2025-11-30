@@ -43,16 +43,15 @@ export function CustomSizeTableManager({
   onTableSelect,
   onTableCreated,
 }: CustomSizeTableManagerProps) {
-  // Debug: verificar valores recebidos como props
-  console.log('🔍 DEBUG CustomSizeTableManager props:', {
-    categoryId,
-    subcategoryId,
-    gender,
-    visible,
-  });
-
   const { customTables, loading, createTable, updateTable, deleteTable, refetch } =
     useCustomSizeTables(categoryId, subcategoryId);
+
+  // Debug: verificar se templateTable está sendo recebido
+  console.log('🔍 DEBUG CustomSizeTableManager - templateTable:', {
+    hasTemplateTable: !!templateTable,
+    templateTableName: templateTable?.name,
+    templateTableId: templateTable?.id,
+  });
 
   const [mode, setMode] = useState<'list' | 'create' | 'edit'>('list');
   const [editingTableId, setEditingTableId] = useState<string | null>(null);
@@ -314,7 +313,7 @@ export function CustomSizeTableManager({
   const renderList = () => (
     <View className="flex-1">
       <View className="flex-row items-center justify-between mb-4">
-        <Text className="text-xl font-bold text-gray-900">Tabelas Customizadas</Text>
+        <Text className="text-xl font-bold text-gray-900">Gerenciar Tabelas</Text>
         <TouchableOpacity
           onPress={handleCreate}
           className="bg-cta px-4 py-2 rounded-lg flex-row items-center"
@@ -324,57 +323,61 @@ export function CustomSizeTableManager({
         </TouchableOpacity>
       </View>
 
-      {/* Botão para voltar à tabela padrão */}
-      {templateTable && (
-        <TouchableOpacity
-          onPress={handleUseDefaultTable}
-          className="bg-white border-2 border-gray-300 rounded-xl p-4 mb-4 flex-row items-center justify-between"
-        >
-          <View className="flex-1">
-            <View className="flex-row items-center mb-1">
-              <Text className="text-lg font-semibold text-gray-900">{templateTable.name}</Text>
-              <View className="bg-green-100 px-2 py-1 rounded ml-2">
-                <Text className="text-green-700 text-xs font-medium">Padrão</Text>
+      <ScrollView className="flex-1">
+        {/* Tabela Padrão do Sistema - SEMPRE aparece primeiro */}
+        {templateTable && (
+          <View className="bg-white border-2 border-gray-300 rounded-xl p-4 mb-4">
+            <View className="flex-row items-center justify-between">
+              <View className="flex-1">
+                <View className="flex-row items-center mb-1">
+                  <Text className="text-lg font-semibold text-gray-900">{templateTable.name}</Text>
+                </View>
+                {templateTable.description && (
+                  <Text className="text-gray-600 text-sm mt-1">{templateTable.description}</Text>
+                )}
+                <View className="flex-row items-center mt-2">
+                  <View className="bg-info-100 px-2 py-1 rounded mr-2">
+                    <Text className="text-info-700 text-xs font-medium">{templateTable.gender}</Text>
+                  </View>
+                  <Text className="text-gray-500 text-xs">
+                    {templateTable.sizes.length} tamanho{templateTable.sizes.length > 1 ? 's' : ''}
+                  </Text>
+                </View>
               </View>
-            </View>
-            {templateTable.description && (
-              <Text className="text-gray-600 text-sm mt-1">{templateTable.description}</Text>
-            )}
-            <View className="flex-row items-center mt-2">
-              <View className="bg-info-100 px-2 py-1 rounded mr-2">
-                <Text className="text-info-700 text-xs font-medium">{templateTable.gender}</Text>
-              </View>
-              <Text className="text-gray-500 text-xs">
-                {templateTable.sizes.length} tamanho{templateTable.sizes.length > 1 ? 's' : ''}
-              </Text>
+              <TouchableOpacity
+                onPress={handleUseDefaultTable}
+                className="bg-cta px-4 py-2 rounded-lg ml-3"
+              >
+                <Text className="text-white font-semibold">Usar</Text>
+              </TouchableOpacity>
             </View>
           </View>
-          <TouchableOpacity
-            onPress={handleUseDefaultTable}
-            className="bg-cta px-4 py-2 rounded-lg ml-3"
-          >
-            <Text className="text-white font-semibold">Usar</Text>
-          </TouchableOpacity>
-        </TouchableOpacity>
-      )}
+        )}
 
-      {loading ? (
-        <View className="flex-1 items-center justify-center">
-          <ActivityIndicator size="large" color="#3B82F6" />
-        </View>
-      ) : customTables.length === 0 ? (
-        <View className="flex-1 items-center justify-center py-12">
-          <Ionicons name="document-text-outline" size={64} color="#9CA3AF" />
-          <Text className="text-gray-600 text-center mt-4">
-            Nenhuma tabela customizada criada ainda
-          </Text>
-          <Text className="text-gray-500 text-center text-sm mt-2">
-            Crie uma tabela personalizada baseada na tabela padrão
-          </Text>
-        </View>
-      ) : (
-        <ScrollView className="flex-1">
-          {customTables.map(table => (
+        {/* Título das Tabelas Customizadas */}
+        {customTables.length > 0 && (
+          <View className="mb-3">
+            <Text className="text-lg font-semibold text-gray-900">Tabelas Customizadas</Text>
+          </View>
+        )}
+
+        {loading ? (
+          <View className="items-center justify-center py-12">
+            <ActivityIndicator size="large" color="#3B82F6" />
+          </View>
+        ) : customTables.length === 0 ? (
+          <View className="items-center justify-center py-12">
+            <Ionicons name="document-text-outline" size={64} color="#9CA3AF" />
+            <Text className="text-gray-600 text-center mt-4">
+              Nenhuma tabela customizada criada ainda
+            </Text>
+            <Text className="text-gray-500 text-center text-sm mt-2">
+              Crie uma tabela personalizada baseada na tabela padrão
+            </Text>
+          </View>
+        ) : (
+          <>
+            {customTables.map(table => (
             <View
               key={table.id}
               className="bg-white rounded-xl p-4 mb-3 border border-gray-200"
@@ -418,8 +421,9 @@ export function CustomSizeTableManager({
               </View>
             </View>
           ))}
-        </ScrollView>
-      )}
+          </>
+        )}
+      </ScrollView>
     </View>
   );
 
