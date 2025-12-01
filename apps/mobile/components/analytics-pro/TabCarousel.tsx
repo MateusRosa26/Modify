@@ -45,20 +45,16 @@ export const TabCarousel = ({
         padding: 4, 
         marginBottom: 16 
       }}>
-        <ScrollView 
-          horizontal 
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{
-            flexDirection: 'row',
-            paddingHorizontal: 4,
-          }}
-        >
-          {tabs.map((tab) => (
+        <View style={{ 
+          flexDirection: 'row'
+        }}>
+          {tabs.map((tab, index) => (
             <TouchableOpacity
               key={tab.key}
               style={{
+                flex: 1,
                 paddingVertical: 8,
-                paddingHorizontal: 16,
+                paddingHorizontal: 8,
                 borderRadius: 6,
                 backgroundColor: activeTab === tab.key ? '#ffffff' : 'transparent',
                 shadowColor: activeTab === tab.key ? '#000' : 'transparent',
@@ -66,7 +62,7 @@ export const TabCarousel = ({
                 shadowOpacity: 0.1,
                 shadowRadius: 2,
                 elevation: activeTab === tab.key ? 2 : 0,
-                marginRight: 4,
+                marginRight: index < tabs.length - 1 ? 4 : 0,
               }}
               onPress={() => handleTabChange(tab.key)}
             >
@@ -96,7 +92,7 @@ export const TabCarousel = ({
               </View>
             </TouchableOpacity>
           ))}
-        </ScrollView>
+        </View>
       </View>
 
       {/* Conteúdo - renderização condicional simples */}
