@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, Dimensions } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView, Dimensions, Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 // import { TabCarousel } from './TabCarousel';
 
@@ -188,14 +188,20 @@ export function PeakHoursChart({ data, periodComparison }: PeakHoursChartProps) 
           padding: 12, 
           marginBottom: 12 
         }}>
-          <Text style={{ 
-            fontSize: 14, 
-            fontWeight: '600', 
-            color: '#166534', 
-            marginBottom: 8 
-          }}>
-            🚀 Horários de Pico
-          </Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
+            <Image 
+              source={require('../../assets/Icons/Dashboard/foguete.webp')} 
+              style={{ width: 20, height: 20, marginRight: 6 }}
+              resizeMode="contain"
+            />
+            <Text style={{ 
+              fontSize: 14, 
+              fontWeight: '600', 
+              color: '#166534'
+            }}>
+              Horários de Pico
+            </Text>
+          </View>
           <View>
             {peakHours.map((item) => (
               <View key={item.hour} style={{ 
@@ -228,14 +234,20 @@ export function PeakHoursChart({ data, periodComparison }: PeakHoursChartProps) 
           borderRadius: 8, 
           padding: 12 
         }}>
-          <Text style={{ 
-            fontSize: 14, 
-            fontWeight: '600', 
-            color: '#991b1b', 
-            marginBottom: 8 
-          }}>
-            📉 Horários de Baixa
-          </Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
+            <Image 
+              source={require('../../assets/Icons/Dashboard/Horarios de baixa.webp')} 
+              style={{ width: 20, height: 20, marginRight: 6 }}
+              resizeMode="contain"
+            />
+            <Text style={{ 
+              fontSize: 14, 
+              fontWeight: '600', 
+              color: '#991b1b'
+            }}>
+              Horários de Baixa
+            </Text>
+          </View>
           <View>
             {offPeakHours.map((item) => (
               <View key={item.hour} style={{ 
@@ -342,14 +354,20 @@ export function PeakHoursChart({ data, periodComparison }: PeakHoursChartProps) 
           padding: 12, 
           marginBottom: 12 
         }}>
-          <Text style={{ 
-            fontSize: 14, 
-            fontWeight: '600', 
-            color: '#166534', 
-            marginBottom: 8 
-          }}>
-            🚀 Horários de Pico
-          </Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
+            <Image 
+              source={require('../../assets/Icons/Dashboard/foguete.webp')} 
+              style={{ width: 20, height: 20, marginRight: 6 }}
+              resizeMode="contain"
+            />
+            <Text style={{ 
+              fontSize: 14, 
+              fontWeight: '600', 
+              color: '#166534'
+            }}>
+              Horários de Pico
+            </Text>
+          </View>
           <View>
             {peakHours.map((item) => (
               <View key={item.hour} style={{ 
@@ -382,14 +400,20 @@ export function PeakHoursChart({ data, periodComparison }: PeakHoursChartProps) 
           borderRadius: 8, 
           padding: 12 
         }}>
-          <Text style={{ 
-            fontSize: 14, 
-            fontWeight: '600', 
-            color: '#991b1b', 
-            marginBottom: 8 
-          }}>
-            📉 Horários de Baixa
-          </Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
+            <Image 
+              source={require('../../assets/Icons/Dashboard/Horarios de baixa.webp')} 
+              style={{ width: 20, height: 20, marginRight: 6 }}
+              resizeMode="contain"
+            />
+            <Text style={{ 
+              fontSize: 14, 
+              fontWeight: '600', 
+              color: '#991b1b'
+            }}>
+              Horários de Baixa
+            </Text>
+          </View>
           <View>
             {offPeakHours.map((item) => (
               <View key={item.hour} style={{ 
@@ -496,14 +520,20 @@ export function PeakHoursChart({ data, periodComparison }: PeakHoursChartProps) 
           padding: 12, 
           marginBottom: 12 
         }}>
-          <Text style={{ 
-            fontSize: 14, 
-            fontWeight: '600', 
-            color: '#166534', 
-            marginBottom: 8 
-          }}>
-            🚀 Horários de Pico
-          </Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
+            <Image 
+              source={require('../../assets/Icons/Dashboard/foguete.webp')} 
+              style={{ width: 20, height: 20, marginRight: 6 }}
+              resizeMode="contain"
+            />
+            <Text style={{ 
+              fontSize: 14, 
+              fontWeight: '600', 
+              color: '#166534'
+            }}>
+              Horários de Pico
+            </Text>
+          </View>
           <View>
             {peakHours.map((item) => (
               <View key={item.hour} style={{ 
@@ -536,14 +566,20 @@ export function PeakHoursChart({ data, periodComparison }: PeakHoursChartProps) 
           borderRadius: 8, 
           padding: 12 
         }}>
-          <Text style={{ 
-            fontSize: 14, 
-            fontWeight: '600', 
-            color: '#991b1b', 
-            marginBottom: 8 
-          }}>
-            📉 Horários de Baixa
-          </Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
+            <Image 
+              source={require('../../assets/Icons/Dashboard/Horarios de baixa.webp')} 
+              style={{ width: 20, height: 20, marginRight: 6 }}
+              resizeMode="contain"
+            />
+            <Text style={{ 
+              fontSize: 14, 
+              fontWeight: '600', 
+              color: '#991b1b'
+            }}>
+              Horários de Baixa
+            </Text>
+          </View>
           <View>
             {offPeakHours.map((item) => (
               <View key={item.hour} style={{ 
@@ -638,14 +674,14 @@ export function PeakHoursChart({ data, periodComparison }: PeakHoursChartProps) 
               <Ionicons 
                 name={metric.icon as any} 
                 size={16} 
-                color={selectedMetric === metric.key ? "#3b82f6" : "#6b7280"} 
+                color={selectedMetric === metric.key ? "#FFA368" : "#6b7280"} 
               />
               <Text
                 style={{
                   fontSize: 12,
                   fontWeight: '500',
                   marginLeft: 4,
-                  color: selectedMetric === metric.key ? "#3b82f6" : "#6b7280"
+                  color: selectedMetric === metric.key ? "#FFA368" : "#6b7280"
                 }}
               >
                 {metric.label}

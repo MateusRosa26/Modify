@@ -201,8 +201,8 @@ export const AdvancedMetrics = memo(function AdvancedMetrics({ data, periodCompa
         </View>
       </View>
 
-      <View className="space-y-3">
-        {metrics.map((metric) => {
+      <View>
+        {metrics.map((metric, index) => {
           const previousValue = metric.previousValue !== undefined 
             ? metric.previousValue 
             : (periodComparison?.previous_period?.[metric.key as keyof AdvancedMetricsData] as number || 0);
@@ -211,11 +211,11 @@ export const AdvancedMetrics = memo(function AdvancedMetrics({ data, periodCompa
           const trendColor = getTrendColor(currentValue, previousValue);
 
           return (
-            <View key={metric.key} className={`${getColorClasses(metric.color)} rounded-lg p-3 border-2`} style={{ borderColor: '#FFA36880' }}>
+            <View key={metric.key} className={`${getColorClasses(metric.color)} rounded-lg p-3 border-2 ${index < metrics.length - 1 ? 'mb-4' : ''}`} style={{ borderColor: '#FFA36880' }}>
               <View className="flex-row items-center justify-between mb-2">
                 <View className="flex-row items-center flex-1">
                   <View className="w-10 h-10 bg-white rounded-lg items-center justify-center mr-3 shadow-sm">
-                    <Ionicons name={metric.icon as any} size={20} color="#3b82f6" />
+                    <Ionicons name={metric.icon as any} size={24} color="#000000" />
                   </View>
                   <View className="flex-1">
                     <Text className="font-semibold text-text-primary">{metric.title}</Text>

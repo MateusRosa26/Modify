@@ -127,9 +127,9 @@ export const SalesFunnelChart = memo(function SalesFunnelChart({ data, periodCom
                 {/* Ícone */}
                 <View 
                   className="w-12 h-12 rounded-full items-center justify-center mr-3"
-                  style={{ backgroundColor: '#3b82f620' }}
+                  style={{ backgroundColor: 'transparent' }}
                 >
-                  <Ionicons name={step.icon as any} size={24} color="#3b82f6" />
+                  <Ionicons name={step.icon as any} size={28} color="#000000" />
                 </View>
 
                 {/* Conteúdo */}
