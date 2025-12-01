@@ -2,7 +2,7 @@ import React, { useState, useRef } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, Alert, Dimensions, FlatList } from 'react-native';
 import { SafeLayout } from '../../components/SafeLayout';
 import { useRouter } from 'expo-router';
-import { FontAwesome } from '@expo/vector-icons';
+import { FontAwesome, Ionicons } from '@expo/vector-icons';
 import { useSubscriptionPlans, SubscriptionPlan } from '../../hooks/use-subscription-plans';
 import { useAuthSupabase } from '../../hooks/use-auth-supabase';
 import { supabase } from '../../lib/supabase';
@@ -17,9 +17,19 @@ export default function SellerPricingScreen() {
   const { user } = useAuthSupabase();
   
   const { width: screenWidth } = Dimensions.get('window');
-  const cardWidth = screenWidth * 0.75; // 75% da largura da tela (mais fino)
-  const cardSpacing = 20;
+  const cardWidth = screenWidth * 0.80; // 80% da largura da tela
+  const cardSpacing = 16; // Espaçamento entre cards
+  const horizontalPadding = (screenWidth - cardWidth) / 2; // Padding para centralizar o primeiro card
   const flatListRef = useRef<FlatList>(null);
+
+  // Função para formatar valor monetário brasileiro com separador de milhar
+  const formatCurrency = (value: number): string => {
+    const fixed = value.toFixed(2);
+    const [integerPart, decimalPart] = fixed.split('.');
+    // Adiciona ponto como separador de milhar
+    const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    return `${formattedInteger},${decimalPart}`;
+  };
 
   // Debug: Log dos planos recebidos
   React.useEffect(() => {
@@ -147,14 +157,16 @@ export default function SellerPricingScreen() {
             Escolha seu Plano
           </Text>
           <Text className="text-lg text-text-secondary text-center mb-6">
-            Desbloqueie todo o potencial do Modify
+            Desbloqueie todo o potencial da Modify
           </Text>
 
           {/* Toggle Mensal/Anual */}
-          <View className="flex-row items-center justify-center mb-8">
-            <Text className={`text-lg ${selectedPeriod === 'monthly' ? 'text-text-primary' : 'text-text-muted'}`}>
-              Mensal
-            </Text>
+          <View className="flex-row items-center justify-center mb-2">
+            <View className="flex-row items-center justify-end" style={{ width: 80 }}>
+              <Text className={`text-lg ${selectedPeriod === 'monthly' ? 'text-text-primary' : 'text-text-muted'}`}>
+                Mensal
+              </Text>
+            </View>
             <TouchableOpacity
               onPress={togglePeriod}
               className={`mx-4 rounded-full p-1 w-16 h-8 ${
@@ -168,14 +180,33 @@ export default function SellerPricingScreen() {
                 }}
               />
             </TouchableOpacity>
-            <View className="flex-row items-center">
+            <View className="flex-row items-center justify-start" style={{ width: 80 }}>
               <Text className={`text-lg ${selectedPeriod === 'yearly' ? 'text-text-primary' : 'text-text-muted'}`}>
                 Anual
               </Text>
               {selectedPeriod === 'yearly' && (
-                <View className="ml-2 bg-success-100 px-2 py-1 rounded-full">
-                  <Text className="text-xs text-success-800 font-medium">
-                    -15%
+                <View 
+                  className="ml-2 rounded-full"
+                  style={{
+                    backgroundColor: '#10B981', // success-500 (verde mais vibrante)
+                    paddingHorizontal: 8,
+                    paddingVertical: 3,
+                    shadowColor: '#10B981',
+                    shadowOffset: { width: 0, height: 2 },
+                    shadowOpacity: 0.3,
+                    shadowRadius: 4,
+                    elevation: 3,
+                  }}
+                >
+                  <Text 
+                    className="font-bold"
+                    style={{ 
+                      color: '#FFFFFF',
+                      fontSize: 12,
+                      letterSpacing: 0.5
+                    }}
+                  >
+                    -33%
                   </Text>
                 </View>
               )}
@@ -201,7 +232,7 @@ export default function SellerPricingScreen() {
         </View>
 
         {/* Carrossel de Planos */}
-        <View className="mb-6 pt-4" style={{ minHeight: 600 }}>
+        <View className="mb-3" style={{ minHeight: 600 }}>
           <FlatList
             ref={flatListRef}
             data={plans}
@@ -212,10 +243,18 @@ export default function SellerPricingScreen() {
             decelerationRate="fast"
             onViewableItemsChanged={onViewableItemsChanged}
             viewabilityConfig={{ itemVisiblePercentThreshold: 50 }}
-            contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 20 }}
+            contentContainerStyle={{ 
+              paddingLeft: horizontalPadding, 
+              paddingRight: horizontalPadding,
+              paddingTop: 8,
+              paddingBottom: 12
+            }}
             keyExtractor={(item) => item.id}
-            renderItem={({ item: plan }) => (
-            <View style={{ width: cardWidth, marginRight: cardSpacing }}>
+            renderItem={({ item: plan, index }) => (
+            <View style={{ 
+              width: cardWidth, 
+              marginRight: index === (plans?.length || 0) - 1 ? 0 : cardSpacing 
+            }}>
               <View className={`bg-background-surface rounded-2xl p-8 shadow-lg border-2 ${
                 plan.is_popular ? 'border-brand-400' : 'border-neutral-100'
               }`} style={{
@@ -303,18 +342,22 @@ export default function SellerPricingScreen() {
                 )}
 
                 {/* Header do Plano */}
-                <View className="text-center mb-4" style={{ marginTop: 20 }}>
+                <View className="text-center mb-4" style={{ marginTop: 14 }}>
                   <Text 
                     className="font-bold text-text-primary mb-2 text-center"
-                    style={{ fontSize: 28 }}
+                    style={{ fontSize: 30 }}
                   >
-                    {plan.slug === 'free' ? 'FREE' : plan.name.toUpperCase()}
+                    {plan.slug === 'free' 
+                      ? 'FREE' 
+                      : (plan.slug === 'premium' || plan.slug === 'pro') 
+                      ? 'PRO' 
+                      : plan.name.toUpperCase()}
                   </Text>
                   
                   {/* Texto introdutório para todos os planos */}
                   <Text 
-                    className="text-text-secondary mb-4 text-center"
-                    style={{ fontSize: 15 }}
+                    className="text-text-secondary mb-3.5 text-center"
+                    style={{ fontSize: 16 }}
                   >
                     {plan.slug === 'free' 
                       ? 'Descubra como a Modify pode ser o seu novo canal de vendas'
@@ -353,14 +396,17 @@ export default function SellerPricingScreen() {
                     'Onboarding 1:1',
                     'Produtos ativos ilimitados'
                   ] : plan.features).map((feature, index) => (
-                    <View key={index} className="flex-row items-center mb-4">
-                      <FontAwesome
-                        name="check"
-                        size={16}
-                        color="#10B981" // success-500
-                        className="mr-3"
+                    <View key={index} className="flex-row items-center mb-5">
+                      <Ionicons
+                        name="checkmark"
+                        size={20}
+                        color="#1F2937" // text-primary (preto)
+                        style={{ marginRight: 12 }}
                       />
-                      <Text className="text-text-secondary flex-1">
+                      <Text 
+                        className="text-text-secondary flex-1"
+                        style={{ fontSize: 15 }}
+                      >
                         {feature}
                       </Text>
                     </View>
@@ -380,14 +426,18 @@ export default function SellerPricingScreen() {
                       {plan.slug === 'free' 
                         ? 'R$0'
                         : plan.slug === 'plus'
-                        ? `R$${(selectedPeriod === 'monthly' ? plan.price_monthly : plan.price_yearly).toFixed(2).replace('.', ',')}`
+                        ? `R$${formatCurrency(selectedPeriod === 'monthly' ? plan.price_monthly : plan.price_yearly)}`
                         : (plan.slug === 'pro' || plan.slug === 'premium')
-                        ? `R$${(selectedPeriod === 'monthly' ? plan.price_monthly : plan.price_yearly).toFixed(2).replace('.', ',')}`
-                        : `R$ ${(selectedPeriod === 'monthly' ? plan.price_monthly : plan.price_yearly).toFixed(2)}`
+                        ? `R$${formatCurrency(selectedPeriod === 'monthly' ? plan.price_monthly : plan.price_yearly)}`
+                        : `R$ ${formatCurrency(selectedPeriod === 'monthly' ? plan.price_monthly : plan.price_yearly)}`
                       }
                     </Text>
                     <Text className="text-lg text-text-muted ml-1">
-                      /{plan.slug === 'free' ? 'MÊS' : plan.slug === 'plus' || plan.slug === 'pro' || plan.slug === 'premium' ? 'MÊS' : selectedPeriod === 'monthly' ? 'mês' : 'ano'}
+                      /{plan.slug === 'free' 
+                        ? (selectedPeriod === 'monthly' ? 'MÊS' : 'ANO')
+                        : plan.slug === 'plus' || plan.slug === 'pro' || plan.slug === 'premium' 
+                        ? (selectedPeriod === 'monthly' ? 'MÊS' : 'ANO')
+                        : selectedPeriod === 'monthly' ? 'mês' : 'ano'}
                     </Text>
                   </View>
                 </View>
@@ -422,7 +472,7 @@ export default function SellerPricingScreen() {
         </View>
         
         {/* Padding extra no final para evitar corte */}
-        <View style={{ height: 40 }} />
+        <View style={{ height: 20 }} />
       </ScrollView>
     </SafeLayout>
   );
