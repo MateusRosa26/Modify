@@ -52,7 +52,7 @@ export function PeriodComparison({ data }: PeriodComparisonProps) {
           previous: data.previous_period.sales_revenue,
           label: 'Receita',
           icon: 'cash-outline',
-          color: '#10b981',
+          color: '#7EBFE6',
           format: 'currency'
         };
       case 'sales':
@@ -61,7 +61,7 @@ export function PeriodComparison({ data }: PeriodComparisonProps) {
           previous: data.previous_period.sales_count,
           label: 'Vendas',
           icon: 'bag-outline',
-          color: '#3b82f6',
+          color: '#7EBFE6',
           format: 'number'
         };
       case 'views':
@@ -70,7 +70,7 @@ export function PeriodComparison({ data }: PeriodComparisonProps) {
           previous: data.previous_period.product_views + data.previous_period.store_views,
           label: 'Visualizações',
           icon: 'eye-outline',
-          color: '#f59e0b',
+          color: '#7EBFE6',
           format: 'number'
         };
       case 'conversion':
@@ -79,7 +79,7 @@ export function PeriodComparison({ data }: PeriodComparisonProps) {
           previous: data.previous_period.conversion_rate,
           label: 'Conversão',
           icon: 'trending-up-outline',
-          color: '#8b5cf6',
+          color: '#7EBFE6',
           format: 'percentage'
         };
       case 'ticket':
@@ -88,7 +88,7 @@ export function PeriodComparison({ data }: PeriodComparisonProps) {
           previous: data.previous_period.avg_ticket,
           label: 'Ticket Médio',
           icon: 'receipt-outline',
-          color: '#ef4444',
+          color: '#7EBFE6',
           format: 'currency'
         };
       case 'rating':
@@ -97,7 +97,7 @@ export function PeriodComparison({ data }: PeriodComparisonProps) {
           previous: data.previous_period.customer_rating,
           label: 'Avaliação',
           icon: 'star-outline',
-          color: '#f59e0b',
+          color: '#7EBFE6',
           format: 'rating'
         };
       default:
@@ -106,7 +106,7 @@ export function PeriodComparison({ data }: PeriodComparisonProps) {
           previous: 0,
           label: 'Métrica',
           icon: 'analytics-outline',
-          color: '#6b7280',
+          color: '#7EBFE6',
           format: 'number'
         };
     }
@@ -198,7 +198,7 @@ export function PeriodComparison({ data }: PeriodComparisonProps) {
           previous: data.previous_period.sales_revenue,
           label: 'Receita',
           icon: 'cash-outline',
-          color: '#10b981',
+          color: '#7EBFE6',
           format: 'currency'
         };
       case 'sales':
@@ -207,7 +207,7 @@ export function PeriodComparison({ data }: PeriodComparisonProps) {
           previous: data.previous_period.sales_count,
           label: 'Vendas',
           icon: 'bag-outline',
-          color: '#3b82f6',
+          color: '#7EBFE6',
           format: 'number'
         };
       case 'views':
@@ -216,7 +216,7 @@ export function PeriodComparison({ data }: PeriodComparisonProps) {
           previous: data.previous_period.product_views + data.previous_period.store_views,
           label: 'Visualizações',
           icon: 'eye-outline',
-          color: '#f59e0b',
+          color: '#7EBFE6',
           format: 'number'
         };
       case 'conversion':
@@ -225,7 +225,7 @@ export function PeriodComparison({ data }: PeriodComparisonProps) {
           previous: data.previous_period.conversion_rate,
           label: 'Conversão',
           icon: 'trending-up-outline',
-          color: '#8b5cf6',
+          color: '#7EBFE6',
           format: 'percentage'
         };
       case 'ticket':
@@ -234,7 +234,7 @@ export function PeriodComparison({ data }: PeriodComparisonProps) {
           previous: data.previous_period.avg_ticket,
           label: 'Ticket Médio',
           icon: 'receipt-outline',
-          color: '#ef4444',
+          color: '#7EBFE6',
           format: 'currency'
         };
       case 'rating':
@@ -243,7 +243,7 @@ export function PeriodComparison({ data }: PeriodComparisonProps) {
           previous: data.previous_period.customer_rating,
           label: 'Avaliação',
           icon: 'star-outline',
-          color: '#f59e0b',
+          color: '#7EBFE6',
           format: 'rating'
         };
       default:
@@ -252,7 +252,7 @@ export function PeriodComparison({ data }: PeriodComparisonProps) {
           previous: 0,
           label: 'Métrica',
           icon: 'analytics-outline',
-          color: '#6b7280',
+          color: '#7EBFE6',
           format: 'number'
         };
     }

@@ -55,7 +55,7 @@ export const SalesFunnelChart = memo(function SalesFunnelChart({ data, periodCom
       value: data.store_views,
       percentage: 100,
       icon: 'storefront-outline',
-      color: '#FFA368', // Terracota
+      color: '#7EBFE6', // Cor chart do Tailwind
       description: 'Acessos à sua loja'
     },
     {
@@ -64,7 +64,7 @@ export const SalesFunnelChart = memo(function SalesFunnelChart({ data, periodCom
       value: data.product_views,
       percentage: data.funnel_percentages.store_to_product,
       icon: 'eye-outline',
-      color: '#FFA368', // Terracota
+      color: '#7EBFE6', // Cor chart do Tailwind
       description: 'Cliques em produtos'
     },
     {
@@ -73,7 +73,7 @@ export const SalesFunnelChart = memo(function SalesFunnelChart({ data, periodCom
       value: data.cart_adds,
       percentage: data.funnel_percentages.product_to_cart,
       icon: 'cart-outline',
-      color: '#FFA368', // Terracota
+      color: '#7EBFE6', // Cor chart do Tailwind
       description: 'Produtos adicionados'
     },
     {
@@ -82,7 +82,7 @@ export const SalesFunnelChart = memo(function SalesFunnelChart({ data, periodCom
       value: data.order_reviews,
       percentage: data.funnel_percentages.cart_to_review,
       icon: 'document-text-outline',
-      color: '#FFA368', // Terracota
+      color: '#7EBFE6', // Cor chart do Tailwind
       description: 'Chegaram ao checkout'
     },
     {
@@ -91,7 +91,7 @@ export const SalesFunnelChart = memo(function SalesFunnelChart({ data, periodCom
       value: data.sales_completed,
       percentage: data.funnel_percentages.review_to_sale,
       icon: 'checkmark-circle-outline',
-      color: '#FFA368', // Terracota
+      color: '#7EBFE6', // Cor chart do Tailwind
       description: 'Pedidos finalizados'
     }
   ];
