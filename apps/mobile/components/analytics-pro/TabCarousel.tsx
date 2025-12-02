@@ -75,7 +75,7 @@ export const TabCarousel = ({
                   <Ionicons 
                     name={tab.icon as any} 
                     size={16} 
-                    color={activeTab === tab.key ? "#3b82f6" : "#6b7280"} 
+                    color={activeTab === tab.key ? "#FFA368" : "#6b7280"} 
                     style={{ marginRight: 4 }}
                   />
                 )}
@@ -83,7 +83,7 @@ export const TabCarousel = ({
                   style={{
                     textAlign: 'center',
                     fontWeight: '500',
-                    color: activeTab === tab.key ? "#3b82f6" : "#6b7280",
+                    color: activeTab === tab.key ? "#FFA368" : "#6b7280",
                     fontSize: 12
                   }}
                 >
