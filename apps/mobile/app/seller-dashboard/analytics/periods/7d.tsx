@@ -122,21 +122,13 @@ const MetricCard = ({
   };
 
   return (
-    <View className={`${getColorClasses()} rounded-xl p-4 border-2 mb-4`} style={{ borderColor: borderColor === 'border-brand-400' ? '#FFA36880' : undefined }}>
-      <View className="flex-row items-center justify-between mb-3">
-        <Text className="text-sm font-medium text-text-secondary">{title}</Text>
-      </View>
-      <Text className="text-2xl font-bold text-text-primary mb-1">{value}</Text>
-      {subtitle && (
-        <Text className="text-xs text-text-secondary mb-2">{subtitle}</Text>
-      )}
+    <View className={`${getColorClasses()} rounded-xl p-4 border-2 mb-4`} style={{ borderColor: borderColor === 'border-brand-400' ? '#7EBFE680' : undefined }}>
+      <Text className="text-sm font-medium text-text-secondary mb-2">{title}</Text>
+      <Text className="text-2xl font-bold text-text-primary mb-2">{value}</Text>
       {trend && (
-        <View className="flex-row items-center">
-          <Ionicons name={getTrendIcon() as any} size={16} className={getTrendColor()} />
-          <Text className={`text-sm font-medium ml-1 ${getTrendColor()}`}>
-            {trendValue}
-          </Text>
-        </View>
+        <Text className={`text-sm font-medium ${getTrendColor()}`}>
+          {trendValue}
+        </Text>
       )}
     </View>
   );
@@ -335,21 +327,8 @@ export default function Analytics7d() {
             <View className="flex-row flex-wrap justify-between">
               <View className="w-[48%]">
                 <MetricCard
-                  title="Receita Total"
-                  value={formatCurrency(analyticsDataWithFallback.sales_revenue)}
-                  subtitle="Período selecionado"
-                  icon="cash-outline"
-                  trend="up"
-                  trendValue="+12.5%"
-                  color="success"
-                  borderColor="border-brand-400"
-                />
-              </View>
-              <View className="w-[48%]">
-                <MetricCard
-                  title="Vendas"
+                  title="Total de Vendas"
                   value={formatNumber(analyticsDataWithFallback.sales_count || 0)}
-                  subtitle="Total de vendas"
                   icon="bag-outline"
                   trend="up"
                   trendValue="+8.3%"
@@ -359,9 +338,19 @@ export default function Analytics7d() {
               </View>
               <View className="w-[48%]">
                 <MetricCard
-                  title="Visualizações"
+                  title="Receita Total"
+                  value={formatCurrency(analyticsDataWithFallback.sales_revenue)}
+                  icon="cash-outline"
+                  trend="up"
+                  trendValue="+12.5%"
+                  color="success"
+                  borderColor="border-brand-400"
+                />
+              </View>
+              <View className="w-[48%]">
+                <MetricCard
+                  title="Produtos Visualizados"
                   value={formatNumber(analyticsDataWithFallback.product_views)}
-                  subtitle="Produtos visualizados"
                   icon="eye-outline"
                   trend="up"
                   trendValue="+15.2%"
@@ -371,9 +360,8 @@ export default function Analytics7d() {
               </View>
               <View className="w-[48%]">
                 <MetricCard
-                  title="Conversão"
+                  title="Taxa de Conversão"
                   value={`${analyticsDataWithFallback.conversion_rate.toFixed(1)}%`}
-                  subtitle="Taxa de conversão"
                   icon="trending-up-outline"
                   trend="up"
                   trendValue="+5.7%"
