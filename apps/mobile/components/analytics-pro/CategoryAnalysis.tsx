@@ -79,16 +79,7 @@ export function CategoryAnalysis({ data, periodComparison }: CategoryAnalysisPro
   };
 
   const getMetricColor = (metric: 'revenue' | 'sales' | 'ticket') => {
-    switch (metric) {
-      case 'revenue':
-        return '#3b82f6';
-      case 'sales':
-        return '#10b981';
-      case 'ticket':
-        return '#f59e0b';
-      default:
-        return '#3b82f6';
-    }
+    return '#7EBFE6'; // Cor chart do Tailwind para as barras de progresso nesta seção
   };
 
   const getSortedData = (metric: 'revenue' | 'sales' | 'ticket') => {

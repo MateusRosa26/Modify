@@ -89,7 +89,7 @@ export function PeakHoursChart({ data, periodComparison }: PeakHoursChartProps) 
   };
 
   const getMetricColor = (metric: 'views' | 'sales' | 'conversion') => {
-    return '#FFA368'; // Cor terracota para todos os gráficos
+    return '#7EBFE6'; // Cor chart do Tailwind para as barras do gráfico
   };
 
   const getPeakHours = (metric: 'views' | 'sales' | 'conversion') => {

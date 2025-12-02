@@ -184,6 +184,13 @@ module.exports = {
           altaQualidade: "rgba(17, 35, 0, 0.85)",  // #112300 com 85% opacidade
           luxo: "rgba(11, 31, 58, 0.85)",          // #0b1f3a com 85% opacidade
         },
+
+        // Cores para gráficos e visualizações de dados (analytics e outras aplicações)
+        chart: {
+          DEFAULT: "#7EBFE6", // Azul claro principal para gráficos
+          light: "#A8D4F0",    // Variação mais clara
+          dark: "#5BA8D1",    // Variação mais escura
+        },
       },
     },
   },
