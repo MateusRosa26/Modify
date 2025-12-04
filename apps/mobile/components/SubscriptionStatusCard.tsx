@@ -1,8 +1,10 @@
 import React from "react";
 import { View, Text, TouchableOpacity, Image } from "react-native";
+import SvgIcon from './SvgIcon';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useSubscriptionManagement } from '../hooks/use-subscription-management';
+import PecaUnicaIcon from '../assets/Icons/Cadastro de Produto/Peca Unica.svg';
 
 interface SubscriptionStatusCardProps {
   onPress?: () => void;
@@ -87,15 +89,7 @@ export const SubscriptionStatusCard: React.FC<SubscriptionStatusCardProps> = ({ 
         <View className="flex-row items-center flex-1">
           <View className={`w-8 h-8 ${planInfo.bgColor} rounded-lg items-center justify-center mr-3`}>
             {(planSlug === 'premium' || planSlug === 'pro') ? (
-              <Image
-                source={require("../assets/Icons/Cadastro de Produto/Peca Unica.webp")}
-                style={{ 
-                  width: 32, 
-                  height: 32,
-                  tintColor: '#F87B2B'
-                }}
-                resizeMode="contain"
-              />
+              <SvgIcon Svg={PecaUnicaIcon} width={32} height={32} color="#000000" />
             ) : (
               <Ionicons 
                 name={planInfo.icon} 

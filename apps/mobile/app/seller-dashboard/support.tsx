@@ -25,6 +25,8 @@ import {
 } from '../../hooks/use-support-tickets';
 import { TicketCard } from '../../components/TicketCard';
 import { Toast } from '../../components/Toast';
+import SvgIcon from '../../components/SvgIcon';
+import VoltarIcon from '../../assets/Icons/Icones Principais/Voltar.svg';
 
 // FAQ específico para vendedores
 const sellerFaqCategories = [
@@ -368,15 +370,7 @@ export default function SellerSupportPage() {
               onPress={() => router.back()}
               className="mr-4"
             >
-              <Image
-                source={require("../../assets/Icons/Icones Principais/Voltar.webp")}
-                style={{ 
-                  width: 32, 
-                  height: 32,
-                  tintColor: '#1F2937'
-                }}
-                resizeMode="contain"
-              />
+              <SvgIcon Svg={VoltarIcon} width={32} height={32} color="#000000" />
             </TouchableOpacity>
             <Text className="text-2xl font-bold text-text-primary">
               Suporte para Vendedores

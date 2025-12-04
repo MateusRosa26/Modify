@@ -3,9 +3,14 @@
 // =====================================================
 
 import React from 'react';
-import { View, Text, TouchableOpacity, Image } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { StepProps, Gender } from '../../../types/product-wizard';
+import SvgIcon from '../../SvgIcon';
+import GeneroFemininoIcon from '../../../assets/Icons/Cadastro de Produto/Genero Feminino.svg';
+import GeneroMasculinoIcon from '../../../assets/Icons/Cadastro de Produto/Genero Masculino.svg';
+import GeneroUnisexIcon from '../../../assets/Icons/Cadastro de Produto/Genero Unisex.svg';
+import DicaIcon from '../../../assets/Icons/Cadastro de Produto/Dica.svg';
 
 export function GenderStep({ data, onUpdate, onNext }: StepProps) {
   const handleGenderSelect = (gender: Gender) => {
@@ -47,12 +52,12 @@ export function GenderStep({ data, onUpdate, onNext }: StepProps) {
             <View className={`w-14 h-14 rounded-full items-center justify-center mr-4 overflow-hidden ${
               data.gender === 'FEMININO'
                 ? 'bg-cta'
-                : 'bg-gray-100'
+                : 'bg-transparent'
             }`}>
-              <Image
-                source={require('../../../assets/Icons/Cadastro de Produto/Genero Feminino.webp')}
-                style={{ width: 28, height: 28 }}
-                resizeMode="contain"
+              <SvgIcon
+                source={GeneroFemininoIcon}
+                width={28}
+                height={28}
               />
             </View>
             <View className="flex-1">
@@ -84,12 +89,12 @@ export function GenderStep({ data, onUpdate, onNext }: StepProps) {
             <View className={`w-14 h-14 rounded-full items-center justify-center mr-4 overflow-hidden ${
               data.gender === 'MASCULINO'
                 ? 'bg-cta'
-                : 'bg-gray-100'
+                : 'bg-transparent'
             }`}>
-              <Image
-                source={require('../../../assets/Icons/Cadastro de Produto/Genero Masculino.webp')}
-                style={{ width: 28, height: 28 }}
-                resizeMode="contain"
+              <SvgIcon
+                source={GeneroMasculinoIcon}
+                width={28}
+                height={28}
               />
             </View>
             <View className="flex-1">
@@ -121,12 +126,12 @@ export function GenderStep({ data, onUpdate, onNext }: StepProps) {
             <View className={`w-14 h-14 rounded-full items-center justify-center mr-4 overflow-hidden ${
               data.gender === 'UNISEX'
                 ? 'bg-cta'
-                : 'bg-gray-100'
+                : 'bg-transparent'
             }`}>
-              <Image
-                source={require('../../../assets/Icons/Cadastro de Produto/Genero Unisex.webp')}
-                style={{ width: 28, height: 28 }}
-                resizeMode="contain"
+              <SvgIcon
+                source={GeneroUnisexIcon}
+                width={28}
+                height={28}
               />
             </View>
             <View className="flex-1">
@@ -149,11 +154,13 @@ export function GenderStep({ data, onUpdate, onNext }: StepProps) {
         {/* Dica */}
         <View className="mt-6 p-4 bg-blue-50 rounded-lg">
           <View className="flex-row items-center mb-2">
-            <Image
-              source={require('../../../assets/Icons/Cadastro de Produto/Dica.webp')}
-              style={{ width: 28, height: 28, marginRight: 10 }}
-              resizeMode="contain"
-            />
+            <View style={{ marginRight: 10 }}>
+              <SvgIcon
+                source={DicaIcon}
+                width={28}
+                height={28}
+              />
+            </View>
             <Text className="text-base text-blue-800 font-semibold">
               Dica
             </Text>

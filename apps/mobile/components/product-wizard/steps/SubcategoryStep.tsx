@@ -3,10 +3,116 @@
 // =====================================================
 
 import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, TouchableOpacity, FlatList, ActivityIndicator, Image, ImageSourcePropType } from 'react-native';
+import { View, Text, TouchableOpacity, FlatList, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { StepProps } from '../../../types/product-wizard';
 import { supabase } from '../../../lib/supabase';
+import SvgIcon from '../../SvgIcon';
+// Importar todos os ícones SVG de subcategorias
+import OutrosIcon from '../../../assets/Icons/SubCategorias/Outros.svg';
+// Vestidos
+import VestidoFestaIcon from '../../../assets/Icons/SubCategorias/Vestidos/Vestido de festa.svg';
+import VestidoLongoIcon from '../../../assets/Icons/SubCategorias/Vestidos/Vestido longo.svg';
+import VestidoMidiIcon from '../../../assets/Icons/SubCategorias/Vestidos/Vestido mid.svg';
+import VestidoCurtoIcon from '../../../assets/Icons/SubCategorias/Vestidos/Vestido curto.svg';
+import VestidoTranspassadoIcon from '../../../assets/Icons/SubCategorias/Vestidos/Vestido transpassado.svg';
+// Blusas e Camisas
+import BlusaFemininaIcon from '../../../assets/Icons/SubCategorias/Blusas e Camisas/Blusa feminina.svg';
+import CamisaCasualIcon from '../../../assets/Icons/SubCategorias/Blusas e Camisas/Camisa casual.svg';
+import CamisaDeTimeIcon from '../../../assets/Icons/SubCategorias/Blusas e Camisas/Camisa de time.svg';
+import CamisaSocialIcon from '../../../assets/Icons/SubCategorias/Blusas e Camisas/Camisa social.svg';
+// Camisetas e Tops
+import BodyIcon from '../../../assets/Icons/SubCategorias/Camisetas e Tops/Body.svg';
+import CroppedIcon from '../../../assets/Icons/SubCategorias/Camisetas e Tops/Cropped.svg';
+import MangaLongaIcon from '../../../assets/Icons/SubCategorias/Camisetas e Tops/Manga longa.svg';
+import OutrasCamisetasTopsIcon from '../../../assets/Icons/SubCategorias/Camisetas e Tops/Outras Camisetas e tops.svg';
+import PoloIcon from '../../../assets/Icons/SubCategorias/Camisetas e Tops/Polo.svg';
+import RegataIcon from '../../../assets/Icons/SubCategorias/Camisetas e Tops/regata.svg';
+import TopFemininoIcon from '../../../assets/Icons/SubCategorias/Camisetas e Tops/Top feminino.svg';
+import TshirtIcon from '../../../assets/Icons/SubCategorias/Camisetas e Tops/Camiseta.svg';
+// Casacos e Jaquetas
+import BomberJacketIcon from '../../../assets/Icons/SubCategorias/Casacos e Jaquetas/Bomber jacket.svg';
+import CasacoMoletomIcon from '../../../assets/Icons/SubCategorias/Casacos e Jaquetas/Casaco moletom.svg';
+import CasacoTecnicoIcon from '../../../assets/Icons/SubCategorias/Casacos e Jaquetas/Casaco tecnico.svg';
+import ColeteIcon from '../../../assets/Icons/SubCategorias/Casacos e Jaquetas/Colete.svg';
+import FleeceIcon from '../../../assets/Icons/SubCategorias/Casacos e Jaquetas/fleece.svg';
+import JaquetaIcon from '../../../assets/Icons/SubCategorias/Casacos e Jaquetas/Jaqueta.svg';
+import PaletoBlazerIcon from '../../../assets/Icons/SubCategorias/Casacos e Jaquetas/Paleto e blazer.svg';
+import PufferJacketIcon from '../../../assets/Icons/SubCategorias/Casacos e Jaquetas/Puffer jacket.svg';
+import SegundaPeleIcon from '../../../assets/Icons/SubCategorias/Casacos e Jaquetas/Segunda pele.svg';
+import SueterIcon from '../../../assets/Icons/SubCategorias/Casacos e Jaquetas/Sueter.svg';
+// Íntima e Homewear
+import BodyIntimoIcon from '../../../assets/Icons/SubCategorias/Intima e Homewear/Body intimo.svg';
+import CalcinhaIcon from '../../../assets/Icons/SubCategorias/Intima e Homewear/Calcinha.svg';
+import CamisolaIcon from '../../../assets/Icons/SubCategorias/Intima e Homewear/Camisola.svg';
+import CuecaIcon from '../../../assets/Icons/SubCategorias/Intima e Homewear/Cueca.svg';
+import MeiaCalcaIcon from '../../../assets/Icons/SubCategorias/Intima e Homewear/Meia calca.svg';
+import MeiaIcon from '../../../assets/Icons/SubCategorias/Intima e Homewear/Meia.svg';
+import PantufaIcon from '../../../assets/Icons/SubCategorias/Intima e Homewear/Pantufa.svg';
+import PijamasIcon from '../../../assets/Icons/SubCategorias/Intima e Homewear/pijamas.svg';
+import RobeIcon from '../../../assets/Icons/SubCategorias/Intima e Homewear/Robe.svg';
+import SutiaIcon from '../../../assets/Icons/SubCategorias/Intima e Homewear/Sutia.svg';
+// Macacões
+import JardineiraIcon from '../../../assets/Icons/SubCategorias/Macacoes/Jardineira.svg';
+import MacacaoIcon from '../../../assets/Icons/SubCategorias/Macacoes/macacao.svg';
+import MacaquinhoIcon from '../../../assets/Icons/SubCategorias/Macacoes/macaquinho.svg';
+// Praia
+import BikiniConjuntoIcon from '../../../assets/Icons/SubCategorias/Praia/bikini conjunto.svg';
+import BikiniIcon from '../../../assets/Icons/SubCategorias/Praia/Bikini.svg';
+import MaioPraiaIcon from '../../../assets/Icons/SubCategorias/Praia/Maio de praia.svg';
+import SaidaPraiaIcon from '../../../assets/Icons/SubCategorias/Praia/saida de praia.svg';
+import SungaIcon from '../../../assets/Icons/SubCategorias/Praia/Sunga.svg';
+// Saias
+import SaiaCurtaIcon from '../../../assets/Icons/SubCategorias/Saias/Saia curta.svg';
+import SaiaJeansIcon from '../../../assets/Icons/SubCategorias/Saias/Saia Jeans.svg';
+import SaiaLapisIcon from '../../../assets/Icons/SubCategorias/Saias/Saia Lapis.svg';
+import SaiaLongaIcon from '../../../assets/Icons/SubCategorias/Saias/Saia longa.svg';
+import SaiaMidIcon from '../../../assets/Icons/SubCategorias/Saias/Saia mid.svg';
+import SaiaPlissadaIcon from '../../../assets/Icons/SubCategorias/Saias/Saia plissada.svg';
+import SaiaIcon from '../../../assets/Icons/SubCategorias/Saias/Saia.svg';
+// Shorts e Bermudas
+import BermudaCargoIcon from '../../../assets/Icons/SubCategorias/Shorts e Bermudas/Bermuda cargo.svg';
+import BermudaEsportivaIcon from '../../../assets/Icons/SubCategorias/Shorts e Bermudas/bermuda esportiva.svg';
+import BermudaJeansIcon from '../../../assets/Icons/SubCategorias/Shorts e Bermudas/bermuda jeans.svg';
+import BermudaMoletomIcon from '../../../assets/Icons/SubCategorias/Shorts e Bermudas/Bermuda moletom.svg';
+import BermudaSarjaIcon from '../../../assets/Icons/SubCategorias/Shorts e Bermudas/Bermuda sarja.svg';
+import ShortPraiaIcon from '../../../assets/Icons/SubCategorias/Shorts e Bermudas/Short de praia.svg';
+// Bolsas e Acessórios
+import AnelIcon from '../../../assets/Icons/SubCategorias/Bolsas e Acessorios/anel.svg';
+import BijuteriaIcon from '../../../assets/Icons/SubCategorias/Bolsas e Acessorios/bijuteria.svg';
+import BolsaIcon from '../../../assets/Icons/SubCategorias/Bolsas e Acessorios/Bolsa.svg';
+import BoneIcon from '../../../assets/Icons/SubCategorias/Bolsas e Acessorios/Bone.svg';
+import BrincoIcon from '../../../assets/Icons/SubCategorias/Bolsas e Acessorios/Brinco.svg';
+import CachecolIcon from '../../../assets/Icons/SubCategorias/Bolsas e Acessorios/Cachecol.svg';
+import CarteiraIcon from '../../../assets/Icons/SubCategorias/Bolsas e Acessorios/carteira.svg';
+import ChapeuIcon from '../../../assets/Icons/SubCategorias/Bolsas e Acessorios/Chapeu.svg';
+import CintoIcon from '../../../assets/Icons/SubCategorias/Bolsas e Acessorios/cinto.svg';
+import GorroIcon from '../../../assets/Icons/SubCategorias/Bolsas e Acessorios/gorro.svg';
+import GravataIcon from '../../../assets/Icons/SubCategorias/Bolsas e Acessorios/Gravata.svg';
+import JoiasIcon from '../../../assets/Icons/SubCategorias/Bolsas e Acessorios/joias.svg';
+import LuvaIcon from '../../../assets/Icons/SubCategorias/Bolsas e Acessorios/luva.svg';
+import MochilaIcon from '../../../assets/Icons/SubCategorias/Bolsas e Acessorios/Mochila.svg';
+import OculosIcon from '../../../assets/Icons/SubCategorias/Bolsas e Acessorios/oculos.svg';
+import RelogioIcon from '../../../assets/Icons/SubCategorias/Bolsas e Acessorios/relogio.svg';
+// Calçados
+import BotaIcon from '../../../assets/Icons/SubCategorias/Calcados/bota.svg';
+import ChineloIcon from '../../../assets/Icons/SubCategorias/Calcados/Chinelo.svg';
+import MocassimIcon from '../../../assets/Icons/SubCategorias/Calcados/Mocassim.svg';
+import PapeteIcon from '../../../assets/Icons/SubCategorias/Calcados/papete.svg';
+import SaltoAltoIcon from '../../../assets/Icons/SubCategorias/Calcados/Salto alto.svg';
+import SandaliaRasteiraIcon from '../../../assets/Icons/SubCategorias/Calcados/Sandalia rasteira.svg';
+import SapatenisIcon from '../../../assets/Icons/SubCategorias/Calcados/sapatenis.svg';
+import SapatoCorridaIcon from '../../../assets/Icons/SubCategorias/Descontinuados/Sapato de corrida.svg';
+import SapatoSocialIcon from '../../../assets/Icons/SubCategorias/Calcados/Sapato social.svg';
+import ScarpinIcon from '../../../assets/Icons/SubCategorias/Calcados/scarpin.svg';
+import TenisIcon from '../../../assets/Icons/SubCategorias/Calcados/Tenis.svg';
+// Calças
+import calcaCargo from '../../../assets/Icons/SubCategorias/Calcas/Calca Cargo.svg';
+import calcaJeans from '../../../assets/Icons/SubCategorias/Calcas/Calca jeans.svg';
+import calcaMoletom from '../../../assets/Icons/SubCategorias/Calcas/Calca Moletom.svg';
+import calcaPantalona from '../../../assets/Icons/SubCategorias/Calcas/Calca pantalona.svg';
+import calcaSarjaSocial from '../../../assets/Icons/SubCategorias/Calcas/Calca sarja e social.svg';
+import legging from '../../../assets/Icons/SubCategorias/Calcas/legging.svg';
 
 interface Subcategory {
   id: string;
@@ -297,18 +403,14 @@ export function SubcategoryStep({ data, onUpdate, onNext, errors }: StepProps) {
   const canGoNext = data.subcategoryId && data.subcategoryName;
 
   // Helper para obter a imagem da subcategoria
-  const getSubcategoryImage = (subcategoryName: string, categoryName: string): ImageSourcePropType | null => {
+  const getSubcategoryIcon = (subcategoryName: string, categoryName: string): React.ComponentType<any> | null => {
     const normalizedCategoryName = categoryName?.toLowerCase().trim() || data.categoryName?.toLowerCase().trim() || '';
     const normalizedSubcategoryName = subcategoryName.trim();
     const lowerSubcategoryName = normalizedSubcategoryName.toLowerCase();
 
     // Verificar se é "Outros" - aplica para todas as categorias
     if (lowerSubcategoryName === 'outro' || lowerSubcategoryName === 'outros') {
-      try {
-        return require('../../../assets/Icons/SubCategorias/Outros.webp');
-      } catch (error) {
-        return null;
-      }
+      return OutrosIcon;
     }
 
     // Verificar se é categoria de Vestidos
@@ -318,45 +420,39 @@ export function SubcategoryStep({ data, onUpdate, onNext, errors }: StepProps) {
       data.categoryId === 'vestido';
 
     if (isVestidoCategory) {
-      // Carregar imagens de vestidos
-      const vestidoFesta = require('../../../assets/Icons/SubCategorias/Vestidos/Vestido de festa.webp');
-      const vestidoLongo = require('../../../assets/Icons/SubCategorias/Vestidos/Vestido longo.webp');
-      const vestidoMidi = require('../../../assets/Icons/SubCategorias/Vestidos/Vestido mid.webp');
-      const vestidoCurto = require('../../../assets/Icons/SubCategorias/Vestidos/Vestido curto.webp');
-      const vestidoTranspassado = require('../../../assets/Icons/SubCategorias/Vestidos/Vestido transpassado.webp');
-      
-      const imageMap: Record<string, ImageSourcePropType> = {
-        'Vestido de Festa': vestidoFesta,
-        'Vestido Festa': vestidoFesta,
-        'vestido de festa': vestidoFesta,
-        'vestido festa': vestidoFesta,
-        'Vestido Longo': vestidoLongo,
-        'vestido longo': vestidoLongo,
-        'Vestido Midi': vestidoMidi,
-        'Vestido Mid': vestidoMidi,
-        'vestido midi': vestidoMidi,
-        'vestido mid': vestidoMidi,
-        'Vestido Curto': vestidoCurto,
-        'vestido curto': vestidoCurto,
-        'Vestido Transpassado': vestidoTranspassado,
-        'vestido transpassado': vestidoTranspassado,
+      // Ícones SVG de vestidos
+      const iconMap: Record<string, React.ComponentType<any>> = {
+        'Vestido de Festa': VestidoFestaIcon,
+        'Vestido Festa': VestidoFestaIcon,
+        'vestido de festa': VestidoFestaIcon,
+        'vestido festa': VestidoFestaIcon,
+        'Vestido Longo': VestidoLongoIcon,
+        'vestido longo': VestidoLongoIcon,
+        'Vestido Midi': VestidoMidiIcon,
+        'Vestido Mid': VestidoMidiIcon,
+        'vestido midi': VestidoMidiIcon,
+        'vestido mid': VestidoMidiIcon,
+        'Vestido Curto': VestidoCurtoIcon,
+        'vestido curto': VestidoCurtoIcon,
+        'Vestido Transpassado': VestidoTranspassadoIcon,
+        'vestido transpassado': VestidoTranspassadoIcon,
       };
 
-      if (imageMap[normalizedSubcategoryName]) {
-        return imageMap[normalizedSubcategoryName];
+      if (iconMap[normalizedSubcategoryName]) {
+        return iconMap[normalizedSubcategoryName];
       }
 
-      for (const [key, value] of Object.entries(imageMap)) {
+      for (const [key, value] of Object.entries(iconMap)) {
         if (key.toLowerCase() === lowerSubcategoryName) {
           return value;
         }
       }
 
-      if (lowerSubcategoryName.includes('festa')) return vestidoFesta;
-      if (lowerSubcategoryName.includes('longo')) return vestidoLongo;
-      if (lowerSubcategoryName.includes('midi') || lowerSubcategoryName.includes('mid')) return vestidoMidi;
-      if (lowerSubcategoryName.includes('curto')) return vestidoCurto;
-      if (lowerSubcategoryName.includes('transpassado')) return vestidoTranspassado;
+      if (lowerSubcategoryName.includes('festa')) return VestidoFestaIcon;
+      if (lowerSubcategoryName.includes('longo')) return VestidoLongoIcon;
+      if (lowerSubcategoryName.includes('midi') || lowerSubcategoryName.includes('mid')) return VestidoMidiIcon;
+      if (lowerSubcategoryName.includes('curto')) return VestidoCurtoIcon;
+      if (lowerSubcategoryName.includes('transpassado')) return VestidoTranspassadoIcon;
 
       return null;
     }
@@ -370,35 +466,30 @@ export function SubcategoryStep({ data, onUpdate, onNext, errors }: StepProps) {
       data.categoryName?.toLowerCase().includes('camisas');
 
     if (isBlusasCamisasCategory) {
-      // Carregar imagens de Blusas e Camisas
-      const blusaFeminina = require('../../../assets/Icons/SubCategorias/Blusas e Camisas/Blusa feminina.webp');
-      const camisaCasual = require('../../../assets/Icons/SubCategorias/Blusas e Camisas/Camisa casual.webp');
-      const camisaDeTime = require('../../../assets/Icons/SubCategorias/Blusas e Camisas/Camisa de time.webp');
-      const camisaSocial = require('../../../assets/Icons/SubCategorias/Blusas e Camisas/Camisa social.webp');
-      
-      const imageMap: Record<string, ImageSourcePropType> = {
-        'Blusa': blusaFeminina,
-        'Blusa feminina': blusaFeminina,
-        'blusa': blusaFeminina,
-        'blusa feminina': blusaFeminina,
-        'Camisa Casual': camisaCasual,
-        'Camisa casual': camisaCasual,
-        'camisa casual': camisaCasual,
-        'Camisa de Time': camisaDeTime,
-        'Camisa de time': camisaDeTime,
-        'camisa de time': camisaDeTime,
-        'Camisa Social': camisaSocial,
-        'Camisa social': camisaSocial,
-        'camisa social': camisaSocial,
+      // Ícones SVG de Blusas e Camisas
+      const iconMap: Record<string, React.ComponentType<any>> = {
+        'Blusa': BlusaFemininaIcon,
+        'Blusa feminina': BlusaFemininaIcon,
+        'blusa': BlusaFemininaIcon,
+        'blusa feminina': BlusaFemininaIcon,
+        'Camisa Casual': CamisaCasualIcon,
+        'Camisa casual': CamisaCasualIcon,
+        'camisa casual': CamisaCasualIcon,
+        'Camisa de Time': CamisaDeTimeIcon,
+        'Camisa de time': CamisaDeTimeIcon,
+        'camisa de time': CamisaDeTimeIcon,
+        'Camisa Social': CamisaSocialIcon,
+        'Camisa social': CamisaSocialIcon,
+        'camisa social': CamisaSocialIcon,
       };
 
       // Tentar correspondência exata primeiro
-      if (imageMap[normalizedSubcategoryName]) {
-        return imageMap[normalizedSubcategoryName];
+      if (iconMap[normalizedSubcategoryName]) {
+        return iconMap[normalizedSubcategoryName];
       }
 
       // Tentar correspondência case-insensitive
-      for (const [key, value] of Object.entries(imageMap)) {
+      for (const [key, value] of Object.entries(iconMap)) {
         if (key.toLowerCase() === lowerSubcategoryName) {
           return value;
         }
@@ -406,16 +497,16 @@ export function SubcategoryStep({ data, onUpdate, onNext, errors }: StepProps) {
 
       // Tentar correspondência parcial
       if (lowerSubcategoryName.includes('blusa')) {
-        return blusaFeminina;
+        return BlusaFemininaIcon;
       }
       if (lowerSubcategoryName.includes('casual')) {
-        return camisaCasual;
+        return CamisaCasualIcon;
       }
       if (lowerSubcategoryName.includes('time')) {
-        return camisaDeTime;
+        return CamisaDeTimeIcon;
       }
       if (lowerSubcategoryName.includes('social')) {
-        return camisaSocial;
+        return CamisaSocialIcon;
       }
 
       return null;
@@ -431,155 +522,146 @@ export function SubcategoryStep({ data, onUpdate, onNext, errors }: StepProps) {
       data.categoryName?.toLowerCase().includes('tops');
 
     if (isCamisetasTopsCategory) {
-      // Carregar imagens de Camisetas e Tops
-      const body = require('../../../assets/Icons/SubCategorias/Camisetas e Tops/Body.webp');
-      const cropped = require('../../../assets/Icons/SubCategorias/Camisetas e Tops/Cropped.webp');
-      const mangaLonga = require('../../../assets/Icons/SubCategorias/Camisetas e Tops/Manga longa.webp');
-      const outrasCamisetasTops = require('../../../assets/Icons/SubCategorias/Camisetas e Tops/Outras Camisetas e tops.webp');
-      const polo = require('../../../assets/Icons/SubCategorias/Camisetas e Tops/Polo.webp');
-      const regata = require('../../../assets/Icons/SubCategorias/Camisetas e Tops/regata.webp');
-      const topFeminino = require('../../../assets/Icons/SubCategorias/Camisetas e Tops/Top feminino.webp');
-      const tshirt = require('../../../assets/Icons/SubCategorias/Camisetas e Tops/tshirt.webp');
-      
-      const imageMap: Record<string, ImageSourcePropType> = {
-        'Body': body,
-        'body': body,
-        'Cropped': cropped,
-        'cropped': cropped,
-        'Manga Longa': mangaLonga,
-        'Manga longa': mangaLonga,
-        'manga longa': mangaLonga,
-        'Outras Camisetas e Tops': outrasCamisetasTops,
-        'Outras camisetas e tops': outrasCamisetasTops,
-        'outras camisetas e tops': outrasCamisetasTops,
-        'Polo': polo,
-        'polo': polo,
-        'Regata': regata,
-        'regata': regata,
-        'Top Feminino': topFeminino,
-        'Top feminino': topFeminino,
-        'top feminino': topFeminino,
-        'Top': topFeminino,
-        'top': topFeminino,
-        'Camiseta': tshirt,
-        'camiseta': tshirt,
-        'T-Shirt': tshirt,
-        'T-shirt': tshirt,
-        't-shirt': tshirt,
-        'tshirt': tshirt,
+      // Ícones SVG de Camisetas e Tops
+      const iconMap: Record<string, React.ComponentType<any>> = {
+        'Body': BodyIcon,
+        'body': BodyIcon,
+        'Cropped': CroppedIcon,
+        'cropped': CroppedIcon,
+        'Manga Longa': MangaLongaIcon,
+        'Manga longa': MangaLongaIcon,
+        'manga longa': MangaLongaIcon,
+        'Outras Camisetas e Tops': OutrasCamisetasTopsIcon,
+        'Outras camisetas e tops': OutrasCamisetasTopsIcon,
+        'outras camisetas e tops': OutrasCamisetasTopsIcon,
+        'Polo': PoloIcon,
+        'polo': PoloIcon,
+        'Regata': RegataIcon,
+        'regata': RegataIcon,
+        'Top Feminino': TopFemininoIcon,
+        'Top feminino': TopFemininoIcon,
+        'top feminino': TopFemininoIcon,
+        'Top': TopFemininoIcon,
+        'top': TopFemininoIcon,
+        'Camiseta': TshirtIcon,
+        'camiseta': TshirtIcon,
+        'T-Shirt': TshirtIcon,
+        'T-shirt': TshirtIcon,
+        't-shirt': TshirtIcon,
+        'tshirt': TshirtIcon,
       };
 
       // Tentar correspondência exata primeiro
-      if (imageMap[normalizedSubcategoryName]) {
-        return imageMap[normalizedSubcategoryName];
+      if (iconMap[normalizedSubcategoryName]) {
+        return iconMap[normalizedSubcategoryName];
       }
 
       // Tentar correspondência case-insensitive
-      for (const [key, value] of Object.entries(imageMap)) {
+      for (const [key, value] of Object.entries(iconMap)) {
         if (key.toLowerCase() === lowerSubcategoryName) {
           return value;
         }
       }
 
       // Tentar correspondência parcial
-      if (lowerSubcategoryName.includes('body')) return body;
-      if (lowerSubcategoryName.includes('cropped')) return cropped;
-      if (lowerSubcategoryName.includes('manga longa') || lowerSubcategoryName.includes('manga longa')) return mangaLonga;
-      if (lowerSubcategoryName.includes('outras')) return outrasCamisetasTops;
-      if (lowerSubcategoryName.includes('polo')) return polo;
-      if (lowerSubcategoryName.includes('regata')) return regata;
-      if (lowerSubcategoryName.includes('top')) return topFeminino;
-      if (lowerSubcategoryName.includes('camiseta') || lowerSubcategoryName.includes('tshirt') || lowerSubcategoryName.includes('t-shirt')) return tshirt;
+      if (lowerSubcategoryName.includes('body')) return BodyIcon;
+      if (lowerSubcategoryName.includes('cropped')) return CroppedIcon;
+      if (lowerSubcategoryName.includes('manga longa') || lowerSubcategoryName.includes('manga longa')) return MangaLongaIcon;
+      if (lowerSubcategoryName.includes('outras')) return OutrasCamisetasTopsIcon;
+      if (lowerSubcategoryName.includes('polo')) return PoloIcon;
+      if (lowerSubcategoryName.includes('regata')) return RegataIcon;
+      if (lowerSubcategoryName.includes('top')) return TopFemininoIcon;
+      if (lowerSubcategoryName.includes('camiseta') || lowerSubcategoryName.includes('tshirt') || lowerSubcategoryName.includes('t-shirt')) return TshirtIcon;
 
       return null;
     }
 
     // Verificar se é categoria de Casacos e Jaquetas
     const isCasacosJaquetasCategory = 
-      normalizedCategoryName === 'casacos e jaquetas' || 
+      normalizedCategoryName === 'casacos e JaquetaIcons' || 
       normalizedCategoryName.includes('casacos') ||
-      normalizedCategoryName.includes('jaquetas') ||
+      normalizedCategoryName.includes('JaquetaIcons') ||
       data.categoryName?.toLowerCase().includes('casacos') ||
-      data.categoryName?.toLowerCase().includes('jaquetas');
+      data.categoryName?.toLowerCase().includes('JaquetaIcons');
 
     if (isCasacosJaquetasCategory) {
-      // Carregar imagens de Casacos e Jaquetas
-      const bomberJacket = require('../../../assets/Icons/SubCategorias/Casacos e Jaquetas/Bomber jacket.webp');
-      const casacoMoletom = require('../../../assets/Icons/SubCategorias/Casacos e Jaquetas/Casaco moletom.webp');
-      const casacoTecnico = require('../../../assets/Icons/SubCategorias/Casacos e Jaquetas/Casaco tecnico.webp');
-      const colete = require('../../../assets/Icons/SubCategorias/Casacos e Jaquetas/Colete.webp');
-      const fleece = require('../../../assets/Icons/SubCategorias/Casacos e Jaquetas/fleece.webp');
-      const jaqueta = require('../../../assets/Icons/SubCategorias/Casacos e Jaquetas/Jaqueta.webp');
-      const paletoBlazer = require('../../../assets/Icons/SubCategorias/Casacos e Jaquetas/Paleto e blazer.webp');
-      const pufferJacket = require('../../../assets/Icons/SubCategorias/Casacos e Jaquetas/Puffer jacket.webp');
-      const segundaPele = require('../../../assets/Icons/SubCategorias/Casacos e Jaquetas/Segunda pele.webp');
-      const sueter = require('../../../assets/Icons/SubCategorias/Casacos e Jaquetas/Sueter.webp');
+      // Ícones SVG de Casacos e Jaquetas
       
-      const imageMap: Record<string, ImageSourcePropType> = {
-        'Bomber Jacket': bomberJacket,
-        'Bomber jacket': bomberJacket,
-        'bomber jacket': bomberJacket,
-        'Jaqueta Bomber': bomberJacket,
-        'jaqueta bomber': bomberJacket,
-        'Casaco Moletom': casacoMoletom,
-        'Casaco moletom': casacoMoletom,
-        'casaco moletom': casacoMoletom,
-        'Moletom': casacoMoletom,
-        'moletom': casacoMoletom,
-        'Casaco Técnico': casacoTecnico,
-        'Casaco tecnico': casacoTecnico,
-        'casaco tecnico': casacoTecnico,
-        'Colete': colete,
-        'colete': colete,
-        'Fleece': fleece,
-        'fleece': fleece,
-        'Jaqueta': jaqueta,
-        'jaqueta': jaqueta,
-        'Paleto e Blazer': paletoBlazer,
-        'Paleto e blazer': paletoBlazer,
-        'paleto e blazer': paletoBlazer,
-        'Paleto': paletoBlazer,
-        'paleto': paletoBlazer,
-        'Blazer': paletoBlazer,
-        'blazer': paletoBlazer,
-        'Puffer Jacket': pufferJacket,
-        'Puffer jacket': pufferJacket,
-        'puffer jacket': pufferJacket,
-        'Jaqueta Puffer': pufferJacket,
-        'jaqueta puffer': pufferJacket,
-        'Segunda Pele': segundaPele,
-        'Segunda pele': segundaPele,
-        'segunda pele': segundaPele,
-        'Suéter': sueter,
-        'Sueter': sueter,
-        'suéter': sueter,
-        'sueter': sueter,
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      const iconMap: Record<string, React.ComponentType<any>> = {
+        'Bomber Jacket': BomberJacketIcon,
+        'Bomber jacket': BomberJacketIcon,
+        'bomber jacket': BomberJacketIcon,
+        'Jaqueta Bomber': BomberJacketIcon,
+        'JaquetaIcon bomber': BomberJacketIcon,
+        'Casaco Moletom': CasacoMoletomIcon,
+        'Casaco moletom': CasacoMoletomIcon,
+        'casaco moletom': CasacoMoletomIcon,
+        'Moletom': CasacoMoletomIcon,
+        'moletom': CasacoMoletomIcon,
+        'Casaco Técnico': CasacoTecnicoIcon,
+        'Casaco tecnico': CasacoTecnicoIcon,
+        'casaco tecnico': CasacoTecnicoIcon,
+        'Colete': ColeteIcon,
+        'ColeteIcon': ColeteIcon,
+        'Fleece': FleeceIcon,
+        'FleeceIcon': FleeceIcon,
+        'Jaqueta': JaquetaIcon,
+        'JaquetaIcon': JaquetaIcon,
+        'Paleto e Blazer': PaletoBlazerIcon,
+        'Paleto e blazer': PaletoBlazerIcon,
+        'paleto e blazer': PaletoBlazerIcon,
+        'Paleto': PaletoBlazerIcon,
+        'paleto': PaletoBlazerIcon,
+        'Blazer': PaletoBlazerIcon,
+        'blazer': PaletoBlazerIcon,
+        'Puffer Jacket': PufferJacketIcon,
+        'Puffer jacket': PufferJacketIcon,
+        'puffer jacket': PufferJacketIcon,
+        'Jaqueta Puffer': PufferJacketIcon,
+        'JaquetaIcon puffer': PufferJacketIcon,
+        'Segunda Pele': SegundaPeleIcon,
+        'Segunda pele': SegundaPeleIcon,
+        'segunda pele': SegundaPeleIcon,
+        'Suéter': SueterIcon,
+        'Sueter': SueterIcon,
+        'suéter': SueterIcon,
+        'SueterIcon': SueterIcon,
       };
 
       // Tentar correspondência exata primeiro
-      if (imageMap[normalizedSubcategoryName]) {
-        return imageMap[normalizedSubcategoryName];
+      if (iconMap[normalizedSubcategoryName]) {
+        return iconMap[normalizedSubcategoryName];
       }
 
       // Tentar correspondência case-insensitive
-      for (const [key, value] of Object.entries(imageMap)) {
+      for (const [key, value] of Object.entries(iconMap)) {
         if (key.toLowerCase() === lowerSubcategoryName) {
           return value;
         }
       }
 
       // Tentar correspondência parcial
-      if (lowerSubcategoryName.includes('bomber')) return bomberJacket;
-      if (lowerSubcategoryName.includes('moletom') && !lowerSubcategoryName.includes('casaco')) return casacoMoletom;
-      if (lowerSubcategoryName.includes('casaco moletom')) return casacoMoletom;
-      if (lowerSubcategoryName.includes('técnico') || lowerSubcategoryName.includes('tecnico')) return casacoTecnico;
-      if (lowerSubcategoryName.includes('colete')) return colete;
-      if (lowerSubcategoryName.includes('fleece')) return fleece;
-      if (lowerSubcategoryName.includes('jaqueta') && !lowerSubcategoryName.includes('bomber') && !lowerSubcategoryName.includes('puffer')) return jaqueta;
-      if (lowerSubcategoryName.includes('paleto') || lowerSubcategoryName.includes('blazer')) return paletoBlazer;
-      if (lowerSubcategoryName.includes('puffer')) return pufferJacket;
-      if (lowerSubcategoryName.includes('segunda pele') || lowerSubcategoryName.includes('segunda pele')) return segundaPele;
-      if (lowerSubcategoryName.includes('suéter') || lowerSubcategoryName.includes('sueter')) return sueter;
+      if (lowerSubcategoryName.includes('bomber')) return BomberJacketIcon;
+      if (lowerSubcategoryName.includes('moletom') && !lowerSubcategoryName.includes('casaco')) return CasacoMoletomIcon;
+      if (lowerSubcategoryName.includes('casaco moletom')) return CasacoMoletomIcon;
+      if (lowerSubcategoryName.includes('técnico') || lowerSubcategoryName.includes('tecnico')) return CasacoTecnicoIcon;
+      if (lowerSubcategoryName.includes('ColeteIcon')) return ColeteIcon;
+      if (lowerSubcategoryName.includes('fleece')) return FleeceIcon;
+      if (lowerSubcategoryName.includes('JaquetaIcon') && !lowerSubcategoryName.includes('bomber') && !lowerSubcategoryName.includes('puffer')) return JaquetaIcon;
+      if (lowerSubcategoryName.includes('paleto') || lowerSubcategoryName.includes('blazer')) return PaletoBlazerIcon;
+      if (lowerSubcategoryName.includes('puffer')) return PufferJacketIcon;
+      if (lowerSubcategoryName.includes('segunda pele') || lowerSubcategoryName.includes('segunda pele')) return SegundaPeleIcon;
+      if (lowerSubcategoryName.includes('suéter') || lowerSubcategoryName.includes('SueterIcon')) return SueterIcon;
 
       return null;
     }
@@ -596,74 +678,63 @@ export function SubcategoryStep({ data, onUpdate, onNext, errors }: StepProps) {
       data.categoryName?.toLowerCase().includes('homewear');
 
     if (isIntimaHomewearCategory) {
-      // Carregar imagens de Íntima e Homewear
-      const bodyIntimo = require('../../../assets/Icons/SubCategorias/Intima e Homewear/Body intimo.webp');
-      const calcinha = require('../../../assets/Icons/SubCategorias/Intima e Homewear/Calcinha.webp');
-      const camisola = require('../../../assets/Icons/SubCategorias/Intima e Homewear/Camisola.webp');
-      const cueca = require('../../../assets/Icons/SubCategorias/Intima e Homewear/Cueca.webp');
-      const meiaCalca = require('../../../assets/Icons/SubCategorias/Intima e Homewear/Meia calca.webp');
-      const meia = require('../../../assets/Icons/SubCategorias/Intima e Homewear/Meia.webp');
-      const pantufa = require('../../../assets/Icons/SubCategorias/Intima e Homewear/Pantufa.webp');
-      const pijamas = require('../../../assets/Icons/SubCategorias/Intima e Homewear/pijamas.webp');
-      const robe = require('../../../assets/Icons/SubCategorias/Intima e Homewear/Robe.webp');
-      const sutia = require('../../../assets/Icons/SubCategorias/Intima e Homewear/Sutia.webp');
-      
-      const imageMap: Record<string, ImageSourcePropType> = {
-        'Body Íntimo': bodyIntimo,
-        'Body intimo': bodyIntimo,
-        'body intimo': bodyIntimo,
-        'body íntimo': bodyIntimo,
-        'Calcinha': calcinha,
-        'calcinha': calcinha,
-        'Camisola': camisola,
-        'camisola': camisola,
-        'Cueca': cueca,
-        'cueca': cueca,
-        'Meia Calça': meiaCalca,
-        'Meia calça': meiaCalca,
-        'Meia Calca': meiaCalca,
-        'Meia calca': meiaCalca,
-        'meia calça': meiaCalca,
-        'meia calca': meiaCalca,
-        'Meia': meia,
-        'meia': meia,
-        'Pantufa': pantufa,
-        'pantufa': pantufa,
-        'Pijama': pijamas,
-        'Pijamas': pijamas,
-        'pijama': pijamas,
-        'pijamas': pijamas,
-        'Robe': robe,
-        'robe': robe,
-        'Sutiã': sutia,
-        'Sutia': sutia,
-        'sutiã': sutia,
-        'sutia': sutia,
+      // Ícones SVG de Íntima e Homewear
+      const iconMap: Record<string, React.ComponentType<any>> = {
+        'Body Íntimo': BodyIntimoIcon,
+        'Body intimo': BodyIntimoIcon,
+        'body intimo': BodyIntimoIcon,
+        'body íntimo': BodyIntimoIcon,
+        'Calcinha': CalcinhaIcon,
+        'CalcinhaIcon': CalcinhaIcon,
+        'Camisola': CamisolaIcon,
+        'CamisolaIcon': CamisolaIcon,
+        'Cueca': CuecaIcon,
+        'CuecaIcon': CuecaIcon,
+        'Meia Calça': MeiaCalcaIcon,
+        'Meia calça': MeiaCalcaIcon,
+        'Meia Calca': MeiaCalcaIcon,
+        'Meia calca': MeiaCalcaIcon,
+        'MeiaIcon calça': MeiaCalcaIcon,
+        'MeiaIcon calca': MeiaCalcaIcon,
+        'Meia': MeiaIcon,
+        'MeiaIcon': MeiaIcon,
+        'Pantufa': PantufaIcon,
+        'PantufaIcon': PantufaIcon,
+        'Pijama': PijamasIcon,
+        'Pijamas': PijamasIcon,
+        'pijama': PijamasIcon,
+        'PijamasIcon': PijamasIcon,
+        'Robe': RobeIcon,
+        'RobeIcon': RobeIcon,
+        'Sutiã': SutiaIcon,
+        'Sutia': SutiaIcon,
+        'sutiã': SutiaIcon,
+        'SutiaIcon': SutiaIcon,
       };
 
       // Tentar correspondência exata primeiro
-      if (imageMap[normalizedSubcategoryName]) {
-        return imageMap[normalizedSubcategoryName];
+      if (iconMap[normalizedSubcategoryName]) {
+        return iconMap[normalizedSubcategoryName];
       }
 
       // Tentar correspondência case-insensitive
-      for (const [key, value] of Object.entries(imageMap)) {
+      for (const [key, value] of Object.entries(iconMap)) {
         if (key.toLowerCase() === lowerSubcategoryName) {
           return value;
         }
       }
 
       // Tentar correspondência parcial
-      if (lowerSubcategoryName.includes('body') && (lowerSubcategoryName.includes('intimo') || lowerSubcategoryName.includes('íntimo'))) return bodyIntimo;
-      if (lowerSubcategoryName.includes('calcinha')) return calcinha;
-      if (lowerSubcategoryName.includes('camisola')) return camisola;
-      if (lowerSubcategoryName.includes('cueca')) return cueca;
-      if (lowerSubcategoryName.includes('meia calça') || lowerSubcategoryName.includes('meia calca')) return meiaCalca;
-      if (lowerSubcategoryName.includes('meia') && !lowerSubcategoryName.includes('calça') && !lowerSubcategoryName.includes('calca')) return meia;
-      if (lowerSubcategoryName.includes('pantufa')) return pantufa;
-      if (lowerSubcategoryName.includes('pijama')) return pijamas;
-      if (lowerSubcategoryName.includes('robe')) return robe;
-      if (lowerSubcategoryName.includes('sutiã') || lowerSubcategoryName.includes('sutia')) return sutia;
+      if (lowerSubcategoryName.includes('body') && (lowerSubcategoryName.includes('intimo') || lowerSubcategoryName.includes('íntimo'))) return BodyIntimoIcon;
+      if (lowerSubcategoryName.includes('CalcinhaIcon')) return CalcinhaIcon;
+      if (lowerSubcategoryName.includes('CamisolaIcon')) return CamisolaIcon;
+      if (lowerSubcategoryName.includes('CuecaIcon')) return CuecaIcon;
+      if (lowerSubcategoryName.includes('MeiaIcon calça') || lowerSubcategoryName.includes('MeiaIcon calca')) return MeiaCalcaIcon;
+      if (lowerSubcategoryName.includes('MeiaIcon') && !lowerSubcategoryName.includes('calça') && !lowerSubcategoryName.includes('calca')) return MeiaIcon;
+      if (lowerSubcategoryName.includes('PantufaIcon')) return PantufaIcon;
+      if (lowerSubcategoryName.includes('pijama')) return PijamasIcon;
+      if (lowerSubcategoryName.includes('RobeIcon')) return RobeIcon;
+      if (lowerSubcategoryName.includes('sutiã') || lowerSubcategoryName.includes('SutiaIcon')) return SutiaIcon;
 
       return null;
     }
@@ -678,41 +749,37 @@ export function SubcategoryStep({ data, onUpdate, onNext, errors }: StepProps) {
       data.categoryName?.toLowerCase().includes('macacoes');
 
     if (isMacacoesCategory) {
-      // Carregar imagens de Macacões
-      const jardineira = require('../../../assets/Icons/SubCategorias/Macacoes/Jardineira.webp');
-      const macacao = require('../../../assets/Icons/SubCategorias/Macacoes/macacao.webp');
-      const macaquinho = require('../../../assets/Icons/SubCategorias/Macacoes/macaquinho.webp');
-      
-      const imageMap: Record<string, ImageSourcePropType> = {
-        'Jardineira': jardineira,
-        'jardineira': jardineira,
-        'Macacão': macacao,
-        'Macacao': macacao,
-        'macacão': macacao,
-        'macacao': macacao,
-        'Macaquinho': macaquinho,
-        'macaquinho': macaquinho,
+      // Ícones SVG de Macacões
+      const iconMap: Record<string, React.ComponentType<any>> = {
+        'Jardineira': JardineiraIcon,
+        'JardineiraIcon': JardineiraIcon,
+        'Macacão': MacacaoIcon,
+        'Macacao': MacacaoIcon,
+        'macacão': MacacaoIcon,
+        'MacacaoIcon': MacacaoIcon,
+        'Macaquinho': MacaquinhoIcon,
+        'MacaquinhoIcon': MacaquinhoIcon,
       };
 
       // Tentar correspondência exata primeiro
-      if (imageMap[normalizedSubcategoryName]) {
-        return imageMap[normalizedSubcategoryName];
+      if (iconMap[normalizedSubcategoryName]) {
+        return iconMap[normalizedSubcategoryName];
       }
 
       // Tentar correspondência case-insensitive
-      for (const [key, value] of Object.entries(imageMap)) {
+      for (const [key, value] of Object.entries(iconMap)) {
         if (key.toLowerCase() === lowerSubcategoryName) {
           return value;
         }
       }
 
       // Tentar correspondência parcial
-      if (lowerSubcategoryName.includes('jardineira')) return jardineira;
+      if (lowerSubcategoryName.includes('JardineiraIcon')) return JardineiraIcon;
       if (lowerSubcategoryName.includes('macacão') || lowerSubcategoryName.includes('macacao')) {
-        if (lowerSubcategoryName.includes('macaquinho')) return macaquinho;
-        return macacao;
+        if (lowerSubcategoryName.includes('macaquinho')) return MacaquinhoIcon;
+        return MacacaoIcon;
       }
-      if (lowerSubcategoryName.includes('macaquinho')) return macaquinho;
+      if (lowerSubcategoryName.includes('macaquinho')) return MacaquinhoIcon;
 
       return null;
     }
@@ -724,75 +791,69 @@ export function SubcategoryStep({ data, onUpdate, onNext, errors }: StepProps) {
       data.categoryName?.toLowerCase().includes('praia');
 
     if (isPraiaCategory) {
-      // Carregar imagens de Praia
-      const bikiniConjunto = require('../../../assets/Icons/SubCategorias/Praia/bikini conjunto.webp');
-      const bikini = require('../../../assets/Icons/SubCategorias/Praia/Bikini.webp');
-      const maioPraia = require('../../../assets/Icons/SubCategorias/Praia/Maio de praia.webp');
-      const saidaPraia = require('../../../assets/Icons/SubCategorias/Praia/saida de praia.webp');
-      const sunga = require('../../../assets/Icons/SubCategorias/Praia/Sunga.webp');
-      
-      const imageMap: Record<string, ImageSourcePropType> = {
-        'Bikini Conjunto': bikiniConjunto,
-        'Bikini conjunto': bikiniConjunto,
-        'bikini conjunto': bikiniConjunto,
-        'Biquíni (conjunto)': bikiniConjunto,
-        'Biquíni conjunto': bikiniConjunto,
-        'Biquini (conjunto)': bikiniConjunto,
-        'Biquini conjunto': bikiniConjunto,
-        'biquíni (conjunto)': bikiniConjunto,
-        'biquíni conjunto': bikiniConjunto,
-        'biquini (conjunto)': bikiniConjunto,
-        'biquini conjunto': bikiniConjunto,
-        'Conjunto Bikini': bikiniConjunto,
-        'conjunto bikini': bikiniConjunto,
-        'Bikini': bikini,
-        'bikini': bikini,
-        'Biquíni': bikini,
-        'Biquini': bikini,
-        'biquíni': bikini,
-        'biquini': bikini,
-        'Maio de Praia': maioPraia,
-        'Maio de praia': maioPraia,
-        'maio de praia': maioPraia,
-        'Maiô de Praia': maioPraia,
-        'Maiô de praia': maioPraia,
-        'maiô de praia': maioPraia,
-        'Maio': maioPraia,
-        'maio': maioPraia,
-        'Maiô': maioPraia,
-        'maiô': maioPraia,
-        'Saída de Praia': saidaPraia,
-        'Saida de Praia': saidaPraia,
-        'Saída de praia': saidaPraia,
-        'Saida de praia': saidaPraia,
-        'saída de praia': saidaPraia,
-        'saida de praia': saidaPraia,
-        'Saída Praia': saidaPraia,
-        'Saida Praia': saidaPraia,
-        'saída praia': saidaPraia,
-        'saida praia': saidaPraia,
-        'Sunga': sunga,
-        'sunga': sunga,
+      // Ícones SVG de Praia
+      const iconMap: Record<string, React.ComponentType<any>> = {
+        'Bikini Conjunto': BikiniConjuntoIcon,
+        'Bikini conjunto': BikiniConjuntoIcon,
+        'BikiniIcon conjunto': BikiniConjuntoIcon,
+        'Biquíni (conjunto)': BikiniConjuntoIcon,
+        'Biquíni conjunto': BikiniConjuntoIcon,
+        'Biquini (conjunto)': BikiniConjuntoIcon,
+        'Biquini conjunto': BikiniConjuntoIcon,
+        'biquíni (conjunto)': BikiniConjuntoIcon,
+        'biquíni conjunto': BikiniConjuntoIcon,
+        'biquini (conjunto)': BikiniConjuntoIcon,
+        'biquini conjunto': BikiniConjuntoIcon,
+        'Conjunto Bikini': BikiniConjuntoIcon,
+        'conjunto BikiniIcon': BikiniConjuntoIcon,
+        'Bikini': BikiniIcon,
+        'BikiniIcon': BikiniIcon,
+        'Biquíni': BikiniIcon,
+        'Biquini': BikiniIcon,
+        'biquíni': BikiniIcon,
+        'biquini': BikiniIcon,
+        'Maio de Praia': MaioPraiaIcon,
+        'Maio de praia': MaioPraiaIcon,
+        'maio de praia': MaioPraiaIcon,
+        'Maiô de Praia': MaioPraiaIcon,
+        'Maiô de praia': MaioPraiaIcon,
+        'maiô de praia': MaioPraiaIcon,
+        'Maio': MaioPraiaIcon,
+        'maio': MaioPraiaIcon,
+        'Maiô': MaioPraiaIcon,
+        'maiô': MaioPraiaIcon,
+        'Saída de Praia': SaidaPraiaIcon,
+        'Saida de Praia': SaidaPraiaIcon,
+        'Saída de praia': SaidaPraiaIcon,
+        'Saida de praia': SaidaPraiaIcon,
+        'saída de praia': SaidaPraiaIcon,
+        'saida de praia': SaidaPraiaIcon,
+        'Saída Praia': SaidaPraiaIcon,
+        'Saida Praia': SaidaPraiaIcon,
+        'saída praia': SaidaPraiaIcon,
+        'saida praia': SaidaPraiaIcon,
+        'Sunga': SungaIcon,
+        'SungaIcon': SungaIcon,
       };
 
       // Tentar correspondência exata primeiro
-      if (imageMap[normalizedSubcategoryName]) {
-        return imageMap[normalizedSubcategoryName];
+      if (iconMap[normalizedSubcategoryName]) {
+        return iconMap[normalizedSubcategoryName];
       }
 
       // Tentar correspondência case-insensitive
-      for (const [key, value] of Object.entries(imageMap)) {
+      for (const [key, value] of Object.entries(iconMap)) {
         if (key.toLowerCase() === lowerSubcategoryName) {
           return value;
         }
       }
 
       // Tentar correspondência parcial
-      if ((lowerSubcategoryName.includes('bikini') || lowerSubcategoryName.includes('biquíni') || lowerSubcategoryName.includes('biquini')) && (lowerSubcategoryName.includes('conjunto') || lowerSubcategoryName.includes('('))) return bikiniConjunto;
-      if (lowerSubcategoryName.includes('bikini') || lowerSubcategoryName.includes('biquíni') || lowerSubcategoryName.includes('biquini')) return bikini;
-      if (lowerSubcategoryName.includes('maio') || lowerSubcategoryName.includes('maiô')) return maioPraia;
-      if (lowerSubcategoryName.includes('saída') || lowerSubcategoryName.includes('saida')) return saidaPraia;
-      if (lowerSubcategoryName.includes('sunga')) return sunga;
+      if ((lowerSubcategoryName.includes('BikiniIcon') || lowerSubcategoryName.includes('biquíni') || lowerSubcategoryName.includes('biquini')) && (lowerSubcategoryName.includes('conjunto') || lowerSubcategoryName.includes('('))) return BikiniConjuntoIcon;
+      if (lowerSubcategoryName.includes('BikiniIcon') || lowerSubcategoryName.includes('biquíni') || lowerSubcategoryName.includes('biquini')) return BikiniIcon;
+      if (lowerSubcategoryName.includes('maio') || lowerSubcategoryName.includes('maiô')) return MaioPraiaIcon;
+      if (lowerSubcategoryName.includes('saída') || lowerSubcategoryName.includes('saida')) return SaidaPraiaIcon;
+      if (lowerSubcategoryName.includes('SungaIcon')) return SungaIcon;
 
       return null;
     }
@@ -800,68 +861,60 @@ export function SubcategoryStep({ data, onUpdate, onNext, errors }: StepProps) {
     // Verificar se é categoria de Saias
     const isSaiasCategory = 
       normalizedCategoryName === 'saias' ||
-      normalizedCategoryName.includes('saia') ||
+      normalizedCategoryName.includes('SaiaIcon') ||
       data.categoryName?.toLowerCase().includes('saias');
 
     if (isSaiasCategory) {
-      // Carregar imagens de Saias
-      const saiaCurta = require('../../../assets/Icons/SubCategorias/Saias/Saia curta.webp');
-      const saiaJeans = require('../../../assets/Icons/SubCategorias/Saias/Saia Jeans.webp');
-      const saiaLapis = require('../../../assets/Icons/SubCategorias/Saias/Saia Lapis.webp');
-      const saiaLonga = require('../../../assets/Icons/SubCategorias/Saias/Saia longa.webp');
-      const saiaMid = require('../../../assets/Icons/SubCategorias/Saias/Saia mid.webp');
-      const saiaPlissada = require('../../../assets/Icons/SubCategorias/Saias/Saia plissada.webp');
-      const saia = require('../../../assets/Icons/SubCategorias/Saias/Saia.webp');
-      
-      const imageMap: Record<string, ImageSourcePropType> = {
-        'Saia Curta': saiaCurta,
-        'Saia curta': saiaCurta,
-        'saia curta': saiaCurta,
-        'Saia Jeans': saiaJeans,
-        'Saia jeans': saiaJeans,
-        'saia jeans': saiaJeans,
-        'Saia Lápis': saiaLapis,
-        'Saia Lapis': saiaLapis,
-        'Saia lápis': saiaLapis,
-        'Saia lapis': saiaLapis,
-        'saia lápis': saiaLapis,
-        'saia lapis': saiaLapis,
-        'Saia Longa': saiaLonga,
-        'Saia longa': saiaLonga,
-        'saia longa': saiaLonga,
-        'Saia Midi': saiaMid,
-        'Saia midi': saiaMid,
-        'Saia Mid': saiaMid,
-        'Saia mid': saiaMid,
-        'saia midi': saiaMid,
-        'saia mid': saiaMid,
-        'Saia Plissada': saiaPlissada,
-        'Saia plissada': saiaPlissada,
-        'saia plissada': saiaPlissada,
-        'Saia': saia,
-        'saia': saia,
+      // Ícones SVG de Saias
+      const iconMap: Record<string, React.ComponentType<any>> = {
+        'Saia Curta': SaiaCurtaIcon,
+        'Saia curta': SaiaCurtaIcon,
+        'SaiaIcon curta': SaiaCurtaIcon,
+        'Saia Jeans': SaiaJeansIcon,
+        'Saia jeans': SaiaJeansIcon,
+        'SaiaIcon jeans': SaiaJeansIcon,
+        'Saia Lápis': SaiaLapisIcon,
+        'Saia Lapis': SaiaLapisIcon,
+        'Saia lápis': SaiaLapisIcon,
+        'Saia lapis': SaiaLapisIcon,
+        'SaiaIcon lápis': SaiaLapisIcon,
+        'SaiaIcon lapis': SaiaLapisIcon,
+        'Saia Longa': SaiaLongaIcon,
+        'Saia longa': SaiaLongaIcon,
+        'SaiaIcon longa': SaiaLongaIcon,
+        'Saia Midi': SaiaMidIcon,
+        'Saia midi': SaiaMidIcon,
+        'Saia Mid': SaiaMidIcon,
+        'Saia mid': SaiaMidIcon,
+        'SaiaIcon midi': SaiaMidIcon,
+        'SaiaIcon mid': SaiaMidIcon,
+        'Saia Plissada': SaiaPlissadaIcon,
+        'Saia plissada': SaiaPlissadaIcon,
+        'SaiaIcon plissada': SaiaPlissadaIcon,
+        'Saia': SaiaIcon,
+        'SaiaIcon': SaiaIcon,
       };
 
       // Tentar correspondência exata primeiro
-      if (imageMap[normalizedSubcategoryName]) {
-        return imageMap[normalizedSubcategoryName];
+      if (iconMap[normalizedSubcategoryName]) {
+        return iconMap[normalizedSubcategoryName];
       }
 
       // Tentar correspondência case-insensitive
-      for (const [key, value] of Object.entries(imageMap)) {
+      for (const [key, value] of Object.entries(iconMap)) {
         if (key.toLowerCase() === lowerSubcategoryName) {
           return value;
         }
       }
 
       // Tentar correspondência parcial
-      if (lowerSubcategoryName.includes('curta')) return saiaCurta;
-      if (lowerSubcategoryName.includes('jeans')) return saiaJeans;
-      if (lowerSubcategoryName.includes('lápis') || lowerSubcategoryName.includes('lapis')) return saiaLapis;
-      if (lowerSubcategoryName.includes('longa')) return saiaLonga;
-      if (lowerSubcategoryName.includes('midi') || lowerSubcategoryName.includes('mid')) return saiaMid;
-      if (lowerSubcategoryName.includes('plissada')) return saiaPlissada;
-      if (lowerSubcategoryName.includes('saia')) return saia;
+      if (lowerSubcategoryName.includes('curta')) return SaiaCurtaIcon;
+      if (lowerSubcategoryName.includes('jeans')) return SaiaJeansIcon;
+      if (lowerSubcategoryName.includes('lápis') || lowerSubcategoryName.includes('lapis')) return SaiaLapisIcon;
+      if (lowerSubcategoryName.includes('longa')) return SaiaLongaIcon;
+      if (lowerSubcategoryName.includes('midi') || lowerSubcategoryName.includes('mid')) return SaiaMidIcon;
+      if (lowerSubcategoryName.includes('plissada')) return SaiaPlissadaIcon;
+      if (lowerSubcategoryName.includes('SaiaIcon')) return SaiaIcon;
 
       return null;
     }
@@ -877,71 +930,64 @@ export function SubcategoryStep({ data, onUpdate, onNext, errors }: StepProps) {
       data.categoryName?.toLowerCase().includes('bermuda');
 
     if (isShortsBermudasCategory) {
-      // Carregar imagens de Shorts e Bermudas
-      const bermudaCargo = require('../../../assets/Icons/SubCategorias/Shorts e Bermudas/Bermuda cargo.webp');
-      const bermudaEsportiva = require('../../../assets/Icons/SubCategorias/Shorts e Bermudas/bermuda esportiva.webp');
-      const bermudaJeans = require('../../../assets/Icons/SubCategorias/Shorts e Bermudas/bermuda jeans.webp');
-      const bermudaMoletom = require('../../../assets/Icons/SubCategorias/Shorts e Bermudas/Bermuda moletom.webp');
-      const bermudaSarja = require('../../../assets/Icons/SubCategorias/Shorts e Bermudas/Bermuda sarja.webp');
-      const shortPraia = require('../../../assets/Icons/SubCategorias/Shorts e Bermudas/Short de praia.webp');
-      
-      const imageMap: Record<string, ImageSourcePropType> = {
-        'Bermuda Cargo': bermudaCargo,
-        'Bermuda cargo': bermudaCargo,
-        'bermuda cargo': bermudaCargo,
-        'Cargo': bermudaCargo,
-        'cargo': bermudaCargo,
-        'Bermuda Esportiva': bermudaEsportiva,
-        'Bermuda esportiva': bermudaEsportiva,
-        'bermuda esportiva': bermudaEsportiva,
-        'Esportiva': bermudaEsportiva,
-        'Esportivo': bermudaEsportiva,
-        'esportiva': bermudaEsportiva,
-        'esportivo': bermudaEsportiva,
-        'Bermuda Jeans': bermudaJeans,
-        'Bermuda jeans': bermudaJeans,
-        'bermuda jeans': bermudaJeans,
-        'Jeans': bermudaJeans,
-        'jeans': bermudaJeans,
-        'Bermuda Moletom': bermudaMoletom,
-        'Bermuda moletom': bermudaMoletom,
-        'bermuda moletom': bermudaMoletom,
-        'Moletom': bermudaMoletom,
-        'moletom': bermudaMoletom,
-        'Bermuda Sarja': bermudaSarja,
-        'Bermuda sarja': bermudaSarja,
-        'bermuda sarja': bermudaSarja,
-        'Sarja': bermudaSarja,
-        'sarja': bermudaSarja,
-        'Short de Praia': shortPraia,
-        'Short de praia': shortPraia,
-        'short de praia': shortPraia,
-        'Short Praia': shortPraia,
-        'Short praia': shortPraia,
-        'short praia': shortPraia,
-        'Praia': shortPraia,
-        'praia': shortPraia,
+      // Ícones SVG de Shorts e Bermudas
+      const iconMap: Record<string, React.ComponentType<any>> = {
+        'Bermuda Cargo': BermudaCargoIcon,
+        'Bermuda cargo': BermudaCargoIcon,
+        'bermuda cargo': BermudaCargoIcon,
+        'Cargo': BermudaCargoIcon,
+        'cargo': BermudaCargoIcon,
+        'Bermuda Esportiva': BermudaEsportivaIcon,
+        'Bermuda esportiva': BermudaEsportivaIcon,
+        'bermuda esportiva': BermudaEsportivaIcon,
+        'Esportiva': BermudaEsportivaIcon,
+        'Esportivo': BermudaEsportivaIcon,
+        'esportiva': BermudaEsportivaIcon,
+        'esportivo': BermudaEsportivaIcon,
+        'Bermuda Jeans': BermudaJeansIcon,
+        'Bermuda jeans': BermudaJeansIcon,
+        'bermuda jeans': BermudaJeansIcon,
+        'Jeans': BermudaJeansIcon,
+        'jeans': BermudaJeansIcon,
+        'Bermuda Moletom': BermudaMoletomIcon,
+        'Bermuda moletom': BermudaMoletomIcon,
+        'bermuda moletom': BermudaMoletomIcon,
+        'Moletom': BermudaMoletomIcon,
+        'moletom': BermudaMoletomIcon,
+        'Bermuda Sarja': BermudaSarjaIcon,
+        'Bermuda sarja': BermudaSarjaIcon,
+        'bermuda sarja': BermudaSarjaIcon,
+        'Sarja': BermudaSarjaIcon,
+        'sarja': BermudaSarjaIcon,
+        'Short de Praia': ShortPraiaIcon,
+        'Short de praia': ShortPraiaIcon,
+        'short de praia': ShortPraiaIcon,
+        'Short Praia': ShortPraiaIcon,
+        'Short praia': ShortPraiaIcon,
+        'short praia': ShortPraiaIcon,
+        'Praia': ShortPraiaIcon,
+        'praia': ShortPraiaIcon,
       };
 
       // Tentar correspondência exata primeiro
-      if (imageMap[normalizedSubcategoryName]) {
-        return imageMap[normalizedSubcategoryName];
+      if (iconMap[normalizedSubcategoryName]) {
+        return iconMap[normalizedSubcategoryName];
       }
 
       // Tentar correspondência case-insensitive
-      for (const [key, value] of Object.entries(imageMap)) {
+      for (const [key, value] of Object.entries(iconMap)) {
         if (key.toLowerCase() === lowerSubcategoryName) {
           return value;
         }
       }
 
       // Tentar correspondência parcial
-      if (lowerSubcategoryName.includes('cargo')) return bermudaCargo;
-      if (lowerSubcategoryName.includes('esportiva') || lowerSubcategoryName.includes('esportivo')) return bermudaEsportiva;
-      if (lowerSubcategoryName.includes('jeans')) return bermudaJeans;
-      if (lowerSubcategoryName.includes('moletom')) return bermudaMoletom;
-      if (lowerSubcategoryName.includes('sarja')) return bermudaSarja;
-      if (lowerSubcategoryName.includes('praia') || lowerSubcategoryName.includes('short')) return shortPraia;
+      if (lowerSubcategoryName.includes('cargo')) return BermudaCargoIcon;
+      if (lowerSubcategoryName.includes('esportiva') || lowerSubcategoryName.includes('esportivo')) return BermudaEsportivaIcon;
+      if (lowerSubcategoryName.includes('jeans')) return BermudaJeansIcon;
+      if (lowerSubcategoryName.includes('moletom')) return BermudaMoletomIcon;
+      if (lowerSubcategoryName.includes('sarja')) return BermudaSarjaIcon;
+      if (lowerSubcategoryName.includes('praia') || lowerSubcategoryName.includes('short')) return ShortPraiaIcon;
 
       return null;
     }
@@ -958,101 +1004,84 @@ export function SubcategoryStep({ data, onUpdate, onNext, errors }: StepProps) {
       data.categoryName?.toLowerCase().includes('acessorios');
 
     if (isBolsasAcessoriosCategory) {
-      // Carregar imagens de Bolsas e Acessórios
-      const anel = require('../../../assets/Icons/SubCategorias/Bolsas e Acessorios/anel.webp');
-      const bijuteria = require('../../../assets/Icons/SubCategorias/Bolsas e Acessorios/bijuteria.webp');
-      const bolsa = require('../../../assets/Icons/SubCategorias/Bolsas e Acessorios/Bolsa.webp');
-      const bone = require('../../../assets/Icons/SubCategorias/Bolsas e Acessorios/Bone.webp');
-      const brinco = require('../../../assets/Icons/SubCategorias/Bolsas e Acessorios/Brinco.webp');
-      const cachecol = require('../../../assets/Icons/SubCategorias/Bolsas e Acessorios/Cachecol.webp');
-      const carteira = require('../../../assets/Icons/SubCategorias/Bolsas e Acessorios/carteira.webp');
-      const chapeu = require('../../../assets/Icons/SubCategorias/Bolsas e Acessorios/Chapeu.webp');
-      const cinto = require('../../../assets/Icons/SubCategorias/Bolsas e Acessorios/cinto.webp');
-      const gorro = require('../../../assets/Icons/SubCategorias/Bolsas e Acessorios/gorro.webp');
-      const gravata = require('../../../assets/Icons/SubCategorias/Bolsas e Acessorios/Gravata.webp');
-      const joias = require('../../../assets/Icons/SubCategorias/Bolsas e Acessorios/joias.webp');
-      const luva = require('../../../assets/Icons/SubCategorias/Bolsas e Acessorios/luva.webp');
-      const mochila = require('../../../assets/Icons/SubCategorias/Bolsas e Acessorios/Mochila.webp');
-      const oculos = require('../../../assets/Icons/SubCategorias/Bolsas e Acessorios/oculos.webp');
-      const relogio = require('../../../assets/Icons/SubCategorias/Bolsas e Acessorios/relogio.webp');
-      
-      const imageMap: Record<string, ImageSourcePropType> = {
-        'Anéis': anel,
-        'Anel': anel,
-        'anel': anel,
-        'aneis': anel,
-        'Bijuterias': bijuteria,
-        'Bijuteria': bijuteria,
-        'bijuterias': bijuteria,
-        'bijuteria': bijuteria,
-        'Bolsa': bolsa,
-        'bolsa': bolsa,
-        'Boné': bone,
-        'Bone': bone,
-        'boné': bone,
-        'bone': bone,
-        'Brinco': brinco,
-        'brinco': brinco,
-        'Cachecol': cachecol,
-        'cachecol': cachecol,
-        'Carteira': carteira,
-        'carteira': carteira,
-        'Chapeu': chapeu,
-        'Chapeu e Gorro': chapeu, // Assumindo que usa o ícone de chapéu
-        'chapeu': chapeu,
-        'chapeu e gorro': chapeu,
-        'Cinto': cinto,
-        'cinto': cinto,
-        'Gorro': gorro,
-        'gorro': gorro,
-        'Gravata': gravata,
-        'gravata': gravata,
-        'Joias': joias,
-        'Joia': joias,
-        'joias': joias,
-        'joia': joias,
-        'Luva': luva,
-        'luva': luva,
-        'Mochila': mochila,
-        'mochila': mochila,
-        'Óculos': oculos,
-        'Oculos': oculos,
-        'oculos': oculos,
-        'Relógio': relogio,
-        'Relogio': relogio,
-        'relógio': relogio,
-        'relogio': relogio,
+      // Ícones SVG de Bolsas e Acessórios
+      const iconMap: Record<string, React.ComponentType<any>> = {
+        'Anéis': AnelIcon,
+        'Anel': AnelIcon,
+        'AnelIcon': AnelIcon,
+        'aneis': AnelIcon,
+        'Bijuterias': BijuteriaIcon,
+        'Bijuteria': BijuteriaIcon,
+        'bijuterias': BijuteriaIcon,
+        'BijuteriaIcon': BijuteriaIcon,
+        'Bolsa': BolsaIcon,
+        'BolsaIcon': BolsaIcon,
+        'Boné': BoneIcon,
+        'Bone': BoneIcon,
+        'boné': BoneIcon,
+        'BoneIcon': BoneIcon,
+        'Brinco': BrincoIcon,
+        'BrincoIcon': BrincoIcon,
+        'Cachecol': CachecolIcon,
+        'CachecolIcon': CachecolIcon,
+        'Carteira': CarteiraIcon,
+        'CarteiraIcon': CarteiraIcon,
+        'Chapeu': ChapeuIcon,
+        'Chapeu e Gorro': ChapeuIcon, // Assumindo que usa o ícone de chapéu
+        'ChapeuIcon': ChapeuIcon,
+        'ChapeuIcon e GorroIcon': ChapeuIcon,
+        'Cinto': CintoIcon,
+        'CintoIcon': CintoIcon,
+        'Gorro': GorroIcon,
+        'GorroIcon': GorroIcon,
+        'Gravata': GravataIcon,
+        'GravataIcon': GravataIcon,
+        'Joias': JoiasIcon,
+        'Joia': JoiasIcon,
+        'JoiasIcon': JoiasIcon,
+        'joia': JoiasIcon,
+        'Luva': LuvaIcon,
+        'LuvaIcon': LuvaIcon,
+        'Mochila': MochilaIcon,
+        'MochilaIcon': MochilaIcon,
+        'Óculos': OculosIcon,
+        'Oculos': OculosIcon,
+        'OculosIcon': OculosIcon,
+        'Relógio': RelogioIcon,
+        'Relogio': RelogioIcon,
+        'relógio': RelogioIcon,
+        'RelogioIcon': RelogioIcon,
       };
 
       // Tentar correspondência exata primeiro
-      if (imageMap[normalizedSubcategoryName]) {
-        return imageMap[normalizedSubcategoryName];
+      if (iconMap[normalizedSubcategoryName]) {
+        return iconMap[normalizedSubcategoryName];
       }
 
       // Tentar correspondência case-insensitive
-      for (const [key, value] of Object.entries(imageMap)) {
+      for (const [key, value] of Object.entries(iconMap)) {
         if (key.toLowerCase() === lowerSubcategoryName) {
           return value;
         }
       }
 
       // Tentar correspondência parcial
-      if (lowerSubcategoryName.includes('anel') || lowerSubcategoryName.includes('anéis')) return anel;
-      if (lowerSubcategoryName.includes('bijuteria')) return bijuteria;
-      if (lowerSubcategoryName.includes('bolsa')) return bolsa;
-      if (lowerSubcategoryName.includes('boné') || lowerSubcategoryName.includes('bone')) return bone;
-      if (lowerSubcategoryName.includes('brinco')) return brinco;
-      if (lowerSubcategoryName.includes('cachecol')) return cachecol;
-      if (lowerSubcategoryName.includes('carteira')) return carteira;
-      if (lowerSubcategoryName.includes('chapeu')) return chapeu;
-      if (lowerSubcategoryName.includes('cinto')) return cinto;
-      if (lowerSubcategoryName.includes('gorro')) return gorro;
-      if (lowerSubcategoryName.includes('gravata')) return gravata;
-      if (lowerSubcategoryName.includes('joia')) return joias;
-      if (lowerSubcategoryName.includes('luva')) return luva;
-      if (lowerSubcategoryName.includes('mochila')) return mochila;
-      if (lowerSubcategoryName.includes('oculos') || lowerSubcategoryName.includes('óculos')) return oculos;
-      if (lowerSubcategoryName.includes('relogio') || lowerSubcategoryName.includes('relógio')) return relogio;
+      if (lowerSubcategoryName.includes('AnelIcon') || lowerSubcategoryName.includes('anéis')) return AnelIcon;
+      if (lowerSubcategoryName.includes('BijuteriaIcon')) return BijuteriaIcon;
+      if (lowerSubcategoryName.includes('BolsaIcon')) return BolsaIcon;
+      if (lowerSubcategoryName.includes('boné') || lowerSubcategoryName.includes('BoneIcon')) return BoneIcon;
+      if (lowerSubcategoryName.includes('BrincoIcon')) return BrincoIcon;
+      if (lowerSubcategoryName.includes('CachecolIcon')) return CachecolIcon;
+      if (lowerSubcategoryName.includes('CarteiraIcon')) return CarteiraIcon;
+      if (lowerSubcategoryName.includes('ChapeuIcon')) return ChapeuIcon;
+      if (lowerSubcategoryName.includes('CintoIcon')) return CintoIcon;
+      if (lowerSubcategoryName.includes('GorroIcon')) return GorroIcon;
+      if (lowerSubcategoryName.includes('GravataIcon')) return GravataIcon;
+      if (lowerSubcategoryName.includes('joia')) return JoiasIcon;
+      if (lowerSubcategoryName.includes('LuvaIcon')) return LuvaIcon;
+      if (lowerSubcategoryName.includes('MochilaIcon')) return MochilaIcon;
+      if (lowerSubcategoryName.includes('OculosIcon') || lowerSubcategoryName.includes('óculos')) return OculosIcon;
+      if (lowerSubcategoryName.includes('RelogioIcon') || lowerSubcategoryName.includes('relógio')) return RelogioIcon;
 
       return null;
     }
@@ -1067,81 +1096,69 @@ export function SubcategoryStep({ data, onUpdate, onNext, errors }: StepProps) {
       data.categoryName?.toLowerCase().includes('calcados');
 
     if (isCalcadosCategory) {
-      // Carregar imagens de Calçados
-      const bota = require('../../../assets/Icons/SubCategorias/Calcados/bota.webp');
-      const chinelo = require('../../../assets/Icons/SubCategorias/Calcados/Chinelo.webp');
-      const mocassim = require('../../../assets/Icons/SubCategorias/Calcados/Mocassim.webp');
-      const papete = require('../../../assets/Icons/SubCategorias/Calcados/papete.webp');
-      const saltoAlto = require('../../../assets/Icons/SubCategorias/Calcados/Salto alto.webp');
-      const sandaliaRasteira = require('../../../assets/Icons/SubCategorias/Calcados/Sandalia rasteira.webp');
-      const sapatenis = require('../../../assets/Icons/SubCategorias/Calcados/sapatenis.webp');
-      const sapatoCorrida = require('../../../assets/Icons/SubCategorias/Calcados/Sapato de corrida.webp');
-      const sapatoSocial = require('../../../assets/Icons/SubCategorias/Calcados/Sapato social.webp');
-      const scarpin = require('../../../assets/Icons/SubCategorias/Calcados/scarpin.webp');
-      const tenis = require('../../../assets/Icons/SubCategorias/Calcados/Tenis.webp');
-      
-      const imageMap: Record<string, ImageSourcePropType> = {
-        'Bota': bota,
-        'bota': bota,
-        'Chinelo': chinelo,
-        'chinelo': chinelo,
-        'Mocassim': mocassim,
-        'mocassim': mocassim,
-        'Papete': papete,
-        'papete': papete,
-        'Salto alto': saltoAlto,
-        'Salto Alto': saltoAlto,
-        'salto alto': saltoAlto,
-        'Sandália Salto': saltoAlto,
-        'Sandalia Salto': saltoAlto,
-        'sandália salto': saltoAlto,
-        'sandalia salto': saltoAlto,
-        'Sandália Rasteira': sandaliaRasteira,
-        'Sandalia Rasteira': sandaliaRasteira,
-        'sandália rasteira': sandaliaRasteira,
-        'sandalia rasteira': sandaliaRasteira,
-        'Sapatenis': sapatenis,
-        'Sapatênis': sapatenis,
-        'sapatenis': sapatenis,
-        'sapatênis': sapatenis,
-        'Sapato de Corrida': sapatoCorrida,
-        'Sapato de corrida': sapatoCorrida,
-        'sapato de corrida': sapatoCorrida,
-        'Sapato Social': sapatoSocial,
-        'Sapato social': sapatoSocial,
-        'sapato social': sapatoSocial,
-        'Scarpin': scarpin,
-        'scarpin': scarpin,
-        'Tênis': tenis,
-        'Tenis': tenis,
-        'tênis': tenis,
-        'tenis': tenis,
+      // Ícones SVG de Calçados
+      const iconMap: Record<string, React.ComponentType<any>> = {
+        'Bota': BotaIcon,
+        'BotaIcon': BotaIcon,
+        'Chinelo': ChineloIcon,
+        'ChineloIcon': ChineloIcon,
+        'Mocassim': MocassimIcon,
+        'MocassimIcon': MocassimIcon,
+        'Papete': PapeteIcon,
+        'PapeteIcon': PapeteIcon,
+        'Salto alto': SaltoAltoIcon,
+        'Salto Alto': SaltoAltoIcon,
+        'salto alto': SaltoAltoIcon,
+        'Sandália Salto': SaltoAltoIcon,
+        'Sandalia Salto': SaltoAltoIcon,
+        'sandália salto': SaltoAltoIcon,
+        'sandalia salto': SaltoAltoIcon,
+        'Sandália Rasteira': SandaliaRasteiraIcon,
+        'Sandalia Rasteira': SandaliaRasteiraIcon,
+        'sandália rasteira': SandaliaRasteiraIcon,
+        'sandalia rasteira': SandaliaRasteiraIcon,
+        'Sapatenis': SapatenisIcon,
+        'Sapatênis': SapatenisIcon,
+        'SapatenisIcon': SapatenisIcon,
+        'sapatênis': SapatenisIcon,
+        'Sapato de Corrida': SapatoCorridaIcon,
+        'Sapato de corrida': SapatoCorridaIcon,
+        'sapato de corrida': SapatoCorridaIcon,
+        'Sapato Social': SapatoSocialIcon,
+        'Sapato social': SapatoSocialIcon,
+        'sapato social': SapatoSocialIcon,
+        'Scarpin': ScarpinIcon,
+        'ScarpinIcon': ScarpinIcon,
+        'Tênis': TenisIcon,
+        'Tenis': TenisIcon,
+        'tênis': TenisIcon,
+        'TenisIcon': TenisIcon,
       };
 
       // Tentar correspondência exata primeiro
-      if (imageMap[normalizedSubcategoryName]) {
-        return imageMap[normalizedSubcategoryName];
+      if (iconMap[normalizedSubcategoryName]) {
+        return iconMap[normalizedSubcategoryName];
       }
 
       // Tentar correspondência case-insensitive
-      for (const [key, value] of Object.entries(imageMap)) {
+      for (const [key, value] of Object.entries(iconMap)) {
         if (key.toLowerCase() === lowerSubcategoryName) {
           return value;
         }
       }
 
       // Tentar correspondência parcial
-      if (lowerSubcategoryName.includes('bota')) return bota;
-      if (lowerSubcategoryName.includes('chinelo')) return chinelo;
-      if (lowerSubcategoryName.includes('mocassim')) return mocassim;
-      if (lowerSubcategoryName.includes('papete')) return papete;
-      if (lowerSubcategoryName.includes('salto')) return saltoAlto;
-      if (lowerSubcategoryName.includes('rasteira')) return sandaliaRasteira;
-      if (lowerSubcategoryName.includes('sapatenis') || lowerSubcategoryName.includes('sapatênis')) return sapatenis;
-      if (lowerSubcategoryName.includes('corrida')) return sapatoCorrida;
-      if (lowerSubcategoryName.includes('social') && lowerSubcategoryName.includes('sapato')) return sapatoSocial;
-      if (lowerSubcategoryName.includes('scarpin')) return scarpin;
-      if (lowerSubcategoryName.includes('tenis') || lowerSubcategoryName.includes('tênis')) return tenis;
+      if (lowerSubcategoryName.includes('BotaIcon')) return BotaIcon;
+      if (lowerSubcategoryName.includes('ChineloIcon')) return ChineloIcon;
+      if (lowerSubcategoryName.includes('MocassimIcon')) return MocassimIcon;
+      if (lowerSubcategoryName.includes('PapeteIcon')) return PapeteIcon;
+      if (lowerSubcategoryName.includes('salto')) return SaltoAltoIcon;
+      if (lowerSubcategoryName.includes('rasteira')) return SandaliaRasteiraIcon;
+      if (lowerSubcategoryName.includes('SapatenisIcon') || lowerSubcategoryName.includes('sapatênis')) return SapatenisIcon;
+      if (lowerSubcategoryName.includes('corrida')) return SapatoCorridaIcon;
+      if (lowerSubcategoryName.includes('social') && lowerSubcategoryName.includes('sapato')) return SapatoSocialIcon;
+      if (lowerSubcategoryName.includes('ScarpinIcon')) return ScarpinIcon;
+      if (lowerSubcategoryName.includes('TenisIcon') || lowerSubcategoryName.includes('tênis')) return TenisIcon;
 
       return null;
     }
@@ -1156,15 +1173,8 @@ export function SubcategoryStep({ data, onUpdate, onNext, errors }: StepProps) {
       data.categoryName?.toLowerCase().includes('calcas');
 
     if (isCalcasCategory) {
-      // Carregar imagens de Calças
-      const calcaCargo = require('../../../assets/Icons/SubCategorias/Calcas/Calca Cargo.webp');
-      const calcaJeans = require('../../../assets/Icons/SubCategorias/Calcas/Calca jeans.webp');
-      const calcaMoletom = require('../../../assets/Icons/SubCategorias/Calcas/Calca Moletom.webp');
-      const calcaPantalona = require('../../../assets/Icons/SubCategorias/Calcas/Calca pantalona.webp');
-      const calcaSarjaSocial = require('../../../assets/Icons/SubCategorias/Calcas/Calca sarja e social.webp');
-      const legging = require('../../../assets/Icons/SubCategorias/Calcas/legging.webp');
-      
-      const imageMap: Record<string, ImageSourcePropType> = {
+      // Ícones SVG de Calças
+      const iconMap: Record<string, React.ComponentType<any>> = {
         'Cargo': calcaCargo,
         'Calça Cargo': calcaCargo,
         'Calca Cargo': calcaCargo,
@@ -1210,12 +1220,12 @@ export function SubcategoryStep({ data, onUpdate, onNext, errors }: StepProps) {
       };
 
       // Tentar correspondência exata primeiro
-      if (imageMap[normalizedSubcategoryName]) {
-        return imageMap[normalizedSubcategoryName];
+      if (iconMap[normalizedSubcategoryName]) {
+        return iconMap[normalizedSubcategoryName];
       }
 
       // Tentar correspondência case-insensitive
-      for (const [key, value] of Object.entries(imageMap)) {
+      for (const [key, value] of Object.entries(iconMap)) {
         if (key.toLowerCase() === lowerSubcategoryName) {
           return value;
         }
@@ -1239,7 +1249,10 @@ export function SubcategoryStep({ data, onUpdate, onNext, errors }: StepProps) {
   const renderSubcategory = ({ item }: { item: Subcategory }) => {
     const isSelected = data.subcategoryId === item.id;
     const iconColor = isSelected ? "#3B82F6" : "#6B7280";
-    const subcategoryImage = getSubcategoryImage(item.name, data.categoryName || '');
+    const subcategoryIcon = getSubcategoryIcon(item.name, data.categoryName || '');
+
+    // Validar se o ícone é um componente válido
+    const isValidIcon = subcategoryIcon && typeof subcategoryIcon === 'function';
 
     return (
       <TouchableOpacity
@@ -1251,15 +1264,12 @@ export function SubcategoryStep({ data, onUpdate, onNext, errors }: StepProps) {
         onPress={() => handleSubcategorySelect(item)}
       >
         <View className="flex-row items-center">
-          <View className="w-20 h-20 bg-neutral-100 rounded-lg items-center justify-center mr-4 overflow-hidden">
-            {subcategoryImage ? (
-              <Image
-                source={subcategoryImage}
-                style={{ 
-                  width: 56, 
-                  height: 56
-                }}
-                resizeMode="contain"
+          <View className="w-20 h-20 bg-transparent rounded-lg items-center justify-center mr-4 overflow-hidden">
+            {isValidIcon ? (
+              <SvgIcon
+                Svg={subcategoryIcon}
+                width={56}
+                height={56}
               />
             ) : (
               <Ionicons 

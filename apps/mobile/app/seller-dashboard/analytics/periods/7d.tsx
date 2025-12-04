@@ -14,6 +14,8 @@ import { SafeLayout, ScreenContainer } from "../../../../components/SafeLayout";
 import { useAnalyticsAccess } from "../../../../hooks/use-analytics-access";
 import { useSellerAnalyticsPro } from "../../../../hooks/use-seller-analytics-pro";
 import { ExportButton } from "../../../../components/ExportButton";
+import SvgIcon from "../../../../components/SvgIcon";
+import VoltarIcon from '../../../../assets/Icons/Icones Principais/Voltar.svg';
 
 // Importar componentes de analytics pro
 import { 
@@ -263,15 +265,7 @@ export default function Analytics7d() {
               className="flex-row items-center"
               onPress={() => router.back()}
             >
-              <Image
-                source={require("../../../../assets/Icons/Icones Principais/Voltar.webp")}
-                style={{ 
-                  width: 32, 
-                  height: 32,
-                  tintColor: '#1F2937'
-                }}
-                resizeMode="contain"
-              />
+              <SvgIcon Svg={VoltarIcon} width={32} height={32} color="#000000" />
               <Text className="text-primary-600 font-medium ml-2">Voltar</Text>
             </TouchableOpacity>
           </View>

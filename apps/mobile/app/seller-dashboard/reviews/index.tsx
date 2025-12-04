@@ -12,6 +12,8 @@ import { useSellerDashboardReviews } from '../../../hooks/use-seller-dashboard-r
 import { SellerDashboardReviewCard } from '../../../components/SellerDashboardReviewCard';
 import { SafeLayout } from '../../../components/SafeLayout';
 import { Ionicons } from '@expo/vector-icons';
+import SvgIcon from '../../../components/SvgIcon';
+import VoltarIcon from '../../../assets/Icons/Icones Principais/Voltar.svg';
 
 export default function SellerDashboardReviewsScreen() {
   const router = useRouter();
@@ -35,15 +37,7 @@ export default function SellerDashboardReviewsScreen() {
         <View className="bg-background-surface px-4 py-6 border-b border-neutral-100">
           <View className="flex-row items-center justify-between">
             <TouchableOpacity onPress={() => router.back()} className="py-2 pr-4">
-              <Image
-                source={require("../../../assets/Icons/Icones Principais/Voltar.webp")}
-                style={{ 
-                  width: 32, 
-                  height: 32,
-                  tintColor: '#1F2937'
-                }}
-                resizeMode="contain"
-              />
+              <SvgIcon Svg={VoltarIcon} width={32} height={32} color="#000000" />
             </TouchableOpacity>
             <Text className="text-xl font-bold text-text-primary">Avaliações dos Clientes</Text>
             <View style={{ width: 60 }} />
@@ -94,15 +88,7 @@ export default function SellerDashboardReviewsScreen() {
         <View className="bg-background-surface px-4 py-6 border-b border-neutral-100">
           <View className="flex-row items-center justify-between">
             <TouchableOpacity onPress={() => router.back()} className="py-2 pr-4">
-              <Image
-                source={require("../../../assets/Icons/Icones Principais/Voltar.webp")}
-                style={{ 
-                  width: 32, 
-                  height: 32,
-                  tintColor: '#1F2937'
-                }}
-                resizeMode="contain"
-              />
+              <SvgIcon Svg={VoltarIcon} width={32} height={32} color="#000000" />
             </TouchableOpacity>
             <Text className="text-xl font-bold text-text-primary">Avaliações dos Clientes</Text>
             <View style={{ width: 60 }} />

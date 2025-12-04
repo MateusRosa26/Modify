@@ -1,7 +1,22 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, Image, ImageSourcePropType } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
+import SvgIcon from '../SvgIcon';
 import { Ionicons } from '@expo/vector-icons';
 import { TabCarousel } from './TabCarousel';
+import BlusasECamisasIcon from '../../assets/Icons/Categorias/Blusas e Camisas.svg';
+import BolsasEAcessoriosIcon from '../../assets/Icons/Categorias/Bolsas e Acessorios.svg';
+import CalcadosIcon from '../../assets/Icons/Categorias/Calcados.svg';
+import CalcasIcon from '../../assets/Icons/Categorias/Calcas.svg';
+import CamisetasETopsIcon from '../../assets/Icons/Categorias/Camisetas e Tops.svg';
+import CasacosEJaquetasIcon from '../../assets/Icons/Categorias/Casacos e Jaquetas.svg';
+import InfantilIcon from '../../assets/Icons/Categorias/infantil.svg';
+import IntimaEHomewearIcon from '../../assets/Icons/Categorias/Intima e Homewear.svg';
+import MacacoesIcon from '../../assets/Icons/Categorias/Macacoes.svg';
+import ModaPetIcon from '../../assets/Icons/Categorias/moda pet.svg';
+import PraiaIcon from '../../assets/Icons/Categorias/Praia.svg';
+import SaiasIcon from '../../assets/Icons/Categorias/Saias.svg';
+import ShortsEBermudasIcon from '../../assets/Icons/Categorias/Shorts e Bermudas.svg';
+import VestidosIcon from '../../assets/Icons/Categorias/Vestidos.svg';
 
 interface CategoryPerformanceData {
   category: string;
@@ -94,31 +109,31 @@ export function CategoryAnalysis({ data, periodComparison }: CategoryAnalysisPro
     return data.reduce((sum, item) => sum + getMetricValue(item, metric), 0);
   };
 
-  // Helper para obter a imagem da categoria
-  const getCategoryImage = (categoryName: string): ImageSourcePropType | null => {
+  // Helper para obter o ícone SVG da categoria
+  const getCategoryImage = (categoryName: string): React.ComponentType<any> | null => {
     const normalizedCategoryName = categoryName?.toLowerCase().trim() || '';
     
-    // Mapear nomes de categorias para arquivos WEBP
-    const categoryImageMap: Record<string, ImageSourcePropType> = {
-      'blusas e camisas': require('../../assets/Icons/Categorias/Blusas e Camisas.webp'),
-      'bolsas e acessórios': require('../../assets/Icons/Categorias/Bolsas e Acessorios.webp'),
-      'bolsas e acessorios': require('../../assets/Icons/Categorias/Bolsas e Acessorios.webp'),
-      'calçados': require('../../assets/Icons/Categorias/Calcados.webp'),
-      'calcados': require('../../assets/Icons/Categorias/Calcados.webp'),
-      'calças': require('../../assets/Icons/Categorias/Calcas.webp'),
-      'calcas': require('../../assets/Icons/Categorias/Calcas.webp'),
-      'camisetas e tops': require('../../assets/Icons/Categorias/Camisetas e Tops.webp'),
-      'casacos e jaquetas': require('../../assets/Icons/Categorias/Casacos e Jaquetas.webp'),
-      'infantil': require('../../assets/Icons/Categorias/infantil.webp'),
-      'íntima e homewear': require('../../assets/Icons/Categorias/Intima e Homewear.webp'),
-      'intima e homewear': require('../../assets/Icons/Categorias/Intima e Homewear.webp'),
-      'macacões': require('../../assets/Icons/Categorias/Macacoes.webp'),
-      'macacoes': require('../../assets/Icons/Categorias/Macacoes.webp'),
-      'moda pet': require('../../assets/Icons/Categorias/moda pet.webp'),
-      'praia': require('../../assets/Icons/Categorias/Praia.webp'),
-      'saias': require('../../assets/Icons/Categorias/Saias.webp'),
-      'shorts e bermudas': require('../../assets/Icons/Categorias/Shorts e Bermudas.webp'),
-      'vestidos': require('../../assets/Icons/Categorias/Vestidos.webp'),
+    // Mapear nomes de categorias para componentes SVG
+    const categoryImageMap: Record<string, React.ComponentType<any>> = {
+      'blusas e camisas': BlusasECamisasIcon,
+      'bolsas e acessórios': BolsasEAcessoriosIcon,
+      'bolsas e acessorios': BolsasEAcessoriosIcon,
+      'calçados': CalcadosIcon,
+      'calcados': CalcadosIcon,
+      'calças': CalcasIcon,
+      'calcas': CalcasIcon,
+      'camisetas e tops': CamisetasETopsIcon,
+      'casacos e jaquetas': CasacosEJaquetasIcon,
+      'infantil': InfantilIcon,
+      'íntima e homewear': IntimaEHomewearIcon,
+      'intima e homewear': IntimaEHomewearIcon,
+      'macacões': MacacoesIcon,
+      'macacoes': MacacoesIcon,
+      'moda pet': ModaPetIcon,
+      'praia': PraiaIcon,
+      'saias': SaiasIcon,
+      'shorts e bermudas': ShortsEBermudasIcon,
+      'vestidos': VestidosIcon,
     };
 
     // Tentar correspondência exata
@@ -174,10 +189,11 @@ export function CategoryAnalysis({ data, periodComparison }: CategoryAnalysisPro
                         justifyContent: 'center',
                         alignItems: 'center'
                       }}>
-                        <Image 
-                          source={getCategoryImage(item.category)!}
-                          style={{ width: 40, height: 40 }}
-                          resizeMode="contain"
+                        <SvgIcon 
+                          Svg={getCategoryImage(item.category)!}
+                          width={40}
+                          height={40}
+                          color="#000000"
                         />
                       </View>
                     )}
@@ -279,10 +295,11 @@ export function CategoryAnalysis({ data, periodComparison }: CategoryAnalysisPro
                         justifyContent: 'center',
                         alignItems: 'center'
                       }}>
-                        <Image 
-                          source={getCategoryImage(item.category)!}
-                          style={{ width: 40, height: 40 }}
-                          resizeMode="contain"
+                        <SvgIcon 
+                          Svg={getCategoryImage(item.category)!}
+                          width={40}
+                          height={40}
+                          color="#000000"
                         />
                       </View>
                     )}
@@ -384,10 +401,11 @@ export function CategoryAnalysis({ data, periodComparison }: CategoryAnalysisPro
                         justifyContent: 'center',
                         alignItems: 'center'
                       }}>
-                        <Image 
-                          source={getCategoryImage(item.category)!}
-                          style={{ width: 40, height: 40 }}
-                          resizeMode="contain"
+                        <SvgIcon 
+                          Svg={getCategoryImage(item.category)!}
+                          width={40}
+                          height={40}
+                          color="#000000"
                         />
                       </View>
                     )}

@@ -12,6 +12,8 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useSellerProducts } from '../../../../hooks/products';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeLayout } from '../../../../components/SafeLayout';
+import SvgIcon from '../../../../components/SvgIcon';
+import VoltarIcon from '../../../../assets/Icons/Icones Principais/Voltar.svg';
 
 export default function ProductDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -215,15 +217,7 @@ export default function ProductDetailsScreen() {
           onPress={handleBack}
           className="flex-row items-center"
         >
-          <Image
-            source={require("../../../../assets/Icons/Icones Principais/Voltar.webp")}
-            style={{ 
-              width: 32, 
-              height: 32,
-              tintColor: '#1F2937'
-            }}
-            resizeMode="contain"
-          />
+          <SvgIcon Svg={VoltarIcon} width={32} height={32} color="#000000" />
           <Text className="ml-2 text-text-secondary font-medium">Voltar</Text>
         </TouchableOpacity>
         

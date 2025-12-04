@@ -2,8 +2,15 @@
 // =====================================================
 
 import React, { useState, useEffect } from 'react';
-import { View, Text, TextInput, TouchableOpacity, ScrollView, Image } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, ScrollView } from 'react-native';
 import { useQualitySystem } from '../../../hooks/products/use-quality-system';
+import SvgIcon from '../../SvgIcon';
+import TecidoNaturalVegetalIcon from '../../../assets/Icons/Qualidade/Tecido Natural vegetal.svg';
+import NovilhoIcon from '../../../assets/Icons/Qualidade/Novilho.svg';
+import AcabamentoIcon from '../../../assets/Icons/Qualidade/Acabamento.svg';
+import PerformanceIcon from '../../../assets/Icons/Qualidade/Performance.svg';
+import ThreadAndNeedleIcon from '../../../assets/Icons/Qualidade/thread and needle.svg';
+import BalancaIcon from '../../../assets/Icons/Qualidade/Balanca.svg';
 
 interface QualityStepProps {
   data: any;
@@ -177,11 +184,14 @@ export function QualityStep({
         {/* Header */}
         <View className="mb-8">
           <View className="flex-row items-center mb-4">
-            <Image
-              source={require('../../../assets/Icons/Qualidade/Tecido Natural vegetal.webp')}
-              style={{ width: 40, height: 40, marginRight: 12, tintColor: '#000000' }}
-              resizeMode="contain"
-            />
+            <View style={{ marginRight: 12 }}>
+              <SvgIcon
+                source={TecidoNaturalVegetalIcon}
+                width={40}
+                height={40}
+                color="#000000"
+              />
+            </View>
             <Text className="text-2xl font-bold text-gray-900">Sistema de qualidade</Text>
           </View>
           <Text className="text-gray-600 leading-5">
@@ -193,11 +203,14 @@ export function QualityStep({
         <View className="mb-8">
           <View className="flex-row justify-between items-center mb-4">
             <View className="flex-row items-center">
-              <Image
-                source={require('../../../assets/Icons/Qualidade/Novilho.webp')}
-                style={{ width: 32, height: 32, marginRight: 10, tintColor: '#000000' }}
-                resizeMode="contain"
-              />
+              <View style={{ marginRight: 10 }}>
+                <SvgIcon
+                  source={NovilhoIcon}
+                  width={32}
+                  height={32}
+                  color="#000000"
+                />
+              </View>
               <Text className="text-lg font-semibold text-gray-900">Tecido</Text>
             </View>
             <TouchableOpacity
@@ -267,11 +280,14 @@ export function QualityStep({
         <View className="mb-8">
           <View className="flex-row justify-between items-center mb-4">
             <View className="flex-row items-center">
-              <Image
-                source={require('../../../assets/Icons/Qualidade/Acabamento.webp')}
-                style={{ width: 32, height: 32, marginRight: 10, tintColor: '#000000' }}
-                resizeMode="contain"
-              />
+              <View style={{ marginRight: 10 }}>
+                <SvgIcon
+                  source={AcabamentoIcon}
+                  width={32}
+                  height={32}
+                  color="#000000"
+                />
+              </View>
               <Text className="text-lg font-semibold text-gray-900">Acabamento</Text>
             </View>
             <TouchableOpacity
@@ -341,11 +357,14 @@ export function QualityStep({
         <View className="mb-8">
           <View className="flex-row justify-between items-center mb-4">
             <View className="flex-row items-center">
-              <Image
-                source={require('../../../assets/Icons/Qualidade/Performance.webp')}
-                style={{ width: 32, height: 32, marginRight: 10, tintColor: '#000000' }}
-                resizeMode="contain"
-              />
+              <View style={{ marginRight: 10 }}>
+                <SvgIcon
+                  source={PerformanceIcon}
+                  width={32}
+                  height={32}
+                  color="#000000"
+                />
+              </View>
               <Text className="text-lg font-semibold text-gray-900">Performance</Text>
             </View>
             <TouchableOpacity
@@ -415,11 +434,14 @@ export function QualityStep({
         <View className="mb-8">
           <View className="flex-row justify-between items-center mb-4">
             <View className="flex-row items-center">
-              <Image
-                source={require('../../../assets/Icons/Qualidade/thread and needle.webp')}
-                style={{ width: 32, height: 32, marginRight: 10, tintColor: '#000000' }}
-                resizeMode="contain"
-              />
+              <View style={{ marginRight: 10 }}>
+                <SvgIcon
+                  source={ThreadAndNeedleIcon}
+                  width={32}
+                  height={32}
+                  color="#000000"
+                />
+              </View>
               <Text className="text-lg font-semibold text-gray-900">Confeção</Text>
             </View>
             <TouchableOpacity
@@ -489,11 +511,14 @@ export function QualityStep({
         {isGrammageEnabled && (
           <View className="mb-8">
             <View className="flex-row items-center mb-4">
-              <Image
-                source={require('../../../assets/Icons/Qualidade/Balanca.webp')}
-                style={{ width: 32, height: 32, marginRight: 10, tintColor: '#000000' }}
-                resizeMode="contain"
-              />
+              <View style={{ marginRight: 10 }}>
+                <SvgIcon
+                  source={BalancaIcon}
+                  width={32}
+                  height={32}
+                  color="#000000"
+                />
+              </View>
               <Text className="text-lg font-semibold text-gray-900">Peso</Text>
             </View>
             <View className="border border-gray-300 rounded-lg bg-white">

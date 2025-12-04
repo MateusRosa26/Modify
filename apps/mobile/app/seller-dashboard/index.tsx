@@ -6,7 +6,6 @@ import {
   TouchableOpacity,
   Dimensions,
   ActivityIndicator,
-  Image,
 } from "react-native";
 import React, { useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
@@ -16,61 +15,38 @@ import { useSellerDashboard } from "../../hooks/use-seller-dashboard";
 import { useProfile } from "../../hooks/use-profile";
 import { SafeLayout, ScreenContainer } from "../../components/SafeLayout";
 import { SubscriptionStatusCard } from "../../components/SubscriptionStatusCard";
+import SvgIcon from "../../components/SvgIcon";
+// Importar ícones SVG do dashboard
+import AlertaIcon from "../../assets/Icons/Icones Principais/Alerta.svg";
+import VendedorIcon from "../../assets/Icons/Icones Principais/Vendedor.svg";
+import VoltarIcon from "../../assets/Icons/Icones Principais/Voltar.svg";
+import AdicionarIcon from "../../assets/Icons/Icones Principais/Adicionar.svg";
+import TotalPedidosIcon from "../../assets/Icons/Dashboard/Total de pedidos.svg";
+import CrescimentoGrowthIcon from "../../assets/Icons/Dashboard/Crescimento growth.svg";
+import ProdutosAtivosIcon from "../../assets/Icons/Dashboard/Produtos Ativos.svg";
+import VisitasIcon from "../../assets/Icons/Dashboard/visitas.svg";
+import TicketMedioIcon from "../../assets/Icons/Dashboard/Ticket medio.svg";
+import CarteiraIcon from "../../assets/Icons/Icones Principais/Carteira.svg";
+import ConfiguracaoIcon from "../../assets/Icons/Icones Principais/Configuracao.svg";
+import UsuarioIcon from "../../assets/Icons/Icones Principais/Usuario.svg";
+import SuporteIcon from "../../assets/Icons/Icones Principais/Suporte.svg";
+import SairContaIcon from "../../assets/Icons/Icones Principais/Sair da conta.svg";
 
 const { width } = Dimensions.get("window");
 
-// Função helper para renderizar ícone com espessura aumentada (reutilizável)
+// Função helper para renderizar ícone SVG (simplificada para SVG)
 const renderBoldIconImage = (
   iconImage: any,
   iconSize: number = 28,
   tintColor: string = '#F87B2B'
 ) => {
-  // Técnica otimizada: 4 offsets (norte, sul, leste, oeste) para simular maior espessura
-  // Offset reduzido e opacidade ajustada para melhor nitidez
-  const offset = 0.5;
-  const offsets = [
-    { x: 0, y: -offset }, // Norte
-    { x: 0, y: offset },  // Sul
-    { x: -offset, y: 0 }, // Oeste
-    { x: offset, y: 0 },  // Leste
-  ];
-  
   return (
-    <View style={{ 
-      position: 'relative', 
-      width: iconSize, 
-      height: iconSize,
-    }}>
-      {/* Camadas de fundo para criar efeito de espessura - opacidade reduzida para nitidez */}
-      {offsets.map(({ x, y }, index) => (
-        <Image
-          key={`offset-${index}`}
-          source={iconImage}
-          style={{
-            position: 'absolute',
-            width: iconSize,
-            height: iconSize,
-            left: x,
-            top: y,
-            tintColor: tintColor,
-            opacity: 0.15, // Reduzido para menos borrão
-          }}
-          resizeMode="contain"
-        />
-      ))}
-      {/* Camada principal - 100% opaca para máxima nitidez */}
-      <Image
-        source={iconImage}
-        style={{
-          position: 'absolute',
-          width: iconSize,
-          height: iconSize,
-          tintColor: tintColor,
-          opacity: 1,
-        }}
-        resizeMode="contain"
-      />
-    </View>
+    <SvgIcon
+      Svg={iconImage}
+      width={iconSize}
+      height={iconSize}
+      color={tintColor}
+    />
   );
 };
 
@@ -93,60 +69,16 @@ const StatCard = ({
   onPress?: () => void;
   boldIcon?: boolean;
 }) => {
-  // Componente para renderizar ícone com efeito de espessura aumentada
+  // Componente para renderizar ícone SVG (simplificado)
   const renderBoldIcon = () => {
     if (!iconImage) return null;
-    
-    // Técnica otimizada: 4 offsets (norte, sul, leste, oeste) para simular maior espessura
-    // Offset reduzido e opacidade ajustada para melhor nitidez
-    const offset = 0.5;
-    const offsets = [
-      { x: 0, y: -offset }, // Norte
-      { x: 0, y: offset },  // Sul
-      { x: -offset, y: 0 }, // Oeste
-      { x: offset, y: 0 },  // Leste
-    ];
-    
-    // Scale para aumentar o tamanho visual do ícone (compensa padding extra na imagem)
-    const scale = 1.15;
-    
     return (
-      <View style={{ 
-        position: 'relative', 
-        width: iconSize, 
-        height: iconSize,
-        transform: [{ scale }]
-      }}>
-        {/* Camadas de fundo para criar efeito de espessura - opacidade reduzida para nitidez */}
-        {offsets.map(({ x, y }, index) => (
-          <Image
-            key={`offset-${index}`}
-            source={iconImage}
-            style={{
-              position: 'absolute',
-              width: iconSize,
-              height: iconSize,
-              left: x,
-              top: y,
-              tintColor: '#000000',
-              opacity: 0.15, // Reduzido de 0.25 para 0.15 para menos borrão
-            }}
-            resizeMode="contain"
-          />
-        ))}
-        {/* Camada principal - 100% opaca para máxima nitidez */}
-        <Image
-          source={iconImage}
-          style={{
-            position: 'absolute',
-            width: iconSize,
-            height: iconSize,
-            tintColor: '#000000',
-            opacity: 1,
-          }}
-          resizeMode="contain"
-        />
-      </View>
+      <SvgIcon
+        Svg={iconImage}
+        width={iconSize}
+        height={iconSize}
+        color="#000000"
+      />
     );
   };
 
@@ -163,14 +95,11 @@ const StatCard = ({
             boldIcon ? (
               renderBoldIcon()
             ) : (
-              <Image
-                source={iconImage}
-                style={{ 
-                  width: iconSize, 
-                  height: iconSize,
-                  tintColor: '#000000'
-                }}
-                resizeMode="contain"
+              <SvgIcon
+                Svg={iconImage}
+                width={iconSize}
+                height={iconSize}
+                color="#000000"
               />
             )
           ) : (
@@ -404,14 +333,11 @@ export default function SellerDashboard() {
   if (analyticsError || ordersError) {
     return (
       <SafeLayout className="flex-1 bg-background items-center justify-center p-4">
-        <Image
-          source={require("../../assets/Icons/Icones Principais/Alerta.webp")}
-          style={{ 
-            width: 48, 
-            height: 48,
-            tintColor: '#EF4444'
-          }}
-          resizeMode="contain"
+        <SvgIcon
+          Svg={AlertaIcon}
+          width={48}
+          height={48}
+          color="#EF4444"
         />
         <Text className="text-lg font-semibold text-text-primary mt-4 text-center">
           Erro ao carregar dashboard
@@ -434,14 +360,11 @@ export default function SellerDashboard() {
   if (needsUpgrade) {
     return (
       <SafeLayout className="flex-1 bg-background items-center justify-center p-4">
-        <Image
-          source={require("../../assets/Icons/Icones Principais/Vendedor.webp")}
-          style={{ 
-            width: 64, 
-            height: 64,
-            tintColor: '#F87B2B'
-          }}
-          resizeMode="contain"
+        <SvgIcon
+          Svg={VendedorIcon}
+          width={64}
+          height={64}
+          color="#F87B2B"
         />
         <Text className="text-2xl font-bold text-text-primary mt-4 text-center">
           Torne-se um Vendedor
@@ -489,14 +412,11 @@ export default function SellerDashboard() {
              onPress={() => router.push("/home")}
              className="p-2 ml-2"
            >
-             <Image
-               source={require("../../assets/Icons/Icones Principais/Voltar.webp")}
-               style={{ 
-                 width: 32, 
-                 height: 32,
-                 tintColor: '#1F2937'
-               }}
-               resizeMode="contain"
+             <SvgIcon
+               Svg={VoltarIcon}
+               width={32}
+               height={32}
+               color="#1F2937"
              />
            </TouchableOpacity>
         </View>
@@ -516,14 +436,11 @@ export default function SellerDashboard() {
                className="bg-cta rounded-xl p-4 flex-1 items-center"
                onPress={() => handleQuickAction("add-product")}
              >
-               <Image
-                 source={require("../../assets/Icons/Icones Principais/Adicionar.webp")}
-                 style={{ 
-                   width: 24, 
-                   height: 24,
-                   tintColor: '#FFFFFF'
-                 }}
-                 resizeMode="contain"
+               <SvgIcon
+                 Svg={AdicionarIcon}
+                 width={24}
+                 height={24}
+                 color="#FFFFFF"
                />
                <Text className="text-white font-medium mt-1">
                  Adicionar Produto
@@ -534,14 +451,11 @@ export default function SellerDashboard() {
                className="bg-brand-400 rounded-xl p-4 flex-1 items-center"
                onPress={() => handleQuickAction("view-orders")}
              >
-               <Image
-                 source={require("../../assets/Icons/Dashboard/Total de pedidos.webp")}
-                 style={{ 
-                   width: 24, 
-                   height: 24,
-                   tintColor: '#FFFFFF'
-                 }}
-                 resizeMode="contain"
+               <SvgIcon
+                 Svg={TotalPedidosIcon}
+                 width={24}
+                 height={24}
+                 color="#FFFFFF"
                />
                <Text className="text-white font-medium mt-1">Ver Pedidos</Text>
              </TouchableOpacity>
@@ -568,13 +482,13 @@ export default function SellerDashboard() {
               title="Receita Total"
               value={analytics ? formatCurrency(analytics.sales_revenue) : "R$ 0"}
               subtitle={`Últimos ${selectedPeriod === '7d' ? '7' : selectedPeriod === '30d' ? '30' : '60'} dias`}
-              iconImage={require("../../assets/Icons/Dashboard/Crescimento growth.webp")}
+              iconImage={CrescimentoGrowthIcon}
             />
             <StatCard
               title="Vendas"
               value={analytics ? analytics.sales_count.toString() : "0"}
               subtitle="Vendas realizadas"
-              iconImage={require("../../assets/Icons/Dashboard/Produtos Ativos.webp")}
+              iconImage={ProdutosAtivosIcon}
               boldIcon={true}
               onPress={() => handleQuickAction("view-orders")}
             />
@@ -586,13 +500,13 @@ export default function SellerDashboard() {
               title="Visitas a Produtos"
               value={analytics ? analytics.product_views.toString() : "0"}
               subtitle="Visualizações de produtos"
-              iconImage={require("../../assets/Icons/Dashboard/Total de pedidos.webp")}
+              iconImage={TotalPedidosIcon}
             />
             <StatCard
               title="Visitas à Loja"
               value={analytics ? analytics.store_views.toString() : "0"}
               subtitle="Visualizações da loja"
-              iconImage={require("../../assets/Icons/Dashboard/visitas.webp")}
+              iconImage={VisitasIcon}
               boldIcon={true}
             />
           </View>
@@ -603,7 +517,7 @@ export default function SellerDashboard() {
               title="Ticket Médio"
               value={analytics ? formatCurrency(analytics.avg_ticket) : "R$ 0"}
               subtitle="Por pedido"
-              iconImage={require("../../assets/Icons/Dashboard/Ticket medio.webp")}
+              iconImage={TicketMedioIcon}
               boldIcon={true}
             />
             <StatCard
@@ -626,7 +540,7 @@ export default function SellerDashboard() {
               title="Saldo a Receber"
               value={analytics ? formatCurrency(analytics.pending_balance) : "R$ 0"}
               subtitle="Valores pendentes"
-              iconImage={require("../../assets/Icons/Icones Principais/Carteira.webp")}
+              iconImage={CarteiraIcon}
               iconSize={30}
               boldIcon={true}
             />
@@ -651,14 +565,11 @@ export default function SellerDashboard() {
             ))
           ) : (
                          <View className="bg-cardBg-primary rounded-lg p-8 items-center">
-               <Image
-                 source={require("../../assets/Icons/Dashboard/Total de pedidos.webp")}
-                 style={{ 
-                   width: 48, 
-                   height: 48,
-                   tintColor: '#9CA3AF'
-                 }}
-                 resizeMode="contain"
+               <SvgIcon
+                 Svg={TotalPedidosIcon}
+                 width={48}
+                 height={48}
+                 color="#9CA3AF"
                />
                <Text className="text-text-secondary mt-2">
                  Nenhum pedido ainda
@@ -680,7 +591,7 @@ export default function SellerDashboard() {
               onPress={() => router.push("/seller-dashboard/settings")}
             >
               {renderBoldIconImage(
-                require("../../assets/Icons/Icones Principais/Configuracao.webp"),
+                ConfiguracaoIcon,
                 30,
                 '#F87B2B'
               )}
@@ -691,14 +602,11 @@ export default function SellerDashboard() {
               className="bg-cardBg-primary border border-brand-500 rounded-xl p-5 flex-1 items-center"
               onPress={() => router.push("/seller-dashboard/personal-data")}
             >
-              <Image
-                source={require("../../assets/Icons/Icones Principais/Usuario.webp")}
-                style={{ 
-                  width: 36, 
-                  height: 36,
-                  tintColor: '#F87B2B'
-                }}
-                resizeMode="contain"
+              <SvgIcon
+                Svg={UsuarioIcon}
+                width={36}
+                height={36}
+                color="#F87B2B"
               />
               <Text className="text-text-secondary font-medium mt-2">Dados Pessoais</Text>
             </TouchableOpacity>
@@ -711,7 +619,7 @@ export default function SellerDashboard() {
               onPress={() => router.push("/seller-dashboard/store-sections")}
             >
               {renderBoldIconImage(
-                require("../../assets/Icons/Icones Principais/Vendedor.webp"),
+                VendedorIcon,
                 36,
                 '#F87B2B'
               )}
@@ -727,14 +635,11 @@ export default function SellerDashboard() {
               className="bg-cardBg-primary border border-brand-500 rounded-xl p-5 flex-1 items-center"
               onPress={() => router.push("/seller-dashboard/support")}
             >
-              <Image
-                source={require("../../assets/Icons/Icones Principais/Suporte.webp")}
-                style={{ 
-                  width: 28, 
-                  height: 28,
-                  tintColor: '#F87B2B'
-                }}
-                resizeMode="contain"
+              <SvgIcon
+                Svg={SuporteIcon}
+                width={28}
+                height={28}
+                color="#F87B2B"
               />
               <Text className="text-text-secondary font-medium mt-2">Suporte</Text>
             </TouchableOpacity>
@@ -757,14 +662,11 @@ export default function SellerDashboard() {
                 router.replace("/home");
               }}
             >
-              <Image
-                source={require("../../assets/Icons/Icones Principais/Sair da conta.webp")}
-                style={{ 
-                  width: 20, 
-                  height: 20,
-                  tintColor: '#DC2626'
-                }}
-                resizeMode="contain"
+              <SvgIcon
+                Svg={SairContaIcon}
+                width={20}
+                height={20}
+                color="#DC2626"
               />
               <Text className="text-error-500 font-medium ml-2">Sair da Conta</Text>
             </TouchableOpacity>

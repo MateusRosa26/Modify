@@ -3,7 +3,11 @@
 // =====================================================
 
 import React, { useState, useEffect } from 'react';
-import { View, Text, TextInput, TouchableOpacity, ScrollView, Image } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, ScrollView } from 'react-native';
+import SvgIcon from '../../SvgIcon';
+import DimensoesPacoteIcon from '../../../assets/Icons/Cadastro de Produto/Dimensoes do pacote.svg';
+import PesoProdutoIcon from '../../../assets/Icons/Cadastro de Produto/Peso do produto.svg';
+import DicaIcon from '../../../assets/Icons/Cadastro de Produto/Dica.svg';
 // StepNavigation removido - usando navegação global
 
 interface ShippingStepProps {
@@ -98,11 +102,14 @@ export function ShippingStep({
         {/* Dimensões do Pacote */}
         <View className="mb-6">
           <View className="flex-row items-center mb-4">
-            <Image
-              source={require('../../../assets/Icons/Cadastro de Produto/Dimensoes do pacote.webp')}
-              style={{ width: 28, height: 28, marginRight: 10, tintColor: '#000000' }}
-              resizeMode="contain"
-            />
+            <View style={{ marginRight: 10 }}>
+              <SvgIcon
+                Svg={DimensoesPacoteIcon}
+                width={28}
+                height={28}
+                color="#000000"
+              />
+            </View>
             <Text className="text-lg font-semibold text-gray-900">
               Dimensões do Pacote
             </Text>
@@ -168,11 +175,13 @@ export function ShippingStep({
         {/* Peso do Produto */}
         <View className="mb-6">
           <View className="flex-row items-center mb-4">
-            <Image
-              source={require('../../../assets/Icons/Cadastro de Produto/Peso do produto.webp')}
-              style={{ width: 28, height: 28, marginRight: 10 }}
-              resizeMode="contain"
-            />
+            <View style={{ marginRight: 10 }}>
+              <SvgIcon
+                Svg={PesoProdutoIcon}
+                width={28}
+                height={28}
+              />
+            </View>
             <Text className="text-lg font-semibold text-gray-900">
               Peso do Produto
             </Text>
@@ -204,11 +213,13 @@ export function ShippingStep({
         {/* Informação adicional */}
         <View className="mt-6 p-4 bg-blue-50 rounded-lg">
           <View className="flex-row items-center mb-2">
-            <Image
-              source={require('../../../assets/Icons/Cadastro de Produto/Dica.webp')}
-              style={{ width: 28, height: 28, marginRight: 10 }}
-              resizeMode="contain"
-            />
+            <View style={{ marginRight: 10 }}>
+              <SvgIcon
+                Svg={DicaIcon}
+                width={28}
+                height={28}
+              />
+            </View>
             <Text className="text-base text-blue-800 font-semibold">
               Como medir corretamente:
             </Text>

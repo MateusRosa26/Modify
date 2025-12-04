@@ -10,6 +10,8 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
+import SvgIcon from '../../../components/SvgIcon';
+import VoltarIcon from '../../../assets/Icons/Icones Principais/Voltar.svg';
 
 interface GuideItem {
   id: string;
@@ -535,15 +537,7 @@ export default function SellerGuideScreen() {
             onPress={() => router.back()}
             className="mr-2"
           >
-            <Image
-              source={require("../../../assets/Icons/Icones Principais/Voltar.webp")}
-              style={{ 
-                width: 32, 
-                height: 32,
-                tintColor: '#1F2937'
-              }}
-              resizeMode="contain"
-            />
+            <SvgIcon Svg={VoltarIcon} width={32} height={32} color="#000000" />
           </TouchableOpacity>
           <View className="flex-row items-center flex-1">
             <Ionicons name="book-outline" size={20} color="#7A8450" />

@@ -3,10 +3,12 @@
 // =====================================================
 
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, ScrollView, Alert, Image } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, ScrollView, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { StepProps } from '../../../types/product-wizard';
 import { formatCurrencyInput, parseFormattedValue, formatCurrency } from '../../../utils/format';
+import SvgIcon from '../../SvgIcon';
+import DicaIcon from '../../../assets/Icons/Cadastro de Produto/Dica.svg';
 
 export function BasicInfoStep({ data, onUpdate, onNext, errors }: StepProps) {
   const [name, setName] = useState(data.name || '');
@@ -193,11 +195,13 @@ export function BasicInfoStep({ data, onUpdate, onNext, errors }: StepProps) {
         {/* Dica */}
         <View className="mt-3 p-3 bg-blue-50 rounded-lg">
           <View className="flex-row items-center mb-1">
-            <Image
-              source={require('../../../assets/Icons/Cadastro de Produto/Dica.webp')}
-              style={{ width: 24, height: 24, marginRight: 8 }}
-              resizeMode="contain"
-            />
+            <View style={{ marginRight: 8 }}>
+              <SvgIcon
+                source={DicaIcon}
+                width={24}
+                height={24}
+              />
+            </View>
             <Text className="text-base text-blue-800 font-semibold">
               Dica
             </Text>

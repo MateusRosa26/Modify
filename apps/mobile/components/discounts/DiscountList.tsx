@@ -1,62 +1,27 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, TextInput, Alert, Image } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView, TextInput, Alert } from 'react-native';
+import SvgIcon from '../SvgIcon';
 import { Ionicons } from '@expo/vector-icons';
 import { useSellerProducts } from '../../hooks/products/seller-products';
 import { useDiscounts } from '../../hooks/discounts/useDiscounts';
 import { useQueryClient } from '@tanstack/react-query';
+import EditarIcon from '../../assets/Icons/Icones Principais/Editar.svg';
+import LixeiraIcon from '../../assets/Icons/Icones Principais/Lixeira.svg';
 
-// Função helper para renderizar ícone com espessura aumentada
+// Função helper para renderizar ícone SVG com espessura aumentada
 const renderBoldIconImage = (
-  source: any,
+  SvgComponent: React.ComponentType<any>,
   size: number,
   tintColor: string,
   isExtraBold: boolean = false
 ) => {
-  // Offset maior para ícones que precisam de mais espessura
-  const offset = isExtraBold ? 0.8 : 0.5;
-  const offsets = [
-    { x: 0, y: -offset }, // Norte
-    { x: 0, y: offset },  // Sul
-    { x: -offset, y: 0 }, // Oeste
-    { x: offset, y: 0 },  // Leste
-  ];
-  
   return (
-    <View style={{
-      position: 'relative',
-      width: size,
-      height: size,
-    }}>
-      {/* Camadas de fundo para criar efeito de espessura - opacidade ajustada */}
-      {offsets.map(({ x, y }, index) => (
-        <Image
-          key={`offset-${index}`}
-          source={source}
-          style={{
-            position: 'absolute',
-            width: size,
-            height: size,
-            left: x,
-            top: y,
-            tintColor: tintColor,
-            opacity: isExtraBold ? 0.2 : 0.15, // Opacidade um pouco maior para mais espessura
-          }}
-          resizeMode="contain"
-        />
-      ))}
-      {/* Camada principal */}
-      <Image
-        source={source}
-        style={{
-          position: 'absolute',
-          width: size,
-          height: size,
-          tintColor: tintColor,
-          opacity: 1,
-        }}
-        resizeMode="contain"
-      />
-    </View>
+    <SvgIcon
+      Svg={SvgComponent}
+      width={size}
+      height={size}
+      color={tintColor}
+    />
   );
 };
 
@@ -267,7 +232,7 @@ export function DiscountList({ onEditDiscount, onRemoveDiscount }: DiscountListP
                     className="flex-1 bg-brand-100 px-4 py-2 rounded-lg flex-row items-center justify-center"
                   >
                     {renderBoldIconImage(
-                      require('../../assets/Icons/Icones Principais/Editar.webp'),
+                      EditarIcon,
                       24,
                       '#3B82F6',
                       true // isExtraBold = true para mais espessura
@@ -282,7 +247,7 @@ export function DiscountList({ onEditDiscount, onRemoveDiscount }: DiscountListP
                   className="flex-1 bg-error-100 px-4 py-2 rounded-lg flex-row items-center justify-center"
                 >
                   {renderBoldIconImage(
-                    require('../../assets/Icons/Icones Principais/Lixeira.webp'),
+                    LixeiraIcon,
                     20,
                     '#EF4444',
                     true // isExtraBold = true para mais espessura

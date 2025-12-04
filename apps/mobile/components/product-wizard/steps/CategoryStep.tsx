@@ -3,10 +3,25 @@
 // =====================================================
 
 import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, TouchableOpacity, FlatList, ActivityIndicator, Image, ImageSourcePropType } from 'react-native';
+import { View, Text, TouchableOpacity, FlatList, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { StepProps } from '../../../types/product-wizard';
 import { supabase } from '../../../lib/supabase';
+import SvgIcon from '../../SvgIcon';
+import BlusasCamisasIcon from '../../../assets/Icons/Categorias/Blusas e Camisas.svg';
+import BolsasAcessoriosIcon from '../../../assets/Icons/Categorias/Bolsas e Acessorios.svg';
+import CalcadosIcon from '../../../assets/Icons/Categorias/Calcados.svg';
+import CalcasIcon from '../../../assets/Icons/Categorias/Calcas.svg';
+import CamisetasTopsIcon from '../../../assets/Icons/Categorias/Camisetas e Tops.svg';
+import CasacosJaquetasIcon from '../../../assets/Icons/Categorias/Casacos e Jaquetas.svg';
+import InfantilIcon from '../../../assets/Icons/Categorias/infantil.svg';
+import IntimaHomewearIcon from '../../../assets/Icons/Categorias/Intima e Homewear.svg';
+import MacacoesIcon from '../../../assets/Icons/Categorias/Macacoes.svg';
+import ModaPetIcon from '../../../assets/Icons/Categorias/moda pet.svg';
+import PraiaIcon from '../../../assets/Icons/Categorias/Praia.svg';
+import SaiasIcon from '../../../assets/Icons/Categorias/Saias.svg';
+import ShortsBermudasIcon from '../../../assets/Icons/Categorias/Shorts e Bermudas.svg';
+import VestidosIcon from '../../../assets/Icons/Categorias/Vestidos.svg';
 
 interface Category {
   id: string;
@@ -141,40 +156,40 @@ export function CategoryStep({ data, onUpdate, onNext, errors }: StepProps) {
 
   const canGoNext = data.categoryId && data.categoryName;
 
-  // Helper para obter a imagem da categoria
-  const getCategoryImage = (categoryName: string): ImageSourcePropType | null => {
+  // Helper para obter o ícone SVG da categoria
+  const getCategoryIcon = (categoryName: string): React.ComponentType<any> | null => {
     const normalizedCategoryName = categoryName?.toLowerCase().trim() || '';
     
-    // Mapear nomes de categorias para arquivos WEBP
-    const categoryImageMap: Record<string, ImageSourcePropType> = {
-      'blusas e camisas': require('../../../assets/Icons/Categorias/Blusas e Camisas.webp'),
-      'bolsas e acessórios': require('../../../assets/Icons/Categorias/Bolsas e Acessorios.webp'),
-      'bolsas e acessorios': require('../../../assets/Icons/Categorias/Bolsas e Acessorios.webp'),
-      'calçados': require('../../../assets/Icons/Categorias/Calcados.webp'),
-      'calcados': require('../../../assets/Icons/Categorias/Calcados.webp'),
-      'calças': require('../../../assets/Icons/Categorias/Calcas.webp'),
-      'calcas': require('../../../assets/Icons/Categorias/Calcas.webp'),
-      'camisetas e tops': require('../../../assets/Icons/Categorias/Camisetas e Tops.webp'),
-      'casacos e jaquetas': require('../../../assets/Icons/Categorias/Casacos e Jaquetas.webp'),
-      'infantil': require('../../../assets/Icons/Categorias/infantil.webp'),
-      'íntima e homewear': require('../../../assets/Icons/Categorias/Intima e Homewear.webp'),
-      'intima e homewear': require('../../../assets/Icons/Categorias/Intima e Homewear.webp'),
-      'macacões': require('../../../assets/Icons/Categorias/Macacoes.webp'),
-      'macacoes': require('../../../assets/Icons/Categorias/Macacoes.webp'),
-      'moda pet': require('../../../assets/Icons/Categorias/moda pet.webp'),
-      'praia': require('../../../assets/Icons/Categorias/Praia.webp'),
-      'saias': require('../../../assets/Icons/Categorias/Saias.webp'),
-      'shorts e bermudas': require('../../../assets/Icons/Categorias/Shorts e Bermudas.webp'),
-      'vestidos': require('../../../assets/Icons/Categorias/Vestidos.webp'),
+    // Mapear nomes de categorias para componentes SVG
+    const categoryIconMap: Record<string, React.ComponentType<any>> = {
+      'blusas e camisas': BlusasCamisasIcon,
+      'bolsas e acessórios': BolsasAcessoriosIcon,
+      'bolsas e acessorios': BolsasAcessoriosIcon,
+      'calçados': CalcadosIcon,
+      'calcados': CalcadosIcon,
+      'calças': CalcasIcon,
+      'calcas': CalcasIcon,
+      'camisetas e tops': CamisetasTopsIcon,
+      'casacos e jaquetas': CasacosJaquetasIcon,
+      'infantil': InfantilIcon,
+      'íntima e homewear': IntimaHomewearIcon,
+      'intima e homewear': IntimaHomewearIcon,
+      'macacões': MacacoesIcon,
+      'macacoes': MacacoesIcon,
+      'moda pet': ModaPetIcon,
+      'praia': PraiaIcon,
+      'saias': SaiasIcon,
+      'shorts e bermudas': ShortsBermudasIcon,
+      'vestidos': VestidosIcon,
     };
 
     // Tentar correspondência exata
-    if (categoryImageMap[normalizedCategoryName]) {
-      return categoryImageMap[normalizedCategoryName];
+    if (categoryIconMap[normalizedCategoryName]) {
+      return categoryIconMap[normalizedCategoryName];
     }
 
     // Tentar correspondência parcial
-    for (const [key, value] of Object.entries(categoryImageMap)) {
+    for (const [key, value] of Object.entries(categoryIconMap)) {
       if (normalizedCategoryName.includes(key) || key.includes(normalizedCategoryName)) {
         return value;
       }
@@ -185,7 +200,7 @@ export function CategoryStep({ data, onUpdate, onNext, errors }: StepProps) {
 
   const renderCategory = ({ item }: { item: Category }) => {
     const isSelected = data.categoryId === item.id;
-    const categoryImage = getCategoryImage(item.name);
+    const categoryIcon = getCategoryIcon(item.name);
 
     return (
     <TouchableOpacity
@@ -197,15 +212,13 @@ export function CategoryStep({ data, onUpdate, onNext, errors }: StepProps) {
       onPress={() => handleCategorySelect(item)}
     >
       <View className="flex-row items-center">
-        <View className="w-20 h-20 bg-neutral-100 rounded-lg items-center justify-center mr-4 overflow-hidden">
-          {categoryImage ? (
-            <Image
-              source={categoryImage}
-              style={{ 
-                width: 56, 
-                height: 56
-              }}
-              resizeMode="contain"
+        <View className="w-20 h-20 bg-transparent rounded-lg items-center justify-center mr-4 overflow-hidden">
+          {categoryIcon ? (
+            <SvgIcon
+              Svg={categoryIcon}
+              width={56}
+              height={56}
+              color={isSelected ? "#3B82F6" : "#6B7280"}
             />
           ) : (
             <Ionicons 

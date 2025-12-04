@@ -3,8 +3,12 @@
 // =====================================================
 
 import React, { useState, useEffect } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, Image } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import SvgIcon from '../../SvgIcon';
+import PecaUnicaIcon from '../../../assets/Icons/Cadastro de Produto/Peca Unica.svg';
+import UpcyclingIcon from '../../../assets/Icons/Cadastro de Produto/upcycling.svg';
+import DicaIcon from '../../../assets/Icons/Cadastro de Produto/Dica.svg';
 
 interface ExclusivityStepProps {
   data: any;
@@ -20,7 +24,7 @@ const EXCLUSIVITY_TYPES = [
     id: 'unique_piece',
     name: 'Peça Única',
     description: 'Você tem só uma unidade desta peça',
-    icon: require('../../../assets/Icons/Cadastro de Produto/Peca Unica.webp'),
+    icon: PecaUnicaIcon,
     rulesTitle: 'O que isso significa:',
     rules: [
       { label: 'Estoque:', text: 'Apenas 1 unidade à venda' },
@@ -32,7 +36,7 @@ const EXCLUSIVITY_TYPES = [
     id: 'upcycling',
     name: 'Upcycling',
     description: 'Peça feita de materiais reutilizados',
-    icon: require('../../../assets/Icons/Cadastro de Produto/upcycling.webp'),
+    icon: UpcyclingIcon,
     rulesTitle: 'O que isso significa:',
     rules: [
       'Produto reciclado ou transformado',
@@ -99,11 +103,11 @@ export function ExclusivityStep({
               }`}
             >
               <View className="flex-row items-center">
-                <View className="w-20 h-20 bg-neutral-100 rounded-lg items-center justify-center mr-4 overflow-hidden">
-                  <Image
+                <View className="w-20 h-20 bg-transparent rounded-lg items-center justify-center mr-4 overflow-hidden">
+                  <SvgIcon
                     source={type.icon}
-                    style={{ width: 56, height: 56 }}
-                    resizeMode="contain"
+                    width={64}
+                    height={64}
                   />
                 </View>
                 <View className="flex-1">
@@ -168,11 +172,13 @@ export function ExclusivityStep({
         {/* Informação adicional */}
         <View className="mt-6 p-4 bg-blue-50 rounded-lg">
           <View className="flex-row items-center mb-2">
-            <Image
-              source={require('../../../assets/Icons/Cadastro de Produto/Dica.webp')}
-              style={{ width: 28, height: 28, marginRight: 10 }}
-              resizeMode="contain"
-            />
+            <View style={{ marginRight: 10 }}>
+              <SvgIcon
+                source={DicaIcon}
+                width={28}
+                height={28}
+              />
+            </View>
             <Text className="text-base text-blue-800 font-semibold">
               Por que isso importa?
             </Text>

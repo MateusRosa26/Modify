@@ -11,6 +11,8 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useSellerOrders, SellerOrder } from "../../../hooks/use-seller-orders";
+import SvgIcon from "../../../components/SvgIcon";
+import VoltarIcon from '../../../assets/Icons/Icones Principais/Voltar.svg';
 
 type OrderStatus =
   | "PENDING_PAYMENT"
@@ -195,15 +197,7 @@ export default function SellerOrders() {
           onPress={handleBack}
           className="p-2 rounded-full bg-neutral-100"
         >
-          <Image
-            source={require("../../../assets/Icons/Icones Principais/Voltar.webp")}
-            style={{ 
-              width: 32, 
-              height: 32,
-              tintColor: '#1F2937'
-            }}
-            resizeMode="contain"
-          />
+          <SvgIcon Svg={VoltarIcon} width={32} height={32} color="#000000" />
         </TouchableOpacity>
         <Text className="text-lg font-semibold text-text-primary">Pedidos</Text>
         <View style={{ width: 32 }} />

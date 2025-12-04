@@ -1,9 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, TextInput, ActivityIndicator, Modal, Image } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView, TextInput, ActivityIndicator, Modal } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useColors, useCreateCustomColor, useDeleteCustomColor } from '../../../hooks/use-colors';
 import { useAuthSupabase } from '../../../hooks/use-auth-supabase';
 import { Alert, ConfirmDialog, CustomModal } from '../../../components/ui';
+import SvgIcon from '../../SvgIcon';
+import DicaIcon from '../../../assets/Icons/Cadastro de Produto/Dica.svg';
 
 interface StepProps {
   data: {
@@ -356,11 +358,13 @@ export function ColorStep({ data, onUpdate, onNext, onPrevious, errors = [] }: S
         {/* Informação adicional */}
         <View className="mt-6 mb-6 p-4 bg-blue-50 rounded-lg">
           <View className="flex-row items-center mb-2">
-            <Image
-              source={require('../../../assets/Icons/Cadastro de Produto/Dica.webp')}
-              style={{ width: 28, height: 28, marginRight: 10 }}
-              resizeMode="contain"
-            />
+            <View style={{ marginRight: 10 }}>
+              <SvgIcon
+                source={DicaIcon}
+                width={28}
+                height={28}
+              />
+            </View>
             <Text className="text-base text-blue-800 font-semibold">
               Dica Importante:
             </Text>

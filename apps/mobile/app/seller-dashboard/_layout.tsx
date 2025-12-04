@@ -1,60 +1,28 @@
 import React from 'react';
 import { Stack, useRouter, useSegments, usePathname } from 'expo-router';
-import { View, TouchableOpacity, Text, Image } from 'react-native';
+import { View, TouchableOpacity, Text } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAnalyticsAccess } from '../../hooks/use-analytics-access';
+import SvgIcon from '../../components/SvgIcon';
+import TotalPedidosIcon from '../../assets/Icons/Dashboard/Total de pedidos.svg';
+import CartaoIcon from '../../assets/Icons/Icones Principais/Cartao.svg';
+import GuiaDoAppIcon from '../../assets/Icons/Icones Principais/Guia do app.svg';
+import AnalyticsIcon from '../../assets/Icons/Icones Principais/Analytics.svg';
 
-// Função helper para renderizar ícone com espessura aumentada (otimizada para navbar)
+// Função helper para renderizar ícone SVG com espessura aumentada (otimizada para navbar)
 const renderBoldIconImage = (
-  source: any,
+  SvgComponent: React.ComponentType<any>,
   size: number,
   tintColor: string
 ) => {
-  const offset = 0.5; // Offset reduzido para manter nitidez
-  const offsets = [
-    { x: 0, y: -offset }, // Norte
-    { x: 0, y: offset },  // Sul
-    { x: -offset, y: 0 }, // Oeste
-    { x: offset, y: 0 },  // Leste
-  ];
-  
   return (
-    <View style={{
-      position: 'relative',
-      width: size,
-      height: size,
-    }}>
-      {/* Camadas de fundo para criar efeito de espessura - opacidade reduzida para nitidez */}
-      {offsets.map(({ x, y }, index) => (
-        <Image
-          key={`offset-${index}`}
-          source={source}
-          style={{
-            position: 'absolute',
-            width: size,
-            height: size,
-            left: x,
-            top: y,
-            tintColor: tintColor,
-            opacity: 0.15, // Opacidade reduzida para manter nitidez
-          }}
-          resizeMode="contain"
-        />
-      ))}
-      {/* Camada principal */}
-      <Image
-        source={source}
-        style={{
-          position: 'absolute',
-          width: size,
-          height: size,
-          tintColor: tintColor,
-          opacity: 1,
-        }}
-        resizeMode="contain"
-      />
-    </View>
+    <SvgIcon
+      Svg={SvgComponent}
+      width={size}
+      height={size}
+      color={tintColor}
+    />
   );
 };
 
@@ -74,13 +42,13 @@ function CustomNavbar() {
     { 
       name: 'products', 
       title: 'Produtos', 
-      iconImage: require('../../assets/Icons/Dashboard/Total de pedidos.webp'),
+      iconSvg: TotalPedidosIcon,
       path: '/seller-dashboard/products' 
     },
     { 
       name: 'pricing', 
       title: 'Planos', 
-      iconImage: require('../../assets/Icons/Icones Principais/Cartao.webp'),
+      iconSvg: CartaoIcon,
       iconSize: 28,
       boldIcon: true,
       path: '/seller-dashboard/pricing' 
@@ -88,7 +56,7 @@ function CustomNavbar() {
     { 
       name: 'guide', 
       title: 'Guia', 
-      iconImage: require('../../assets/Icons/Icones Principais/Guia do app.webp'),
+      iconSvg: GuiaDoAppIcon,
       iconSize: 28,
       boldIcon: true,
       path: '/seller-dashboard/guide' 
@@ -97,7 +65,7 @@ function CustomNavbar() {
     ...(userType === 'SELLER' ? [{
       name: 'analytics', 
       title: 'Analytics', 
-      iconImage: require('../../assets/Icons/Icones Principais/Analytics.webp'),
+      iconSvg: AnalyticsIcon,
       iconSize: 28,
       boldIcon: true,
       path: '/seller-dashboard/analytics',
@@ -143,22 +111,19 @@ function CustomNavbar() {
               className={`items-center py-2 ${isDisabled ? 'opacity-50' : ''}`}
               disabled={isDisabled}
             >
-              {tab.iconImage ? (
+              {tab.iconSvg ? (
                 tab.boldIcon ? (
                   renderBoldIconImage(
-                    tab.iconImage,
+                    tab.iconSvg,
                     iconSize,
                     isActive ? '#E6A57E' : isDisabled ? '#9CA3AF' : '#6B7280'
                   )
                 ) : (
-                  <Image
-                    source={tab.iconImage}
-                    style={{
-                      width: iconSize,
-                      height: iconSize,
-                      tintColor: isActive ? '#E6A57E' : isDisabled ? '#9CA3AF' : '#6B7280'
-                    }}
-                    resizeMode="contain"
+                  <SvgIcon
+                    Svg={tab.iconSvg}
+                    width={iconSize}
+                    height={iconSize}
+                    color={isActive ? '#E6A57E' : isDisabled ? '#9CA3AF' : '#6B7280'}
                   />
                 )
               ) : tab.icon ? (

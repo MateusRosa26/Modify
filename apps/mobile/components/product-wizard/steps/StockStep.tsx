@@ -1,5 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, TextInput, TouchableOpacity, ScrollView, Image } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, ScrollView } from 'react-native';
+import SvgIcon from '../../SvgIcon';
+import ResumoEstoqueIcon from '../../../assets/Icons/Cadastro de Produto/Resumo do estoque.svg';
+import LixeiraIcon from '../../../assets/Icons/Icones Principais/Lixeira.svg';
 // StepNavigation removido - usando navegação global
 
 interface StockStepProps {
@@ -323,11 +326,13 @@ export function StockStep({
         {/* Resumo do estoque */}
         <View className="bg-green-50 p-5 rounded-lg mb-6 border border-green-200">
           <View className="flex-row items-center mb-3">
-            <Image
-              source={require('../../../assets/Icons/Cadastro de Produto/Resumo do estoque.webp')}
-              style={{ width: 28, height: 28, marginRight: 12 }}
-              resizeMode="contain"
-            />
+            <View style={{ marginRight: 12 }}>
+              <SvgIcon
+                source={ResumoEstoqueIcon}
+                width={28}
+                height={28}
+              />
+            </View>
             <Text className="text-green-800 font-medium text-base">
               Resumo do Estoque
             </Text>
@@ -434,10 +439,11 @@ export function StockStep({
                             className="p-2"
                             activeOpacity={0.7}
                           >
-                            <Image
-                              source={require('../../../assets/Icons/Icones Principais/Lixeira.webp')}
-                              style={{ width: 26, height: 26, tintColor: '#dc2626' }}
-                              resizeMode="contain"
+                            <SvgIcon
+                              source={LixeiraIcon}
+                              width={26}
+                              height={26}
+                              color="#dc2626"
                             />
                           </TouchableOpacity>
                         </View>

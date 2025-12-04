@@ -48,6 +48,18 @@ export const SalesFunnelChart = memo(function SalesFunnelChart({ data, periodCom
     return 'text-neutral-500';
   };
 
+  const getTrendBackgroundColor = (current: number, previous: number) => {
+    if (current > previous) return 'bg-success-100';
+    if (current < previous) return 'bg-error-100';
+    return 'bg-neutral-100';
+  };
+
+  const getTrendTextColor = (current: number, previous: number) => {
+    if (current > previous) return 'text-success-800';
+    if (current < previous) return 'text-error-800';
+    return 'text-neutral-700';
+  };
+
   const funnelSteps = [
     {
       id: 'store_views',
@@ -114,6 +126,8 @@ export const SalesFunnelChart = memo(function SalesFunnelChart({ data, periodCom
           const currentValue = step.value;
           const trendIcon = getTrendIcon(currentValue, previousValue);
           const trendColor = getTrendColor(currentValue, previousValue);
+          const trendBackgroundColor = getTrendBackgroundColor(currentValue, previousValue);
+          const trendTextColor = getTrendTextColor(currentValue, previousValue);
 
           return (
             <View key={step.id} className="mb-3">
@@ -170,10 +184,13 @@ export const SalesFunnelChart = memo(function SalesFunnelChart({ data, periodCom
 
                   {/* Comparativo com período anterior */}
                   {periodComparison && (
-                    <View className="mt-2">
-                      <Text className={`text-xs ${trendColor}`}>
-                        {currentValue > previousValue ? '+' : ''}
-                        {formatNumber(currentValue - previousValue)} vs período anterior
+                    <View className={`mt-2 ${trendBackgroundColor} rounded-full px-3 py-1.5 self-start`}>
+                      <Text className={`text-xs font-bold ${trendTextColor} text-center`}>
+                        {currentValue > previousValue 
+                          ? `${formatNumber(Math.abs(currentValue - previousValue))} acima do período anterior`
+                          : currentValue < previousValue
+                          ? `${formatNumber(Math.abs(currentValue - previousValue))} abaixo do período anterior`
+                          : 'igual ao período anterior'}
                       </Text>
                     </View>
                   )}

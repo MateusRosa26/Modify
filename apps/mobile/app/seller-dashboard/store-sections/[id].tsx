@@ -16,6 +16,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { SafeLayout } from "../../../components/SafeLayout";
 import { useSellerStoreSections } from "../../../hooks/use-seller-store-sections";
 import { useSellerProducts } from "../../../hooks/products/seller-products";
+import SvgIcon from "../../../components/SvgIcon";
+import VoltarIcon from '../../../assets/Icons/Icones Principais/Voltar.svg';
 
 export default function SectionDetailScreen() {
   const router = useRouter();
@@ -151,15 +153,7 @@ export default function SectionDetailScreen() {
         {/* Header */}
         <View className="bg-background-surface px-6 py-6 border-b border-neutral-200">
           <TouchableOpacity onPress={() => router.back()} className="mb-4">
-            <Image
-              source={require("../../../assets/Icons/Icones Principais/Voltar.webp")}
-              style={{ 
-                width: 32, 
-                height: 32,
-                tintColor: '#1F2937'
-              }}
-              resizeMode="contain"
-            />
+            <SvgIcon Svg={VoltarIcon} width={32} height={32} color="#000000" />
           </TouchableOpacity>
 
           <Text className="text-3xl font-bold text-text-primary">

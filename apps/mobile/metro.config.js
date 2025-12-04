@@ -1,17 +1,25 @@
+const path = require('path');
 const { getDefaultConfig } = require("expo/metro-config");
 const { withNativeWind } = require('nativewind/metro');
 
-const config = getDefaultConfig(__dirname);
+// Obter configuração padrão do Expo
+let config = getDefaultConfig(__dirname);
 
-// Adiciona extensões de arquivo para melhor resolução
-config.resolver.sourceExts = [
-  ...config.resolver.sourceExts,
-  'jsx',
-  'js', 
-  'ts',
-  'tsx',
-  'json'
+// Remove SVG das extensões de asset e adiciona às source extensions
+config.resolver.assetExts = config.resolver.assetExts.filter((ext) => ext !== "svg");
+config.resolver.sourceExts.push("svg");
+
+// Garantir que o Metro resolva corretamente os módulos dentro de apps/mobile
+config.resolver.nodeModulesPaths = [
+  path.resolve(__dirname, 'node_modules'),
+  path.resolve(__dirname, '../../node_modules'),
 ];
 
-// Habilita o NativeWind para processar o CSS
-module.exports = withNativeWind(config, { input: './global.css' });
+// Aplicar NativeWind primeiro
+config = withNativeWind(config, { input: './global.css' });
+
+// Depois configurar o transformer SVG - isso deve preservar as modificações do NativeWind
+// O transformer do Expo já está sendo usado pelo NativeWind, então apenas adicionamos o SVG transformer
+config.transformer.babelTransformerPath = require.resolve("react-native-svg-transformer/expo/index.js");
+
+module.exports = config;

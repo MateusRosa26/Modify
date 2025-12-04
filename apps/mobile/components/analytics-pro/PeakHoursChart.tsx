@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, ScrollView, Dimensions, Image } from 'react-native';
+import SvgIcon from '../SvgIcon';
 import { Ionicons } from '@expo/vector-icons';
+import FogueteIcon from '../../assets/Icons/Dashboard/foguete.svg';
+import HorariosBaixaIcon from '../../assets/Icons/Dashboard/Horarios de baixa.svg';
 // import { TabCarousel } from './TabCarousel';
 
 const { width } = Dimensions.get('window');
@@ -183,11 +186,7 @@ export function PeakHoursChart({ data, periodComparison }: PeakHoursChartProps) 
             marginRight: 6
           }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
-              <Image 
-                source={require('../../assets/Icons/Dashboard/foguete.webp')} 
-                style={{ width: 24, height: 24, marginRight: 6 }}
-                resizeMode="contain"
-              />
+              <SvgIcon Svg={FogueteIcon} width={24} height={24} color="#000000" />
               <Text style={{ 
                 fontSize: 14, 
                 fontWeight: '600', 
@@ -231,11 +230,7 @@ export function PeakHoursChart({ data, periodComparison }: PeakHoursChartProps) 
             marginLeft: 6
           }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
-              <Image 
-                source={require('../../assets/Icons/Dashboard/Horarios de baixa.webp')} 
-                style={{ width: 24, height: 24, marginRight: 6 }}
-                resizeMode="contain"
-              />
+              <SvgIcon Svg={HorariosBaixaIcon} width={24} height={24} color="#000000" />
               <Text style={{ 
                 fontSize: 14, 
                 fontWeight: '600', 
@@ -355,11 +350,7 @@ export function PeakHoursChart({ data, periodComparison }: PeakHoursChartProps) 
             marginRight: 6
           }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
-              <Image 
-                source={require('../../assets/Icons/Dashboard/foguete.webp')} 
-                style={{ width: 24, height: 24, marginRight: 6 }}
-                resizeMode="contain"
-              />
+              <SvgIcon Svg={FogueteIcon} width={24} height={24} color="#000000" />
               <Text style={{ 
                 fontSize: 14, 
                 fontWeight: '600', 
@@ -403,11 +394,7 @@ export function PeakHoursChart({ data, periodComparison }: PeakHoursChartProps) 
             marginLeft: 6
           }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
-              <Image 
-                source={require('../../assets/Icons/Dashboard/Horarios de baixa.webp')} 
-                style={{ width: 24, height: 24, marginRight: 6 }}
-                resizeMode="contain"
-              />
+              <SvgIcon Svg={HorariosBaixaIcon} width={24} height={24} color="#000000" />
               <Text style={{ 
                 fontSize: 14, 
                 fontWeight: '600', 
@@ -527,11 +514,7 @@ export function PeakHoursChart({ data, periodComparison }: PeakHoursChartProps) 
             marginRight: 6
           }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
-              <Image 
-                source={require('../../assets/Icons/Dashboard/foguete.webp')} 
-                style={{ width: 24, height: 24, marginRight: 6 }}
-                resizeMode="contain"
-              />
+              <SvgIcon Svg={FogueteIcon} width={24} height={24} color="#000000" />
               <Text style={{ 
                 fontSize: 14, 
                 fontWeight: '600', 
@@ -575,11 +558,7 @@ export function PeakHoursChart({ data, periodComparison }: PeakHoursChartProps) 
             marginLeft: 6
           }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
-              <Image 
-                source={require('../../assets/Icons/Dashboard/Horarios de baixa.webp')} 
-                style={{ width: 24, height: 24, marginRight: 6 }}
-                resizeMode="contain"
-              />
+              <SvgIcon Svg={HorariosBaixaIcon} width={24} height={24} color="#000000" />
               <Text style={{ 
                 fontSize: 14, 
                 fontWeight: '600', 

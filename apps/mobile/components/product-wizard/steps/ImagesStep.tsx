@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, Image, ScrollView, Alert } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView, Alert } from 'react-native';
 import { WizardData } from '../../../types/product-wizard';
 import { StepNavigation } from '../shared/StepNavigation';
 import { Alert as CustomAlert, ConfirmDialog } from '../../../components/ui';
 import * as ImagePicker from 'expo-image-picker';
+import SvgIcon from '../../SvgIcon';
+import ImagensProdutoIcon from '../../../assets/Icons/Cadastro de Produto/Imagens do produto.svg';
 
 interface ImagesStepProps {
   data: WizardData;
@@ -203,11 +205,13 @@ export function ImagesStep({
           {/* Contador de imagens */}
           <View className="bg-blue-50 p-3 rounded-lg mb-4">
             <View className="flex-row items-center">
-              <Image
-                source={require('../../../assets/Icons/Cadastro de Produto/Imagens do produto.webp')}
-                style={{ width: 28, height: 28, marginRight: 10 }}
-                resizeMode="contain"
-              />
+              <View style={{ marginRight: 10 }}>
+                <SvgIcon
+                  source={ImagensProdutoIcon}
+                  width={28}
+                  height={28}
+                />
+              </View>
               <Text className="text-blue-800 font-medium">
                 {data.images.length} de 4 imagens adicionadas
               </Text>

@@ -13,6 +13,8 @@ import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { SafeLayout } from "../../../components/SafeLayout";
 import { useSellerStoreSections } from "../../../hooks/use-seller-store-sections";
+import SvgIcon from "../../../components/SvgIcon";
+import VoltarIcon from '../../../assets/Icons/Icones Principais/Voltar.svg';
 
 export default function StoreSectionsScreen() {
   const router = useRouter();
@@ -137,15 +139,7 @@ export default function StoreSectionsScreen() {
             onPress={() => router.back()}
             className="mb-4"
           >
-            <Image
-              source={require("../../../assets/Icons/Icones Principais/Voltar.webp")}
-              style={{ 
-                width: 32, 
-                height: 32,
-                tintColor: '#1F2937'
-              }}
-              resizeMode="contain"
-            />
+            <SvgIcon Svg={VoltarIcon} width={32} height={32} color="#000000" />
           </TouchableOpacity>
 
           <Text className="text-3xl font-bold text-text-primary">
