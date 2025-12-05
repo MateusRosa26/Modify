@@ -1248,11 +1248,15 @@ export function SubcategoryStep({ data, onUpdate, onNext, errors }: StepProps) {
 
   const renderSubcategory = ({ item }: { item: Subcategory }) => {
     const isSelected = data.subcategoryId === item.id;
-    const iconColor = isSelected ? "#3B82F6" : "#6B7280";
     const subcategoryIcon = getSubcategoryIcon(item.name, data.categoryName || '');
 
     // Validar se o ícone é um componente válido
     const isValidIcon = subcategoryIcon && typeof subcategoryIcon === 'function';
+    
+    // Tamanho menor para o ícone "Outro", maior para o ícone "Body"
+    const isOutroIcon = subcategoryIcon === OutrosIcon;
+    const isBodyIcon = subcategoryIcon === BodyIcon;
+    const iconSize = isOutroIcon ? 48 : (isBodyIcon ? 75 : 56);
 
     return (
       <TouchableOpacity
@@ -1268,14 +1272,15 @@ export function SubcategoryStep({ data, onUpdate, onNext, errors }: StepProps) {
             {isValidIcon ? (
               <SvgIcon
                 Svg={subcategoryIcon}
-                width={56}
-                height={56}
+                width={iconSize}
+                height={iconSize}
+                color="#000000"
               />
             ) : (
               <Ionicons 
                 name="shirt-outline" 
-                size={56}
-                color={iconColor} 
+                size={iconSize}
+                color="#000000" 
               />
             )}
           </View>

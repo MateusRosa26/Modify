@@ -4,7 +4,6 @@
 
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 
 interface StepHeaderProps {
   title: string;
@@ -40,13 +39,11 @@ export function StepHeader({
             <TouchableOpacity
               onPress={onSaveDraft}
               disabled={isSaving}
-              className="p-2 bg-gray-100 rounded-lg"
+              className={`px-3 py-2 rounded-xl items-center justify-center ${isSaving ? 'bg-neutral-300' : 'bg-brand-400'}`}
             >
-              <Ionicons 
-                name="save-outline" 
-                size={22} 
-                color={isSaving ? "#9CA3AF" : "#374151"} 
-              />
+              <Text className={`text-sm font-medium ${isSaving ? 'text-neutral-500' : 'text-white'}`}>
+                {isSaving ? 'Salvando...' : 'Salvar rascunho'}
+              </Text>
             </TouchableOpacity>
           )}
         </View>

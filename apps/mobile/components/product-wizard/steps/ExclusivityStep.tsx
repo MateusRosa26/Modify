@@ -174,7 +174,7 @@ export function ExclusivityStep({
           <View className="flex-row items-center mb-2">
             <View style={{ marginRight: 10 }}>
               <SvgIcon
-                source={DicaIcon}
+                Svg={DicaIcon}
                 width={28}
                 height={28}
               />

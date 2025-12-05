@@ -193,13 +193,13 @@ export function BasicInfoStep({ data, onUpdate, onNext, errors }: StepProps) {
         </View>
 
         {/* Dica */}
-        <View className="mt-3 p-3 bg-blue-50 rounded-lg">
-          <View className="flex-row items-center mb-1">
-            <View style={{ marginRight: 8 }}>
+        <View className="mt-3 p-4 bg-blue-50 rounded-lg">
+          <View className="flex-row items-center mb-2">
+            <View style={{ marginRight: 10 }}>
               <SvgIcon
-                source={DicaIcon}
-                width={24}
-                height={24}
+                Svg={DicaIcon}
+                width={28}
+                height={28}
               />
             </View>
             <Text className="text-base text-blue-800 font-semibold">

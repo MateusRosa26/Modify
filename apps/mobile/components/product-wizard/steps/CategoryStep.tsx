@@ -218,13 +218,13 @@ export function CategoryStep({ data, onUpdate, onNext, errors }: StepProps) {
               Svg={categoryIcon}
               width={56}
               height={56}
-              color={isSelected ? "#3B82F6" : "#6B7280"}
+              color="#000000"
             />
           ) : (
             <Ionicons 
               name={item.icon as any || "shirt-outline"} 
               size={56}
-              color={isSelected ? "#3B82F6" : "#6B7280"} 
+              color="#000000" 
             />
           )}
         </View>

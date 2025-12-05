@@ -55,9 +55,10 @@ export function GenderStep({ data, onUpdate, onNext }: StepProps) {
                 : 'bg-transparent'
             }`}>
               <SvgIcon
-                source={GeneroFemininoIcon}
+                Svg={GeneroFemininoIcon}
                 width={28}
                 height={28}
+                color={data.gender === 'FEMININO' ? '#FFFFFF' : '#000000'}
               />
             </View>
             <View className="flex-1">
@@ -92,9 +93,10 @@ export function GenderStep({ data, onUpdate, onNext }: StepProps) {
                 : 'bg-transparent'
             }`}>
               <SvgIcon
-                source={GeneroMasculinoIcon}
+                Svg={GeneroMasculinoIcon}
                 width={28}
                 height={28}
+                color={data.gender === 'MASCULINO' ? '#FFFFFF' : '#000000'}
               />
             </View>
             <View className="flex-1">
@@ -129,9 +131,10 @@ export function GenderStep({ data, onUpdate, onNext }: StepProps) {
                 : 'bg-transparent'
             }`}>
               <SvgIcon
-                source={GeneroUnisexIcon}
+                Svg={GeneroUnisexIcon}
                 width={28}
                 height={28}
+                color={data.gender === 'UNISEX' ? '#FFFFFF' : '#000000'}
               />
             </View>
             <View className="flex-1">
@@ -156,7 +159,7 @@ export function GenderStep({ data, onUpdate, onNext }: StepProps) {
           <View className="flex-row items-center mb-2">
             <View style={{ marginRight: 10 }}>
               <SvgIcon
-                source={DicaIcon}
+                Svg={DicaIcon}
                 width={28}
                 height={28}
               />
