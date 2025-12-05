@@ -14,7 +14,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRecommendedProducts, RecommendedProduct } from '../../hooks/products';
 import { ProductCard } from '../../components/ProductCard';
 import { ProductModal } from '../../components/ProductModal';
-import { useCart } from '../../hooks/use-cart';
+import { useCart } from '../../contexts/CartContext';
 import { SafeLayout } from '../../components/SafeLayout';
 import { SafeAreaView } from 'react-native-safe-area-context';
 

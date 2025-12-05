@@ -7,7 +7,6 @@ import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAnalyticsUnified } from './use-analytics-unified';
 import { generateSessionId } from './use-analytics-consent';
-import { useCartContext } from '../contexts/CartContext';
 
 interface CartItem {
   id: string;
@@ -592,7 +591,5 @@ export function useCartInternal(): UseCartReturn {
   };
 }
 
-// Hook público (usa Context para estado compartilhado)
-export function useCart(): UseCartReturn {
-  return useCartContext();
-}
+// Hook público useCart está em CartContext.tsx para evitar require cycle
+// Importe useCart de '../contexts/CartContext' em vez de aqui

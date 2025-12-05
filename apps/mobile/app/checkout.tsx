@@ -12,7 +12,7 @@ import {
   Modal,
 } from "react-native";
 import { SafeLayout } from "../components/SafeLayout";
-import { useCart } from "../hooks/use-cart";
+import { useCart } from "../contexts/CartContext";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useAnalyticsUnified } from "../hooks/use-analytics-unified";

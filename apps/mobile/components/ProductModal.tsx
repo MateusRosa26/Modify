@@ -9,7 +9,7 @@ import {
   Dimensions,
 } from 'react-native';
 import { Ionicons, FontAwesome } from '@expo/vector-icons';
-import { useCart } from '../hooks/use-cart';
+import { useCart } from '../contexts/CartContext';
 import { useWishlist } from '../hooks/use-wishlist';
 import { useRouter } from 'expo-router';
 import { useProductExclusivity } from '../hooks/use-product-exclusivity';

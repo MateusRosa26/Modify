@@ -9,7 +9,7 @@ import {
   Dimensions
 } from "react-native";
 import { useWishlist } from "../hooks/use-wishlist";
-import { useCart } from "../hooks/use-cart";
+import { useCart } from "../contexts/CartContext";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { WishlistCard } from "../components/WishlistCard";

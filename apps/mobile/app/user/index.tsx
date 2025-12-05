@@ -16,7 +16,7 @@ import { useProfile } from "../../hooks/use-profile";
 import { useAuthNavigation } from "../../hooks/use-auth-navigation";
 import { useOrders } from "../../hooks/use-orders-supabase";
 import { OrderCard } from "../../components/OrderCard";
-import { useCart } from "../../hooks/use-cart";
+import { useCart } from "../../contexts/CartContext";
 import { useWishlist } from "../../hooks/use-wishlist";
 import { SafeLayout } from "../../components/SafeLayout";
 import { STORAGE_URLS } from "../../utils/storage-utils";

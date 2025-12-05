@@ -297,11 +297,23 @@ export const useSellerDashboard = () => {
         throw new Error("Usuário não autenticado");
       }
 
+      // Buscar o seller_profile do usuário
+      const { data: sellerProfile, error: sellerError } = await supabase
+        .from("seller_profiles")
+        .select("id")
+        .eq("user_id", user.id)
+        .single();
+
+      if (sellerError || !sellerProfile) {
+        console.log("⚠️ Erro ao buscar perfil do vendedor:", sellerError);
+        return [];
+      }
+
       try {
         const { data: products, error } = await supabase
           .from("products")
-          .select("id, name, price, stock, is_active, created_at, updated_at")
-          .eq("seller_id", sellerId)
+          .select("id, name, price, total_stock, is_active, created_at, updated_at")
+          .eq("seller_id", sellerProfile.id)
           .order("created_at", { ascending: false });
 
         if (error) {
@@ -314,7 +326,7 @@ export const useSellerDashboard = () => {
             id: product.id,
             name: product.name,
             price: product.price,
-            stock: product.stock,
+            stock: product.total_stock || 0,
             status: product.is_active ? "active" : "inactive",
             created_at: product.created_at,
             updated_at: product.updated_at,
@@ -325,6 +337,7 @@ export const useSellerDashboard = () => {
         return [];
       }
     },
+    enabled: !!user,
   });
 
   // Atualizar perfil para vendedor

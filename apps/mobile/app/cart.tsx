@@ -10,7 +10,7 @@ import {
   Alert,
   useWindowDimensions,
 } from "react-native";
-import { useCart } from "../hooks/use-cart";
+import { useCart } from "../contexts/CartContext";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSearch } from "../hooks/use-search";

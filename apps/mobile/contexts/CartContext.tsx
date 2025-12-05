@@ -23,3 +23,8 @@ export const useCartContext = () => {
   return context;
 };
 
+// Hook público useCart (evita require cycle)
+export const useCart = () => {
+  return useCartContext();
+};
+

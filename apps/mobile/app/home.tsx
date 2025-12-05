@@ -9,7 +9,7 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter, usePathname } from "expo-router";
-import { useCart } from "../hooks/use-cart";
+import { useCart } from "../contexts/CartContext";
 import { useWishlist } from "../hooks/use-wishlist";
 import { useSearch } from "../hooks/use-search";
 import { useTrendingProducts, useNewProducts, useRecommendedProducts } from "../hooks/products";

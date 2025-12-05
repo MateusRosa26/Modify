@@ -10,7 +10,7 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter, usePathname } from 'expo-router';
-import { useCart } from '../hooks/use-cart';
+import { useCart } from '../contexts/CartContext';
 import { useAuthNavigation } from '../hooks/use-auth-navigation';
 import { STORAGE_URLS } from '../utils/storage-utils';
 
