@@ -30,7 +30,21 @@ const renderBoldIconImage = (
 function CustomNavbar() {
   const router = useRouter();
   const pathname = usePathname();
-  const { canAccessAnalyticsPro, userType } = useAnalyticsAccess();
+  
+  // Tratamento seguro do hook
+  let canAccessAnalyticsPro = false;
+  let userType: string | null = null;
+  
+  try {
+    const analyticsAccess = useAnalyticsAccess();
+    canAccessAnalyticsPro = analyticsAccess?.canAccessAnalyticsPro ?? false;
+    userType = analyticsAccess?.userType ?? null;
+  } catch (error) {
+    console.warn('Erro ao acessar useAnalyticsAccess:', error);
+  }
+
+  // Validação do pathname
+  const currentPath = pathname || '/seller-dashboard';
 
   const tabs = [
     { 
@@ -73,70 +87,94 @@ function CustomNavbar() {
     }] : []),
   ];
 
-  // Rota oculta para descontos (não aparece na navbar)
-  const hiddenRoutes = [
-    { name: 'products-discounts', path: '/seller-dashboard/products/discounts' }
-  ];
+  // Função para determinar se uma tab está ativa
+  const isTabActive = (tabPath: string): boolean => {
+    try {
+      // Match exato - sempre ativa
+      if (currentPath === tabPath) {
+        return true;
+      }
+      
+      // Para rotas aninhadas: verifica se o pathname começa com o path da tab + '/'
+      // Exemplo: /seller-dashboard/products/123 deve ativar "Produtos"
+      if (currentPath.startsWith(tabPath + '/')) {
+        // Encontra todos os outros paths de tabs que são mais longos
+        const longerPaths = tabs
+          .filter(t => t.path !== tabPath && t.path.length > tabPath.length)
+          .map(t => t.path);
+        
+        // Verifica se algum path mais longo também corresponde
+        const hasLongerMatch = longerPaths.some(longerPath => 
+          currentPath.startsWith(longerPath + '/') || currentPath === longerPath
+        );
+        
+        // Esta tab está ativa apenas se não houver um path mais longo que também corresponde
+        return !hasLongerMatch;
+      }
+      
+      return false;
+    } catch (error) {
+      console.warn('Erro ao verificar se tab está ativa:', error);
+      return false;
+    }
+  };
+
+  // Função para navegar com tratamento de erros
+  const handleNavigation = (path: string) => {
+    try {
+      if (path && typeof path === 'string') {
+        router.push(path as any);
+      }
+    } catch (error) {
+      console.error('Erro ao navegar:', error);
+    }
+  };
 
   return (
     <SafeAreaView edges={['bottom']} className="bg-background-surface">
       <View className="h-[68px] bg-background-surface flex-row items-center justify-around border-t border-primary-400 shadow-lg">
         {tabs.map((tab) => {
-          // Lógica de detecção de rota ativa
-          let isActive = false;
-          if (pathname === tab.path) {
-            // Match exato
-            isActive = true;
-          } else if (pathname.startsWith(tab.path + '/')) {
-            // Para rotas aninhadas, verifica se não é outro path de tab
-            // Ex: /seller-dashboard/analytics/periods/30d deve ativar Analytics
-            // Mas /seller-dashboard/products não deve ativar Início
-            const otherTabPaths = tabs
-              .filter(t => t.path !== tab.path)
-              .map(t => t.path);
-            const isOtherTabPath = otherTabPaths.some(otherPath => 
-              pathname === otherPath || pathname.startsWith(otherPath + '/')
-            );
-            // Só ativa se não for outro path de tab
-            isActive = !isOtherTabPath;
-          }
-          
-          const isDisabled = tab.disabled;
+          // Lógica de detecção de tab ativa reativada
+          const isActive = isTabActive(tab.path);
+          const isDisabled = tab.disabled ?? false;
           const iconSize = tab.iconSize || 24;
+          
+          // Cor: terracota quando ativo, preto quando inativo
+          const iconColor = isActive ? '#E6A57E' : (isDisabled ? '#9CA3AF' : '#000000');
+          const textColorClass = isActive ? 'text-brand-400' : (isDisabled ? 'text-neutral-400' : 'text-black');
           
           return (
             <TouchableOpacity
               key={tab.name}
-              onPress={() => !isDisabled && router.push(tab.path)}
+              onPress={() => !isDisabled && handleNavigation(tab.path)}
               className={`items-center py-2 ${isDisabled ? 'opacity-50' : ''}`}
               disabled={isDisabled}
+              activeOpacity={0.7}
             >
               {tab.iconSvg ? (
                 tab.boldIcon ? (
                   renderBoldIconImage(
                     tab.iconSvg,
                     iconSize,
-                    isActive ? '#E6A57E' : isDisabled ? '#9CA3AF' : '#6B7280'
+                    iconColor
                   )
                 ) : (
                   <SvgIcon
                     Svg={tab.iconSvg}
                     width={iconSize}
                     height={iconSize}
-                    color={isActive ? '#E6A57E' : isDisabled ? '#9CA3AF' : '#6B7280'}
+                    color={iconColor}
                   />
                 )
               ) : tab.icon ? (
                 <Ionicons
                   name={tab.icon as any}
                   size={iconSize}
-                  color={isActive ? '#E6A57E' : isDisabled ? '#9CA3AF' : '#6B7280'}
+                  color={iconColor}
                 />
               ) : null}
               <Text
-                className={`text-xs font-medium mt-1 ${
-                  isActive ? 'text-brand-400' : isDisabled ? 'text-neutral-400' : 'text-neutral-500'
-                }`}
+                className={`text-xs font-medium mt-1 ${textColorClass}`}
               >
                 {tab.title}
               </Text>

@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
+import { useRouter, usePathname } from 'expo-router';
 import { useCart } from '../hooks/use-cart';
 import { useAuthNavigation } from '../hooks/use-auth-navigation';
 import { STORAGE_URLS } from '../utils/storage-utils';
@@ -800,20 +800,20 @@ export default function Guide() {
               resizeMode="contain"
             />
           </View>
-          <Text className="text-[11px] text-text-secondary mt-[2px]">Home</Text>
+          <Text className={`text-[11px] mt-[2px] ${pathname === '/home' ? 'text-brand-400' : 'text-black'}`}>Home</Text>
         </TouchableOpacity>
         <TouchableOpacity
           className="items-center flex-1"
           onPress={() => router.push("/stores")}
         >
-          <Ionicons name="search" size={26} color="#9CA3AF" />
-          <Text className="text-[11px] text-text-secondary mt-[2px]">
+          <Ionicons name="search" size={26} color={pathname === '/stores' ? '#E6A57E' : '#000000'} />
+          <Text className={`text-[11px] mt-[2px] ${pathname === '/stores' ? 'text-brand-400' : 'text-black'}`}>
             Search
           </Text>
         </TouchableOpacity>
         <View className="items-center flex-1">
-          <Ionicons name="library-outline" size={26} color="#E6A57E" />
-          <Text className="text-[11px] text-brand-400 mt-[2px]">
+          <Ionicons name="library-outline" size={26} color={pathname === '/guide' ? '#E6A57E' : '#000000'} />
+          <Text className={`text-[11px] mt-[2px] ${pathname === '/guide' ? 'text-brand-400' : 'text-black'}`}>
             Guia
           </Text>
         </View>
@@ -822,7 +822,7 @@ export default function Guide() {
           onPress={navigateToCart}
         >
           <View>
-            <Ionicons name="cart-outline" size={26} color="#9CA3AF" />
+            <Ionicons name="cart-outline" size={26} color={pathname === '/cart' ? '#E6A57E' : '#000000'} />
             {cartCount > 0 && (
               <View
                 className="absolute -top-2 -right-2 bg-indicator-counter rounded-full min-w-5 h-5 justify-center items-center px-1"
@@ -833,14 +833,14 @@ export default function Guide() {
               </View>
             )}
           </View>
-          <Text className="text-[11px] text-text-secondary mt-[2px]">Cart</Text>
+          <Text className={`text-[11px] mt-[2px] ${pathname === '/cart' ? 'text-brand-400' : 'text-black'}`}>Cart</Text>
         </TouchableOpacity>
         <TouchableOpacity
           className="items-center flex-1"
           onPress={navigateToProfile}
         >
-          <Ionicons name="person-outline" size={26} color="#9CA3AF" />
-          <Text className="text-[11px] text-text-secondary mt-[2px]">
+          <Ionicons name="person-outline" size={26} color={pathname === '/user' || pathname?.startsWith('/user/') ? '#E6A57E' : '#000000'} />
+          <Text className={`text-[11px] mt-[2px] ${pathname === '/user' || pathname?.startsWith('/user/') ? 'text-brand-400' : 'text-black'}`}>
             Profile
           </Text>
         </TouchableOpacity>

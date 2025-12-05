@@ -56,7 +56,7 @@ const StatCard = ({
   subtitle,
   icon,
   iconImage,
-  iconSize = 24,
+  iconSize = 26,
   onPress,
   boldIcon = false,
 }: {
@@ -541,7 +541,7 @@ export default function SellerDashboard() {
               value={analytics ? formatCurrency(analytics.pending_balance) : "R$ 0"}
               subtitle="Valores pendentes"
               iconImage={CarteiraIcon}
-              iconSize={30}
+              iconSize={34}
               boldIcon={true}
             />
           </View>

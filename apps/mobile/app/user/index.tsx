@@ -8,7 +8,7 @@ import {
   Image,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
+import { useRouter, usePathname } from "expo-router";
 import { UserHeader } from "../../components/UserHeader";
 import { AuthRequiredModal } from "../../components/AuthRequiredModal";
 import { DeleteAccountModal } from "../../components/DeleteAccountModal";
@@ -397,14 +397,14 @@ export default function UserProfile() {
                 resizeMode="contain"
               />
             </View>
-            <Text className="text-[11px] text-text-secondary mt-[2px]">Home</Text>
+            <Text className={`text-[11px] mt-[2px] ${pathname === '/home' ? 'text-brand-400' : 'text-black'}`}>Home</Text>
           </TouchableOpacity>
           <TouchableOpacity
             className="items-center flex-1"
             onPress={() => router.push("/stores")}
           >
-            <Ionicons name="search" size={26} color="#9CA3AF" />
-            <Text className="text-[11px] text-text-secondary mt-[2px]">
+            <Ionicons name="search" size={26} color={pathname === '/stores' ? '#E6A57E' : '#000000'} />
+            <Text className={`text-[11px] mt-[2px] ${pathname === '/stores' ? 'text-brand-400' : 'text-black'}`}>
               Search
             </Text>
           </TouchableOpacity>
@@ -412,8 +412,8 @@ export default function UserProfile() {
             className="items-center flex-1"
             onPress={() => router.push("/guide" as any)}
           >
-            <Ionicons name="library-outline" size={26} color="#9CA3AF" />
-            <Text className="text-[11px] text-text-secondary mt-[2px]">
+            <Ionicons name="library-outline" size={26} color={pathname === '/guide' ? '#E6A57E' : '#000000'} />
+            <Text className={`text-[11px] mt-[2px] ${pathname === '/guide' ? 'text-brand-400' : 'text-black'}`}>
               Guia
             </Text>
           </TouchableOpacity>
@@ -422,7 +422,7 @@ export default function UserProfile() {
             onPress={() => router.push("/cart")}
           >
             <View>
-              <Ionicons name="cart-outline" size={26} color="#9CA3AF" />
+              <Ionicons name="cart-outline" size={26} color={pathname === '/cart' ? '#E6A57E' : '#000000'} />
               {cartCount > 0 && (
                 <View
                   className="absolute -top-2 -right-2 bg-indicator-counter rounded-full min-w-5 h-5 justify-center items-center px-1"
@@ -433,14 +433,14 @@ export default function UserProfile() {
                 </View>
               )}
             </View>
-            <Text className="text-[11px] text-text-secondary mt-[2px]">Cart</Text>
+            <Text className={`text-[11px] mt-[2px] ${pathname === '/cart' ? 'text-brand-400' : 'text-black'}`}>Cart</Text>
           </TouchableOpacity>
           <TouchableOpacity
             className="items-center flex-1"
             onPress={() => {}}
           >
-            <Ionicons name="person-outline" size={26} color="#E6A57E" />
-            <Text className="text-[11px] text-text-primary mt-[2px]">
+            <Ionicons name="person-outline" size={26} color={pathname === '/user' || pathname?.startsWith('/user/') ? '#E6A57E' : '#000000'} />
+            <Text className={`text-[11px] mt-[2px] ${pathname === '/user' || pathname?.startsWith('/user/') ? 'text-brand-400' : 'text-black'}`}>
               Profile
             </Text>
           </TouchableOpacity>

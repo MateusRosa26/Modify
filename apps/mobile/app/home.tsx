@@ -8,7 +8,7 @@ import {
   Alert
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
+import { useRouter, usePathname } from "expo-router";
 import { useCart } from "../hooks/use-cart";
 import { useWishlist } from "../hooks/use-wishlist";
 import { useSearch } from "../hooks/use-search";
@@ -28,6 +28,7 @@ import { STORAGE_URLS } from "../utils/storage-utils";
 
 export default function Home() {
   const router = useRouter();
+  const pathname = usePathname();
   const { items, addItem } = useCart();
   const { items: wishlistItems } = useWishlist();
   const { allProducts, search, searchByCategory, filters, results, hasSearched } = useSearch();
@@ -385,14 +386,14 @@ export default function Home() {
               resizeMode="contain"
             />
           </View>
-          <Text className="text-[11px] text-text-primary mt-[2px]">Inicio</Text>
+          <Text className={`text-[11px] mt-[2px] ${pathname === '/home' ? 'text-brand-400' : 'text-black'}`}>Inicio</Text>
         </View>
         <TouchableOpacity
           className="items-center flex-1"
           onPress={() => router.push("/stores")}
         >
-          <Ionicons name="search" size={26} color="#9CA3AF" />
-          <Text className="text-[11px] text-text-secondary mt-[2px]">
+          <Ionicons name="search" size={26} color={pathname === '/stores' ? '#E6A57E' : '#000000'} />
+          <Text className={`text-[11px] mt-[2px] ${pathname === '/stores' ? 'text-brand-400' : 'text-black'}`}>
             Buscar
           </Text>
         </TouchableOpacity>
@@ -400,8 +401,8 @@ export default function Home() {
           className="items-center flex-1"
           onPress={() => router.push("/guide" as any)}
         >
-          <Ionicons name="library-outline" size={26} color="#9CA3AF" />
-          <Text className="text-[11px] text-text-secondary mt-[2px]">
+          <Ionicons name="library-outline" size={26} color={pathname === '/guide' ? '#E6A57E' : '#000000'} />
+          <Text className={`text-[11px] mt-[2px] ${pathname === '/guide' ? 'text-brand-400' : 'text-black'}`}>
             Guia
           </Text>
         </TouchableOpacity>
@@ -410,7 +411,7 @@ export default function Home() {
           onPress={navigateToCartForUsers}
         >
           <View>
-            <Ionicons name="cart-outline" size={26} color="#9CA3AF" />
+            <Ionicons name="cart-outline" size={26} color={pathname === '/cart' ? '#E6A57E' : '#000000'} />
             {cartCount > 0 && (
               <View
                 className="absolute -top-2 -right-2 bg-indicator-counter rounded-full min-w-5 h-5 justify-center items-center px-1"
@@ -421,14 +422,14 @@ export default function Home() {
               </View>
             )}
           </View>
-          <Text className="text-[11px] text-text-secondary mt-[2px]">Carrinho</Text>
+          <Text className={`text-[11px] mt-[2px] ${pathname === '/cart' ? 'text-brand-400' : 'text-black'}`}>Carrinho</Text>
         </TouchableOpacity>
         <TouchableOpacity
           className="items-center flex-1"
           onPress={navigateToProfile}
         >
-          <Ionicons name="person-outline" size={26} color="#9CA3AF" />
-          <Text className="text-[11px] text-text-secondary mt-[2px]">
+          <Ionicons name="person-outline" size={26} color={pathname === '/user' || pathname?.startsWith('/user/') ? '#E6A57E' : '#000000'} />
+          <Text className={`text-[11px] mt-[2px] ${pathname === '/user' || pathname?.startsWith('/user/') ? 'text-brand-400' : 'text-black'}`}>
             Perfil
           </Text>
         </TouchableOpacity>
