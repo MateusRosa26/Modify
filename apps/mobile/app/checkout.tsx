@@ -25,10 +25,12 @@ import { useAddresses, Address, CreateAddressData } from "../hooks/use-addresses
 import { applyCEPMask, validateCEP } from "../utils/address-validation";
 import { formatPhone } from "../utils/validation";
 import { CouponInput } from "../components/CouponInput";
+import useMelhorEnvio from "@/hooks/melhor-envio/use-melhor-envio";
 
 export default function CheckoutScreen() {
   const { items } = useCart();
   const { createPreference } = useMPCheckout();
+  const { getShippingQuotes } = useMelhorEnvio();
   const { handleCheckout, isProcessing } = useCheckout();
   const { user } = useAuthSupabase();
   const { addresses, isLoading: isLoadingAddresses, createAddress: createAddressMutation, isCreating: isCreatingAddress, refetch: refetchAddresses } = useAddresses();
@@ -282,40 +284,64 @@ export default function CheckoutScreen() {
     setShippingError(null);
     
     try {
-      // TODO: Integrar com Melhor Envio API
-      // Por enquanto, simular resposta com opções de frete
-      await new Promise(resolve => setTimeout(resolve, 1500));
+      const productIds = items.map(item => item.productId);
+      const shippingQuotes = await getShippingQuotes(cep, productIds);
+
+      if (!shippingQuotes.success) {
+        console.error('❌ Erro ao calcular frete:', shippingQuotes.data);
+        Alert.alert("Erro", "Não foi possível calcular o frete. Tente novamente.");
+        return;
+      }
+
+      // shippingQuotes.data.data contém cheapest e fastest
+      const quotesData = shippingQuotes.data?.data || shippingQuotes.data;
+      const quotesArray = [];
       
+      if (quotesData.cheapest) {
+        quotesArray.push(quotesData.cheapest);
+      }
+      if (quotesData.fastest && quotesData.fastest.id !== quotesData.cheapest?.id) {
+        quotesArray.push(quotesData.fastest);
+      }
+
+      const shippingOptions = quotesArray.map((quote: any) => ({
+        id: String(quote.id),
+        name: quote.name,
+        price: parseFloat(quote.price) || 0,
+        deliveryTime: `${quote.delivery_time} ${quote.delivery_time === 1 ? 'dia útil' : 'dias úteis'}`,
+        company: quote.company,
+      }));
+
       // Simulação de opções de frete (será substituído pela integração real)
-      const mockShippingOptions = [
-        {
-          id: 'pac',
-          name: 'PAC',
-          price: 12.50,
-          deliveryTime: '10 a 15 dias úteis',
-          company: 'Correios'
-        },
-        {
-          id: 'sedex',
-          name: 'SEDEX',
-          price: 25.90,
-          deliveryTime: '5 a 7 dias úteis',
-          company: 'Correios'
-        },
-        {
-          id: 'jadlog',
-          name: 'Jadlog',
-          price: 18.00,
-          deliveryTime: '7 a 10 dias úteis',
-          company: 'Jadlog'
-        }
-      ];
+      // const mockShippingOptions = [
+      //   {
+      //     id: 'pac',
+      //     name: 'PAC',
+      //     price: 12.50,
+      //     deliveryTime: '10 a 15 dias úteis',
+      //     company: 'Correios'
+      //   },
+      //   {
+      //     id: 'sedex',
+      //     name: 'SEDEX',
+      //     price: 25.90,
+      //     deliveryTime: '5 a 7 dias úteis',
+      //     company: 'Correios'
+      //   },
+      //   {
+      //     id: 'jadlog',
+      //     name: 'Jadlog',
+      //     price: 18.00,
+      //     deliveryTime: '7 a 10 dias úteis',
+      //     company: 'Jadlog'
+      //   }
+      // ];
       
-      setShippingOptions(mockShippingOptions);
+      setShippingOptions(shippingOptions);
       
       // Selecionar automaticamente a opção mais barata
-      if (mockShippingOptions.length > 0) {
-        const cheapest = mockShippingOptions.reduce((prev, current) => 
+      if (shippingOptions.length > 0) {
+        const cheapest = shippingOptions.reduce((prev, current) => 
           prev.price < current.price ? prev : current
         );
         setSelectedShipping(cheapest.id);
