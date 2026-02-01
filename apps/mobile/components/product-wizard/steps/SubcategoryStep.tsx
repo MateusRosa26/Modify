@@ -20,7 +20,36 @@ export function SubcategoryStep({ data, onUpdate, onNext, errors }: StepProps) {
   const [subcategories, setSubcategories] = useState<Subcategory[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [retryKey, setRetryKey] = useState(0);
   const prevCategoryRef = useRef<string | null>(data.categoryId);
+
+  // Mapeamento para mock quando API falha ou categoryId é mock
+  const SUBCATEGORY_ORDER_MAP: Record<string, string[]> = {
+    'Camisetas e Tops': ['Camiseta', 'Manga Longa', 'Regata', 'Polo', 'Top', 'Cropped', 'Body', 'Outro'],
+    'Blusas e Camisas': ['Camisa Social', 'Camisa Casual', 'Camisa de Time', 'Blusa', 'Outro'],
+    'Casacos e Jaquetas': ['Moletom', 'Jaqueta', 'Jaqueta Bomber', 'Jaqueta Puffer', 'Paleto e Blazer', 'Colete', 'Sueter', 'Outro'],
+    'Calças': ['Jeans', 'Sarja', 'Social', 'Jogger', 'Moletom', 'Cargo', 'Legging', 'Pantalona', 'Outro'],
+    'Shorts e Bermudas': ['Jeans', 'Sarja', 'Moletom', 'Esportivo', 'Praia', 'Cargo', 'Outro'],
+    'Calçados': ['Tenis', 'Sapato Social', 'Sapatenis', 'Mocassim', 'Scarpin', 'Sandalia Salto', 'Bota', 'Chinelo', 'Outro'],
+    'Saias': ['Saia Curta', 'Saia Midi', 'Saia Longa', 'Saia Lapis', 'Saia Plissada', 'Saia Jeans', 'Outro'],
+    'Vestidos': ['Vestido Curto', 'Vestido Midi', 'Vestido Longo', 'Vestido Transpassado', 'Vestido Festa', 'Outro'],
+    'Macacões': ['Macacao', 'Macaquinho', 'Jardineira', 'Outro'],
+    'Praia': ['Biquini (conjunto)', 'Maio', 'Sunga', 'Saida de Praia', 'Outro'],
+    'Bolsas e Acessórios': ['Bolsa', 'Mochila', 'Carteira', 'Relogio', 'Cinto', 'Outro'],
+    'Íntima e Homewear': ['Sutia', 'Calcinha', 'Cueca', 'Body Intimo', 'Pijama', 'Camisola', 'Robe', 'Outro'],
+    'Infantil': ['Body Bebe', 'Conjunto', 'Camiseta', 'Vestido', 'Moletom', 'Calcado', 'Acessorios', 'Outro'],
+    'Moda Pet': ['Roupa', 'Fantasia', 'Capa de Chuva', 'Bandana e Laço', 'Outro'],
+  };
+
+  const getMockSubcategories = (categoryName: string): Subcategory[] => {
+    const names = SUBCATEGORY_ORDER_MAP[categoryName] ?? SUBCATEGORY_ORDER_MAP['Camisetas e Tops']!;
+    return names.map((name, i) => ({
+      id: `mock-sub-${i}`,
+      name,
+      gender: data.gender || 'UNISEX',
+      category_id: data.categoryId || '',
+    }));
+  };
 
   // Limpar subcategoria selecionada quando categoria mudar
   useEffect(() => {
@@ -38,7 +67,20 @@ export function SubcategoryStep({ data, onUpdate, onNext, errors }: StepProps) {
   useEffect(() => {
     const loadSubcategories = async () => {
       if (!data.categoryId) {
-        setError('Categoria não selecionada');
+        // Fallback para visualizar layout
+        const catName = data.categoryName || 'Camisetas e Tops';
+        setSubcategories(getMockSubcategories(catName));
+        setError(null);
+        setLoading(false);
+        return;
+      }
+
+      // Quando categoryId é mock (ex: mock-0), usar dados mock - evita erro 22P02 no Supabase
+      const isMockCategory = String(data.categoryId).startsWith('mock-');
+      if (isMockCategory) {
+        const catName = data.categoryName || 'Camisetas e Tops';
+        setSubcategories(getMockSubcategories(catName));
+        setError(null);
         setLoading(false);
         return;
       }
@@ -278,14 +320,17 @@ export function SubcategoryStep({ data, onUpdate, onNext, errors }: StepProps) {
         setSubcategories(sortedSubcategories);
       } catch (err) {
         console.error('Erro ao carregar subcategorias:', err);
-        setError('Erro ao carregar subcategorias');
+        // Fallback: usar mock para visualizar layout
+        const catName = data.categoryName || 'Camisetas e Tops';
+        setSubcategories(getMockSubcategories(catName));
+        setError(null);
       } finally {
         setLoading(false);
       }
     };
 
     loadSubcategories();
-  }, [data.categoryId, data.gender]);
+  }, [data.categoryId, data.categoryName, data.gender, retryKey]);
 
   const handleSubcategorySelect = (subcategory: Subcategory) => {
     onUpdate({
@@ -298,6 +343,7 @@ export function SubcategoryStep({ data, onUpdate, onNext, errors }: StepProps) {
 
   // Helper para obter a imagem da subcategoria
   const getSubcategoryImage = (subcategoryName: string, categoryName: string): ImageSourcePropType | null => {
+    try {
     const normalizedCategoryName = categoryName?.toLowerCase().trim() || data.categoryName?.toLowerCase().trim() || '';
     const normalizedSubcategoryName = subcategoryName.trim();
     const lowerSubcategoryName = normalizedSubcategoryName.toLowerCase();
@@ -1234,6 +1280,9 @@ export function SubcategoryStep({ data, onUpdate, onNext, errors }: StepProps) {
     }
 
     return null;
+    } catch {
+      return null;
+    }
   };
 
   const renderSubcategory = ({ item }: { item: Subcategory }) => {
@@ -1319,7 +1368,7 @@ export function SubcategoryStep({ data, onUpdate, onNext, errors }: StepProps) {
           onPress={() => {
             setError(null);
             setLoading(true);
-            // Recarregar subcategorias
+            setRetryKey(k => k + 1);
           }}
         >
           <Text className="text-white font-medium">

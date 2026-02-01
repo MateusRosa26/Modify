@@ -85,6 +85,21 @@ export function useQualitySystem(categoryId?: string, subcategoryId?: string) {
       setLoading(false);
       return;
     }
+    // Quando categoryId é mock, retornar dados vazios para visualizar layout
+    if (String(categoryId).startsWith('mock-') || String(subcategoryId || '').startsWith('mock-sub-')) {
+      setFabrics([]);
+      setAllFabrics([]);
+      setFinishing([]);
+      setAllFinishing([]);
+      setPerformance([]);
+      setAllPerformance([]);
+      setConstruction([]);
+      setAllConstruction([]);
+      setGrammageRules([]);
+      setLoading(false);
+      setError(null);
+      return;
+    }
 
     const loadQualityData = async () => {
       try {

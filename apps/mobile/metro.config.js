@@ -3,6 +3,9 @@ const { withNativeWind } = require('nativewind/metro');
 
 const config = getDefaultConfig(__dirname);
 
+// Garante que .webp seja reconhecido como asset
+config.resolver.assetExts = [...(config.resolver.assetExts || []), 'webp'];
+
 // Adiciona extensões de arquivo para melhor resolução
 config.resolver.sourceExts = [
   ...config.resolver.sourceExts,

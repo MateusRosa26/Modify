@@ -37,6 +37,8 @@ export function useSizeTables(
     error: null
   });
 
+  const isMockId = (id: string | null) => id && (id.startsWith('mock-') || id.startsWith('mock-sub-'));
+
   useEffect(() => {
     if (!categoryId || !gender) {
       setResult({
@@ -45,6 +47,25 @@ export function useSizeTables(
         loading: false,
         error: null
       });
+      return;
+    }
+
+    // Quando IDs são mock, usar tabela padrão para visualizar layout
+    if (isMockId(categoryId) || isMockId(subcategoryId)) {
+      const mockTable: SizeTable = {
+        id: 'mock-size-table',
+        name: 'Tamanhos Padrão',
+        gender: gender,
+        sizes: [
+          { size: 'P', measurements: 'Peito: 86-90cm | Cintura: 70-74cm | Quadril: 90-94cm' },
+          { size: 'M', measurements: 'Peito: 90-94cm | Cintura: 74-78cm | Quadril: 94-98cm' },
+          { size: 'G', measurements: 'Peito: 94-98cm | Cintura: 78-82cm | Quadril: 98-102cm' },
+          { size: 'GG', measurements: 'Peito: 98-102cm | Cintura: 82-86cm | Quadril: 102-106cm' },
+        ],
+        type: 'category',
+        isCustom: false,
+      };
+      setResult({ table: mockTable, type: 'category', loading: false, error: null });
       return;
     }
 

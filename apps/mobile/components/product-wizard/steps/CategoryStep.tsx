@@ -20,6 +20,7 @@ export function CategoryStep({ data, onUpdate, onNext, errors }: StepProps) {
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [retryKey, setRetryKey] = useState(0);
   const prevGenderRef = useRef<string | null>(data.gender);
 
   // Limpar categoria selecionada quando gênero mudar
@@ -38,7 +39,18 @@ export function CategoryStep({ data, onUpdate, onNext, errors }: StepProps) {
   useEffect(() => {
     const loadCategories = async () => {
       if (!data.gender) {
-        setError('Gênero não selecionado');
+        // Fallback para visualizar layout: usar mock se gênero não selecionado
+        const fallbackOrder = [
+          'Camisetas e Tops', 'Blusas e Camisas', 'Calças', 'Shorts e Bermudas',
+          'Saias', 'Vestidos', 'Praia', 'Casacos e Jaquetas', 'Macacões', 'Calçados',
+          'Bolsas e Acessórios', 'Íntima e Homewear', 'Infantil', 'Moda Pet'
+        ];
+        setCategories(fallbackOrder.map((name, i) => ({
+          id: `mock-${i}`,
+          name,
+          gender: 'UNISEX',
+        })));
+        setError(null);
         setLoading(false);
         return;
       }
@@ -93,15 +105,17 @@ export function CategoryStep({ data, onUpdate, onNext, errors }: StepProps) {
 
         // Ordenar categorias de acordo com a ordem customizada
         const sortedCategories = (categoriesData || []).sort((a, b) => {
+          const nameA = a?.name ?? '';
+          const nameB = b?.name ?? '';
           const indexA = categoryOrder.findIndex(name => 
-            a.name.toLowerCase() === name.toLowerCase() || 
-            a.name.toLowerCase().includes(name.toLowerCase()) ||
-            name.toLowerCase().includes(a.name.toLowerCase())
+            nameA.toLowerCase() === name.toLowerCase() || 
+            nameA.toLowerCase().includes(name.toLowerCase()) ||
+            name.toLowerCase().includes(nameA.toLowerCase())
           );
           const indexB = categoryOrder.findIndex(name => 
-            b.name.toLowerCase() === name.toLowerCase() || 
-            b.name.toLowerCase().includes(name.toLowerCase()) ||
-            name.toLowerCase().includes(b.name.toLowerCase())
+            nameB.toLowerCase() === name.toLowerCase() || 
+            nameB.toLowerCase().includes(name.toLowerCase()) ||
+            name.toLowerCase().includes(nameB.toLowerCase())
           );
 
           // Se ambas as categorias estão na lista de ordem, ordenar por índice
@@ -117,20 +131,32 @@ export function CategoryStep({ data, onUpdate, onNext, errors }: StepProps) {
             return 1;
           }
           // Se nenhuma está na lista, manter ordem alfabética
-          return a.name.localeCompare(b.name);
+          return nameA.localeCompare(nameB);
         });
 
         setCategories(sortedCategories);
       } catch (err) {
         console.error('Erro ao carregar categorias:', err);
-        setError('Erro ao carregar categorias');
+        // FALLBACK: usar categorias mock para visualizar layout (alteração temporária)
+        const fallbackOrder = [
+          'Camisetas e Tops', 'Blusas e Camisas', 'Calças', 'Shorts e Bermudas',
+          'Saias', 'Vestidos', 'Praia', 'Casacos e Jaquetas', 'Macacões', 'Calçados',
+          'Bolsas e Acessórios', 'Íntima e Homewear', 'Infantil', 'Moda Pet'
+        ];
+        const mockCategories: Category[] = fallbackOrder.map((name, i) => ({
+          id: `mock-${i}`,
+          name,
+          gender: data.gender || 'UNISEX',
+        }));
+        setCategories(mockCategories);
+        setError(null);
       } finally {
         setLoading(false);
       }
     };
 
     loadCategories();
-  }, [data.gender]);
+  }, [data.gender, retryKey]);
 
   const handleCategorySelect = (category: Category) => {
     onUpdate({
@@ -143,6 +169,7 @@ export function CategoryStep({ data, onUpdate, onNext, errors }: StepProps) {
 
   // Helper para obter a imagem da categoria
   const getCategoryImage = (categoryName: string): ImageSourcePropType | null => {
+    try {
     const normalizedCategoryName = categoryName?.toLowerCase().trim() || '';
     
     // Mapear nomes de categorias para arquivos WEBP
@@ -181,6 +208,9 @@ export function CategoryStep({ data, onUpdate, onNext, errors }: StepProps) {
     }
 
     return null;
+    } catch {
+      return null;
+    }
   };
 
   const renderCategory = ({ item }: { item: Category }) => {
@@ -266,7 +296,7 @@ export function CategoryStep({ data, onUpdate, onNext, errors }: StepProps) {
           onPress={() => {
             setError(null);
             setLoading(true);
-            // Recarregar categorias
+            setRetryKey(k => k + 1);
           }}
         >
           <Text className="text-white font-medium">

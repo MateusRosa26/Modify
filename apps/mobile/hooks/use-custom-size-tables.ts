@@ -50,8 +50,14 @@ export function useCustomSizeTables(
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const isMockId = (id: string | null | undefined) => id && (id.startsWith('mock-') || id.startsWith('mock-sub-'));
+
   const fetchCustomTables = async () => {
     if (!sellerProfile?.id) {
+      setCustomTables([]);
+      return;
+    }
+    if (isMockId(categoryId) || isMockId(subcategoryId)) {
       setCustomTables([]);
       return;
     }

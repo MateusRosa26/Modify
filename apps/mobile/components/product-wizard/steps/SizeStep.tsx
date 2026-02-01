@@ -43,9 +43,30 @@ export function SizeStep({ data, onUpdate, onNext, onPrevious, errors = [] }: St
 
   // Buscar sempre a tabela padrão do sistema (created_by IS NULL)
   useEffect(() => {
+    const isMockId = (id: string | null) => id && (id.startsWith('mock-') || id.startsWith('mock-sub-'));
+
     const fetchDefaultTable = async () => {
       if (!data.categoryId || !data.gender) {
         setDefaultTable(null);
+        return;
+      }
+
+      // Quando IDs são mock, usar tabela padrão para layout
+      if (isMockId(data.categoryId) || isMockId(data.subcategoryId)) {
+        setDefaultTable({
+          id: 'mock-size-table',
+          name: 'Tamanhos Padrão',
+          gender: data.gender,
+          sizes: [
+            { size: 'P', measurements: 'Peito: 86-90cm | Cintura: 70-74cm | Quadril: 90-94cm' },
+            { size: 'M', measurements: 'Peito: 90-94cm | Cintura: 74-78cm | Quadril: 94-98cm' },
+            { size: 'G', measurements: 'Peito: 94-98cm | Cintura: 78-82cm | Quadril: 98-102cm' },
+            { size: 'GG', measurements: 'Peito: 98-102cm | Cintura: 82-86cm | Quadril: 102-106cm' },
+          ],
+          type: 'category',
+          isCustom: false,
+          created_by: null,
+        });
         return;
       }
 
